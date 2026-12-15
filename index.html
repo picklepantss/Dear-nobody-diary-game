@@ -75,7 +75,7 @@ const PENS = {
 const TL = []; let TEND = 0, SID = 0;
 function S(pen, P, o) { // a stroke
   o = o || {}; const p = PENS[pen], pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-  const dur = Math.max(.12, len / (p.speed * 1.18 * (o.speed || 1))) + .04, lift = o.gap == null ? .11 + hash(SID * 7) * .1 : o.gap;
+  const dur = Math.max(.12, len / (p.speed * 1.65 * (o.speed || 1))) + .04, lift = o.gap == null ? .07 + hash(SID * 7) * .06 : o.gap * .8;
   TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null }; TL.push(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
@@ -83,69 +83,73 @@ function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .
 function CALL(fn) { TL.push({ k: 'call', t0: TEND, fn }); }
 
 // ---------- vi ----------
-// drawn in her own space: feet at (0,0), up is negative. about 285 units tall.
-// order matters: it is the order a person would draw it. pencil first (where things go), then ink from the head down,
-// hair coloured in, the face last and slowest, and one red thing at the very end.
+// drawn in her own space: feet at (0,0), up is negative. about 290 units tall, and nearly half of that is head and hair.
+// this is how she draws herself: a cartoon. enormous hair with one eye looking out of it, a hoodie with sleeves a foot too long,
+// two sticks for legs, boots like bricks, and her own personal rain cloud. she goes over her lines twice, because who doesn't.
+const mir = P => P.map((v, i) => i % 2 ? v : -v);
+function again(P, seed, o) { const r = rng(seed); S('fine', P.map(v => v + (r() - .5) * 3.4), Object.assign({ speed: 1.7, gap: .05 }, o)); } // the second pass over a line. never lands in the same place.
+function scrib(P, seed, gap) { S('fill', hatch(P, gap || 2.5, 1.05 + (seed % 3) * .12, seed), { gap: .16 }); S('fill', hatch(P, (gap || 2.5) * 2.4, 1.4 + (seed % 2) * .15, seed + 1), { gap: .05 }); } // scribbled in, two directions
 function buildVi() {
-  // pencil: a head, a line for the body, where the shoulders, hips and feet go
-  S('pencil', arc(0, -246, 33, 35, -100, 290), { gap: .5 });
-  S('pencil', bez(-1, -280, -4, -258, -3, -232, -1, -212));
-  S('pencil', bez(-31, -240, -12, -234, 12, -234, 31, -240));
-  S('pencil', bez(0, -210, -3, -180, 2, -150, 0, -116));
-  S('pencil', line(-30, -199, 30, -197)); S('pencil', line(-24, -116, 24, -117));
-  S('pencil', line(-13, -116, -15, -6)); S('pencil', line(13, -116, 15, -6));
-  S('pencil', arc(-20, -6, 15, 6, 0, 330)); S('pencil', arc(20, -6, 15, 6, 180, 510));
-  W(.55);
-  // ink. the face shape first: jaw and cheeks, the top is left open for hair
-  S('ink', join(bez(-31, -256, -36, -232, -26, -214, -8, -210), bez(-8, -210, 2, -208, 24, -212, 31, -232), bez(31, -232, 34, -244, 33, -252, 31, -258)), { gap: .3 });
-  // hair: the long back hair, down past her shoulders on both sides
-  S('ink', join(bez(-4, -284, -40, -288, -52, -256, -50, -214), bez(-50, -214, -49, -196, -50, -180, -47, -164), poly(-47, -164, -41, -174, -36, -163, -31, -173, -30, -205)), { gap: .25 });
-  S('ink', join(bez(-4, -284, 34, -290, 48, -262, 46, -226), bez(46, -226, 46, -210, 45, -196, 43, -182), poly(43, -182, 38, -190, 33, -181, 31, -206)));
-  // the fringe: one long sweep over her left eye
-  S('ink', join(bez(-6, -283, -24, -270, -36, -252, -33, -224), poly(-33, -224, -27, -232), bez(-27, -232, -16, -246, -2, -260, 14, -268), bez(14, -268, 24, -262, 30, -256, 33, -246)), { speed: .9 });
-  // colouring the hair in: fast, back and forth
-  S('fill', hatch(poly(-6, -283, -33, -268, -36, -240, -33, -224, -27, -232, -14, -248, 2, -262, 14, -268, 4, -280), 2.1, 1.25, 11), { gap: .22 });
-  S('fill', hatch(poly(-34, -272, -50, -246, -50, -196, -47, -166, -32, -172, -32, -214, -36, -246), 2.2, 1.45, 12));
-  S('fill', hatch(poly(14, -270, 34, -274, 46, -244, 45, -200, 43, -184, 32, -188, 33, -246, 24, -262), 2.2, 1.7, 13));
-  // the hood, bunched up behind her neck
-  S('ink', join(bez(-27, -207, -38, -196, -20, -187, -2, -189), bez(-2, -189, 16, -186, 36, -194, 26, -208)), { gap: .3 });
-  // the hoodie: too big, past her hips
-  S('ink', join(bez(-28, -199, -34, -170, -35, -142, -32, -115), bez(-32, -115, -10, -111, 12, -111, 32, -115), bez(32, -115, 35, -142, 34, -170, 28, -199)));
-  // sleeves: arms straight down into the front pocket
-  S('ink', join(bez(-29, -197, -45, -180, -47, -156, -36, -139), poly(-36, -139, -22, -134)));
-  S('ink', join(bez(29, -197, 45, -180, 47, -156, 36, -139), poly(36, -139, 22, -134)));
-  S('fine', bez(-25, -176, -31, -162, -30, -151, -22, -146)); S('fine', bez(25, -176, 31, -162, 30, -151, 22, -146));
-  S('ink', join(poly(-17, -150, 17, -150), bez(17, -150, 22, -142, 25, -134, 25, -126), poly(25, -126, -25, -126), bez(-25, -126, -25, -134, -22, -142, -17, -150)), { speed: .9 });
-  S('fine', line(0, -189, 0, -150));
-  // the bag strap, across her
-  S('ink', join(line(25, -198, -31, -128)), { gap: .25 }); S('fine', line(21, -200, -33, -133));
-  S('ink', poly(-47, -131, -28, -133, -27, -104, -46, -102, -47, -131));
-  // legs: skinny jeans. a rip at one knee.
-  S('ink', bez(-23, -114, -24, -80, -22, -50, -20, -24), { gap: .3 }); S('ink', bez(-4, -113, -5, -80, -7, -50, -8, -24));
-  S('ink', bez(4, -113, 5, -80, 7, -50, 8, -24)); S('ink', bez(23, -114, 24, -80, 22, -50, 20, -24));
-  S('fine', poly(9, -72, 12, -69, 14, -73, 17, -69, 19, -72), { speed: .6 });
-  // shoes: big high-tops, toes pointing out
-  S('ink', join(poly(-6, -27, -22, -27), bez(-22, -27, -24, -18, -27, -12, -38, -8), bez(-38, -8, -41, -5, -40, -1, -37, 0), poly(-37, 0, -5, 0, -6, -27)), { gap: .3 });
-  S('ink', join(poly(6, -27, 22, -27), bez(22, -27, 24, -18, 27, -12, 38, -8), bez(38, -8, 41, -5, 40, -1, 37, 0), poly(37, 0, 5, 0, 6, -27)));
-  S('fine', line(-39, -4, -5, -4)); S('fine', line(39, -4, 5, -4));
-  // checkerboard, drawn on in pen
-  for (const sg of [-1, 1]) for (const [x, y] of [[9, -24], [17, -24], [13, -18], [9, -12], [17, -12], [21, -18]]) S('fill', hatch(poly(sg * x, y, sg * (x + 4), y, sg * (x + 4), y + 5, sg * x, y + 5), 1.6, 0, x + y), { gap: .03, speed: .35 });
-  // the face. she slows down here.
+  // pencil: a big circle for the head, a bean for the body, sticks, bricks
+  S('pencil', arc(0, -206, 54, 52, -100, 290), { gap: .5 });
+  S('pencil', bez(-2, -256, -6, -226, -5, -190, -2, -156)); S('pencil', bez(-52, -200, -20, -192, 20, -192, 52, -200));
+  S('pencil', arc(0, -116, 27, 34, -90, 270)); S('pencil', line(-10, -84, -11, -8)); S('pencil', line(10, -84, 11, -8));
+  S('pencil', arc(-24, -8, 22, 9, 0, 340)); S('pencil', arc(24, -8, 22, 9, 180, 520));
+  W(.5);
+  // the face: mostly chin. the rest is going to be hair.
+  const jaw = join(bez(-50, -212, -54, -178, -28, -156, -2, -154), bez(-2, -154, 26, -154, 52, -176, 50, -212));
+  S('ink', jaw, { gap: .3 }); again(jaw, 3);
+  // hair. a lot of it. it comes down both sides in spikes
+  const hairL = join(bez(4, -262, -40, -272, -72, -246, -70, -205), poly(-70, -205, -80, -176, -66, -184, -74, -150, -58, -166, -60, -140, -48, -160, -50, -178));
+  const hairR = join(bez(4, -262, 44, -270, 72, -244, 68, -204), poly(68, -204, 78, -178, 64, -186, 70, -154, 56, -168, 54, -186));
+  S('ink', hairL, { gap: .25 }); again(hairL, 5); S('ink', hairR); again(hairR, 6);
+  S('ink', poly(-16, -263, -22, -284, -7, -267, 0, -290, 8, -267, 23, -282, 20, -263), { speed: 1.2 }); // the bit that never lies flat
+  // the fringe: one huge sweep over half her face, ending in points
+  const fringe = join(bez(10, -260, -10, -240, -30, -215, -52, -176), poly(-52, -176, -40, -192, -38, -172, -26, -196, -22, -180, -10, -206), bez(-10, -206, 8, -222, 28, -238, 50, -232), poly(50, -232, 46, -218, 56, -226, 58, -210, 64, -222));
+  S('ink', fringe, { speed: .9 }); again(fringe, 7);
+  // scribbling it all in. fast, messy, two directions
+  scrib(poly(10, -260, -20, -232, -52, -176, -40, -192, -38, -172, -26, -196, -22, -180, -10, -206, 28, -238, 50, -232, 40, -254), 11, 2.3);
+  scrib(poly(-16, -260, -22, -284, -7, -267, 0, -290, 8, -267, 23, -282, 20, -260), 19, 2.2);
+  scrib(poly(8, -262, -40, -266, -68, -240, -70, -205, -78, -178, -66, -184, -73, -152, -58, -166, -59, -143, -48, -160, -50, -178, -22, -230), 14);
+  scrib(poly(12, -262, 44, -264, 68, -236, 68, -204, 76, -180, 64, -186, 69, -156, 56, -168, 54, -186, 58, -210, 64, -222, 50, -232, 40, -254), 17);
+  // the hoodie: small. the sleeves: not small. they hang past where her hands would be and flop.
+  const sleeve = join(bez(-24, -147, -40, -140, -46, -120, -49, -80), poly(-49, -80, -44, -69, -39, -77, -34, -71), bez(-34, -71, -30, -90, -29, -104, -28, -120));
+  S('ink', bez(-8, -152, -16, -152, -22, -150, -24, -147), { gap: .3 }); S('ink', bez(8, -152, 16, -152, 22, -150, 24, -147), { gap: .05 });
+  S('ink', sleeve); again(sleeve, 21); S('ink', mir(sleeve)); again(mir(sleeve), 22);
+  S('ink', join(bez(-28, -120, -30, -104, -31, -94, -30, -84), poly(-30, -84, 30, -84), bez(30, -84, 31, -94, 30, -104, 28, -120)));
+  S('fine', poly(-14, -104, 14, -104, 18, -90, -18, -90, -14, -104)); S('fine', line(-6, -150, -7, -130)); S('fine', line(6, -150, 7, -126));
+  // a skull on it. obviously.
+  S('ink', join(arc(0, -125, 8, 7, 150, 390), poly(5, -119, 5, -115, -5, -115, -5, -119)), { w: .8, speed: .7 });
+  S('fill', arc(-3, -125, 1.6, 1.8, 0, 720, 16), { speed: .2, gap: .05 }); S('fill', arc(3, -125, 1.6, 1.8, 0, 720, 16), { speed: .2, gap: .05 });
+  S('fine', poly(-2, -119, -2, -115), { gap: .04 }); S('fine', poly(2, -119, 2, -115), { gap: .04 });
+  // legs: two sticks, knees in. one knee is ripped.
+  for (const sg of [-1, 1]) { S('ink', bez(sg * 16, -84, sg * 15, -64, sg * 10, -48, sg * 13, -30), { gap: sg < 0 ? .3 : .1 }); S('ink', bez(sg * 6, -84, sg * 6, -64, sg * 3, -48, sg * 6, -30)); }
+  S('fine', poly(5, -58, 8, -54, 10, -59, 13, -55), { speed: .6 });
+  // boots. the biggest boots anyone has ever owned.
+  const boot = join(poly(-4, -31, -21, -31), bez(-21, -31, -22, -19, -30, -17, -42, -13), bez(-42, -13, -49, -11, -49, -7, -47, -7), poly(-47, -7, -3, -7, -4, -31));
+  for (const f of [P => P, mir]) { S('ink', f(boot), { gap: .25 }); again(f(boot), 31); S('ink', f(poly(-49, -7, -49, 0, -2, 0, -2, -7))); S('fill', hatch(f(poly(-49, -7, -49, 0, -2, 0, -2, -7)), 2.2, 1.57, 33), { gap: .05, speed: .7 }); S('fine', f(poly(-19, -27, -9, -24, -20, -21, -11, -18, -22, -16)), { speed: .7 }); }
+  // the eye. this is the part she cares about.
   W(.45);
-  S('ink', bez(5, -244, 9, -251, 20, -252, 25, -246), { w: 1.7, speed: .5, part: 'eye' });            // upper lid: the eyeliner
-  S('ink', poly(25, -246, 30, -250), { w: 1.3, speed: .5, gap: .04, part: 'eye' });                 // the wing
-  S('fine', bez(7, -241, 12, -237, 20, -237, 24, -242), { speed: .5, part: 'eye' });                 // lower lid
-  S('fill', arc(15, -243, 2.3, 2.3, 0, 900, 30), { speed: .22, gap: .1, part: 'eye' });               // pupil: a tight little scribble
-  S('fine', poly(6, -255, 23, -257), { speed: .5, w: 1.2 });                                          // one eyebrow. unimpressed.
-  S('fine', poly(4, -231, 7, -227, 4, -226), { speed: .45 });                                         // nose
-  S('ink', bez(1, -217, 6, -218, 11, -217, 16, -218), { speed: .4, w: .9, gap: .3 });                 // mouth: a flat line
-  W(.6);
-  // the red pen comes out for two things: the hoodie strings, and an x on her bag.
-  S('red', join(bez(-7, -190, -9, -182, -8, -176, -9, -168), arc(-9, -166, 1.8, 1.8, -90, 250)), { speed: .6, gap: .1, w: .8 });
-  S('red', join(bez(7, -190, 9, -182, 8, -172, 9, -162), arc(9, -160, 1.8, 1.8, -90, 250)), { speed: .6, w: .8 });
-  S('red', line(-41, -122, -33, -112), { gap: .2, speed: .6 }); S('red', line(-33, -122, -41, -112), { gap: .06, speed: .6 });
+  S('ink', arc(26, -194, 15, 16, -110, 290), { speed: .55, part: 'eye' });
+  S('ink', bez(10, -198, 14, -213, 38, -215, 43, -200), { w: 1.9, speed: .45, gap: .2 });      // eyeliner. a lot.
+  S('ink', bez(11, -199, 15, -212, 37, -213, 42, -201), { w: 1.5, speed: .8, gap: .04 });     // more.
+  S('ink', poly(43, -200, 53, -207), { w: 1.4, speed: .5, gap: .04 });                         // the wing
+  S('fine', poly(37, -211, 42, -219), { gap: .05, speed: .6 }); S('fine', poly(30, -214, 33, -222), { gap: .05, speed: .6 });
+  S('fill', join(arc(22, -190, 6.5, 7.5, 0, 360, 20), hatch(arc(22, -190, 6.5, 7.5, 0, 350, 20), 1.3, .9, 43)), { speed: .3, gap: .12, part: 'eye' }); // the pupil, looking at you sideways
+  S('fine', hatch(poly(11, -177, 40, -177, 35, -171, 16, -171), 1.9, .12, 41), { speed: .5, gap: .12 }); // hasn't slept
+  S('fine', poly(3, -180, 6, -176, 3, -175), { speed: .45 });
+  S('ink', poly(0, -165, 5, -168, 10, -165, 15, -168), { speed: .4, w: .9, gap: .3 });       // the mouth: a small complaint
+  // and the weather
+  W(.5);
+  const cloud = join(arc(36, -306, 9, 7, 180, 330), arc(48, -311, 10, 8, 200, 350), arc(60, -306, 9, 7, 220, 400), arc(48, -301, 16, 5, 20, 160), poly(36, -306));
+  S('ink', cloud, { w: .85, gap: .3 }); S('fine', hatch(cloud, 2.6, .5, 51), { speed: .9, gap: .08 });
+  for (const [x, y] of [[38, -292], [47, -288], [56, -292], [43, -279], [52, -276]]) S('fine', line(x, y, x - 2, y + 6), { gap: .05, speed: .5 });
+  W(.5);
+  // the red pen: stripes down both sleeves, and a clip in her hair.
+  for (const f of [P => P, mir]) for (const st of [poly(-43, -124, -29, -119), poly(-46, -112, -29.5, -107), poly(-48, -100, -30.5, -95), poly(-49, -88, -33, -83)]) S('red', f(st), { gap: .06, speed: .55, w: 1.15 });
+  S('red', line(-52, -238, -42, -226), { gap: .25, speed: .6 }); S('red', line(-42, -238, -52, -226), { gap: .06, speed: .6 });
   // the ground she's standing on
-  S('pencil', line(-70, 3, 74, 2), { layer: 'ground', gap: .4 }); S('pencil', hatch(poly(-44, 5, 46, 5, 30, 12, -30, 12), 3, .2, 5), { layer: 'ground', speed: 1.4 });
+  S('pencil', line(-78, 3, 82, 2), { layer: 'ground', gap: .4 }); S('pencil', hatch(poly(-52, 5, 54, 5, 36, 12, -36, 12), 3, .2, 5), { layer: 'ground', speed: 1.4 });
 }
 
 // ---------- the script ----------
@@ -162,7 +166,7 @@ function build() {
   TXT('(the eyeliner is accurate.)', 62, 228, 21, { col: GRAPHITE, cps: 19 });
   W(.4); DONE_T = TEND;
 }
-const VI = { x: 205, y: 650, s: 1.28 }; // where she stands on the page
+const VI = { x: 205, y: 668, s: 1.2 }; // where she stands on the page
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
@@ -308,7 +312,7 @@ function frame(now) {
     if (it.k !== 'stroke' || T < it.t0) continue;
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k);
     let al = 1; if (it.pen === 'pencil' && it.layer !== 'ground') { al = 1 - erK; if (al <= 0) continue; }
-    if (blink && it.part === 'eye') { if (it.id === EYE0) { ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(6, -243); ctx.quadraticCurveTo(15, -240, 25, -244); ctx.stroke(); } continue; }
+    if (blink && it.part === 'eye') { if (it.id === EYE0) { ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(11, -193); ctx.quadraticCurveTo(26, -185, 42, -194); ctx.stroke(); } continue; }
     drawStroke(it, fr, k < 1 ? it.id : boil, al);
     if (k < 1) { const p = strokePoint(it, fr), v = Math.sin(k * Math.PI); pen = [VI.x + p[0] * VI.s, VI.y + p[1] * VI.s, 0]; penCol = it.p.col === GRAPHITE ? '#77738c' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
