@@ -1539,7 +1539,7 @@ const STORY = {
       then(() => { S.leoGo = 1; }); // v15: setup before payoff. leo rides in after she has said it (or after the line was dropped), never before. glint({ x: PUD[0], y: GROUND - 12, w: PUD[1] - PUD[0], h: 20, done: () => PUDS[0].bridge || S.splash || S.flatUsed || S.leoDone });
     }, { must: 1 }],
     [SX(1440), () => { held(() => { say('leo', "jess. you good? you're like... quiet."); say('jess', "i'm always quiet."); narrate('jess is never quiet.', { maxX: BRADX }); }); }, { ready: () => !!S.leoIn && A.jess && A.jess.follow && !busy(A.jess) && !storyBusy(), late: 300 }],
-    [BRADX - 160, () => { const b = A.brad; if (b && !b.born) b.born = RT; if (b && out(b) && !busy(b) && b.x > vi().x) { chat('brad', HECKLE[0]); anim(b, 'o', 1); b.heckT = RT; b.heckN = 1; } freshRows(); held(() => narrate('brad. at the bus stop. the guy who calls me "morticia." every. single. day.', { maxX: SCHOOL - 120, at: AT_BRAD })); }, { late: 600 }],
+    [BRADX - 160, () => { const b = A.brad; if (b && !b.born) b.born = RT; if (b && out(b) && !busy(b) && b.x > vi().x) { chat('brad', HECKLE[0]); anim(b, 'o', 1); b.heckT = RT; b.heckN = 1; } freshRows(); held(() => narrate('brad. at the bus stop. the guy who calls me "morticia." every. single. day.', { maxX: SCHOOL - 120, at: AT_BRAD })); then(() => { if (!HORN.drawn) viDrawsHorns(1); }); narrate('there. now he looks like himself.', { maxX: SCHOOL - 120, at: AT_BRAD, if: () => HORN.on === A.brad && !HORN.n }); }, { late: 600 }],
     // v17: small thoughts for the quiet stretches. nothing depends on them.
     [830, () => narrate("i've walked this street four thousand times. i did the math once. it was depressing.", { maxX: 1040 })],
     [1505, () => narrate('mrs. kowalski waves at the school bus every morning. her kids are like forty.', { maxX: 1640 })],
@@ -2208,6 +2208,7 @@ function interpret(P) {
   const scrib = I.L > 2.6 * (I.w + I.h) && I.w + I.h > 22, zigStrict = !scrib && !closed && zigness(P) >= 3, zig = zigStrict || (!scrib && !closed && shape === 'zigzag'), round = (shape === 'circle' || (closed && roundish(P, I))) && !scrib && !zig && I.w < I.h * 1.6 && I.h < I.w * 1.6; // the recognizer squashes everything square, so check it's actually round
   if (!scrib && STORY.special(P, I, zigStrict)) return; // the birds, the window, a puddle: drawing on them means something
   let k = null, tgt = null;
+  if (scrib && hornScribbled(I)) return; // her horns: a scribble takes just them, not whoever's wearing them
   if (scrib && (tgt = entUnder(P))) k = 'erase';
   else if (zig) k = 'bolt';
   else if (shape === 'heart' && (tgt = creatureNear(I, 46))) k = 'heart';
@@ -2473,6 +2474,8 @@ function endList() {
   const er = L.find(e => e.rule === 'erase'); if (er) add(er.t, (er.who === 'princess' ? 'the dog' : er.who === 'kow' ? 'mrs. kowalski' : /puddle/.test(er.who) ? 'a puddle' : er.who) + ' disappearing for five seconds.');
   const sm = L.find(e => e.rule === 'smitten' && e.who !== 'vi'); if (sm) add(sm.t, sm.who === 'brad' && sm.tgt === 'her gnome' ? "brad and the gnome. i don't want to talk about it." : (sm.who === 'princess' ? 'the dog' : sm.who === 'kow' ? 'mrs. kowalski' : sm.who) + ' falling in love with ' + (sm.tgt === 'vi' ? 'me. gross.' : sm.tgt === 'princess' ? 'a dog.' : sm.tgt + '.'));
   add(first(e => e.rule === 'grab' && e.what === "grabbed brad's comb"), "brad's comb.");
+  if (has('halo')) add(first(e => e.what === 'scribbled out the horns'), "brad's halo. (sarcastic.)");
+  else if (has('horns_moved')) add(first(e => e.rule === 'herpen' && e.who === 'nobody'), 'where the horns went. i only drew them on brad.');
   add(first(e => e.rule === 'drop' && e.who === "jess's phone"), "jess's phone. (i didn't look.)");
   items.sort((a, b) => a[0] - b[0]);
   const out0 = items.slice(0, 7).map((it, i) => (i + 1) + '. ' + it[1]);
@@ -3459,6 +3462,105 @@ function thingHop(t) {
   });
 }
 
+// ---------- her pen: vi redraws people the way she feels about them. first test: brad's horns ----------
+// she draws them in her red when she complains about him. brad never knows. they're ink, so nobody can touch them:
+// scribble them off and she draws them back bigger (then a tail, then a very sarcastic halo); become them and carry them
+// onto someone else's head. it's her diary: some heads she allows, some she fixes straight away.
+let HORN = null;
+const HORN_ON = {
+  vi: ['...very funny.', '(not evil)'], leo: ['leo is the least evil person alive. LOOK at him.', '(wrong)'], kow: ["okay. that one's fair.", '(accurate)'],
+  princess: ['princess was already evil.', '(accurate)'], 'her gnome': ['the gnome knows what it did.', '(guilty)'], brad: ['...thank you.', null]
+};
+const HORN_NO = { jess: 'not her. NOT her.', mom: 'she made my lunch. take those OFF.' };
+function hornAnchor(e) { // where horns sit on something: [x, y of the top of its head, size]
+  if (e.kind === 'person') { const s = scaleOf(e); return [e.x + .8 * s * (e.f || 1), e.y - (e.hy || 0) - (e.hop || 0) - charH(e) + 4 * s, s * lookOf(e).head / 13]; }
+  const g = geom(e); return [g[0] + (e.kind === 'dog' ? (e.f || 1) * 12 : 0), g[1] - g[2] + 3, .5];
+}
+function hornPos() { if (HORN.on) { const p = hornAnchor(HORN.on); return { x: p[0], y: p[1], s: p[2] }; } return { x: HORN.x, y: HORN.y, s: HORN.s || 1 }; }
+function hornShown() { return !!HORN && (HORN.free || (!!HORN.on && present(HORN.on) && (HORN.on.kind !== 'person' || out(HORN.on)))); }
+function hornScratch() { if (Snd.a && Snd.on) { Snd.noise(.22, .035, 3400, 2); later(.28, () => Snd.noise(.26, .035, 3000, 2)); } }
+function viDrawsHorns(k, quiet) { // her pen, not yours
+  const b = A.brad; if (!HORN || !b || !out(b)) return false;
+  HORN.on = b; HORN.free = false; HORN.halo = false; HORN.t0 = RT; HORN.k = k || HORN.k || 1; HORN.drawn = (HORN.drawn || 0) + 1; hornScratch();
+  if (!quiet) ev('herpen', 'vi', 'drew horns on brad', null);
+  return true;
+}
+function hornsOff() { // you scribbled out something she drew
+  const p = hornPos(), halo = HORN.halo, id = act(halo ? 'scribbled out the halo' : 'scribbled out the horns');
+  for (let i = 0; i < 7; i++) crumbs.push({ x: p.x + (Math.random() - .5) * 26, y: p.y - 6, vx: (Math.random() - .5) * 60, vy: -30 - Math.random() * 40, t: 0, col: RED });
+  Snd.noise(.3, .05, 1800, 1);
+  HORN.on = null; HORN.free = false; HORN.halo = false; HORN.tail = false; S.style.kind++; mem('horns_off');
+  if (NB.in === HORN.hop) { NB.in = null; HORN.mine = false; }
+  if (halo) { later(.7, () => sayNow('vi', "i'm not drawing anything else on him.", 0, true, 5)); return; }
+  const n = HORN.n = (HORN.n || 0) + 1, b = A.brad;
+  const fix = () => !!b && out(b) && !HORN.on && !HORN.free;
+  if (n === 1) { later(.6, () => sayNow('vi', 'hey. those were MINE.', 0, true, 5)); later(2.4, () => { if (fix() && viDrawsHorns(1.4, 1)) note(b, '(bigger)'); }); }
+  else if (n === 2) { later(.6, () => sayNow('vi', 'stop. fixing. brad.', 0, true, 5)); later(2.4, () => { if (fix() && viDrawsHorns(1.8, 1)) { HORN.tail = RT + .5; note(b, '(and a tail.)'); } }); }
+  else { later(.6, () => sayNow('vi', 'FINE. he gets a halo. happy?', 0, true, 5)); later(2.6, () => { if (fix()) { HORN.on = b; HORN.halo = true; HORN.t0 = RT; hornScratch(); note(b, '(sarcastic)', { dur: 6 }); mem('halo'); } }); }
+}
+function hornScribbled(I) { // a small scribble right on them (a big one is still erasing the whole person)
+  if (!hornShown()) return false; const p = hornPos(), r = 15 * p.s * (HORN.k || 1) + 12;
+  if (Math.abs(I.cx - p.x) > r || Math.abs(I.cy - (p.y - 6 * p.s)) > r || I.h > 70 || I.w > 90) return false;
+  hornsOff(); return true;
+}
+function hornWearers() { const o = people(); if (present(DOG)) o.push(DOG); if (GNOME && present(GNOME)) o.push(GNOME); return o; }
+function hornLand() { // you let go: they stick to the nearest head, or drop
+  HORN.held = false; let best = null, bd = 38;
+  for (const e of hornWearers()) { const p = hornAnchor(e), d = Math.hypot(p[0] - HORN.x, p[1] - HORN.y); if (d < bd) { bd = d; best = e; } }
+  if (!best) { HORN.dropT = RT; return; }
+  HORN.on = best; HORN.free = false; HORN.t0 = RT - 9; HORN.wig = RT; Snd.tone(520, .07, 'triangle', .04, 780);
+  const who = nm(best), id = best.id || who;
+  if (best !== A.brad) { ev('herpen', 'nobody', 'put the horns on ' + who, HORN.why); S.style.menace++; mem('horns_moved'); S.hornOn = who; }
+  if (HORN_NO[id]) { // it's her diary. she takes them straight back.
+    later(.5, () => sayNow('vi', HORN_NO[id], 0, true, 5));
+    later(2.3, () => { if (HORN.on !== best) return; hornScratch(); HORN.on = null; if (NB.in === HORN.hop) { NB.in = null; HORN.mine = false; } later(.8, () => { if (!HORN.on && !HORN.free && viDrawsHorns(HORN.k, 1)) sayNow('vi', 'they go on BRAD.', 0, true, 4); }); });
+    return;
+  }
+  const L = HORN_ON[id] || HORN_ON[who] || ["that's not who i meant.", null];
+  if (once('horn_' + who)) { later(.5, () => sayNow('vi', L[0], 0, true, 5)); if (L[1]) later(.9, () => note(best, L[1])); }
+}
+function hornHop() {
+  return Hop({ id: 'horns', pad: 10, alive: () => hornShown() && !HORN.halo && !S.done,
+    ell: () => { const p = hornPos(), k = p.s * (HORN.k || 1); return [p.x, p.y - 7 * k, 15 * k, 9 * k]; }, camX: () => hornPos().x,
+    enter() { HORN.mine = true; HORN.why = act('became the horns'); mem('horns'); if (once('hornspark')) later(.7, () => notice(hornPos().x, "...did his horns just sparkle.")); },
+    leave() { HORN.mine = false; if (HORN.free) { HORN.held = false; HORN.dropT = RT; } },
+    grab(w) { const p = hornPos(); if (HORN.on) { HORN.x = p.x; HORN.y = p.y; HORN.s = p.s; HORN.on = null; HORN.free = true; HORN.vy = 0; Snd.tone(880, .05, 'triangle', .03, 620); } HORN.held = true; HORN.tx = w.x; HORN.ty = w.y; },
+    drag(d) { HORN.tx = clamp(d.w.x, 10, WORLD - 10); HORN.ty = clamp(d.w.y, 60, GROUND - 2); },
+    release() { if (HORN.free) hornLand(); },
+    tap() { HORN.wig = RT; Snd.tone(700 + Math.random() * 200, .05, 'triangle', .03); } });
+}
+function stepHorns(dt) {
+  if (!HORN) return;
+  if (HORN.on && HORN.on.inside) { HORN.on = null; return; } // they left on the bus with him
+  if (!HORN.free) return;
+  if (HORN.held) { const k = Math.min(1, dt * 12); HORN.x += (HORN.tx - HORN.x) * k; HORN.y += (HORN.ty - HORN.y) * k; HORN.s += (1 - HORN.s) * Math.min(1, dt * 6); return; }
+  if (HORN.y < GROUND - 2) { HORN.vy = (HORN.vy || 0) + 500 * dt; HORN.y = Math.min(GROUND - 2, HORN.y + HORN.vy * dt); if (HORN.y >= GROUND - 2) { HORN.vy = 0; Snd.noise(.05, .04, 700, 1); } }
+  if (RT - (HORN.dropT || RT) > 5 && !Object.keys(ptrs).some(id => ptrs[id].ctl === HORN.hop)) { // left lying around: she tidies up
+    HORN.free = false; if (NB.in === HORN.hop) { NB.in = null; HORN.mine = false; }
+    if (viDrawsHorns(HORN.k, 1)) sayNow('vi', 'those go on BRAD.', 0, true, 4);
+  }
+}
+function drawHorns() {
+  if (!hornShown()) return; const p = hornPos(), c = ctx;
+  if (p.x < cam - 40 || p.x > cam + VIEWW + 40) return;
+  boil('fx'); const pr = clamp((RT - HORN.t0) / .7, 0, 1), wg = Math.max(0, 1 - (RT - (HORN.wig || -9)) * 3), rot = Math.sin(RT * 30) * .18 * wg;
+  c.save(); c.translate(p.x, p.y); c.rotate(rot); c.scale(p.s, p.s);
+  if (HORN.halo) { Pen.begin(7301, .7).circ(0, -15, 13, 4); Pen.draw(pr, INK, 1.8, .95); c.restore(); return; }
+  const k = HORN.k || 1;
+  for (const sg of [-1, 1]) { // two curved horns, tips out and up, with a couple of careless shading lines
+    const bx = sg * 7.5;
+    Pen.begin(7310 + sg, .6).poly([bx + sg * 4.5, 2, bx + sg * 9 * k, -5 * k, bx + sg * 8 * k, -13 * k, bx + sg * 3 * k, -17 * k, bx + sg * 4.5 * k, -11 * k, bx + sg * 2.5 * k, -5 * k, bx - sg * 3.5, 1], false);
+    Pen.draw(pr, RED, 2.1, 1);
+    Pen.begin(7320 + sg, .5).line(bx + sg * 1, -1, bx + sg * 6 * k, -4 * k, 0).line(bx + sg * 3.5 * k, -6 * k, bx + sg * 7 * k, -8 * k, 0); Pen.draw(clamp(pr * 2 - 1, 0, 1), RED, 1.3, .8);
+  }
+  c.restore();
+  const b = HORN.on;
+  if (HORN.tail && b && b.kind === 'person' && RT > HORN.tail) { // a pointy tail, scratched on behind him
+    const s = scaleOf(b), f = -(b.f || 1), x = b.x + f * 9 * s, y = b.y - (b.hy || 0) - lookOf(b).leg * s, tp = clamp((RT - HORN.tail) / .6, 0, 1);
+    Pen.begin(7330, .7).pts([x, y, x + f * 9 * s, y + 4 * s, x + f * 15 * s, y - 3 * s, x + f * 19 * s, y - 12 * s]).poly([x + f * 15 * s, y - 11 * s, x + f * 20 * s, y - 18 * s, x + f * 23 * s, y - 10 * s], true); Pen.draw(tp, RED, 1.9, 1);
+  }
+}
+
 // ---- setup, step, draw ----
 function initToybox() {
   NB = { in: null, trail: [], touched: false, lastInput: RT, arrow: null };
@@ -3498,7 +3600,8 @@ function initToybox() {
   const PH = Hop({ id: 'phone', pad: 12, alive: () => !!PHONE && present(PHONE) && !PHONE.pocket && (PHONE.by === A.jess ? out(A.jess) && S.jph === 'open' : !PHONE.by),
     ell: () => { const p = PHONE.by === A.jess ? jessPhonePos() : [PHONE.x, GROUND - PHONE.hy - 4]; return [p[0], p[1] - 3, 5, 7]; }, camX: () => PHONE.x,
     enter() { mem('phone_seen'); S.phoneSeen = RT; ev('act', 'nobody', "read jess's phone"); buzzJess(); }, tap() { buzzJess(); } });
-  HOPS.push(HP, PUDH, MBH, FH, BH, DH, PH);
+  HORN = { on: null, free: false, k: 1, n: 0, t0: 0, x: 0, y: 0, s: 1 }; HORN.hop = hornHop();
+  HOPS.push(HP, PUDH, MBH, FH, BH, DH, PH, HORN.hop);
   S.lw = { alone: mkLW('alone'), sock: mkLW('sock'), morticia: mkLW('morticia') };
 }
 function stepToybox(dt) {
@@ -3506,7 +3609,7 @@ function stepToybox(dt) {
   for (const k in S.lw) { const w = S.lw[k], d = Math.max(0, 1 - dt * 9); w.ox *= d; w.oy *= d; if (w.state === 'line' && NB.in === w.hop && w.L && (w.L.fade || !lines.includes(w.L))) dropWord(w); } // the sentence goes; the word you're holding falls
   if (NB.in && !NB.in.alive()) { if (NB.in.leave) NB.in.leave(); NB.in = null; }
   if (NB.in && NB.in.thing) NB.in.thing.t0 += dt; // a doodle lives as long as you're in it
-  stepBirds(dt); stepFly(dt); stepBoard(dt); stepMailbox(dt); stepBods(dt); stepDog(dt);
+  stepBirds(dt); stepFly(dt); stepHorns(dt); stepBoard(dt); stepMailbox(dt); stepBods(dt); stepDog(dt);
   for (const id in ptrs) if (!ptrs[id].pad) { NB.lastInput = RT; break; } // a finger resting on the page counts as playing (a thumb on the pad is just walking)
   if (RT - Math.max(NB.lastInput, NB.watchT || 0) > 10) { NB.watchT = RT; S.style.watch++; } // nobody, just watching
 }
@@ -3625,6 +3728,7 @@ function drawToybox() {
     Pen.begin(4010 + b.i, .3).poly([x - sz, y - fl, x, y + 2, x + sz, y - fl]); Pen.draw(1, sget(b, 'smitten') ? ACC.pink : INK, 1.6);
     if (S.birdCool && b.i === 1) drawShades(b);
   }
+  drawHorns();
   // brad's fly
   const br = A.brad; if (br && out(br)) { const fx = FLY.x, fy = FLY.y; fillCirc(fx, fy, 1.5, INK, .85); Pen.begin(97, .2).circ(fx - 1, fy - 2, 1.6, 1, Math.PI, TAU).circ(fx + 1.5, fy - 2, 1.6, 1, Math.PI, TAU); Pen.draw(1, INK, .8, .5); }
   // the board, loose
