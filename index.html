@@ -735,11 +735,12 @@ const NAME = { vi: 'vi', jess: 'jess', leo: 'leo', dana: 'dana', theo: 'theo', m
 const tinyK = a => { const k = a.animT / a.animDur; return k < .1 ? lerp(1, .6, k / .1) : k > .86 ? lerp(.6, 1, (k - .86) / .14) : .6; };
 const lookOf = a => LOOK[a.look || a.id] || LOOK.x;
 function scaleOf(a) { return depth(a.y) * CH * (a.scale || 1) * (a.anim === 'tiny' ? tinyK(a) : 1); }
-function charH(a) { if (a.id === 'cat') return 26 * scaleOf(a); const L = lookOf(a); return ((a.sit ? 0 : L.leg) + L.tor + L.head * 2 + 2) * scaleOf(a) * (1 - .44 * ckOf(a)); }
+function charH(a) { if (a.id === 'cat') return 26 * scaleOf(a); if (a.id === 'vi' && LOOK.vi3) { const L = LOOK.vi3; return ((a.sit ? 0 : L.leg) + L.tor + L.head * 2 + 2) * scaleOf(a) * .8 * (1 - .44 * ckOf(a)); } const L = lookOf(a); return ((a.sit ? 0 : L.leg) + L.tor + L.head * 2 + 2) * scaleOf(a) * (1 - .44 * ckOf(a)); }
 const talking = a => a.bubble && RT - a.bubble.t0 < .3 + a.bubble.len / 30;
 
 function drawChar(a) {
   if (a.id === 'cat') return drawCat(a);
+  if (a.id === 'vi') return drawVi3(a); // vi, take two: tall, hood, hair over one eye, hands in her pocket
   if (MAIN4[a.id] && a.sit !== 'floor') return drawChar2(a);
   const L = lookOf(a), s = scaleOf(a), col = a.faint ? DIM : INK, al = a.faint ? .55 : 1, an = a.anim, sd = a.seed, c = ctx;
   boil(a.faint ? 'env' : 'char');
@@ -1586,6 +1587,10 @@ const STORY = {
     then(() => { if (S.redo) viThrowsPen(); }); wait(.5);
     narrate('here. catch. practice.', { if: () => !!S.redo });
     narrate('yeah. thought so.', { if: () => !skyDrawn() });
+    // stop 1: mom. she labels her, and mom immediately doesn't fit the label.
+    then(() => { S.momA = annot({ on: A.mom, s: "(doesn't get me)", dx: 26, dy: -58, dur: 30 }); }); wait(1.5);
+    say('mom', 'i drew a bat on your lunch bag! you like bats!'); wait(.4);
+    then(() => annotFix(S.momA, '(fine. a little.)')); wait(1.4);
     then(() => { S.opening = 0; anim(A.mom, 'wave', 2); }); say('mom', 'bye sweetie! eat something!'); then(() => { S.introDone = RT; }); say('vi', 'bye, mom.');
     narrate('tuesday. walking to school. alone. as usual.');
     // a short beat for the loose word "alone" to be noticed. it only pauses her narration, never her feet.
@@ -1599,7 +1604,7 @@ const STORY = {
     // jess: she's at the corner; she falls in beside vi when vi reaches her (IDLE.jess), and they talk while walking
     [520, () => { const j = A.jess; j.born = RT; j.waiting = 1; Snd.noise(.6, .02, 3800, 2); held(() => narrate("and there's jess. waiting at the corner. like always.", { maxX: 900, at: AT_JESS })); }, { must: 1 }],
     [660, () => { buzzJess(); held(() => { wait(1); narrate("her phone buzzed. she didn't look. jess always looks.", { if: () => S.jph === 'closed', maxX: 1000 }); }); }, { ready: () => !!A.jess.follow }],
-    [SX(740), () => { S.curtain = RT; narrate('mrs. kowalski is watching from her window again. that woman needs curtains.', { maxX: SX(1060), at: WIN[0] + 30 }); glint({ x: WIN[0], y: WIN[1], w: WIN[2], h: WIN[3], done: () => S.curtained }); }, { ready: () => A.kow && (A.kow.mode === 'window'), late: 420 }],
+    [SX(740), () => { S.curtain = RT; kowScene(); }, { ready: () => A.kow && (A.kow.mode === 'window'), late: 420 }],
     // leo: rides in from the right as soon as the puddle is on screen (STORY.update), whatever she's doing
     [PUD[0] - 190, () => {
       held(() => { narrate("a puddle. and here comes leo. leo never looks where he's going.", { maxX: PUD[1] + 240, at: AT_PUD, if: () => !S.splash && !S.leoDone });
@@ -1697,7 +1702,7 @@ const STORY = {
   special(P, I, zig) {
     if (!zig && inRect(P, BIRDS) > .5 && S.bird.some(b => b.mode === 'wire') && !S.birdCool) { S.birdCool = P.slice(); mem('birds_cool'); act('drew sunglasses on the birds'); Snd.tone(988, .1, 'triangle', .04); quip('...cool birds. cooler than me.'); return true; }
     const wr = [WIN[0] - 8, WIN[1] - 8, WIN[2] + 16, WIN[3] + 16];
-    if (inRect(P, wr) > .5 && !S.curtained) { S.curtained = RT; mem('curtains'); act('drew curtains on her window'); Snd.noise(.5, .04, 2000, .7); floatSay('HMPH.', WIN[0] + WIN[2] / 2, WIN[1] - 8); narrate("mrs. kowalski got curtains. you're welcome, mrs. kowalski."); return true; }
+    if (inRect(P, wr) > .5 && !S.curtained) { S.curtained = RT; mem('curtains'); act('drew curtains on her window'); Snd.noise(.5, .04, 2000, .7); floatSay('HMPH.', WIN[0] + WIN[2] / 2, WIN[1] - 8); eyesShut(); if (SHOW.tr) SHOW.tr = null; S.style.kind++; narrate('...okay. those are actually good.'); then(() => note(vi(), "(don't tell anyone i said that)", { dur: 5 })); return true; }
     if (!zig) for (const pd of PUDS) if (!pd.bridge && pd.erasedT == null && I.x0 < pd.x0 + 10 && I.x1 > pd.x1 - 10 && I.y1 > GROUND - 34 && I.y0 < GROUND + 24 && I.w > (pd.x1 - pd.x0) * .8) { pd.bridge = P.slice(); mem('bridge'); ev('bridge', pd, 'got a bridge', act('drew a bridge')); note(pd, '(bridge)', { x: pd.cx, y: GROUND - 20 }); S.style.kind++; for (let i = 0; i < 3; i++) Snd.tone(330 + i * 40, .08, 'square', .02, 0, Snd.a ? Snd.a.currentTime + i * .09 : 0); return true; }
     return false;
   },
@@ -2278,7 +2283,7 @@ function interpret(P) {
   const scrib = I.L > 2.6 * (I.w + I.h) && I.w + I.h > 22, zigStrict = !scrib && !closed && zigness(P) >= 3, zig = zigStrict || (!scrib && !closed && shape === 'zigzag'), round = (shape === 'circle' || (closed && roundish(P, I))) && !scrib && !zig && I.w < I.h * 1.6 && I.h < I.w * 1.6; // the recognizer squashes everything square, so check it's actually round
   if (!scrib && STORY.special(P, I, zigStrict)) return; // the birds, the window, a puddle: drawing on them means something
   let k = null, tgt = null;
-  if (scrib && hornScribbled(I)) return; // her horns: a scribble takes just them, not whoever's wearing them
+  if (scrib && (hornScribbled(I) || eyeScribbled(I))) return; // her horns: a scribble takes just them, not whoever's wearing them
   if (scrib && (tgt = entUnder(P))) k = 'erase';
   else if (zig) k = 'bolt';
   else if (shape === 'heart' && (tgt = creatureNear(I, 46))) k = 'heart';
@@ -2669,6 +2674,7 @@ function update(dt) {
   T += dt;
   if (state !== 'play') return;
   const due = timers.filter(t => t.at <= RT); timers = timers.filter(t => t.at > RT); for (const t of due) t.fn();
+  if (S.hold) { if (RT - S.hold > 45) carryOn(); nstep(dt); stepSpeech(); return; } // hold on: everyone stops mid-step. she keeps talking.
   stepPad(dt); stepPeople(dt); stepThings(dt); stepToybox(dt); stepRules(dt); nstep(dt); stepSpeech(); STORY.update(dt);
   const v = vi(); let want = camWant(); // the camera follows whatever nobody is; otherwise vi
   if (want == null && S.camAt && RT < S.camAt.until) want = S.camAt.x - VIEWW * .5; // a moment that happens just off to the side: look at it
@@ -3634,6 +3640,102 @@ function drawHorns() {
   }
 }
 
+// ---------- her show: she directs the page ----------
+// she can stop everything mid-step ("hold on."), tape a scrap of context over the scene, write on people with arrows,
+// exaggerate (eyes all over a house), and try to draw something, decide it's trash, and scratch it out.
+let SHOW = null;
+function initShow() { SHOW = { an: [], cut: null, eyes: [], tr: null }; }
+function holdOn() { S.hold = RT; Snd.noise(.16, .08, 700, .7); Snd.tone(420, .18, 'sawtooth', .03, 90); }
+function carryOn() { S.hold = 0; Snd.tone(300, .1, 'triangle', .03, 520); }
+function annot(o) { const a = Object.assign({ t0: RT, dur: 6, dx: 30, dy: -40, col: INK, seed: rnd9() }, o); SHOW.an.push(a); scratch(.35); return a; }
+function annotFix(a, s2) { if (!a) return; a.strikeT = RT; a.s2 = s2; a.dur = (RT - a.t0) + 4.5; scratch(.45); }
+function cutaway(o) { SHOW.cut = Object.assign({ t0: RT }, o); Snd.noise(.2, .05, 1200, .8); scratch(1.3); }
+function cutEnd() { if (SHOW.cut && !SHOW.cut.endT) { SHOW.cut.endT = RT; Snd.noise(.3, .06, 600, .6); } }
+function kowEyes() { const E = [[KWIN, 362, 13], [KWIN - 62, 440, 12], [KWIN + 64, 428, 11], [KWIN + 22, 472, 10], [MBX, 448, 9], [KWIN - 20, 474, 8]]; E.forEach((e, i) => later(i * .22, () => { SHOW.eyes.push({ x: e[0], y: e[1], r: e[2], t0: RT, seed: 7600 + i }); scratch(.15); })); }
+function eyesShut() { for (const e of SHOW.eyes) if (!e.xT) e.xT = RT + Math.random() * .4; }
+function eyeScribbled(I) {
+  for (const e of SHOW.eyes) if (!e.xT && RT > e.t0 + .3 && Math.abs(I.cx - e.x) < e.r + 14 && Math.abs(I.cy - e.y) < e.r + 14 && I.w < 80 && I.h < 70) {
+    e.xT = RT; act('scribbled out an eye'); Snd.noise(.2, .04, 1800, 1);
+    if (once('eyeoff')) later(.5, () => sayNow('vi', "leave those. they're accurate.", 0, true, 5));
+    else if (SHOW.eyes.every(q => q.xT) && once('eyesall')) later(.5, () => sayNow('vi', 'fine. she has a normal amount of eyes. happy?', 0, true, 5));
+    return true;
+  }
+  return false;
+}
+function tryCurtain() { SHOW.tr = { t0: RT }; scratch(1.1); }
+function scratchTry() { if (SHOW.tr) { SHOW.tr.xT = RT; scratch(.6); } }
+function kowScene() { // stop 2: mrs. kowalski. a freeze, some context, an exaggeration, a bad drawing, and the pen handed over.
+  held(() => {
+    narrate('mrs. kowalski.'); then(holdOn);
+    narrate('hold on. you need context.');
+    then(() => cutaway({ cap: 'exhibit a: 2019. i tripped. ONCE.', draw: drawCutTrip })); wait(2.8);
+    narrate('she saw. she still brings it up.'); wait(.9);
+    then(cutEnd); wait(.45);
+    then(() => { carryOn(); kowEyes(); });
+    narrate('she has eyes everywhere. i mean that.'); wait(.5);
+    narrate("that woman needs curtains. i can't draw curtains.", { if: () => !S.curtained });
+    then(() => { if (!S.curtained) tryCurtain(); }); wait(1.6);
+    narrate('...that is a towel. that is trash.', { if: () => !S.curtained }); then(scratchTry); wait(.9);
+    narrate('you do it.', { if: () => !S.curtained });
+    then(() => { if (!S.curtained) glint({ x: WIN[0], y: WIN[1], w: WIN[2], h: WIN[3], life: 20, done: () => S.curtained }); });
+  });
+}
+function drawCutTrip(k) { // inside the scrap: a tiny vi, face down, and one window with one eye
+  Pen.begin(7701, .5).line(-92, 30, 92, 29, 0); Pen.draw(k, DIM, 1.2, .9);
+  Pen.begin(7702, .5).circ(-34, 23, 6).line(-28, 24, -4, 26, 0).line(-4, 26, 8, 14, 0).line(-4, 26, 12, 27, 0).line(-22, 25, -30, 31, 0).line(-18, 25, -14, 31, 0); Pen.draw(k, INK, 1.8, 1);
+  Pen.begin(7703, .4).line(-50, 8, -44, 14, 0).line(-56, 16, -48, 19, 0).line(-40, 2, -38, 10, 0); Pen.draw(clamp(k * 2 - 1, 0, 1), INK, 1.2, .8); // impact lines
+  Pen.begin(7704, .5).rect(40, -34, 34, 30); Pen.draw(k, INK, 1.5, 1);
+  Pen.begin(7705, .3).circ(57, -19, 10, 6); Pen.draw(clamp(k * 2 - 1, 0, 1), INK, 1.4, 1); fillCirc(54, -18, 2.6, RED, clamp(k * 3 - 2, 0, 1));
+  Pen.begin(7706, .4).pts([36, -14, 10, -4, -14, 12]).line(-14, 12, -6, 10, 0).line(-14, 12, -11, 4, 0); Pen.draw(clamp(k * 2 - 1, 0, 1), RED, 1.3, .9); // her line of sight
+}
+function drawShow() {
+  if (!SHOW) return; const c = ctx; boil('fx');
+  // a bad drawing of hers: a curtain that came out as a towel. then the red scratch.
+  const tr = SHOW.tr;
+  if (tr) {
+    const k = clamp((RT - tr.t0) / 1.1, 0, 1), x = WIN[0] - 4, y = WIN[1] - 6, w = WIN[2] + 8, h = WIN[3] + 10;
+    Pen.begin(7801, 1.6).poly([x, y, x + w, y + 3, x + w - 5, y + h, x + 7, y + h - 4], true).zig(x + 6, y + h - 6, w - 12, 7, 6).line(x + w * .5, y + 4, x + w * .46, y + h - 8, 0); Pen.draw(k, INK, 2, 1);
+    if (tr.xT) { const q = clamp((RT - tr.xT) / .5, 0, 1); Pen.begin(7802, 1).line(x - 6, y - 4, x + w + 6, y + h + 4, 3).line(x + w + 6, y - 4, x - 6, y + h + 4, 3).zig(x - 4, y + h * .45, w + 8, 9, 9); Pen.draw(q, RED, 2.4, 1); if (RT - tr.xT > 1.3) SHOW.tr = null; }
+  }
+  // eyes. everywhere. they watch vi.
+  const v = vi(); SHOW.eyes = SHOW.eyes.filter(e => !e.xT || RT - e.xT < .5);
+  if (v && v.x > SX(1330)) eyesShut();
+  for (const e of SHOW.eyes) {
+    const k = clamp((RT - e.t0) / .35, 0, 1), al = e.xT ? clamp(1 - (RT - e.xT) / .4, 0, 1) : 1, d = Math.atan2(v.y - 40 - e.y, v.x - e.x), bl = ((RT + e.seed) % 4.3) < .12;
+    if (RT < (e.xT || 1e9)) { Pen.begin(e.seed, .5).circ(e.x, e.y, e.r, bl ? 1 : e.r * .58); Pen.draw(k, INK, 1.7, al); if (!bl && k >= 1) fillCirc(e.x + Math.cos(d) * e.r * .4, e.y + Math.sin(d) * e.r * .22, e.r * .3, RED, al); }
+    else { Pen.begin(e.seed + 1, .8).zig(e.x - e.r, e.y - 2, e.r * 2, 5, 4); Pen.draw(1, RED, 1.8, al); }
+  }
+  // things she writes on people: a label, an arrow, sometimes a correction
+  SHOW.an = SHOW.an.filter(a => RT - a.t0 < a.dur);
+  for (const a of SHOW.an) {
+    let ax = a.x, ay = a.y; if (a.on) { if (!present(a.on)) continue; const p = hornAnchor(a.on); ax = p[0]; ay = p[1]; }
+    const k = RT - a.t0, al = clamp((a.dur - k) / .6, 0, 1), sz = 15, w = Hand.width(c, a.s, sz), tx = ax + a.dx - (a.dx < 0 ? w : 0), ty = ay + a.dy;
+    Hand.write(c, a.s, tx, ty, sz, Math.floor(k * 30), { col: a.col, seed: a.seed, alpha: al });
+    const fx = a.dx < 0 ? tx + w + 3 : tx - 3, sg = a.dx < 0 ? 1 : -1, ex0 = ax - sg * 7, ey0 = ay - 3;
+    Pen.begin(a.seed + 3, .5).pts([fx, ty - 3, fx + sg * 8, ty + 4, ex0 - sg * 4, ey0 - 9, ex0, ey0]).line(ex0, ey0, ex0 - sg * 6, ey0 - 2, 0).line(ex0, ey0, ex0 - sg * 1, ey0 - 7, 0); Pen.draw(clamp(k * 2 - .4, 0, 1), RED, 1.5, al);
+    if (a.strikeT) { const q = clamp((RT - a.strikeT) / .3, 0, 1); Pen.begin(a.seed + 5, .7).line(tx - 3, ty - 4, tx + w + 3, ty - 6, 2); Pen.draw(q, RED, 2, al); Hand.write(c, a.s2, tx, ty + 15, sz, Math.floor((RT - a.strikeT - .3) * 30), { col: a.col, seed: a.seed + 7, alpha: al }); }
+  }
+  // "hold on.": a red frame around the stopped scene, and two pause bars
+  if (S.hold) {
+    const k = clamp((RT - S.hold) / .3, 0, 1), x0 = cam + 6, x1 = cam + VIEWW - 6, y0 = 272, y1 = GROUND + 40;
+    Pen.begin(7500, 1).rect(x0, y0, x1 - x0, y1 - y0); Pen.draw(k, RED, 2, .9);
+    Pen.begin(7501, .4).line(x1 - 22, y0 + 9, x1 - 22, y0 + 23, 0).line(x1 - 14, y0 + 9, x1 - 14, y0 + 23, 0); Pen.draw(k, RED, 3, .95);
+  }
+  // the cutaway: a scrap taped over the scene
+  const C = SHOW.cut;
+  if (C) {
+    const ki = clamp((RT - C.t0) / .3, 0, 1), ko = C.endT ? clamp((RT - C.endT) / .32, 0, 1) : 0; if (ko >= 1) { SHOW.cut = null; return; }
+    const sc = (1 - (1 - ki) * (1 - ki)) * (1 - ko);
+    c.save(); c.translate(cam + VIEWW / 2, 372 - (1 - ki) * 30); c.rotate(-.035 + ko * 1.4); c.scale(sc, sc);
+    const R = [-104, -58, 104, -61, 106, 60, -102, 57]; solid(R, 1); fillPoly(R, '#f2ecdc', .06);
+    Pen.begin(7900, .9).poly(R, true); Pen.draw(1, INK, 1.8, 1);
+    fillPoly([-96, -66, -68, -68, -67, -55, -95, -53], '#8b8799', .55); fillPoly([70, -69, 98, -66, 97, -53, 69, -56], '#8b8799', .55); // tape
+    const k = clamp((RT - C.t0 - .3) / 1.1, 0, 1); c.save(); c.translate(0, -8); c.scale(1.3, 1.3); C.draw(k); c.restore();
+    Hand.write(c, C.cap, -94, 50, 14, Math.floor((RT - C.t0 - .5) * 28), { col: INK, seed: 7910 });
+    c.restore();
+  }
+}
+
 // ---- setup, step, draw ----
 function initToybox() {
   NB = { in: null, trail: [], touched: false, lastInput: RT, arrow: null };
@@ -3673,6 +3775,7 @@ function initToybox() {
   const PH = Hop({ id: 'phone', pad: 12, alive: () => !!PHONE && present(PHONE) && !PHONE.pocket && (PHONE.by === A.jess ? out(A.jess) && S.jph === 'open' : !PHONE.by),
     ell: () => { const p = PHONE.by === A.jess ? jessPhonePos() : [PHONE.x, GROUND - PHONE.hy - 4]; return [p[0], p[1] - 3, 5, 7]; }, camX: () => PHONE.x,
     enter() { mem('phone_seen'); S.phoneSeen = RT; ev('act', 'nobody', "read jess's phone"); buzzJess(); }, tap() { buzzJess(); } });
+  initShow();
   HORN = { on: null, free: false, k: 1, n: 0, t0: 0, x: 0, y: 0, s: 1 }; HORN.hop = hornHop();
   HOPS.push(HP, PUDH, MBH, FH, BH, DH, PH, HORN.hop);
   S.lw = { alone: mkLW('alone'), sock: mkLW('sock'), morticia: mkLW('morticia') };
@@ -3801,7 +3904,7 @@ function drawToybox() {
     Pen.begin(4010 + b.i, .3).poly([x - sz, y - fl, x, y + 2, x + sz, y - fl]); Pen.draw(1, sget(b, 'smitten') ? ACC.pink : INK, 1.6);
     if (S.birdCool && b.i === 1) drawShades(b);
   }
-  drawHorns(); drawPenFx();
+  drawHorns(); drawPenFx(); drawShow();
   // brad's fly
   const br = A.brad; if (br && out(br)) { const fx = FLY.x, fy = FLY.y; fillCirc(fx, fy, 1.5, INK, .85); Pen.begin(97, .2).circ(fx - 1, fy - 2, 1.6, 1, Math.PI, TAU).circ(fx + 1.5, fy - 2, 1.6, 1, Math.PI, TAU); Pen.draw(1, INK, .8, .5); }
   // the board, loose
@@ -4013,11 +4116,11 @@ function frame() { const t = now(), dt = Math.min(.05, t - last); last = t; RT +
 const VIRED = '#d8344c'; // her one colour: the red she crosses things out with
 LOOK.vi3 = { leg: 30, tor: 21, head: 9.4, sh: 6.2, hip: 6, hair: 'vi', top: 'hoodie', acc: 'pink' };
 function drawVi3(a) {
-  const L = LOOK.vi3, s = a.sc, col = INK, al = 1, sd = a.seed, c = ctx, F = faceOf(a), wob = .5, r = L.head;
+  const L = LOOK.vi3, s = a.sc || scaleOf(a) * .8, col = a.faint ? DIM : INK, al = a.faint ? .55 : 1, sd = a.seed, c = ctx, F = faceOf(a), wob = .5, r = L.head;
   boil('char'); const pw = Pen.wmul; Pen.wmul = 1.1;
   const mv = a.moving, fwd = 2.2;
   const bob = mv ? -Math.abs(Math.sin(a.ph)) * .9 : 0; // a heavy walk, not a bounce
-  c.save(); c.translate(a.x, a.y + bob * s); c.scale(s * a.f, s); c.rotate(.04);
+  c.save(); c.translate(a.x, a.y - (a.hop || 0) + bob * s); c.scale(s * a.f, s * (1 - .44 * ckOf(a))); c.rotate(.04);
   const br = Math.sin(T * 1.7 + sd) * .45, hipY = a.sit ? -2 : -L.leg, shY = hipY - L.tor + br;
   const hx = fwd + 1.2, hy = shY - r - 2.2;
   Pen.begin(sd + 5, .4).line(-9, 1.5, 11, 1.2, 0).line(-5, 3, 7, 2.8, 0); Pen.draw(1, DIM, 1.1, .45);
