@@ -1499,11 +1499,15 @@ function stepBus(dt) {
 }
 const AT_JESS = () => A.jess ? A.jess.x : null, AT_BRAD = () => A.brad ? A.brad.x : null, AT_PUD = (PUD[0] + PUD[1]) / 2;
 const HECKLE = ['ayy. MORTICIA.', 'hey morticia... who died?', 'nice hair. did you do it yourself, or did a blender help?', 'you still writing in that little diary? does it write back?'];
+// the sound of her pen: a run of short, uneven scratches
+function scratch(dur) { for (let t = 0; t < dur; t += .07 + Math.random() * .09) later(t, () => Snd.noise(.05 + Math.random() * .07, .03, 2600 + Math.random() * 1800, 1.6)); }
+function sketchIn(a) { if (a && !a.born) { a.born = RT; scratch(.85); } }
+function skyDrawn() { return has('sky') || things.length > (S.skyN == null ? 1e9 : S.skyN); }
 const STORY = {
   init() {
     const P = (id, x, o) => Object.assign(mkActor(id, x, GROUND, Object.assign({ scale: 1 }, o)), { kind: 'person' });
-    A.vi = P('vi', 170, { headphones: true, z: 3, born: -9 });
-    A.mom = P('mom', 104, { z: 0, born: -9 });
+    A.vi = P('vi', 170, { headphones: true, z: 3, born: 0 });
+    A.mom = P('mom', 104, { z: 0, born: 0 });
     A.jess = P('jess', 640, { z: 2, f: -1, pose: 'cross' });
     A.brad = P('brad', BRADX, { z: 1, f: -1, home: BRADX, nextBit: 0 });
     A.kow = P('kow', SX(1040), { z: 1, f: 1, born: -9, mode: 'out', errand: 'hang' });
@@ -1515,10 +1519,22 @@ const STORY = {
     COMB = mkBod({ kind: 'comb', name: "brad's comb", owner: 'brad', x: BRADX, w: 10, h: 3, bounce: .2, fr: 4, pocket: true, by: A.brad }); A.brad.carry = COMB;
     PHONE = mkBod({ kind: 'phone', name: "jess's phone", owner: 'jess', x: 640, w: 6, h: 9, bounce: .2, fr: 5, by: A.jess, wets: 1 }); A.jess.carry = PHONE;
     buildStreet();
-    // the morning first, then the diary opens: "dear nobody." runs straight into the first line, like one entry
-    then(() => anim(A.mom, 'wave', 2)); say('mom', 'bye sweetie! eat something!'); then(() => { S.introDone = RT; }); say('vi', 'bye, mom.');
+    // the opening: the page is empty and she fills it in. she writes, then sketches herself and her mom (pencil first, then ink, pen scratching).
+    // then she gets tired of drawing and leaves the sky to "somebody else". that somebody is you. she doesn't know that yet.
+    S.opening = 1;
     narrate('dear diary,', { big: 1, keep: 1, strike: 1 }); wait(.85);
     narrate('dear nobody.', { big: 1, keep: 1 });
+    narrate('this is me.'); then(() => sketchIn(A.vi)); wait(1.5);
+    narrate('i draw myself small. it saves ink.');
+    narrate('my mom.'); then(() => sketchIn(A.mom)); wait(1.4);
+    narrate("she's taller in real life. i ran out of page.");
+    narrate("and the sky. ugh. i'm tired of drawing.");
+    narrate('somebody else do the sky.'); wait(1.1);
+    narrate('...nobody?'); then(() => { S.skyAsk = RT; S.skyN = things.length; glint({ spark: 1, screen: 1, x: 120, y: 236, life: 16, done: () => skyDrawn() }); });
+    until(() => skyDrawn() || RT - S.skyAsk > 16); wait(1.6);
+    narrate("...huh. i don't remember drawing that.", { if: () => skyDrawn() });
+    narrate('yeah. thought so.', { if: () => !skyDrawn() });
+    then(() => { S.opening = 0; anim(A.mom, 'wave', 2); }); say('mom', 'bye sweetie! eat something!'); then(() => { S.introDone = RT; }); say('vi', 'bye, mom.');
     narrate('tuesday. walking to school. alone. as usual.');
     // a short beat for the loose word "alone" to be noticed. it only pauses her narration, never her feet.
     until(() => { const w = S.lw.alone, L = w.L; if (w.state === 'wait') return true; if (!L.doneT) return false; const age = RT - L.doneT; return NB.in === w.hop && w.state === 'line' ? age > 8 : age > 2.5 || w.state !== 'line' || vi().x > 300; });
@@ -1526,7 +1542,7 @@ const STORY = {
   // the day is a row of moments. passing one starts it; nothing waits for anything and nothing holds her back.
   // narration a moment brings is dropped if she has walked far past it by the time it would be said (maxX).
   triggers: [
-    [250, () => { if (A.mom) delete A.mom; narrate('the sky was the color of a wet sock. it needed something.', { maxX: 1100 }); S.skyAsk = RT; glint({ spark: 1, screen: 1, x: 120, y: 236, life: 14, done: () => has('sky') }); }],
+    [250, () => { if (A.mom) delete A.mom; if (skyDrawn()) narrate('the sky was the color of a wet sock. at least it has something in it now.', { maxX: 1100 }); else { narrate('the sky was the color of a wet sock. it needed something.', { maxX: 1100 }); S.skyAsk = RT; glint({ spark: 1, screen: 1, x: 120, y: 236, life: 14, done: () => has('sky') }); } }],
     [400, () => { narrate("three birds on the wire. judging me. they'd look better in sunglasses.", { maxX: 820, at: BIRDS[0] + 50 }); S.birdAsk = RT; glint({ x: 442, y: 316, w: 74, h: 24, done: () => S.birdCool || !S.bird.some(b => b.mode === 'wire') }); }],
     // jess: she's at the corner; she falls in beside vi when vi reaches her (IDLE.jess), and they talk while walking
     [520, () => { const j = A.jess; j.born = RT; j.waiting = 1; Snd.noise(.6, .02, 3800, 2); held(() => narrate("and there's jess. waiting at the corner. like always.", { maxX: 900, at: AT_JESS })); }, { must: 1 }],
@@ -1749,7 +1765,7 @@ function placeLine(it) {
 }
 function nstep(dt) {
   if (npen && npen.at != null && (npen.next || npen.n < npen.len * .7)) { const ax = atX(npen); if (ax != null && !seenX(ax, 70) && vi() && (vi().spd || 0) > 95) { cutLine(); return; } } // only when she runs off: at a stroll she finishes the thought
-  if (npen) { npen.n += dt * npen.cps; if (Math.random() < dt * 6) Snd.noise(.02, .008, 4200, 2); if (npen.n >= npen.len) { npen.n = npen.len; npen.doneT = RT; if (npen.next) { npen = npen.next; return; } nwait = Math.max(nwait, .4 + Math.min(.6, npen.len / 80)); npen = null; } return; }
+  if (npen) { npen.n += dt * npen.cps; if (Math.random() < dt * 13) Snd.noise(.025 + Math.random() * .04, .016, 2800 + Math.random() * 1800, 1.8); if (npen.n >= npen.len) { npen.n = npen.len; npen.doneT = RT; if (npen.next) { npen = npen.next; return; } nwait = Math.max(nwait, .4 + Math.min(.6, npen.len / 80)); npen = null; } return; }
   if (nwait > 0) { nwait -= dt; return; }
   const it = nq[0]; if (!it) return;
   if (it.until) { if (it.until()) nq.shift(); return; }
@@ -1883,6 +1899,7 @@ function stepPeople(dt) {
     target = Math.sign(inp.x) * sp;
     if (m >= PAD_DZ) v.tapX = null;
     else if (v.tapX != null) { const d = v.tapX - v.x; if (Math.abs(d) < 3) v.tapX = null; else target = Math.sign(d) * Math.min(soft ? 42 : musing && !chased ? 58 : 86, Math.sqrt(2 * 260 * Math.abs(d)) + 6); }
+    if (S.opening) target = 0; // she's still drawing herself
     if (!S.introDone && v.x > 176 && target > 0) target = Math.min(target, Math.max(0, (198 - v.x) * 5)); // mom gets to say goodbye
   }
   const vv = v.vx || 0, up = target !== 0 && Math.sign(target) === Math.sign(vv) && Math.abs(target) > Math.abs(vv);
