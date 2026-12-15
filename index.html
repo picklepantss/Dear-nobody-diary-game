@@ -151,7 +151,7 @@ function buildVi() {
 // ---------- the script ----------
 let ERASE = null, DONE_T = 0;
 function build() {
-  W(.6);
+  W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   TXT('dear nobody,', 62, 146, 40);
   W(.9);
   buildVi();
@@ -241,21 +241,39 @@ function drawStroke(it, frac, boil, alMul) {
 }
 function strokePoint(it, frac) { const P = it.pts, n = P.length / 2, f = clamp(frac, 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i; return [lerp(P[i * 2], P[i * 2 + 2], t), lerp(P[i * 2 + 1], P[i * 2 + 3], t)]; }
 function toPage(it, pt) { return it.layer === 'page' ? pt : [VI.x + pt[0] * VI.s, VI.y + pt[1] * VI.s]; }
-function drawPen(x, y, down, lift, col) { // the pen itself: tip on the paper, leaning the way a right hand holds it. it casts a little shadow that parts from the tip when it lifts.
-  const a = -.92 + Math.sin(T * 2.1) * .03, L = 74, h = lift * 9;
-  ctx.save(); ctx.globalAlpha = .22 * (1 - lift * .5); ctx.strokeStyle = '#000'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + 2 + h, y + 3 + h * .4); ctx.lineTo(x + 2 + h + Math.cos(a + .12) * L, y + 3 + h * .4 + Math.sin(a + .12) * L * .55); ctx.stroke(); ctx.restore();
-  ctx.save(); ctx.translate(x, y - h); ctx.rotate(a);
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#d9d2c3'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 0); ctx.stroke();            // the metal tip
-  ctx.strokeStyle = col; ctx.globalAlpha = .9; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(13, 0); ctx.stroke(); ctx.globalAlpha = 1; // ink showing through the nose
-  ctx.strokeStyle = '#2a2c3a'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(L, 0); ctx.stroke();           // the barrel
-  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(16, -1.9); ctx.lineTo(L - 3, -1.9); ctx.stroke(); // a highlight along it
-  ctx.strokeStyle = '#3b3e52'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(30, 0); ctx.stroke();           // the grip
-  ctx.lineCap = 'butt'; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .8; for (let gx = 16; gx <= 30; gx += 2.4) { ctx.beginPath(); ctx.moveTo(gx, -3.2); ctx.lineTo(gx, 3.2); ctx.stroke(); } // ridges in the rubber
-  ctx.strokeStyle = 'rgba(255,255,255,.1)'; for (let gx = 17; gx <= 30; gx += 2.4) { ctx.beginPath(); ctx.moveTo(gx, -3.2); ctx.lineTo(gx, -.5); ctx.stroke(); }
-  for (let i = 0; i < 26; i++) { ctx.fillStyle = hash(i * 9) < .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.22)'; ctx.fillRect(32 + hash(i) * (L - 44), -3 + hash(i + 50) * 6, 1.6 + hash(i + 80) * 3, .5); } // scuffs: it lives in a pencil case
-  ctx.strokeStyle = '#8f93ab'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(L - 9, -4.3); ctx.lineTo(L - 30, -4.3); ctx.stroke(); // the clip
-  ctx.strokeStyle = col; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(L - 8, 0); ctx.lineTo(L, 0); ctx.stroke();              // the end cap says which pen it is
+// her hand, holding the pen. it is drawn in the same white line as everything else: she sketched it, and it sketches her.
+// designed in "pen space": the tip is at (0,0), the pen runs along +x, the hand hangs off +y. the whole thing is then tilted.
+const HAND = (() => {
+  let id = 9000; const L = (P, w, pen) => ({ pts: resample(P, 3), p: PENS[pen || 'ink'], pen: pen || 'ink', w: w || 1, id: id++ });
+  const back = join(bez(50, -7, 60, -3, 66, 10, 64, 26), bez(64, 26, 63, 36, 62, 44, 62, 52));
+  const fingers = join(bez(34, 12, 22, 12, 20, 22, 29, 23), bez(29, 23, 22, 25, 23, 33, 32, 33), bez(32, 33, 27, 36, 30, 43, 38, 42), bez(38, 42, 42, 46, 42, 50, 41, 56));
+  const idxTop = join(bez(13, 1, 13, -4, 18, -8, 26, -9), bez(26, -9, 34, -10.5, 42, -11, 50, -7));
+  const thumb = join(bez(42, 13, 32, 14, 22, 11, 18, 6), bez(18, 6, 16, 2, 20, -1, 25, 0), bez(25, 0, 32, 1, 38, 2, 45, 4));
+  const SL = 470; // the sleeve runs off the page
+  return {
+    bodyFill: join(back, poly(66, 59, 86, SL, 26, SL, 37, 65, 41, 56), fingers.slice().reverse().reduce((o, v, k, a) => { if (k % 2 === 0) o.push(a[k + 1], a[k]); return o; }, []), poly(42, 13, 50, 6)),
+    idxFill: join(idxTop, poly(50, 6, 13, 3)), thumbFill: thumb,
+    body: [L(back), L(fingers), L(poly(40, 56, 52, 55, 64, 51), 1.1), L(poly(38, 65, 52, 63, 67, 59), 1.1),
+      ...[44, 50, 56, 62].map(x => L(poly(x, 56.5 - (x - 40) * .2, x + .6, 63 - (x - 40) * .22), 1, 'fine')),
+      L(bez(37, 65, 33, 160, 29, 320, 26, SL)), L(bez(67, 59, 73, 160, 80, 320, 86, SL)),
+      L(bez(44, 84, 52, 90, 62, 88, 70, 80), 1, 'fine'), L(bez(40, 120, 50, 128, 58, 127, 64, 122), 1, 'fine'), L(bez(52, 22, 56, 26, 57, 32, 55, 38), 1, 'fine')],
+    pen: [L(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2, 0, 0), .9), L(poly(9, -3.2, 9, 3.2), 1, 'fine'), L(poly(72, -3.2, 72, 3.2), 1, 'fine'), L(poly(76, -5, 54, -5, 54, -3.4), 1, 'fine')],
+    idx: [L(idxTop), L(poly(13, 1.5, 30, 2), 1, 'fine'), L(poly(33, -9.6, 34.5, -6), 1, 'fine'), L(bez(14.5, -2, 17, -3.5, 19, -3, 20, -1), 1, 'fine')],
+    thumbL: [L(thumb), L(bez(20, 1.5, 22, 3, 22, 5, 20.5, 6.5), 1, 'fine')]
+  };
+})();
+const INTRO_T = 1.5, HOME = [PW * .5, PH * .56], SKIN = '#12131c';
+function drawPen(x, y, down, lift, col) {
+  const h = lift * 8, rv = clamp(T / INTRO_T, 0, 1), boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
+  let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
+  const fill = (P, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
+  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(-.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(1.22, 1.22);
+  const k = DPR * LAY.s; ctx.shadowColor = 'rgba(0,0,0,' + (.55 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
+  fill(HAND.bodyFill, SKIN, rv * rv); ctx.shadowColor = 'transparent';
+  lines(HAND.body);
+  fill(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2), '#191b27', rv * rv); fill(poly(72, -3.2, 82, -3.2, 82, 3.2, 72, 3.2), col, rv * rv * .9); fill(poly(0, 0, 9, -3.2, 9, 3.2), col, rv * rv * .55); // the pen: its cap and nose say which one she picked up
+  lines(HAND.pen);
+  fill(HAND.idxFill, SKIN, rv * rv); lines(HAND.idx); fill(HAND.thumbFill, SKIN, rv * rv); lines(HAND.thumbL);
   ctx.restore();
 }
 function drawText(it, t) {
@@ -297,20 +315,21 @@ function frame(now) {
   ctx.restore();
   // her handwriting
   for (const it of TL) if (it.k === 'text') { const p = drawText(it, T); if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#77738c' : INK; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
-  ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(inkCv, 0, 0); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
   // between strokes the pen lifts and travels to where the next one starts
   if (!pen && T < DONE_T) {
     let prev = null, next = null; for (const it of TL) { if (it.k === 'call') continue; if (it.t0 + it.dur <= T) prev = it; else if (it.t0 > T && !next) next = it; }
     const end = it => it.k === 'text' ? [it.x + textW(it), it.y - it.size * .22] : toPage(it, strokePoint(it, 1)), start = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : toPage(it, strokePoint(it, 0));
-    if (next) { const a = prev ? end(prev) : [PW * .78, PH * .9], b = start(next), t0 = prev ? prev.t0 + prev.dur : 0, k = clamp((T - t0) / Math.max(.001, next.t0 - t0), 0, 1), e = ease(k); pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (next.t0 - t0 > .4 ? .15 : 0))]; penCol = next.k === 'text' ? INK : next.p.col === GRAPHITE ? '#77738c' : next.p.col; }
+    if (next) { const a = prev ? end(prev) : HOME, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, k = clamp((T - t0) / Math.max(.001, next.t0 - t0), 0, 1), e = ease(k); pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (next.t0 - t0 > .4 ? .15 : 0))]; penCol = next.k === 'text' ? INK : next.p.col === GRAPHITE ? '#77738c' : next.p.col; }
   }
   if (ERASE != null && T - ERASE < 1.1) level = -1; // the rub has its own sound envelope
+  if (T < INTRO_T) { level = .07 + .08 * hash(Math.floor(T * 14)); hz = 3000; }
   if (level >= 0) sndPen(Snd.on ? level : 0, hz);
   if (pen) drawPen(pen[0], pen[1], pen[2] < .05, pen[2], penCol);
   else if (T >= DONE_T) { const k = clamp((T - DONE_T) / .7, 0, 1); if (k < 1) drawPen(lerp(penRest[0], PW + 90, ease(k)), lerp(penRest[1], PH * .82, ease(k)), false, 1, INK); } // she puts the pen down, off the page
   if (pen) penRest = [pen[0], pen[1]];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
+  ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(inkCv, 0, 0); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   requestAnimationFrame(frame);
 }
 let penRest = [PW * .7, PH * .5], EYE0 = -1;
