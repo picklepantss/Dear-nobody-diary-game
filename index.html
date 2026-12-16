@@ -176,6 +176,34 @@ function pose2(t) {
   if (s2 > 7.4) { q.mouth = s2 > 8.6 ? 2 : 0; q.look = s2 > 8.6 ? [0, 0] : [1, .3]; q.lean = 0; q.armL = [.1, -.04]; q.armR = [.12, .16]; } // it left. anyway.
   return q;
 }
+// entry three. the entrance, and then the name.
+function pose3(t) {
+  const q = { x: -170, y: 0, lean: -.05, head: 0, look: [0, 0], blink: 0, mouth: 2, armL: [.1, -.04], armR: [.12, .16], legL: 0, legR: 0, flip: 1, spin: 0 };
+  const w = t - N3.enter; if (w < 0) return q; q.blink = ((t + .7) % 3.4) < .11 ? 1 : 0;
+  q.x = lerp(-170, -14, sm(w, 0, 1.8)); if (w < 1.8) { const ph = w * 6.5; q.legL = Math.sin(ph) * .34; q.legR = -q.legL; q.y -= Math.abs(Math.sin(ph)) * 2; q.armR = [2.0, .9]; }   // the walk she practised
+  if (w >= 1.8 && w < 4.5) { const f = Math.min(1, (w - 1.8) / .3), bounce = w > 2.1 ? Math.max(0, Math.sin((w - 2.1) * 16)) * .12 * Math.max(0, 1 - (w - 2.1) * 2.4) : 0; q.spin = f * f * 1.5 - bounce; q.armL = [2.4, .3]; q.armR = [2.3, .3]; q.mouth = 3; q.legL = .25; q.legR = -.1; } // the shoe she didn't practise
+  if (w >= 4.5) { q.spin = 1.5 * (1 - sm(w, 4.5, 5.0)); q.mouth = 0; q.lean = 0; }
+  const k = t - N3.kid; if (k > .3) { q.look = [1, .2]; } if (k > 1.7) { q.mouth = 1; q.lean = .06; q.look = [1, .5]; }
+  const m = t - N3.more; if (m > 0) { const i = Math.min(2, Math.floor(m / .6)); q.look = [[-1, -.8], [1, -.8], [0, -.9]][i]; q.lean = .06 + .07 * sm(m, 0, 1.8); q.y += 3 * sm(m, 0, 1.8); q.mouth = 1; if (m > 2.2) q.look = [0, .8]; }
+  const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, -.04, c); q.y = lerp(q.y, 0, c); q.look = [0, 0]; q.mouth = a > 1.2 ? 2 : 0; if (a > 1.2 && a < 3.2) q.armR = [2.0, .9]; }
+  return q;
+}
+const KID = () => [prop(arc(0, -44, 11, 10, 0, 360), 30101), prop(poly(-6, -53, -3, -61, 0, -54, 3, -62, 6, -53), 30102), prop(bez(-8, -41, -5, -35, 1, -35, 4, -41), 30103, { w: .9 }), prop(poly(-7, -34, -8, -14, 8, -14, 7, -34, -7, -34), 30104), prop(line(-4, -14, -5, 0), 30105), prop(line(4, -14, 5, 0), 30106), prop(line(-5, 0, -11, 0), 30107), prop(line(5, 0, -1, 0), 30108), prop(line(-7, -30, -23, -37), 30109), prop(line(7, -30, 10, -17), 30110), prop(arc(10, -25, 5, 8, -90, 90), 30111)];
+let KIDS = null;
+const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
+function drawDayProps(boil) {
+  KIDS = KIDS || KID();
+  // the kid. he is delighted.
+  const k = T - N3.kid, a = T - N3.calm; if (k > 0) { let x = lerp(430, 316, sm(k, 0, 1.2)), hop = k < 1.2 ? Math.abs(Math.sin(k * 9)) * 3 : 0; if (a > .4) { x = lerp(316, 440, sm(a, .4, 2.2)); hop = Math.abs(Math.sin(a * 9)) * 3; }
+    ctx.save(); ctx.translate(x, 660 - hop); ctx.scale(1.85, 1.85); KIDS.forEach(it => drawStroke(it, 1, boil + it.id)); ctx.fillStyle = INK; for (const ex of [-6, 0]) { ctx.beginPath(); ctx.arc(ex, -46, 1.3, 0, TAU); ctx.fill(); } ctx.restore(); }
+  // and what he says. and then what everyone says.
+  BUB.forEach((b, i) => { const ta = N3.kid + b.at; if (T < ta) return; const e = Math.min(1, (T - ta) / .16), sc = e < 1 ? .6 + e * .5 : 1, cx = b.x + b.w / 2, cy = b.y + b.h / 2, P = rr(b.x, b.y, b.w, b.h, 11);
+    const base = b.tip[0] < cx ? b.x + 18 : b.x + b.w - 34, edge = b.y + b.h - 1, tail = [base, edge, b.tip[0], b.tip[1], base + 16, edge];
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+    ctx.fillStyle = PAPER; ctx.beginPath(); for (let j = 0; j < P.length; j += 2) ctx.lineTo(P[j], P[j + 1]); ctx.fill(); drawStroke({ pts: resample(P, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30200 + i }, 1, boil);
+    ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
+    ctx.font = '24px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); });
+}
 const prop = (P, id, o) => { o = o || {}; const pen = o.pen || 'ink'; return { pts: resample(o.clean ? P : wob(P, 1, id * 13, true), 2.4), p: PENS[pen], pen, w: o.w || 1, id }; };
 const BUS = [prop(smooth(poly(0, -40, 0, -8, 78, -8, 78, -30, 70, -40), true), 30001), prop(poly(8, -34, 8, -22, 22, -22, 22, -34, 8, -34), 30002, { w: .8 }), prop(poly(28, -34, 28, -22, 42, -22, 42, -34, 28, -34), 30003, { w: .8 }), prop(poly(48, -34, 48, -22, 62, -22, 62, -34, 48, -34), 30004, { w: .8 }), prop(arc(18, -6, 6, 6, 0, 360), 30005), prop(arc(60, -6, 6, 6, 0, 360), 30006)];
 const FROG = [prop(join(arc(0, -8, 14, 9, 180, 360), poly(14, -8, 15, -1, -15, -1, -14, -8)), 30011), prop(arc(-6, -16, 4.4, 4.4, 150, 400), 30012), prop(arc(6, -16, 4.4, 4.4, 140, 390), 30013), prop(bez(-6, -6, -2, -3.5, 2, -3.5, 6, -6), 30014, { w: .8 }), prop(bez(-13, -4, -21, -6, -22, 1, -14, 0), 30015, { w: .9 })];
@@ -200,7 +228,9 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 
 // ---------- the script ----------
 let PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
-let PLAN = -1, ROOM = -1; const N = { enter: 1e9, bus: 1e9, back: 1e9, frog: 1e9, talk: 1e9 }, BEA2 = { x: 118, y: 660, s: 1.2 };
+let PLAN = -1, DAY = -1; const N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, a: 0 };
+const BUB = [{ x: 214, y: 418, w: 150, h: 40, s: 'hey. BEANPOLE.', tip: [312, 498], at: 1.5 }, { x: 58, y: 322, w: 118, h: 38, s: 'beanpole!', tip: [38, 384], at: 3.9 }, { x: 232, y: 318, w: 136, h: 40, s: 'BEANPOLE', tip: [388, 380], at: 4.5 }, { x: 118, y: 370, w: 128, h: 38, s: 'bean. pole.', tip: [96, 426], at: 5.1 }];
+let __x; const N = { enter: 1e9, bus: 1e9, back: 1e9, frog: 1e9, talk: 1e9 }, BEA2 = { x: 118, y: 660, s: 1.2 };
 const FADES = {}, WIN = { x: 228, y: 290, w: 92, h: 104 }, pg = o => Object.assign({ layer: 'page' }, o);
 function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
@@ -237,38 +267,40 @@ function build() {
   TXT('3. say very little.', 62, 328, 28);
   W(.5); N.talk = TEND; W(8.2);
   TXT('flawless.', 62, 372, 30);
-  W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
-}
-// she comes back, and has opinions. this part of the script is written when you stop drawing, because it depends on what you drew.
-function buildAfter(bx0, by0, bx1, by1, lx, ly) {
-  W(.5); GRAB(lx, ly); W(.6);
-  const hit = bx0 < WIN.x + WIN.w + 16 && bx1 > WIN.x - 16 && by0 < WIN.y + WIN.h + 10 && by1 > WIN.y - 12; // did you draw where the window goes?
-  let ty = by1 + 32, tx = clamp(bx0, 56, PW - 150); if (ty > 600) ty = Math.max(250, by0 - 12); if (hit) { tx = 196; ty = WIN.y + WIN.h + 36; }
-  TXT('what is that.', tx, ty, 28, { col: RED, cps: 11 });
-  W(.7);
-  const pad = 8, h = by1 - by0 + pad * 2, z = hatch(poly(bx0 - pad, by0 - pad, bx1 + pad, by0 - pad, bx1 + pad, by1 + pad, bx0 - pad, by1 + pad), Math.max(11, h / 5), .32, 71);
-  CALL(t => { PLAYER_DIM = t; }); S('red', z, pg({ speed: 3.4, gap: .1, w: 1.1, grp: 'rx' })); // no.
-  W(.6);
-  if (hit) { CALL(t => { FADES.rx = t; PLAYER_RUB = t; RUBT = t; rubSound(); }); W(1.2); } // it's in her way. she rubs it out, mostly.
-  // her window. it is not much better, and she is very proud of it.
-  CALL(t => { FADES.ph = t; });
-  const x = WIN.x, y = WIN.y, w = WIN.w, hh = WIN.h, frame = poly(x - 2, y + 2, x + w + 3, y - 2, x + w, y + hh + 2, x + 1, y + hh - 1, x - 2, y + 2);
-  S('ink', frame, pg({ speed: 1.3 })); again(frame, 72, pg());
-  S('ink', line(x + w / 2 + 1, y, x + w / 2 - 1, y + hh), pg()); S('ink', line(x, y + hh / 2 - 2, x + w, y + hh / 2 + 1), pg({ gap: .05 }));
-  S('ink', line(x - 9, y + hh + 4, x + w + 10, y + hh + 2), pg({ w: 1.3 }));
-  S('ink', join(arc(x + 66, y + 24, 10, 10, 60, 300), arc(x + 71, y + 24, 8, 9, 290, 70, 10)), pg({ speed: .7, w: .8 })); // a moon
-  for (const [sx, sy] of [[18, 20], [30, 38], [70, 70], [22, 78]]) { S('fine', line(x + sx - 3, y + sy, x + sx + 3, y + sy), pg({ gap: .05, speed: .5 })); S('fine', line(x + sx, y + sy - 3, x + sx, y + sy + 3), pg({ gap: .03, speed: .5 })); }
-  S('fill', hatch(join(bez(x - 4, y - 6, x + 14, y + 10, x + 10, y + 60, x - 6, y + hh), poly(x - 12, y + hh, x - 12, y - 6)), 3.2, 1.5, 73), pg({ gap: .2 })); // curtains
-  S('fill', hatch(join(bez(x + w + 5, y - 6, x + w - 13, y + 10, x + w - 9, y + 60, x + w + 7, y + hh), poly(x + w + 13, y + hh, x + w + 13, y - 6)), 3.2, 1.62, 74), pg({ gap: .1 }));
-  S('ink', line(x - 16, y - 8, x + w + 17, y - 10), pg({ w: 1.2, gap: .1 }));
+  W(2.6);
+  TURN(); DAY = PAGE;
+  // entry three: FIRST DAY. the name gets out.
   W(.5);
-  TXT('THAT is a window.', 62, 626, 32);
+  TXT('FIRST DAY', 62, 146, 44); S('ink', line(62, 155, 206, 153), pg({ gap: .1, wob: 1.6 }));
+  S('ink', line(40, 663, 384, 661), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
+  W(.4);
+  TXT('i made an entrance.', 62, 190, 28);
+  W(.3); N3.enter = TEND; W(2.9);
+  TXT('(on purpose.)', 262, 190, 20, { col: GRAPHITE, cps: 20 });
+  W(1.9);
+  TXT('nobody here knows my name.', 62, 232, 28);
+  W(.4); N3.kid = TEND; W(3.2);
+  TXT('(ok. one person.)', 62, 256, 20, { col: GRAPHITE, cps: 20 });
+  W(.5); N3.more = TEND; W(2.6);
+  TXT('ugh.', 62, 292, 28); W(.5); TXT(' you. cross them out.', 104, 292, 28);
+  W(.3);
+  DROP(206, 728);
+  CALL(() => { GATE = { t0: TEND, open: false, since: 0 }; });
+}
+// she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
+function buildAfter(lx, ly) {
+  const missed = BUB.filter(b => !b.hit);
+  W(.5); GRAB(lx, ly); W(.5); N3.after = TEND;
+  if (missed.length) { TXT(missed.length > 1 ? '(you missed some.)' : '(you missed one.)', 62, 700, 21, { col: GRAPHITE, cps: 19 }); W(.3);
+    missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.5); }
+  else { TXT('thanks.', 62, 700, 26); W(.6); }
+  N3.calm = TEND;
+  TXT("it's Bea, by the way.", 62, 730, 30); W(.5); TXT('Bea Poole.', 62, 758, 30);
   W(.7);
-  TXT("(we don't talk about yours.)", 62, 656, 21, { col: GRAPHITE, cps: 19 });
-  W(.9);
-  TXT('here.', 62, 706, 32); W(.3); TXT('(for now.)', 132, 706, 21, { col: GRAPHITE });
-  DROP(250, 730);
-  CALL(() => { FREE = true; }); DONE_T = TEND;
+  TXT('(yes. i hear it too.)', 172, 758, 20, { col: GRAPHITE, cps: 19 });
+  W(.8);
+  TXT('- B.', 318, 716, 34);
+  DONE_T = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
 const VI = { x: 150, y: 664, s: 1.66 }; // where she stands on the page
 
@@ -400,15 +432,15 @@ const REST = [PW + 20, PH * .86], LYANG = -.2, OFF = [PW + 110, PH * .62], offFr
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
 function plStart(pt) { if (PL.length > 400) PL.shift(); PL.push({ raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6] }); LY = pt; tick(.02); }
 function plMove(pt) { const s = PL[PL.length - 1]; if (!s || s.raw.length > 4000) return; const n = s.raw.length, d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return; s.raw.push(pt[0], pt[1]); s.pts = resample(s.raw, 2.4); INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
+function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
 function openGate() {
-  GATE.open = true; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const s of PL) for (let i = 0; i < s.raw.length; i += 2) { x0 = Math.min(x0, s.raw[i]); x1 = Math.max(x1, s.raw[i]); y0 = Math.min(y0, s.raw[i + 1]); y1 = Math.max(y1, s.raw[i + 1]); }
-  TEND = T; buildAfter(clamp(x0, 20, PW - 30), clamp(y0, 60, PH - 60), clamp(x1, 40, PW - 10), clamp(y1, 80, PH - 40), clamp(LY[0], 30, PW - 30), clamp(LY[1], 60, PH - 30));
+  GATE.open = true; scoreBub(); TEND = T; buildAfter(clamp(LY[0], 30, PW - 30), clamp(LY[1], 60, PH - 30));
 }
 
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
   let waiting = false;
-  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && now - LASTUP > 1400) { openGate(); waiting = false; } } // she is waiting for you
+  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
@@ -418,21 +450,22 @@ function frame(now) {
     requestAnimationFrame(frame); return;
   }
   let turn = null, cur = 0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; else cur++; }
-  CURPAGE = cur; DRAWMODE = cur === ROOM && (waiting || FREE);
+  CURPAGE = cur; DRAWMODE = cur === DAY && waiting;
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
-  const ACT = cur === PLAN ? BEA2 : VI;
-  if (cur === 0 || cur === PLAN) { const drawing = cur === 0 && T < M.alive, R = rig(cur === 0 ? pose(T) : pose2(T), drawing); for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0;
+  if (cur === 0 || cur === PLAN || cur === DAY) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : pose3(T), R = rig(Q, drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
-  if (cur === ROOM) { const al = (PLAYER_DIM == null ? 1 : lerp(1, .36, clamp((T - PLAYER_DIM) / .6, 0, 1))) * (PLAYER_RUB == null ? 1 : lerp(1, .3, clamp((T - PLAYER_RUB) / .9, 0, 1))); for (const s of PL) drawStroke(s, 1, boil, al); }
+  const drawYou = () => { if (cur === DAY) for (const s of PL) drawStroke(s, 1, boil, 1); };
+  if (cur === DAY) drawDayProps(boil);
   // what she drew
-  for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && cur === PLAN)) && T >= it.t0).sort((a, b) => a.z - b.z)) {
+  for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && (cur === PLAN || cur === DAY))) && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
     const al = fade(it); if (al <= 0 || it.hide) continue;
-    ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); } else if (it.follow) ctx.translate(cloudX, 0);
+    ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, 0); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, 0); } } else if (it.follow) ctx.translate(cloudX, 0);
     if (it.under) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
     else drawStroke(it, fr, k < 1 ? it.id : boil, al);
@@ -440,12 +473,13 @@ function frame(now) {
     if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
   if (cur === PLAN) drawPlanProps(boil);
+  drawYou(); // your scribbles go on top of everything
   if (cur === 0 && T > M.rain) { const x0 = VI.x + 4 + cloudX, y0 = VI.y - 210 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
     for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
-  if (waiting && INKLEN < 5 && now - GATE.since > 5500) { ctx.font = '21px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .5 + .3 * Math.sin(now / 480); ctx.fillText('(with your finger. go on.)', 62, 226); ctx.globalAlpha = 1; }
+  if (waiting && INKLEN < 5 && now - GATE.since > 5500) { ctx.font = '21px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .5 + .3 * Math.sin(now / 480); ctx.fillText('(scribble on them. with your finger.)', 62, 704); ctx.globalAlpha = 1; }
   // where is the pen, and who has it
   const isPen = it => it.k !== 'call', end = it => it.k === 'text' ? [it.x + textW(it), it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
   const start = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 0)) : OFF;
