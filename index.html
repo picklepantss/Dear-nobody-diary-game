@@ -218,7 +218,7 @@ function pose4(t) {
 function drawTueProps(boil) {
   const w = T - N4.enter; if (w < -1) return; const x = lerp(440, 318, sm(w, -1, .4)), hop = w < .4 ? Math.abs(Math.sin(w * 9)) * 3 : 0, o = T - N4.ok, l = T - N4.liz;
   drawKid(x, hop, o > .6 && o < 2.6 ? 'shrug' : 'idle', boil, l > 0 ? Math.min(1, l / .25) : 0);
-  if (o > .6 && T < N4.liz + 1) drawBub(OKB, 7, boil, N4.ok + .6);
+  if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
 }
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
 const bubT = b => (b.m === 'kid' ? N3.kid : N3.more) + b.at;
@@ -322,12 +322,12 @@ function buildTuesday() {
   N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', '"yeah. beanpole. that\'s me."'], 62, 230, 23);
   W(.3); N4.ok = TEND; W(2.4);
   SAY('p4d', ['he said "ok."'], 62, 282, 23); W(.5);
-  SAY('p4e', ["that's it. just ok. like it was", 'never even a big deal.'], 62, 306, 23); W(.8);
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 358, 23); N4.liz = TEND - 1.6; W(.9);
-  SAY('p4g', ['i did not ask about the lizard.'], 62, 410, 23); N4.ask = TEND - .3; W(2.8);
-  SAY('p4h', ['...i asked one question.'], 62, 434, 23); W(1.2);
-  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 464, 23); S('ink', line(204, 468, 372, 466), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
-  SAY('p4j', ['you were there. you write it.'], 62, 490, 23);
+  SAY('p4e', [["that's it. just ok.", 172, 282], ['like it was never even a big deal.', 62, 306]], 62, 282, 23); W(.8);
+  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 336, 23); N4.liz = TEND - 1.6; W(.9);
+  SAY('p4g', ['i did not ask about the lizard.'], 62, 388, 23); N4.ask = TEND - .3; W(2.8);
+  SAY('p4h', ['...i asked one question.'], 62, 412, 23); W(1.2);
+  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 444, 23); S('ink', line(204, 448, 372, 446), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
+  SAY('p4j', ['you were there. you write it.'], 62, 470, 23);
   W(.3);
   DROP(150, 752);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
@@ -487,14 +487,14 @@ const HAND = (() => {
   const fingers = join(bez(34, 12, 22, 12, 20, 22, 29, 23), bez(29, 23, 22, 25, 23, 33, 32, 33), bez(32, 33, 27, 36, 30, 43, 38, 42), bez(38, 42, 42, 46, 42, 50, 41, 56));
   const idxTop = join(bez(13, 1, 13, -4, 18, -8, 26, -9), bez(26, -9, 34, -10.5, 42, -11, 50, -7));
   const thumb = join(bez(42, 13, 32, 14, 22, 11, 18, 6), bez(18, 6, 16, 2, 20, -1, 25, 0), bez(25, 0, 32, 1, 38, 2, 45, 4));
-  const SL = 470; // the sleeve runs off the page
+  const SL = 122; // the sleeve stops short, unfinished, so her arm never covers the drawing
   return {
-    bodyFill: join(back, poly(66, 59, 86, SL, 26, SL, 37, 65, 41, 56), fingers.slice().reverse().reduce((o, v, k, a) => { if (k % 2 === 0) o.push(a[k + 1], a[k]); return o; }, []), poly(42, 13, 50, 6)),
+    bodyFill: join(back, poly(66, 59, 72, SL - 2, 64, SL + 4, 56, SL - 3, 48, SL + 4, 40, SL - 2, 33, SL + 2, 37, 65, 41, 56), fingers.slice().reverse().reduce((o, v, k, a) => { if (k % 2 === 0) o.push(a[k + 1], a[k]); return o; }, []), poly(42, 13, 50, 6)),
     idxFill: join(idxTop, poly(50, 6, 13, 3)), thumbFill: thumb,
     body: [L(back), L(fingers), L(poly(40, 56, 52, 55, 64, 51), 1.1), L(poly(38, 65, 52, 63, 67, 59), 1.1),
       ...[44, 50, 56, 62].map(x => L(poly(x, 56.5 - (x - 40) * .2, x + .6, 63 - (x - 40) * .22), 1, 'fine')),
-      L(bez(37, 65, 33, 160, 29, 320, 26, SL)), L(bez(67, 59, 73, 160, 80, 320, 86, SL)),
-      L(bez(44, 84, 52, 90, 62, 88, 70, 80), 1, 'fine'), L(bez(40, 120, 50, 128, 58, 127, 64, 122), 1, 'fine'), L(bez(52, 22, 56, 26, 57, 32, 55, 38), 1, 'fine')],
+      L(bez(37, 65, 36, 85, 34, 105, 33, SL + 2)), L(bez(67, 59, 69, 80, 71, 100, 72, SL - 2)), L(poly(33, SL + 2, 40, SL - 2, 48, SL + 4, 56, SL - 3, 64, SL + 4, 72, SL - 2), 1, 'fine'),
+      L(bez(44, 84, 52, 90, 62, 88, 70, 80), 1, 'fine'), L(bez(52, 22, 56, 26, 57, 32, 55, 38), 1, 'fine')],
     pen: [L(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2, 0, 0), .9), L(poly(9, -3.2, 9, 3.2), 1, 'fine'), L(poly(72, -3.2, 72, 3.2), 1, 'fine'), L(poly(76, -5, 54, -5, 54, -3.4), 1, 'fine')],
     idx: [L(idxTop), L(poly(13, 1.5, 30, 2), 1, 'fine'), L(poly(33, -9.6, 34.5, -6), 1, 'fine'), L(bez(14.5, -2, 17, -3.5, 19, -3, 20, -1), 1, 'fine')],
     thumbL: [L(thumb), L(bez(20, 1.5, 22, 3, 22, 5, 20.5, 6.5), 1, 'fine')]
@@ -567,7 +567,7 @@ function frame(now) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
     const al = fade(it); if (al <= 0 || it.hide) continue;
     ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, 0); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, 0); } } else if (it.follow) ctx.translate(cloudX, 0);
-    if (it.under) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
+    if (it.under && k >= 1) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
     else drawStroke(it, fr, k < 1 ? it.id : boil, al);
     ctx.restore();
