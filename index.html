@@ -173,6 +173,7 @@ function pose2(t) {
     if (f > 1.6 && f < 3.4) { q.y -= Math.abs(Math.sin((f - 1.6) * 5.2)) * 17; q.mouth = 2; q.armL = [1.95, .35]; q.armR = [1.9, .3]; q.look = [1, .8]; } // A FROG
     if (f >= 3.4) { q.flip = -1; q.look = [-1, .7]; q.head = -.05; } }                                                                           // bored. very bored. (still looking at it.)
   const s2 = t - N.talk; if (s2 > .3) { q.flip = 1; q.head = 0; q.look = [1, .7]; q.mouth = Math.floor(s2 * 7) % 2 ? 3 : 0; q.lean = -.03; q.armR = [1.5 + Math.sin(s2 * 5) * .5, .9 + Math.sin(s2 * 3.1) * .3]; if (Math.sin(s2 * 1.3) > .6) q.armL = [-1.2, -.9]; }
+  if (s2 > 7.4) { q.mouth = s2 > 8.6 ? 2 : 0; q.look = s2 > 8.6 ? [0, 0] : [1, .3]; q.lean = 0; q.armL = [.1, -.04]; q.armR = [.12, .16]; } // it left. anyway.
   return q;
 }
 const prop = (P, id, o) => { o = o || {}; const pen = o.pen || 'ink'; return { pts: resample(o.clean ? P : wob(P, 1, id * 13, true), 2.4), p: PENS[pen], pen, w: o.w || 1, id }; };
@@ -236,32 +237,7 @@ function build() {
   TXT('3. say very little.', 62, 328, 28);
   W(.5); N.talk = TEND; W(8.2);
   TXT('flawless.', 62, 372, 30);
-  W(2.4);
-  TURN(); ROOM = PAGE;
-  // her room. she starts strong and runs out of patience.
-  W(.5);
-  TXT('this is my room.', 62, 146, 36);
-  W(.4);
-  S('ink', poly(74, 262, 346, 258, 350, 520, 70, 524, 74, 262), pg({ speed: 1.5, wob: 3.4 }));
-  S('ink', line(70, 524, 50, 584), pg({ wob: 2 })); S('ink', line(350, 520, 374, 580), pg({ wob: 2 }));
-  // the bed: a box, a blob, and a scribble for the blanket
-  S('ink', poly(92, 470, 218, 466, 220, 510, 90, 513, 92, 470), pg({ gap: .25, wob: 2.6 }));
-  S('ink', arc(118, 458, 18, 9, -200, 190), pg({ speed: .9, wob: 1.8 })); S('fill', hatch(poly(146, 470, 216, 467, 219, 508, 148, 510), 6, 1.15, 62, 7), pg());
-  S('ink', line(96, 513, 96, 527), pg({ wob: .8 })); S('ink', line(214, 510, 214, 524), pg({ gap: .04, wob: .8 }));
-  // a poster. of something.
-  S('ink', poly(106, 296, 156, 293, 158, 358, 108, 361, 106, 296), pg({ gap: .25, wob: 2.2 })); S('fill', loops(132, 327, 15, 18, 5, 64), pg({ gap: .08, speed: .8 }));
-  // the thing on the floor
-  S('fill', loops(294, 506, 30, 14, 9, 63), pg({ gap: .25, speed: .8 }));
-  TXT('(laundry. it lives there.)', 196, 552, 19, { col: GRAPHITE, cps: 20 });
-  // she gets as far as where the window should go
-  W(.3);
-  for (const [a, b, c, d] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) S('pencil', line(WIN.x + a * WIN.w, WIN.y + b * WIN.h, WIN.x + c * WIN.w, WIN.y + d * WIN.h), pg({ grp: 'ph', gap: .06 }));
-  TXT('window', 248, 350, 20, { col: GRAPHITE, grp: 'ph' });
-  W(.9);
-  TXT('ugh.', 62, 190, 30); W(.5); TXT(' you do the window.', 62 + 46, 190, 30);
-  W(.3);
-  DROP(236, 640);
-  CALL(() => { GATE = { t0: TEND, open: false, since: 0 }; });
+  W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
 // she comes back, and has opinions. this part of the script is written when you stop drawing, because it depends on what you drew.
 function buildAfter(bx0, by0, bx1, by1, lx, ly) {
