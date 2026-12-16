@@ -315,6 +315,8 @@ function sndStart() {
   const f = Snd.f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = .9;
   const g = Snd.g = a.createGain(); g.gain.value = 0; const m = Snd.m = a.createGain(); m.gain.value = .55;
   src.connect(f); f.connect(g); g.connect(m); m.connect(a.destination); src.start();
+  const rs = a.createBufferSource(); rs.buffer = buf; rs.loop = true; const rf = a.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 5200; Snd.rain = a.createGain(); Snd.rain.gain.value = 0; rs.connect(rf); rf.connect(Snd.rain); Snd.rain.connect(m); rs.start();
+  Snd.mu = a.createGain(); Snd.mu.gain.value = .8; Snd.mu.connect(m);
 }
 function sndPen(level, hz) { if (!Snd.a) return; const t = Snd.a.currentTime; Snd.g.gain.setTargetAtTime(level, t, .018); if (hz) Snd.f.frequency.setTargetAtTime(hz, t, .03); }
 function tick(vol, hz) { // the pen touching the paper
@@ -324,6 +326,62 @@ function tick(vol, hz) { // the pen touching the paper
 function rubSound() { // rubbing out pencil: low, soft, three passes
   if (!Snd.a) return; const a = Snd.a, t = a.currentTime; Snd.f.frequency.setTargetAtTime(700, t, .02);
   for (let i = 0; i < 4; i++) { Snd.g.gain.setTargetAtTime(.1, t + i * .24, .03); Snd.g.gain.setTargetAtTime(0, t + i * .24 + .14, .03); }
+}
+
+// ---------- her voice, the other noises, and a small tune. all made here; nothing is recorded ----------
+function tone(f0, f1, dur, vol, type, at, bp) { // one note that slides from f0 to f1 and dies away
+  if (!Snd.a || !Snd.on) return; const a = Snd.a, t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine';
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  if (bp) { const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = bp; f.Q.value = 1.6; o.connect(f); f.connect(g); } else o.connect(g);
+  g.connect(Snd.m); o.start(t); o.stop(t + dur + .03);
+}
+const VOX = { bea: [330, .075, 1250, 'sawtooth'], mutter: [262, .04, 900, 'sawtooth'], fast: [392, .06, 1500, 'sawtooth'], kid: [165, .08, 700, 'square'] };
+function say(ch, who, at) { // one syllable of babble. the letter picks the pitch, so the same word always sounds the same
+  const c = ch.toLowerCase().charCodeAt(0); if (!(c >= 97 && c <= 122) && !(c >= 48 && c <= 57)) return;
+  const v = VOX[who], vowel = 'aeiou'.includes(ch.toLowerCase()), loud = ch !== ch.toLowerCase() ? 1.5 : 1, f = v[0] * Math.pow(2, ((c * 5) % 9 - 4) / 12) * (loud > 1 ? 1.12 : 1);
+  tone(f, f * (vowel ? 1.1 : .9), vowel ? .11 : .07, v[1] * loud, v[3], at, v[2] * (vowel ? 1.2 : .8));
+}
+const SFX = {
+  pop: at => tone(420, 980, .07, .12, 'sine', at),
+  thud: () => { tone(820, 300, .16, .06, 'triangle'); tone(120, 38, .22, .5, 'sine', .17); tick(.09, 300); },
+  honk: () => { for (const f of [392, 494]) { tone(f, f, .16, .05, 'square', 0, 900); tone(f, f, .3, .05, 'square', .22, 900); } },
+  bus: () => { tone(70, 62, .9, .16, 'sawtooth', 0, 160); tone(64, 150, 1.7, .16, 'sawtooth', .8, 220); },
+  slideDown: () => tone(720, 240, .7, .07, 'sine'),
+  ribbit: at => { tone(210, 330, .09, .09, 'sawtooth', at || 0, 1100); tone(230, 380, .12, .09, 'sawtooth', (at || 0) + .12, 1300); },
+  joy: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.03, .12, .07, 'triangle', i * .07)),
+  jeer: at => [196, 165, 196, 147].forEach((f, i) => tone(f, f * .96, .11, .06, 'square', (at || 0) + i * .1, 700)),
+  sigh: () => tone(300, 170, .5, .05, 'sawtooth', 0, 800),
+  end: () => [523, 659, 784, 1047, 1319].forEach((f, i) => pluck(f, .1, i * .11)),
+};
+function pluck(f, vol, at) { if (!Snd.a || !Snd.on) return; const a = Snd.a, t = a.currentTime + (at || 0); for (const [m, v, d] of [[1, 1, .7], [2, .3, .3]]) { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f * m; g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(Snd.mu || Snd.m); o.start(t); o.stop(t + d + .02); } }
+// the tune: four bars, plucked, like someone learning the ukulele in the next room
+const mf = n => 440 * Math.pow(2, (n - 69) / 12), TUNE = { step: .27, i: 0, next: 0, mood: 0,
+  bass: [48, 45, 41, 43], chord: [[64, 67], [64, 69], [65, 69], [62, 67]],
+  mel: [76, 0, 79, 0, 76, 74, 72, 0, 0, 0, 69, 72, 76, 0, 74, 0, 77, 0, 81, 0, 77, 76, 74, 0, 0, 0, 74, 0, 71, 0, 67, 0] };
+function tuneTick() { // called every frame; schedules notes a little ahead
+  if (!Snd.a || !Snd.on || !TUNE.mood) { TUNE.next = 0; return; } const now = Snd.a.currentTime; if (!TUNE.next || TUNE.next < now - .5) TUNE.next = now + .05;
+  while (TUNE.next < now + .2) { const i = TUNE.i % 32, bar = i >> 3, st = i & 7, at = TUNE.next - now + (st & 1 ? .03 : 0), full = TUNE.mood === 1;
+    if (st === 0 || st === 4) pluck(mf(TUNE.bass[bar] + (st ? 7 : 0)), full ? .075 : .05, at);
+    if (full && (st === 2 || st === 6)) for (const n of TUNE.chord[bar]) pluck(mf(n), .028, at);
+    if (full && TUNE.mel[i]) pluck(mf(TUNE.mel[i]), .05, at);
+    TUNE.i++; TUNE.next += TUNE.step; }
+}
+const CUES = {}; function cue(id, t, fn) { if (CUES[id] || T < t) return; CUES[id] = 1; if (T < t + .6) fn(); } // each noise once, and not at all if you skipped past it
+function soundScript(cur, waiting) {
+  if (cur === 0) { TUNE.mood = T > M.alive + .3 ? (T > M.rain ? 2 : 1) : 0; cue('hop', M.alive, () => SFX.pop()); cue('sigh', M.rain + 1.0, SFX.sigh); }
+  if (cur === PLAN) { TUNE.mood = 1;
+    cue('honk', N.bus + .45, SFX.honk); cue('bus', N.bus + .8, SFX.bus); cue('gasp', N.bus + .5, () => tone(500, 900, .12, .07, 'triangle')); cue('lost', N.back + .1, SFX.slideDown);
+    cue('rib1', N.frog + 1.5, () => SFX.ribbit()); cue('joy', N.frog + 1.6, SFX.joy); cue('rib2', N.frog + 3.6, () => SFX.ribbit());
+    const s2 = T - N.talk; if (s2 > .5 && s2 < 7.4) { const n = Math.floor((s2 - .5) * 27 / 2), txt = BLAH.join('  '); if (n !== soundScript.n && txt[n * 2]) { soundScript.n = n; say(txt[n * 2], 'fast'); } }
+    cue('rib3', N.talk + 5.6, () => SFX.ribbit()); cue('rib4', N.talk + 6.4, () => SFX.ribbit()); }
+  if (cur === DAY) { TUNE.mood = T > N3.more && T < N3.calm ? 2 : 1;
+    cue('trip', N3.enter + 1.8, SFX.thud);
+    BUB.forEach((b, i) => cue('bub' + i, N3.kid + b.at, () => { SFX.pop(); SFX.jeer(.08); }));
+    cue('sigh3', N3.more + 2.2, SFX.sigh); cue('end', DONE_T - .4, SFX.end); }
+  // rain is its own hiss
+  if (Snd.rain) Snd.rain.gain.setTargetAtTime(Snd.on && cur === 0 && T > M.rain ? .05 : 0, Snd.a.currentTime, .2);
+  tuneTick();
 }
 
 // ---------- drawing ----------
@@ -418,6 +476,7 @@ function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her ha
 }
 function drawText(it, t) {
   const k = t - it.t0; if (k <= 0) return null; const n = Math.min(it.s.length, Math.floor(k / it.dur * it.s.length + .001));
+  if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && it.col !== RED) { const m = it.col === GRAPHITE; if (!m || n % 2) say(it.s[n - 1], m ? 'mutter' : 'bea'); } it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x; const boil = RM ? 0 : Math.floor(T * 5);
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
@@ -507,7 +566,10 @@ function frame(now) {
   if (turn) { const k = (T - turn.t0) / turn.dur; level = .2 * Math.sin(k * Math.PI); hz = 500 + 1300 * k; }
   if (RUBT != null && T - RUBT < 1.1) level = -1; // the rub has its own sound envelope
   if (T < INTRO_T) { level = .07 + .08 * hash(Math.floor(T * 14)); hz = 3000; }
-  if (level >= 0) sndPen(Snd.on ? level : 0, hz);
+  if (level >= 0) sndPen(Snd.on ? level * .7 : 0, hz);
+  soundScript(cur, waiting);
+  // the sound switch, top corner
+  ctx.font = '22px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .75; ctx.fillText(Snd.on ? 'sound: on' : 'sound: off', PW - 92, 40); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
   ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (turn) { // the old page slides away to the left, over the new one
@@ -522,7 +584,7 @@ function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(i
 build();
 addEventListener('resize', resize); resize();
 function begin() { sndStart(); if (!started) { started = true; T = 0; } }
-cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
+cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (started && q[0] > PW - 104 && q[1] < 56) { Snd.on = !Snd.on; sndStart(); return; } if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
 cvs.addEventListener('pointermove', e => { if (PRESS && DRAWMODE) plMove(pagePt(e)); });
 const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
