@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <style>
-html,body{height:100%;margin:0;background:#0b0c12;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#d9c19c;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style>
 </head>
@@ -26,7 +26,7 @@ function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.im
 function hash(n) { n = Math.imul(n ^ 61 ^ (n >>> 16), 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const PAPER = '#0e0f16', INK = '#efe8da', GRAPHITE = '#8f8ba0', RED = '#e0475c', RULE = '#1b1e2b';
+const PAPER = '#ecd6b3', INK = '#1d1a19', GRAPHITE = '#93836f', RED = '#cf3840', RULE = '#b9a283';
 const FONT = '"Nanum Pen Script","Bradley Hand","Comic Sans MS",cursive';
 const PW = 390, PH = 780; // the page, in design units. it is scaled to fit the screen.
 
@@ -51,10 +51,10 @@ function hatch(P, gap, ang, seed, mess) { mess = mess == null ? 1.5 : mess;
   return o;
 }
 // nobody draws a straight line. this bends a path the way a hand does: slow lumps, never the same twice, ends that overshoot.
-function wob(P, amt, seed) {
+function wob(P, amt, seed, tidy) {
   const r = rng(seed), Q = resample(P, 4), ph = [r() * 9, r() * 9, r() * 9, r() * 9], f1 = .035 + r() * .03, f2 = .09 + r() * .05; let d = 0;
   const o = []; for (let i = 0; i < Q.length; i += 2) { if (i) d += Math.hypot(Q[i] - Q[i - 2], Q[i + 1] - Q[i - 1]); o.push(Q[i] + amt * (Math.sin(d * f1 + ph[0]) + .5 * Math.sin(d * f2 + ph[1])), Q[i + 1] + amt * (Math.sin(d * f1 * 1.1 + ph[2]) + .5 * Math.sin(d * f2 * .9 + ph[3]))); }
-  const n = o.length; if (n >= 4 && d > 14) { const dx = o[n - 2] - o[n - 4], dy = o[n - 1] - o[n - 3], l = Math.hypot(dx, dy) || 1, e = 1.5 + r() * 4; o.push(o[n - 2] + dx / l * e, o[n - 1] + dy / l * e); }
+  const n = o.length; if (!tidy && n >= 4 && d > 14) { const dx = o[n - 2] - o[n - 4], dy = o[n - 1] - o[n - 3], l = Math.hypot(dx, dy) || 1, e = 1.5 + r() * 4; o.push(o[n - 2] + dx / l * e, o[n - 1] + dy / l * e); }
   return o;
 }
 // a tangle: the pen going round and round without thinking
@@ -73,10 +73,10 @@ function resample(P, step) {
 // ---------- pens ----------
 const PENS = {
   pencil: { col: GRAPHITE, w: 1.1, al: .42, jit: .9, speed: 300, hz: 1500, vol: .5 }, // light construction lines. they get rubbed out.
-  ink: { col: INK, w: 2.2, al: 1, jit: .7, speed: 215, hz: 3100, vol: 1 },          // the white gel pen
-  fine: { col: INK, w: 1.4, al: .92, jit: .55, speed: 200, hz: 3600, vol: .75 },     // the same pen, held lightly
-  fill: { col: INK, w: 2, al: .9, jit: .7, speed: 900, hz: 2600, vol: 1.1 },       // colouring in, fast
-  you: { col: INK, w: 2.3, al: 1, jit: .75, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
+  ink: { col: INK, w: 2.3, al: 1, jit: .4, speed: 215, hz: 3100, vol: 1 },          // the white gel pen
+  fine: { col: INK, w: 1.5, al: 1, jit: .32, speed: 200, hz: 3600, vol: .75 },     // the same pen, held lightly
+  fill: { col: INK, w: 2.2, al: 1, jit: .4, speed: 1000, hz: 2600, vol: 1.1 },       // colouring in, fast
+  you: { col: INK, w: 2.3, al: 1, jit: .6, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
   red: { col: RED, w: 2.2, al: 1, jit: .4, speed: 170, hz: 3300, vol: 1 }            // the one she crosses things out with
 };
 
@@ -85,9 +85,9 @@ const PENS = {
 const TL = []; let TEND = 0, SID = 0, PAGE = 0, LASTPEN = null;
 const pin = it => { it.page = PAGE; it.prev = LASTPEN; LASTPEN = it; TL.push(it); return it; }; // every item remembers its page and what the pen did before it
 function S(pen, P, o) { // a stroke
-  o = o || {}; const p = PENS[pen]; if (pen !== 'fill' && !o.clean) P = wob(P, o.wob == null ? (pen === 'fine' ? 1.3 : 2.1) : o.wob, 500 + SID * 37); const pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  o = o || {}; const p = PENS[pen]; const wamt = pen === 'fill' || o.clean ? 0 : (o.wob == null ? (pen === 'fine' ? 1.3 : 2.1) : o.wob) * .55, wseed = 500 + SID * 37; if (wamt) P = wob(P, wamt, wseed, o.rig != null); const pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const dur = Math.max(.12, len / (p.speed * 1.65 * (o.speed || 1))) + .04, lift = o.gap == null ? .07 + hash(SID * 7) * .06 : o.gap * .8;
-  TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null }; pin(it); TEND += dur; return it;
+  TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
 function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
@@ -103,71 +103,75 @@ function CALL(fn) { TL.push({ k: 'call', t0: TEND, fn }); }
 const mir = P => P.map((v, i) => i % 2 ? v : -v);
 function again(P, seed, o) { const r = rng(seed); S('fine', P.map(v => v + (r() - .5) * 3.4), Object.assign({ speed: 1.7, gap: .05 }, o)); } // the second pass over a line. never lands in the same place.
 function scrib(P, seed, gap) { S('fill', hatch(P, gap || 2.5, 1.05 + (seed % 3) * .12, seed), { gap: .16 }); S('fill', hatch(P, (gap || 2.5) * 2.4, 1.4 + (seed % 2) * .15, seed + 1), { gap: .05 }); } // scribbled in, two directions
-function buildVi() {
-  // no sketching first. she just goes for it, the way you draw in the back of a notebook.
-  // the face: a long U. the top doesn't matter, there's a hat on it.
-  S('ink', join(bez(-40, -216, -45, -176, -26, -151, 0, -150), bez(0, -150, 26, -151, 45, -176, 40, -216)), { gap: .4, wob: 2.8, speed: 1.1 });
-  // the beanie. it does not come off.
-  S('ink', arc(0, -212, 45, 34, 176, 366), { wob: 2.6 });
-  S('ink', poly(-47, -214, 47, -216, 48, -203, -48, -201, -47, -214), { wob: 1.8, gap: .1 });
-  S('fill', hatch(arc(0, -216, 42, 30, 180, 360), 4.4, 1.1, 11, 7), { gap: .2 });
-  // a fringe she cut herself
-  S('ink', poly(-40, -202, -35, -188, -29, -201, -22, -186, -15, -201, -8, -188, 0, -201, 8, -187, 16, -201, 24, -188, 32, -201, 39, -190), { wob: 1.2, speed: 1.2 });
-  S('fill', hatch(poly(-40, -203, -35, -188, -29, -201, -22, -186, -15, -201, -8, -188, 0, -201, 8, -187, 16, -201, 24, -188, 32, -201, 39, -190, 40, -203), 2.6, 1.5, 15, 2), { gap: .08 });
-  // and the rest of the hair: straight down, both sides
-  S('fill', hatch(poly(-48, -204, -58, -130, -41, -126, -40, -196), 2.8, 1.5, 12, 5), { gap: .2 });
-  S('fill', hatch(poly(48, -204, 58, -128, 42, -130, 40, -196), 2.8, 1.64, 13, 5), { gap: .1 });
-  // neck, and a jumper that's too big
-  S('ink', line(-7, -151, -8, -141), { wob: .5, gap: .25 }); S('ink', line(7, -151, 8, -141), { wob: .5, gap: .04 });
-  S('ink', poly(-9, -142, -26, -140, -31, -88, 31, -86, 26, -141, 9, -142), { wob: 2.4 });
-  S('ink', bez(-26, -137, -54, -120, -54, -86, -44, -62), { wob: 2.4 }); S('ink', bez(-44, -62, -36, -70, -34, -96, -29, -112), { gap: .03, wob: 2 });
-  S('ink', bez(26, -137, 55, -120, 54, -86, 45, -60), { wob: 2.4 }); S('ink', bez(45, -60, 37, -70, 35, -96, 29, -112), { gap: .03, wob: 2 });
-  // a skirt. scribbled, because it's black.
-  const skirt = poly(-31, -88, -42, -56, 42, -54, 31, -86);
-  S('ink', skirt, { wob: 2, gap: .2 }); S('fill', hatch(poly(-31, -87, -41, -57, 41, -55, 31, -86), 5, 1.25, 14, 5), { gap: .05 });
-  // legs: lines, with stripes. boots: bricks.
-  S('ink', line(-12, -56, -14, -13), { gap: .25, wob: 2 }); S('ink', line(13, -55, 15, -13), { wob: 2 });
-  for (const sg of [-1, 1]) for (const y of [-46, -36, -26]) S('fine', line(sg * 13 - 5, y, sg * 13 + 5, y + 1), { gap: .04, speed: .7, wob: .5 });
-  for (const f of [P => P, mir]) { const boot = f(poly(-6, -16, -22, -15, -44, -9, -45, 1, -3, 1, -6, -16)); S('ink', boot, { gap: .2, wob: 1.8 }); S('fill', hatch(boot, 3.6, 1.2, 33, 5), { gap: .05 }); }
-  // the face. two eyes this time, both of them over it.
-  W(.4);
-  for (const cx of [-17, 17]) {
-    S('ink', arc(cx, -181, 10, 10, 0, 180), { speed: .7, wob: 1.1, part: 'eye', gap: cx < 0 ? .2 : .1 });   // the bottom half of an eye
-    S('ink', line(cx - 12, -181, cx + 12, -181.5), { w: 1.9, speed: .5, gap: .08, wob: .8 });                // a lid, straight across. eyeliner.
-    S('ink', line(cx - 11, -182, cx + 12, -180.5), { w: 1.5, speed: .9, gap: .04, wob: 1.1 });               // more eyeliner
-    S('ink', cx < 0 ? poly(cx - 12, -181, cx - 20, -187) : poly(cx + 12, -181, cx + 20, -187), { w: 1.3, speed: .6, gap: .04, wob: .5 }); // wings
-    S('fill', loops(cx + 2, -177, 3.2, 3, 3.5, 43 + cx), { speed: .22, gap: .1, part: 'eye' });               // pupils. sort of.
-    S('fine', bez(cx - 8, -167, cx - 3, -165, cx + 3, -165, cx + 8, -167), { speed: .6, gap: .08, wob: .6 }); // tired
+// she is a puppet made of pen lines: the same handful of strokes every frame, re-posed. that's what lets the drawing get up and walk.
+// rig(q) returns her strokes for a pose, in drawing order. feet at (0,0), up is negative, about 156 tall.
+const sm = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+function rig(q, withHatch) {
+  const out = [], rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
+  const place = P => { const R = rot(P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] += q.x; R[i + 1] += q.y; } return R; };
+  const B = (pen, P, o) => out.push(Object.assign({ pen, P: place(P) }, o)), H = (pen, P, o) => B(pen, rot(P, q.head, 0, -88), o);
+  const F = (put, P, seed, o) => { put('ink', P.concat(P[0], P[1]), o); const Q = put === H ? rot(P, q.head, 0, -88) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05 }); }; // outline, then coloured in solid
+  // head
+  H('ink', arc(0, -118, 30, 29, -100, 275), { gap: .4 });
+  const dome = arc(0, -134, 31, 24, 180, 360, 16); F(H, dome, 11, { gap: .2 });                       // the beanie. it does not come off.
+  H('ink', poly(-33, -137, 33, -137, 34, -128, -34, -128, -33, -137));
+  F(H, poly(-28, -128, -23, -119, -17, -128, -11, -118, -5, -128, 1, -119, 7, -128, 13, -118, 19, -128, 25, -120, 28, -128), 12, { speed: 1.2 }); // a fringe she cut herself
+  F(H, poly(-34, -128, -39, -92, -28, -90, -29, -122), 13); F(H, poly(34, -128, 39, -92, 28, -90, 29, -122), 14);
+  // body
+  B('ink', poly(-6, -88, -17, -86, -21, -50, 21, -50, 17, -86, 6, -88), { gap: .3 });
+  for (const [sg, a] of [[-1, q.armL], [1, q.armR]]) { const sx = sg * 17, sy = -83, ex = sx + sg * Math.sin(a[0]) * 17, ey = sy + Math.cos(a[0]) * 17, hx = ex + sg * Math.sin(a[0] + a[1]) * 17, hy = ey + Math.cos(a[0] + a[1]) * 17; B('ink', join(bez(sx, sy, ex, ey, ex, ey, hx, hy, 12), arc(hx, hy + 3, 3.6, 3.6, -90, 270, 10))); }
+  F(B, poly(-21, -50, -27, -33, 27, -33, 21, -50), 15, { gap: .2 });
+  const feet = []; for (const [sg, a] of [[-1, q.legL], [1, q.legR]]) { const fx = sg * 9 + Math.sin(a) * 24, fy = -33 + Math.cos(a) * 24; feet.push([fx, fy, q.face ? 1 : sg]); B('ink', line(sg * 9, -33, fx, fy), { gap: sg < 0 ? .25 : .08 }); }
+  for (const [fx, fy, d] of feet) F(B, poly(fx - 4 * d, fy - 3, fx + 6 * d, fy - 3, fx + 15 * d, fy + 3, fx + 15 * d, fy + 9, fx - 5 * d, fy + 9), 16 + d, { gap: .15 });
+  // face
+  for (const cx of [-11, 11]) {
+    H('ink', arc(cx, -110, 7.5, 8, 0, 180, 10), { speed: .7, gap: cx < 0 ? .5 : .1, hide: q.blink });
+    H('ink', q.blink ? bez(cx - 9, -110, cx - 4, -107, cx + 4, -107, cx + 9, -110) : line(cx - 9, -110, cx + 9, -110.4), { w: 1.5, speed: .5, gap: .08 }); // eyeliner
+    H('ink', arc(cx + q.look[0] * 3.4, -106.3 + q.look[1] * 2.2, 1.1, 1.1, 0, 420, 8), { w: 1.25, speed: .2, gap: .08, hide: q.blink });
   }
-  S('fine', poly(-1, -170, 3, -164, -1, -163), { speed: .6, gap: .2, wob: .5 });                              // nose
-  S('ink', poly(-9, -156, -3, -158, 3, -155, 9, -157), { speed: .5, w: .95, gap: .2, wob: 1 });                // mouth. a small wiggle of doubt.
-  // her weather
-  W(.4);
-  S('ink', loops(54, -282, 20, 9, 5, 51), { w: .85, gap: .3, clean: true, speed: 1.4 });
-  for (const [x, y] of [[44, -266], [54, -263], [64, -267], [50, -254]]) S('fine', line(x, y, x - 2, y + 7), { gap: .05, speed: .6, wob: .6 });
-  W(.4);
-  // the red pen: stripes on the jumper, a choker, and a patch on the hat.
-  for (const y of [-128, -114, -100]) S('red', line(-28 - (y + 128) * -.08, y, 28, y + 1), { gap: .08, speed: .8, w: 1.1, wob: 1.6 });
-  for (const f of [P => P, mir]) for (const st of [poly(-50, -112, -33, -106), poly(-52, -94, -35, -89)]) S('red', f(st), { gap: .06, speed: .6, w: 1.1, wob: 1 });
-  S('red', line(-8, -146, 8, -146), { gap: .15, speed: .5, w: 1.4, wob: .6 });
-  S('red', line(18, -234, 30, -222), { gap: .2, speed: .7, wob: .8 }); S('red', line(30, -234, 18, -222), { gap: .06, speed: .7, wob: .8 });
-  // the ground. so she isn't floating.
-  S('ink', line(-74, 4, 80, 2), { layer: 'ground', gap: .4, wob: 2.4, w: .8 });
+  H('ink', [poly(-5, -95, 0, -96, 5, -94.5), bez(-6, -93, -2, -97, 2, -97, 6, -93), bez(-5, -96, 0, -94, 5, -94.5, 8, -98), arc(0, -95, 2.4, 3, 0, 360, 10)][q.mouth], { speed: .5, gap: .25, w: .9 });
+  // the red pen
+  B('red', line(-19, -75, 19, -75), { gap: .4, speed: .7 }); B('red', line(-20, -63, 20, -63), { gap: .08, speed: .7 });
+  H('red', line(9, -152, 17, -144), { gap: .2, speed: .6 }); H('red', line(17, -152, 9, -144), { gap: .06, speed: .6 });
+  return out;
 }
+// what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
+const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9 };
+function pose(t) {
+  const q = { x: 0, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [.25, -.15], armR: [.25, -.15], legL: 0, legR: 0, face: 0 };
+  if (t < M.alive) return q;
+  const a = t - M.alive, pop = Math.sin(Math.min(1, a / .35) * Math.PI); q.y = -pop * 5 + Math.sin(a * 1.6) * .5;               // a little hop when the ink wakes up
+  q.blink = (a > .45 && a < .57) || (a > .8 && a < .9) || ((a + 1) % 3.7) < .11 ? 1 : 0;
+  const lk = sm(a, 1.1, 1.4) - sm(a, 2.6, 2.9); q.look = [-lk * .9, -lk]; q.head = -lk * .1;                                   // she reads what it says about her
+  const c = sm(t, M.cool + .5, M.cool + .9) - sm(t, M.cloud + .9, M.cloud + 1.3);                                             // hands on hips. very cool.
+  for (const arm of [q.armL, q.armR]) { arm[0] = lerp(.25, 1.0, c); arm[1] = lerp(-.15, -2.05, c); } q.lean -= .05 * c; q.head += .1 * c; if (c > .5) q.mouth = 2;
+  const up = sm(t, M.cloud + .5, M.cloud + .9) - sm(t, M.rain + 1.3, M.rain + 1.7); if (up > 0) { q.look = [.35 * up, -up]; q.head -= .13 * up; } // ...what is that
+  const wet = sm(t, M.rain + .5, M.rain + 1.3); q.lean += .06 * wet; q.y += 2 * wet; if (wet > .5) q.mouth = 1; for (const arm of [q.armL, q.armR]) arm[0] = lerp(arm[0], .06, wet);
+  const w = t - M.walk; if (w > 0) { const go = sm(w, 0, .5), ph = w * 7.5; q.face = 1; q.look = [1, .2]; q.legL = Math.sin(ph) * .55 * go; q.legR = -Math.sin(ph) * .55 * go; q.y += -Math.abs(Math.sin(ph)) * 2.4 * go; q.x = 62 * Math.max(0, w - .25); q.armL[0] = .06 - Math.sin(ph) * .3; q.armR[0] = .06 + Math.sin(ph) * .3; } // fine. she's leaving.
+  return q;
+}
+function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: 1.5 })); }
 
 // ---------- the script ----------
-let PLAYER_RUB = null, RUBT = null, ERASE = null, DONE_T = 1e9, ALIVE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
+let PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
 const FADES = {}, WIN = { x: 228, y: 290, w: 92, h: 104 }, pg = o => Object.assign({ layer: 'page' }, o);
 function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   TXT('dear nobody,', 62, 146, 40);
-  W(.9);
-  buildVi();
-  W(.5);
-  TXT('this is me.', 62, 196, 30);
   W(.7);
-  TXT('(the eyeliner is accurate.)', 62, 228, 21, { col: GRAPHITE, cps: 19 });
-  W(.4); ALIVE_T = TEND; W(2.4);
+  buildVi();
+  W(.4);
+  TXT('this is me.', 62, 196, 32);
+  M.alive = TEND + .2; W(3.2);                                   // and then the drawing blinks
+  M.cool = TEND; TXT('i am very cool and mysterious.', 62, 240, 27);
+  W(1.5);
+  // the pen has other ideas
+  const cx = VI.x + 4, cy = VI.y - 186 * VI.s; M.cloud = TEND;
+  S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
+  S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', gap: .1 }));
+  M.rain = TEND; W(2.6);
+  TXT('(mostly.)', 62, 272, 23, { col: GRAPHITE });
+  W(1.0); M.walk = TEND; W(5.2);
   TURN();
   // page two: her room. she starts strong and runs out of patience.
   W(.5);
@@ -225,7 +229,7 @@ function buildAfter(bx0, by0, bx1, by1, lx, ly) {
   DROP(250, 730);
   CALL(() => { FREE = true; }); DONE_T = TEND;
 }
-const VI = { x: 200, y: 662, s: 1.36 }; // where she stands on the page
+const VI = { x: 150, y: 640, s: 1.5 }; // where she stands on the page
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
@@ -259,26 +263,26 @@ function resize() {
 }
 function makePaper() { // made once per size: dark paper with tooth, ruled lines, a margin, punch holes, a soft light in the middle
   const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR;
-  x.fillStyle = '#08090d'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = PAPER; x.fillRect(0, 0, c.width, c.height);
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   const bleed = 400; x.fillStyle = PAPER; x.fillRect(-bleed, -bleed, PW + bleed * 2, PH + bleed * 2);
-  for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(190,182,220,.03)' : 'rgba(0,0,0,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .75; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
-  x.strokeStyle = RED; x.globalAlpha = .3; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
-  for (let y = 70; y < PH + bleed; y += 96) { x.fillStyle = '#050508'; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.fill(); x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 1; x.stroke(); }
+  for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(255,246,225,.10)' : 'rgba(120,84,40,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .8; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
+  x.strokeStyle = RED; x.globalAlpha = .38; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
+  for (let y = 70; y < PH + bleed; y += 96) { x.fillStyle = '#5b4a38'; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.fill(); x.strokeStyle = 'rgba(60,40,20,.35)'; x.lineWidth = 1; x.stroke(); }
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
-  for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(228,220,248,' + (.03 + r() * .06) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(0,0,0,' + (.14 + r() * .2) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
+  for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
   // mottling: the pulp is never quite even
-  for (let i = 0; i < 260; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (6 + r() * 26) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(200,192,232,.028)' : 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+  for (let i = 0; i < 260; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (6 + r() * 26) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(255,247,228,.05)' : 'rgba(120,84,40,.025)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   // a couple of soft creases from being carried around in a bag
-  for (const [x0, y0, x1, y1] of [[.52, -.02, .7, 1.02], [-.02, .31, 1.02, .27]]) { for (const [off, col] of [[-.7, 'rgba(0,0,0,.3)'], [.7, 'rgba(215,208,240,.05)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = x0 * c.width, py = y0 * c.height; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = lerp(x0, x1, t) * c.width + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = lerp(y0, y1, t) * c.height + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
-  for (let i = 0; i < c.width * c.height / 2600; i++) { const px = r() * c.width, py = r() * c.height, a = r() * TAU, l = (2 + r() * 9) * k; x.strokeStyle = r() < .6 ? 'rgba(205,195,228,.075)' : 'rgba(0,0,0,.26)'; x.lineWidth = .6 * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } // fibres
-  const cx = c.width / 2, cy = c.height * .58, g = x.createRadialGradient(cx, cy, c.height * .12, cx, cy, Math.max(c.width, c.height) * .78); g.addColorStop(0, 'rgba(120,112,170,.07)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.62)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  for (const [x0, y0, x1, y1] of [[.52, -.02, .7, 1.02], [-.02, .31, 1.02, .27]]) { for (const [off, col] of [[-.7, 'rgba(110,78,40,.10)'], [.7, 'rgba(255,250,236,.16)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = x0 * c.width, py = y0 * c.height; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = lerp(x0, x1, t) * c.width + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = lerp(y0, y1, t) * c.height + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
+  for (let i = 0; i < c.width * c.height / 2600; i++) { const px = r() * c.width, py = r() * c.height, a = r() * TAU, l = (2 + r() * 9) * k; x.strokeStyle = r() < .6 ? 'rgba(255,248,232,.12)' : 'rgba(110,78,40,.07)'; x.lineWidth = .6 * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } // fibres
+  const cx = c.width / 2, cy = c.height * .58, g = x.createRadialGradient(cx, cy, c.height * .12, cx, cy, Math.max(c.width, c.height) * .78); g.addColorStop(0, 'rgba(255,248,230,.10)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(96,62,24,.22)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
   // the same tooth, as a tile that eats little holes out of the ink layer: gel and graphite sit on the bumps and miss the dips
   const tc = document.createElement('canvas'), ts = Math.round(220 * k); tc.width = tc.height = ts; const tx = tc.getContext('2d'), tr = rng(77);
-  for (let i = 0; i < 220 * 220 * .55; i++) { tx.fillStyle = 'rgba(0,0,0,' + (tr() * tr() * .55) + ')'; const sz = k * (.45 + tr() * .9); tx.fillRect(tr() * ts, tr() * ts, sz, sz); }
-  for (let i = 0; i < 500; i++) { const px = tr() * ts, py = tr() * ts, a = tr() * TAU, l = (2 + tr() * 6) * k; tx.strokeStyle = 'rgba(0,0,0,' + (.15 + tr() * .3) + ')'; tx.lineWidth = .5 * k; tx.beginPath(); tx.moveTo(px, py); tx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); tx.stroke(); }
+  for (let i = 0; i < 220 * 220 * .55; i++) { tx.fillStyle = 'rgba(0,0,0,' + (tr() * tr() * .3) + ')'; const sz = k * (.45 + tr() * .9); tx.fillRect(tr() * ts, tr() * ts, sz, sz); }
+  for (let i = 0; i < 500; i++) { const px = tr() * ts, py = tr() * ts, a = tr() * TAU, l = (2 + tr() * 6) * k; tx.strokeStyle = 'rgba(0,0,0,' + (.08 + tr() * .16) + ')'; tx.lineWidth = .5 * k; tx.beginPath(); tx.moveTo(px, py); tx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); tx.stroke(); }
   toothPat = inkCtx.createPattern(tc, 'repeat');
   return c;
 }
@@ -294,7 +298,7 @@ function drawStroke(it, frac, boil, alMul) {
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
       const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
-      const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .035) ? .35 : 1;
+      const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
       ctx.globalAlpha = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1); ctx.lineWidth = w0 * taper * press;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
     }
@@ -325,16 +329,16 @@ const HAND = (() => {
     thumbL: [L(thumb), L(bez(20, 1.5, 22, 3, 22, 5, 20.5, 6.5), 1, 'fine')]
   };
 })();
-const INTRO_T = 1.5, HOME = [PW * .5, PH * .56], SKIN = '#12131c';
+const INTRO_T = 1.5, HOME = [PW * .5, PH * .56], SKIN = '#f4e4c8';
 function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her hand holding the pen, 'empty' = her hand alone, 'pen' = the pen alone
   const h = lift * 8, rv = clamp(T / INTRO_T, 0, 1), boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
   let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
   const fill = (P, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
   ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(1.22, 1.22);
-  const k = DPR * LAY.s; ctx.shadowColor = 'rgba(0,0,0,' + (.55 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
+  const k = DPR * LAY.s; ctx.shadowColor = 'rgba(70,45,15,' + (.32 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
   if (mode !== 'pen') { fill(HAND.bodyFill, SKIN, rv * rv); ctx.shadowColor = 'transparent'; lines(HAND.body); }
   if (mode !== 'empty') {
-  fill(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2), '#191b27', rv * rv); fill(poly(72, -3.2, 82, -3.2, 82, 3.2, 72, 3.2), col, rv * rv * .9); fill(poly(0, 0, 9, -3.2, 9, 3.2), col, rv * rv * .55); // the pen: its cap and nose say which one she picked up
+  fill(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2), '#f7ecd8', rv * rv); fill(poly(72, -3.2, 82, -3.2, 82, 3.2, 72, 3.2), col, rv * rv * .9); fill(poly(0, 0, 9, -3.2, 9, 3.2), col, rv * rv * .55); // the pen: its cap and nose say which one she picked up
   ctx.shadowColor = 'transparent'; lines(HAND.pen); }
   if (mode !== 'pen') { fill(HAND.idxFill, SKIN, rv * rv); lines(HAND.idx); fill(HAND.thumbFill, SKIN, rv * rv); lines(HAND.thumbL); }
   ctx.restore();
@@ -351,7 +355,7 @@ function drawText(it, t) {
 
 // ---------- you ----------
 const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [236, 640], PSPD = 0, CURPAGE = 0;
-const LYANG = -.2, OFF = [PW + 110, PH * .62], offFrom = p => [PW + 170, p[1] + 150];
+const REST = [PW + 20, PH * .86], LYANG = -.2, OFF = [PW + 110, PH * .62], offFrom = p => [PW + 170, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
 function plStart(pt) { if (PL.length > 400) PL.shift(); PL.push({ raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6] }); LY = pt; tick(.02); }
 function plMove(pt) { const s = PL[PL.length - 1]; if (!s || s.raw.length > 4000) return; const n = s.raw.length, d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return; s.raw.push(pt[0], pt[1]); s.pts = resample(s.raw, 2.4); INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
@@ -374,10 +378,11 @@ function frame(now) {
   }
   let turn = null, cur = 0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; else cur++; }
   CURPAGE = cur; DRAWMODE = cur === 1 && (waiting || FREE);
-  const alive = T > ALIVE_T && cur === 0;
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
-  const erK = ERASE == null ? 0 : clamp((T - ERASE) / 1.1, 0, 1), breathe = alive && !RM ? Math.sin(T * 1.5) : 0, blink = alive && ((T + 1.3) % 4.4) < .13;
+  // pose her for this frame, and hang her strokes on the pose
+  let cloudX = 0;
+  if (cur === 0) { const drawing = T < M.alive, R = rig(pose(T), drawing); for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = pose(T - .28).x * VI.s; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   if (cur === 1) { const al = (PLAYER_DIM == null ? 1 : lerp(1, .36, clamp((T - PLAYER_DIM) / .6, 0, 1))) * (PLAYER_RUB == null ? 1 : lerp(1, .3, clamp((T - PLAYER_RUB) / .9, 0, 1))); for (const s of PL) drawStroke(s, 1, boil, al); }
@@ -385,14 +390,17 @@ function frame(now) {
   for (const it of TL) {
     if (it.k !== 'stroke' || it.page !== cur || T < it.t0) continue;
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
-    let al = fade(it); if (it.page === 0 && it.pen === 'pencil' && it.layer !== 'ground') al *= 1 - erK; if (al <= 0) continue;
-    ctx.save(); if (vi) { ctx.translate(VI.x, VI.y); ctx.scale(VI.s, VI.s * (1 + breathe * .0035)); }
-    if (blink && it.part === 'eye') { if (it.id === EYE0) { ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; for (const cx of [-17, 17]) { ctx.beginPath(); ctx.moveTo(cx - 10, -180); ctx.quadraticCurveTo(cx, -176, cx + 10, -180); ctx.stroke(); } } ctx.restore(); continue; }
-    drawStroke(it, fr, k < 1 ? it.id : boil, al); ctx.restore();
-    if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#77738c' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
+    const al = fade(it); if (al <= 0 || it.hide) continue;
+    ctx.save(); if (vi) { ctx.translate(VI.x, VI.y); ctx.scale(VI.s, VI.s); } else if (it.follow) ctx.translate(cloudX, 0);
+    if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
+    else drawStroke(it, fr, k < 1 ? it.id : boil, al);
+    ctx.restore();
+    if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
+  if (cur === 0 && T > M.rain) { const x0 = VI.x + 4 + cloudX, y0 = VI.y - 186 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
+    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
-  for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#77738c' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
+  for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
   if (waiting && INKLEN < 5 && now - GATE.since > 5500) { ctx.font = '21px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .5 + .3 * Math.sin(now / 480); ctx.fillText('(with your finger. go on.)', 62, 226); ctx.globalAlpha = 1; }
   // where is the pen, and who has it
@@ -410,7 +418,9 @@ function frame(now) {
       let prev = null, next = null; for (const it of TL) { if (!isPen(it)) continue; if (it.t0 + it.dur <= T) prev = it; else if (it.t0 > T && !next) next = it; }
       if (prev && prev.k === 'drop') pen = null;                                                            // it's on the page. her hand is gone.
       else if (!next || next.k === 'drop') { if (prev) { const a = end(prev); pen = [a[0], a[1], .18]; } }   // hovering
-      else if (next.k !== 'grab') { const a = prev ? end(prev) : HOME, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, k = clamp((T - t0) / Math.max(.001, next.t0 - t0), 0, 1), e = ease(k); pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (next.t0 - t0 > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#77738c' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#77738c' : next.p.col) : INK; }
+      else if (next.k !== 'grab') { const a = prev ? end(prev) : HOME, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, gapT = next.t0 - t0, k = clamp((T - t0) / Math.max(.001, gapT), 0, 1), e = ease(k);
+        if (gapT > 1.6 && prev) { const out = sm(T, t0 + .15, t0 + .75) - sm(T, next.t0 - .6, next.t0), back = T > (t0 + next.t0) / 2, c = back ? b : a; pen = [lerp(c[0], REST[0], out), lerp(c[1], REST[1], out), Math.min(1, .2 + out)]; } // nothing to write for a bit: the hand gets out of the way
+        else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
   if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
@@ -425,16 +435,14 @@ function frame(now) {
   ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (turn) { // the old page slides away to the left, over the new one
     const dx = Math.round(ease((T - turn.t0) / turn.dur) * (cvs.width + 80 * DPR));
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paperCv, -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
+    ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paperCv, -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
   } else ctx.drawImage(inkCv, 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   requestAnimationFrame(frame);
 }
-let EYE0 = -1;
 function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(it.s).width; }
 
 build();
-EYE0 = (TL.find(it => it.part === 'eye') || { id: -1 }).id;
 addEventListener('resize', resize); resize();
 function begin() { sndStart(); if (!started) { started = true; T = 0; } }
 cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
