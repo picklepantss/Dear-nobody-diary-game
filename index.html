@@ -87,7 +87,7 @@ const pin = it => { it.page = PAGE; it.prev = LASTPEN; LASTPEN = it; TL.push(it)
 function S(pen, P, o) { // a stroke
   o = o || {}; const p = PENS[pen]; const wamt = pen === 'fill' || o.clean ? 0 : (o.wob == null ? (pen === 'fine' ? 1.3 : 2.1) : o.wob) * .55, wseed = 500 + SID * 37; if (wamt) P = wob(P, wamt, wseed, o.rig != null); const pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const dur = Math.max(.12, len / (p.speed * 1.65 * (o.speed || 1))) + .04, lift = o.gap == null ? .07 + hash(SID * 7) * .06 : o.gap * .8;
-  TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
+  TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
 function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
@@ -106,53 +106,60 @@ function scrib(P, seed, gap) { S('fill', hatch(P, gap || 2.5, 1.05 + (seed % 3) 
 // she is a puppet made of pen lines: the same handful of strokes every frame, re-posed. that's what lets the drawing get up and walk.
 // rig(q) returns her strokes for a pose, in drawing order. feet at (0,0), up is negative, about 156 tall.
 const sm = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+// a soft closed shape (or open curve) through a few points: how you'd draw a bean
+function smooth(p, closed) { const n = p.length / 2, o = [], q = (ax, ay, cx, cy, bx, by) => { for (let k = 0; k < 6; k++) { const t = k / 6, u = 1 - t; o.push(u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by); } };
+  if (closed) { for (let i = 0; i < n; i++) { const h = (i + n - 1) % n, j = (i + 1) % n; q((p[2 * h] + p[2 * i]) / 2, (p[2 * h + 1] + p[2 * i + 1]) / 2, p[2 * i], p[2 * i + 1], (p[2 * i] + p[2 * j]) / 2, (p[2 * i + 1] + p[2 * j + 1]) / 2); } o.push(o[0], o[1]); }
+  else { o.push(p[0], p[1]); for (let i = 1; i < n - 1; i++) q(i === 1 ? p[0] : (p[2 * i - 2] + p[2 * i]) / 2, i === 1 ? p[1] : (p[2 * i - 1] + p[2 * i + 1]) / 2, p[2 * i], p[2 * i + 1], i === n - 2 ? p[2 * n - 2] : (p[2 * i] + p[2 * i + 2]) / 2, i === n - 2 ? p[2 * n - 1] : (p[2 * i + 1] + p[2 * i + 3]) / 2); o.push(p[2 * n - 2], p[2 * n - 1]); }
+  return o; }
+// she is turned a little to her left (our right): tall, a small head pushed forward, a back like a question mark.
+// each stroke has a z: the order the pen draws things is not the order they sit on top of each other.
 function rig(q, withHatch) {
-  const out = [], NECK = -114, rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
+  const out = [], NX = 0, NECK = -126, rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
   const place = P => { const R = rot(P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] += q.x; R[i + 1] += q.y; } return R; };
-  const hs = P => rot(P.map((v, i) => i % 2 ? NECK + (v - NECK) * 1.2 : v * 1.2), q.head, 0, NECK);                     // her head is a size too big for her
-  const B = (pen, P, o) => out.push(Object.assign({ pen, P: place(P) }, o)), H = (pen, P, o) => B(pen, hs(P), o);
-  const F = (put, P, seed, o) => { put('ink', P.concat(P[0], P[1]), o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05 }); }; // outline, then coloured in solid
-  // head. she's tall and thin and mostly hair.
-  H('ink', arc(0, -140, 24, 24, -28, 208), { gap: .4 });                                                              // chin and cheeks. the top is hair.
-  H('ink', arc(0, -141, 26, 25, 172, 368, 16), { gap: .12 });                                                          // the top of her hair
-  for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { const x = sg * (26.5 - i * 3.2); H('ink', bez(x, -146 + i * 2, x + sg * 2.5, -128, x + sg * 3.5, -112, x + sg * (1 - i), -97 + i * 6, 10), { w: .9, speed: 1.3, gap: .06 }); } // long and straight, past her shoulders
-  for (const [x1, y1, x2, y2] of [[-14, -156, -19, -150], [-4, -157, -11, -149], [6, -157, 0, -149], [14, -156, 11, -149]]) H('ink', bez(-6, -165, x1, y1 - 4, x1, y1, x2, y2, 8), { w: .9, speed: 1.1, gap: .06 }); // a fringe that falls to one side
-  H('ink', bez(-6, -165, 12, -164, 20, -158, 21, -150, 8), { w: .9, speed: 1.1, gap: .06 });
-  // a long striped top, long arms
-  B('ink', poly(-5, -116, -13, -113, -14, -62, 14, -62, 13, -113, 5, -116), { gap: .3 });
-  for (const [sg, a] of [[-1, q.armL], [1, q.armR]]) { const sx = sg * 13, sy = -110, ex = sx + sg * Math.sin(a[0]) * 22, ey = sy + Math.cos(a[0]) * 22, hx = ex + sg * Math.sin(a[0] + a[1]) * 22, hy = ey + Math.cos(a[0] + a[1]) * 22; B('ink', join(bez(sx, sy, ex, ey, ex, ey, hx, hy, 12), arc(hx, hy + 3, 3.4, 3.4, -90, 270, 10))); }
-  for (const y of [-105, -97, -89, -81, -73]) B('fine', line(-13.5, y, 13.5, y + .4), { gap: .06, speed: .8 });
-  // black jeans, all leg
-  const feet = []; for (const [sg, a] of [[-1, q.legL], [1, q.legR]]) { const hx = sg * 7, fx = hx + Math.sin(a) * 54, fy = -62 + Math.cos(a) * 54, nx = Math.cos(a) * 5, ny = -Math.sin(a) * 5; feet.push([fx, fy, q.face ? 1 : sg]); F(B, poly(hx - nx - sg, -62, hx + nx + sg, -62, fx + nx, fy + ny, fx - nx, fy - ny), 15 + sg, { gap: sg < 0 ? .25 : .1 }); }
-  for (const [fx, fy, d] of feet) B('ink', poly(fx - 5 * d, fy, fx + 6 * d, fy - 1, fx + 16 * d, fy + 3, fx + 17 * d, fy + 8, fx - 6 * d, fy + 8, fx - 5 * d, fy), { gap: .12 }); // big white trainers
-  // face: enormous round glasses, and two dots somewhere behind them
-  for (const cx of [-10, 10]) H('ink', arc(cx, -139, 8.8, 8.8, -80, 300, 16), { speed: .7, gap: cx < 0 ? .5 : .1, w: 1.1 });
-  H('ink', bez(-2, -140, -1, -142, 1, -142, 2, -140, 4), { gap: .08, speed: .5 });                                       // the bridge
-  H('fine', line(-18.6, -141, -24, -143), { gap: .06, speed: .6 }); H('fine', line(18.6, -141, 24, -143), { gap: .04, speed: .6 });
-  for (const cx of [-10, 10]) { const px = cx + q.look[0] * 4, py = -138.5 + q.look[1] * 3.2; H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py, 1.1, 1.1, 0, 420, 8), { w: 1.3, speed: .2, gap: .1 }); }
-  H('ink', poly(-1, -131, 2, -127.5, -1, -127), { speed: .5, gap: .15, w: .8 });
-  H('ink', [poly(-7, -123, 0, -123.4, 7, -122.8), bez(-6, -120.5, -2, -124.5, 2, -124.5, 6, -120.5), bez(-7, -125, -3, -121.6, 3, -121.6, 8, -125.5), arc(0, -122, 2.4, 3, 0, 360, 10)][q.mouth], { speed: .5, gap: .2, w: .9 });
-  { const ty = q.mouth === 2 ? -122 : -123.2; H('fine', poly(-2.2, ty, -2.2, ty + 2.8, 2.2, ty + 2.8, 2.2, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth === 1 || q.mouth === 3 }); } // two front teeth, tucked under her lip // two front teeth
+  const hs = P => rot(P.map((v, i) => i % 2 ? NECK + (v - NECK) * 1.13 : NX + (v - NX) * 1.13), q.head, NX, NECK);
+  const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
+  const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05, z: o.z }); }; // outline, then coloured in solid black
+  // head: small, and out in front of her shoulders
+  H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
+  F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
+  F(H, smooth(poly(-18, -168, -27, -146, -26, -112, -19, -94, -11, -108, -10, -140, -8, -160), true), 12, { gap: .15, z: -3 });                          // and the rest, straight down her back
+  // a long striped top on a bent back
+  B('ink', line(-4, -122, -3, -132), { gap: .25, z: .5 }); B('ink', line(3, -121, 2.5, -131), { gap: .05, z: .5 });
+  B('ink', smooth(poly(-9, -123, -16, -98, -10, -62, 12, -62, 12, -92, 1, -124), true), { under: true, z: 0 });
+  const le = [-12, -14.6, -14.4, -13, -11], re = [5, 9, 11, 11.4, 11.4]; [-112, -102, -92, -82, -72].forEach((y, i) => B('fine', bez(le[i], y, le[i] + 6, y + 2, re[i] - 6, y + 2, re[i], y - .5, 8), { gap: .06, speed: .8, z: .1 }));
+  const arm = (sg, a, sx, z, gap) => { const sy = -117, ex = sx + sg * Math.sin(a[0]) * 24, ey = sy + Math.cos(a[0]) * 24, hx = ex + sg * Math.sin(a[0] + a[1]) * 24, hy = ey + Math.cos(a[0] + a[1]) * 24; B('ink', bez(sx, sy, ex, ey, ex, ey, hx, hy, 12), { z, gap }); B('ink', arc(hx, hy + 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); };
+  arm(-1, q.armL, -8, -2, .2); arm(1, q.armR, 1, 4, .15);
+  // black jeans, all leg, and big trainers pointing the way she's facing
+  [[-4, q.legL, -1.2], [5, q.legR, -1]].forEach(([hx, a, z], i) => { const fx = hx + Math.sin(a) * 56, fy = -64 + Math.cos(a) * 56, nx = Math.cos(a) * 5.2, ny = -Math.sin(a) * 5.2;
+    F(B, poly(hx - nx - 1, -64, hx + nx + 1, -64, fx + nx, fy + ny, fx - nx, fy - ny, hx - nx - 1, -64), 15 + i, { gap: i ? .1 : .25, z });
+    B('ink', smooth(poly(fx - 6, fy, fx - 6, fy + 8, fx + 17, fy + 8, fx + 15, fy + 2, fx + 5, fy - 1), true), { gap: .12, under: true, z: z + .05 }); });
+  // face: round glasses, two dots, a nose that leads the way
+  H('ink', arc(4, -147, 8, 8, -80, 300, 16), { speed: .7, gap: .5, w: 1.1, under: true, z: 3 }); H('ink', arc(20, -146.5, 6.6, 7.2, -80, 300, 14), { speed: .7, gap: .1, w: 1.1, under: true, z: 3 });
+  H('ink', line(12, -147.2, 13.6, -147), { gap: .06, speed: .5, z: 3 });
+  [[4.6, 3.4], [20.4, 2.6]].forEach(([cx, r]) => { const px = cx + q.look[0] * r, py = -146.2 + q.look[1] * 3; H('ink', q.blink ? line(px - 2.6, py, px + 2.6, py) : arc(px, py, .9, .9, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1 }); });
+  H('ink', poly(22.5, -143, 29.5, -139.6, 23.4, -137.4), { speed: .5, gap: .15, w: .9, z: 3 });                              // it sticks out past her face
+  H('ink', [line(7.5, -134.6, 16.5, -134.2), bez(7.5, -132.6, 10.5, -135.8, 13.5, -135.8, 16.5, -133), bez(7, -136.2, 10.5, -133.2, 14, -133.2, 18, -137.2), arc(12, -134, 2, 2.5, 0, 360, 10)][q.mouth], { speed: .5, gap: .2, w: .9, z: 3 });
+  { const ty = q.mouth === 2 ? -133.7 : -134.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth === 1 || q.mouth === 3, under: true, z: 3.2 }); } // front teeth
   // the red pen: a clip in her hair
-  H('red', line(16, -160, 23, -153), { gap: .4, speed: .6 }); H('red', line(23, -160, 16, -153), { gap: .06, speed: .6 });
+  H('red', line(13, -170, 19, -164), { gap: .4, speed: .6, z: 5 }); H('red', line(19, -170, 13, -164), { gap: .06, speed: .6, z: 5 });
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
 const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9 };
 function pose(t) {
-  const q = { x: 0, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [.3, -.22], armR: [.3, -.22], legL: 0, legR: 0, face: 0 };
+  const q = { x: 0, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [.1, -.04], armR: [.12, .16], legL: 0, legR: 0, face: 0 };
   if (t < M.alive) return q;
   const a = t - M.alive, pop = Math.sin(Math.min(1, a / .35) * Math.PI); q.y = -pop * 5 + Math.sin(a * 1.6) * .5;               // a little hop when the ink wakes up
   q.blink = (a > .45 && a < .57) || (a > .8 && a < .9) || ((a + 1) % 3.7) < .11 ? 1 : 0;
   const lk = sm(a, 1.1, 1.4) - sm(a, 2.6, 2.9); q.look = [-lk * .9, -lk]; q.head = -lk * .1;                                   // she reads what it says about her
   const c = sm(t, M.cool + .5, M.cool + .9) - sm(t, M.cloud + .9, M.cloud + 1.3);                                             // hands on hips. very cool.
-  for (const arm of [q.armL, q.armR]) { arm[0] = lerp(.3, 1.0, c); arm[1] = lerp(-.22, -2.05, c); } q.lean -= .05 * c; q.head += .1 * c; if (c > .5) q.mouth = 2;
+  for (const arm of [q.armL, q.armR]) { arm[0] = lerp(arm[0], 1.3, c); arm[1] = lerp(arm[1], -2.3, c); } q.lean -= .07 * c; q.head += .1 * c; if (c > .5) q.mouth = 2;
   const up = sm(t, M.cloud + .5, M.cloud + .9) - sm(t, M.rain + 1.3, M.rain + 1.7); if (up > 0) { q.look = [.35 * up, -up]; q.head -= .13 * up; } // ...what is that
   const wet = sm(t, M.rain + .5, M.rain + 1.3); q.lean += .06 * wet; q.y += 2 * wet; if (wet > .5) q.mouth = 1; for (const arm of [q.armL, q.armR]) arm[0] = lerp(arm[0], .06, wet);
-  const w = t - M.walk; if (w > 0) { const go = sm(w, 0, .5), ph = w * 7.5; q.face = 1; q.look = [1, .2]; q.legL = Math.sin(ph) * .4 * go; q.legR = -Math.sin(ph) * .4 * go; q.y += -Math.abs(Math.sin(ph)) * 2.4 * go; q.x = 62 * Math.max(0, w - .25); q.armL[0] = .06 - Math.sin(ph) * .3; q.armR[0] = .06 + Math.sin(ph) * .3; } // fine. she's leaving.
+  const w = t - M.walk; if (w > 0) { const go = sm(w, 0, .5), ph = w * 7.5; q.face = 1; q.look = [1, .2]; q.legL = Math.sin(ph) * .4 * go; q.legR = -Math.sin(ph) * .4 * go; q.y += -Math.abs(Math.sin(ph)) * 2.4 * go; q.x = 62 * Math.max(0, w - .25); q.armL[0] = .06 + Math.sin(ph) * .32; q.armR[0] = .06 + Math.sin(ph) * .32; } // fine. she's leaving.
   return q;
 }
-function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: 1.5 })); }
+function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: 1.2, z: e.z })); }
 
 // ---------- the script ----------
 let PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
@@ -168,7 +175,7 @@ function build() {
   M.cool = TEND; TXT('i am very cool and mysterious.', 62, 240, 27);
   W(1.5);
   // the pen has other ideas
-  const cx = VI.x + 4, cy = VI.y - 214 * VI.s; M.cloud = TEND;
+  const cx = VI.x + 4, cy = VI.y - 210 * VI.s; M.cloud = TEND;
   S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', gap: .1 }));
   M.rain = TEND; W(2.6);
@@ -231,7 +238,7 @@ function buildAfter(bx0, by0, bx1, by1, lx, ly) {
   DROP(250, 730);
   CALL(() => { FREE = true; }); DONE_T = TEND;
 }
-const VI = { x: 150, y: 646, s: 1.42 }; // where she stands on the page
+const VI = { x: 150, y: 664, s: 1.66 }; // where she stands on the page
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
@@ -384,22 +391,22 @@ function frame(now) {
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
-  if (cur === 0) { const drawing = T < M.alive, R = rig(pose(T), drawing); for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = pose(T - .28).x * VI.s; }
+  if (cur === 0) { const drawing = T < M.alive, R = rig(pose(T), drawing); for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = pose(T - .28).x * VI.s; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   if (cur === 1) { const al = (PLAYER_DIM == null ? 1 : lerp(1, .36, clamp((T - PLAYER_DIM) / .6, 0, 1))) * (PLAYER_RUB == null ? 1 : lerp(1, .3, clamp((T - PLAYER_RUB) / .9, 0, 1))); for (const s of PL) drawStroke(s, 1, boil, al); }
   // what she drew
-  for (const it of TL) {
-    if (it.k !== 'stroke' || it.page !== cur || T < it.t0) continue;
+  for (const it of TL.filter(it => it.k === 'stroke' && it.page === cur && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
     const al = fade(it); if (al <= 0 || it.hide) continue;
     ctx.save(); if (vi) { ctx.translate(VI.x, VI.y); ctx.scale(VI.s, VI.s); } else if (it.follow) ctx.translate(cloudX, 0);
+    if (it.under) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
     else drawStroke(it, fr, k < 1 ? it.id : boil, al);
     ctx.restore();
     if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
-  if (cur === 0 && T > M.rain) { const x0 = VI.x + 4 + cloudX, y0 = VI.y - 214 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
+  if (cur === 0 && T > M.rain) { const x0 = VI.x + 4 + cloudX, y0 = VI.y - 210 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
     for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
