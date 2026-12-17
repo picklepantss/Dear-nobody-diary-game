@@ -151,7 +151,7 @@ function rig(q, withHatch) {
   G('ink', arc(2.2, -149, 8.2, 8.2, -80, 300, 18), { speed: .7, gap: .5, w: 1.2, under: true, z: 3 }); G('ink', arc(19.6, -148.7, 7, 7.3, -80, 300, 16), { speed: .7, gap: .1, w: 1.2, under: true, z: 3 });
   G('ink', bez(10.2, -150.6, 11, -152.6, 12, -152.6, 12.8, -150.4, 6), { gap: .06, speed: .5, w: 1.1, clean: true, z: 3 }); G('ink', line(-5.8, -150.4, -13, -152), { gap: .06, speed: .5, w: 1.1, z: 2.5 });   // a bridge over the nose, and an arm back to her ear
   [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r, py = -148.4 + q.look[1] * 3.4; H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py, 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1 }); });
-  H('ink', poly(23.5, -142, 30, -139.5, 20.5, -136.8), { speed: .5, gap: .15, w: .9, z: 3 });                              // it sticks out past her face
+  H('ink', bez(22, -141, 31.5, -141.6, 31.5, -135.4, 20.3, -137.4, 12), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a round nose, out from the edge of her face
   H('ink', [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)][q.mouth], { speed: .5, gap: .2, w: .9, z: 3 });
   { const ty = q.mouth === 2 ? -135.2 : -135.9; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
   return out;
