@@ -185,14 +185,33 @@ function pose3(t) {
   const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, 0, c); q.y = lerp(q.y, 0, c); q.look = [0, 0]; q.mouth = a > 4 ? 2 : 0; }
   return q;
 }
+// the drawings: one sheet of poses for bea, otis and the frog. the diary swaps between them, like a flipbook.
+const SPR = new Image(); SPR.src = 'sprites.png';
+const AT = {"stand": [0, 0, 230, 554, 99.7, 550], "blink": [232, 0, 230, 554, 100.1, 550], "up": [464, 0, 209, 551, 100.0, 547], "sad": [675, 0, 254, 514, 83.0, 510], "walk0": [931, 0, 264, 530, 123.2, 526], "walk1": [1197, 0, 231, 539, 97.0, 535], "walk2": [1430, 0, 266, 530, 126.1, 526], "walk3": [0, 556, 233, 541, 95.8, 537], "think": [235, 556, 218, 544, 115.3, 540], "smug": [455, 556, 248, 544, 116.4, 540], "pointA": [705, 556, 291, 505, 113.9, 501], "pointB": [998, 556, 293, 505, 116.8, 501], "startle": [1293, 556, 361, 533, 175.1, 529], "trip": [0, 1102, 497, 469, 140, 465], "flat": [499, 1102, 530, 233, 20, 229], "getup": [1031, 1102, 393, 335, 60, 331], "annoyed": [1426, 1102, 250, 537, 89.1, 533], "surprised": [0, 1641, 233, 546, 96.4, 542], "smile": [235, 1641, 233, 548, 97.3, 544], "ask": [470, 1641, 281, 545, 121.8, 541], "o_idle": [753, 1641, 187, 410, 97.9, 406], "o_point": [942, 1641, 369, 404, 205.5, 400], "o_shrug": [1313, 1641, 343, 416, 175.7, 412], "o_liz": [0, 2191, 238, 410, 114.6, 406], "o_walk0": [240, 2191, 260, 411, 139.3, 407], "o_walk1": [502, 2191, 265, 409, 142.9, 405], "frog": [769, 2191, 200, 124, 100.0, 120], "froghop": [971, 2191, 307, 182, 153.5, 178]};
+const KB = .322, KO = .249, KF = .29;   // sheet pixels to page units: bea, otis, the frog
+function drawSpr(name, k, flip) { const a = AT[name]; if (!SPR.complete || !SPR.naturalWidth) return; ctx.save(); if (flip) ctx.scale(-1, 1); ctx.drawImage(SPR, a[0], a[1], a[2], a[3], -a[4] * k, -a[5] * k, a[2] * k, a[3] * k); ctx.restore(); }
+let WLAST = 0, WDIR = 1;
+function beaSprite(q, cur) { const sp = q.spin || 0;
+  if (sp >= 1.35) return 'flat'; if (sp > .15) return q.mouth === 3 ? 'trip' : 'getup'; if (q.armL[0] > 2) return 'startle';
+  if (Math.abs(q.legL) > .02) { if (q.legL !== WLAST) WDIR = q.legL < WLAST ? -1 : 1; WLAST = q.legL; return q.legL > .16 ? 'walk0' : q.legL < -.16 ? 'walk2' : WDIR < 0 ? 'walk1' : 'walk3'; }
+  if (q.armR[1] === .7) return 'ask'; if (q.armR[1] === .25) return q.mouth === 3 ? 'pointA' : 'pointB';
+  if (q.armR[0] > 1.5) return q.armR[1] > 1 ? 'think' : 'smug';
+  if (q.mouth === 1) return (cur === PLAN && T > N.frog) || (cur === DAY && T < N3.more) ? 'annoyed' : 'sad';
+  if (q.mouth === 3) return 'surprised'; if (q.mouth === 2) return 'smile'; if (q.look[1] < -.7) return 'up';
+  return q.blink ? 'blink' : 'stand'; }
+let RIG0 = -1, RIG1 = -1;
+function drawBea(q, cur, A) { if (RIG0 < 0) { RIG0 = 1e9; RIG1 = 0; for (const it of TL) if (it.rig != null) { RIG0 = Math.min(RIG0, it.t0); RIG1 = Math.max(RIG1, it.t0 + it.dur); } }
+  const name = cur === 0 && T < M.alive ? 'stand' : beaSprite(q, cur), a = AT[name], k = KB; ctx.save(); ctx.translate(A.x + q.x * A.s, A.y + q.y * A.s); ctx.scale(A.s, A.s);
+  if (cur === 0 && T < RIG1) { const f = clamp((T - RIG0) / (RIG1 - RIG0), 0, 1), top = -a[5] * k, yb = top + a[3] * k * f, r = rng(77); ctx.beginPath(); ctx.moveTo(-200, top - 4); ctx.lineTo(200, top - 4); ctx.lineTo(200, yb); for (let x = 200; x >= -200; x -= 6) ctx.lineTo(x, yb + (r() - .5) * 5); ctx.closePath(); ctx.clip(); } // she appears from the top down, the way the pen goes
+  drawSpr(name, k); ctx.restore(); }
 const prop = (P, id, o) => { o = o || {}; const pen = o.pen || 'ink'; return { pts: resample(o.clean ? P : wob(P, 1, id * 13, true), 2.4), p: PENS[pen], pen, w: o.w || 1, id }; };
 const FROG = [prop(join(arc(0, -8, 14, 9, 180, 360), poly(14, -8, 15, -1, -15, -1, -14, -8)), 30011), prop(arc(-6, -16, 4.4, 4.4, 150, 400), 30012), prop(arc(6, -16, 4.4, 4.4, 140, 390), 30013), prop(bez(-6, -6, -2, -3.5, 2, -3.5, 6, -6), 30014, { w: .8 }), prop(poly(-10.5, -9.5, -20, -6, -14.5, -1.2, -22, -1.2), 30015, { w: .9, clean: true }), prop(poly(10.5, -9.5, 20, -6, 14.5, -1.2, 22, -1.2), 30016, { w: .9, clean: true })];
 const KARM = { point: [line(-7, -30, -23, -37), line(7, -30, 10, -17)], idle: [line(-7, -30, -10, -17), line(7, -30, 10, -17)], shrug: [poly(-7, -30, -16, -27, -21, -36), poly(7, -30, 16, -27, 21, -36)] }, KIDC = {};
 const kidStrokes = ps => KIDC[ps] || (KIDC[ps] = [prop(arc(0, -44, 11, 10, 0, 360), 30101), prop(poly(-11, -45, -13, -51, -10, -56, -7.5, -52.5, -5, -58, -2, -53.5, 1, -59, 3.5, -54, 6.5, -58, 9, -53, 12.5, -51, 11, -45), 30102), prop(bez(-8, -41, -5, -35, 1, -35, 4, -41), 30103, { w: .9 }), prop(poly(-7, -34, -8, -14, 8, -14, 7, -34, -7, -34), 30104), prop(line(-4, -14, -5, 0), 30105), prop(line(4, -14, 5, 0), 30106), prop(line(-5, 0, -11, 0), 30107), prop(line(5, 0, -1, 0), 30108), prop(KARM[ps][0], 30109), prop(KARM[ps][1], 30110), prop(arc(10, -25, 5, 8, -90, 90), 30111)]);
 const LIZ = [prop(smooth(poly(-7.5, -6, -3.5, -9.5, 3, -8.5, 7.5, -4, 8.5, 2, 6, 3, 4, -2, 0, -4.2, -5.5, -3.4), true), 30121, { w: .75, clean: true }), prop(poly(1.5, -4, .5, -.6, -1.2, -.2), 30122, { w: .65, clean: true }), prop(poly(5.6, -.5, 3.4, 1.6, 2, 1), 30123, { w: .65, clean: true }), prop(bez(7.2, 2.6, 8, 8.5, 12.5, 9, 12, 4.6, 10), 30124, { w: .7, clean: true })];
-function drawKid(x, hop, ps, boil, liz) { ctx.save(); ctx.translate(x, GY - hop); ctx.scale(1.85, 1.85);
-  if (liz > 0) { ctx.save(); ctx.translate(19, -33 + (1 - liz) * 8); ctx.scale(.95, .95); LIZ.forEach(it => drawStroke(it, 1, boil + it.id)); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-3.4, -6.7, .8, 0, TAU); ctx.fill(); ctx.restore(); }
-  kidStrokes(ps).forEach(it => drawStroke(it, 1, boil + it.id)); ctx.fillStyle = INK; for (const ex of [-6, 0]) { ctx.beginPath(); ctx.arc(ex, -46, 1.3, 0, TAU); ctx.fill(); } ctx.restore(); }
+function drawKid(x, hop, ps, boil, liz, away) { ctx.save(); ctx.translate(x, GY - hop);
+  const moving = hop > .2, name = ps === 'point' ? 'o_point' : ps === 'shrug' ? 'o_shrug' : moving ? (ps === 'walkS' ? 'o_walk1' : 'o_walk0') : liz > .5 ? 'o_liz' : 'o_idle';
+  drawSpr(moving && ps === 'idle' && away ? 'o_walk1' : name, KO, !!away); ctx.restore(); }
 function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T - ta) / .16), sc = e < 1 ? .6 + e * .5 : 1, cx = b.x + b.w / 2, cy = b.y + b.h / 2, P = rr(b.x, b.y, b.w, b.h, 11);
   const base = b.tip[0] < cx ? b.x + 18 : b.x + b.w - 34, edge = b.y + b.h - 1, tail = [base, edge, b.tip[0], b.tip[1], base + 16, edge];
   ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
@@ -223,14 +242,13 @@ const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w 
 const bubT = b => (b.m === 'kid' ? N3.kid : N3.more) + b.at;
 function drawDayProps(boil) {
   // the boy behind her
-  const k = T - N3.kid, a = T - N3.calm; if (k > 0) { let x = lerp(430, 318, sm(k, 0, 1.2)), hop = k < 1.2 ? Math.abs(Math.sin(k * 9)) * 3 : 0; if (a > .4) { x = lerp(318, 440, sm(a, .4, 2.2)); hop = Math.abs(Math.sin(a * 9)) * 3; } drawKid(x, hop, a > .4 ? 'idle' : 'point', boil, 0); }
+  const k = T - N3.kid, a = T - N3.calm; if (k > 0) { let x = lerp(430, 318, sm(k, 0, 1.2)), hop = k < 1.2 ? Math.abs(Math.sin(k * 9)) * 3 : 0; if (a > .4) { x = lerp(318, 440, sm(a, .4, 2.2)); hop = Math.abs(Math.sin(a * 9)) * 3; } drawKid(x, hop, a > .4 ? 'idle' : k < 1.2 ? 'walkS' : 'point', boil, 0, a > .4); }
   // what he says. and then what everyone says.
   BUB.forEach((b, i) => drawBub(b, i, boil, bubT(b)));
 }
 function drawPlanProps(boil) { // the frog
   const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), fx = lerp(430, 248, k), fy = -Math.abs(Math.sin(k * Math.PI * 3)) * 24;
-  ctx.save(); ctx.translate(fx, GY + fy); ctx.scale(1.5, 1.5); FROG.forEach(it => drawStroke(it, 1, boil + it.id)); ctx.restore();
-  const bl = ((T + .4) % 2.9) < .12; ctx.fillStyle = INK; for (const ex of [-6, 6]) { ctx.beginPath(); if (bl) ctx.rect(fx + ex * 1.5 - 3.5, GY + fy - 25, 7, 1.8); else ctx.arc(fx + ex * 1.5 - 1.5, GY + fy - 24, 2.2, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(fx, GY + fy + 2); drawSpr(fy < -3 ? 'froghop' : 'frog', KF); ctx.restore();
 }
 function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: 1.2, z: e.z })); }
 
@@ -572,9 +590,9 @@ function frame(now) {
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
-  const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0;
+  const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0; let QQ = null, beaDone = false;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(Q, drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(Q, drawing); QQ = Q; SPIN.a = Q.spin || 0; SPIN.x = Q.x; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   const drawYou = () => { for (const s of PL) if (s.page === cur) drawStroke(s, 1, boil, 1); };
@@ -582,6 +600,7 @@ function frame(now) {
   // what she drew
   for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && STAGE)) && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
+    if (it.rig != null) { if (!beaDone && QQ) { beaDone = true; drawBea(QQ, cur, ACT); } continue; }   // she is a sprite now: the strokes only keep time for the pen
     const al = fade(it); if (al <= 0 || it.hide) continue;
     ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, 0); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, 0); } } else if (it.follow) ctx.translate(cloudX, 0);
     if (it.under && k >= 1) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
