@@ -140,8 +140,6 @@ function rig(q, withHatch) {
   H('ink', poly(24, -146.5, 30.5, -142.6, 24.6, -140.4), { speed: .5, gap: .15, w: .9, z: 3 });                              // it sticks out past her face
   H('ink', [line(7.5, -134.6, 16.5, -134.2), bez(7.5, -132.6, 10.5, -135.8, 13.5, -135.8, 16.5, -133), bez(7, -136.2, 10.5, -133.2, 14, -133.2, 18, -137.2), arc(12, -134, 2, 2.5, 0, 360, 10)][q.mouth], { speed: .5, gap: .2, w: .9, z: 3 });
   { const ty = q.mouth === 2 ? -133.7 : -134.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
-  // the red pen: a clip in her hair
-  H('red', line(13, -170, 19, -164), { gap: .4, speed: .6, z: 5 }); H('red', line(19, -170, 13, -164), { gap: .06, speed: .6, z: 5 });
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
@@ -518,7 +516,7 @@ const HAND = (() => {
     thumbL: [L(thumb), L(bez(20, 1.5, 22, 3, 22, 5, 20.5, 6.5), 1, 'fine')]
   };
 })();
-const INTRO_T = 1.5, HOME = [PW * .5, PH * .56], SKIN = '#f4e4c8';
+const INTRO_T = 0, HOME = [PW * .5, PH * .56], SKIN = '#f4e4c8';
 function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her hand holding the pen, 'empty' = her hand alone, 'pen' = the pen alone
   const h = lift * 8, rv = clamp(T / INTRO_T, 0, 1), boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
   let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
@@ -620,8 +618,8 @@ function frame(now) {
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
-  if (pen) drawPen(pen[0], pen[1], pen[2] < .05, pen[2], penCol, mode);
+  if (false) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
+  // no hand and no pen: the writing and drawing appear on their own
   // sound
   PSPD *= .86; if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; }
   if (turn) { const k = (T - turn.t0) / turn.dur; level = .2 * Math.sin(k * Math.PI); hz = 500 + 1300 * k; }
