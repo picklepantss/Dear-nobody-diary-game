@@ -74,6 +74,7 @@ function resample(P, step) {
 const PENS = {
   pencil: { col: GRAPHITE, w: 1.1, al: .42, jit: .9, speed: 300, hz: 1500, vol: .5 }, // light construction lines. they get rubbed out.
   ink: { col: INK, w: 2.3, al: 1, jit: .4, speed: 215, hz: 3100, vol: 1 },          // the white gel pen
+  bold: { col: INK, w: 2.3, al: 1, jit: .16, speed: 215, hz: 3100, vol: 1, even: 1 },   // a marker: one even line
   fine: { col: INK, w: 1.5, al: 1, jit: .32, speed: 200, hz: 3600, vol: .75 },     // the same pen, held lightly
   fill: { col: INK, w: 2.2, al: 1, jit: .4, speed: 1000, hz: 2600, vol: 1.1 },       // colouring in, fast
   you: { col: INK, w: 2.3, al: 1, jit: .6, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
@@ -113,46 +114,47 @@ function smooth(p, closed) { const n = p.length / 2, o = [], q = (ax, ay, cx, cy
   return o; }
 // she is turned a little to her left (our right): tall, a small head pushed forward, a back like a question mark.
 // each stroke has a z: the order the pen draws things is not the order they sit on top of each other.
+// a tube around a centre line: sleeves, arms, fingers
+function tubeP(C, HW) { const Lf = [], Rt = [], N = C.length / 2; for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1, nx = -dy / d * HW, ny = dx / d * HW; Lf.push(C[2 * i] + nx, C[2 * i + 1] + ny); Rt.unshift(C[2 * i] - nx, C[2 * i + 1] - ny); } return Lf.concat(Rt, [Lf[0], Lf[1]]); }
 function rig(q, withHatch) {
-  const out = [], K = .86, st = q.stoop == null ? .2 : q.stoop, BW = 1.2, rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
+  const out = [], K = .87, BW = .82, rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
   const place = P => { const R = rot(P.map(v => v * K), q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
-  const NECK = -150, sx = st * 9, hs = P => rot(P.map((v, i) => i % 2 ? NECK + (v - NECK) * 1.14 : sx + 2 + (v - sx - 2) * 1.14), q.head + st * .4, sx + 2, NECK);
-  const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P), w: BW }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
+  const HX = 15, HY = -170, hs = P => rot(P, q.head, HX - 6, HY + 23);
+  const B = (pen, P, o) => { const e = Object.assign({ pen: pen === 'ink' ? 'bold' : pen, P: place(P), w: BW }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
   const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05, z: o.z }); };
-  // a big round head. hair parted and pulled back into a ponytail that goes most of the way down her back.
-  const hx = sx, HY = NECK - 24;
-  H('ink', arc(hx + 3, HY, 23, 24, -100, 262, 26), { gap: .4, under: true, z: 1 });
-  F(H, smooth(poly(hx - 15, HY + 8, hx - 21, HY - 4, hx - 19, HY - 17, hx - 7, HY - 26, hx + 10, HY - 26, hx + 23, HY - 16, hx + 26, HY - 5, hx + 17, HY - 13, hx + 6, HY - 19, hx - 4, HY - 13, hx - 11, HY - 4), true), 11, { gap: .2, z: 2 });
-  F(H, smooth(poly(hx - 10, HY - 21, hx - 26, HY - 13, hx - 35, HY + 14, hx - 38, HY + 56, hx - 35, HY + 90, hx - 29, HY + 62, hx - 25, HY + 28, hx - 18, HY + 4), true), 12, { gap: .15, z: -3 });
-  // round glasses, bigger than they need to be. the front one hangs off the edge of her face.
-  H('ink', arc(hx + 4, HY + 2, 11.5, 11.5, -80, 300, 20), { speed: .7, gap: .5, under: true, z: 3 }); H('ink', arc(hx + 26, HY + 3, 10.5, 11.5, -80, 300, 18), { speed: .7, gap: .1, under: true, z: 3 });
-  H('ink', line(hx - 7.5, HY + 1, hx - 17, HY - 1), { gap: .06, speed: .5, z: 2.9, w: 1.2 });
-  const smug = q.mouth === 2, sad = q.mouth === 1;
-  [[hx + 5, 4.2], [hx + 26, 3.6]].forEach(([cx, r], i) => { const px = cx + q.look[0] * r, py = HY + 4 + q.look[1] * 4 + (smug ? 1.2 : 0);
-    H('ink', arc(px, py, 1.3, 1.5, 0, 420, 8), { w: 1.9, speed: .2, gap: .1, hide: !!q.blink, z: 3.1 });
-    H('ink', line(px - 3.4, py, px + 3.4, py), { speed: .3, gap: .02, hide: !q.blink, z: 3.1 });
-    H('ink', line(px - 5.4, py - 3, px + 5.4, py - 3.6), { w: 1.2, speed: .3, gap: .02, hide: !smug || !!q.blink, z: 3.2 });
-    const t = (sad ? 1 : 0) * (i ? -1 : 1); H('ink', line(cx - 5, HY - 13.5 + t * 1.6 - (q.mouth === 3 ? 2 : 0), cx + 4, HY - 13.5 - t * 1.6 - (q.mouth === 3 ? 2 : 0)), { w: 1.15, speed: .4, gap: .03, z: 3.3 }); }); // eyebrows, just over the rims
-  H('ink', bez(hx + 16, HY + 9, hx + 17.5, HY + 14.5, hx + 13.5, HY + 15.5, hx + 12.5, HY + 12.5, 8), { w: 1.1, speed: .5, gap: .1, z: 3 });      // a nose like a small j
-  const mx = hx + 11, my = HY + 19.5, w = 4.5;
-  [line(mx - 3.2, my, mx + 3.2, my), bez(mx - w, my + 1.8, mx - 2, my - 1.8, mx + 2, my - 1.8, mx + w, my + 1.8), bez(mx - 4, my - .5, mx, my + 1.5, mx + 3, my + 1, mx + 5.5, my - 2.5), arc(mx, my + .5, 2.2, 2.8, 0, 360, 12)]
-    .forEach((P, i) => H('ink', P, { speed: .5, gap: i ? .02 : .2, w: 1.1, hide: (q.mouth || 0) !== i, z: 3 }));
+  const dot = (put, cx, cy, r, o) => { const P = arc(cx, cy, r, r * 1.1, 0, 360, 10), Q = put === H ? hs(P) : P; out.push(Object.assign({ pen: 'fill', poly: place(Q), P: place(Q), gap: .1, speed: .3 }, o)); };
+  // a big round head, out in front of her shoulders. hair parted, pulled back, and a ponytail from a tie at the back.
+  H('ink', arc(HX, HY, 22, 23.5, -100, 262, 26), { gap: .4, under: true, z: 1 });
+  F(H, smooth(poly(HX - 16, HY + 9, HX - 23, HY - 3, HX - 22, HY - 19, HX - 10, HY - 30, HX + 6, HY - 31, HX + 19, HY - 23, HX + 24.5, HY - 10, HX + 15, HY - 17, HX + 4.5, HY - 20, HX - 5, HY - 12, HX - 10, HY - 2), true), 11, { gap: .2, z: 2 });
+  F(H, smooth(poly(HX - 17, HY - 20, HX - 27, HY - 14, HX - 33, HY + 8, HX - 37, HY + 34, HX - 39.5, HY + 58, HX - 27, HY + 38, HX - 19, HY + 22, HX - 15, HY + 4), true), 12, { gap: .15, z: -3 });
+  // round glasses. the front lens hangs off the edge of her face.
+  H('ink', arc(HX + 1.8, HY - 1, 11.4, 11.4, -80, 300, 22), { speed: .7, gap: .5, under: true, z: 3, wob: .5 }); H('ink', arc(HX + 21.6, HY + 2.5, 10.2, 10.6, -80, 300, 20), { speed: .7, gap: .1, under: true, z: 3, wob: .5 });
+  H('ink', line(HX - 9.6, HY - 2, HX - 15, HY - 3), { gap: .06, speed: .5, z: 2.9, w: BW * .9 });
+  const smug = q.mouth === 2, sad = q.mouth === 1, D = { wob: 0 };
+  [[HX + 3.6, HY + 1.6, 4.6], [HX + 22.6, HY + 4.4, 3.8]].forEach(([cx, cy, r], i) => { const px = cx + q.look[0] * r, py = cy + q.look[1] * 3.6 + (smug ? 1 : 0);
+    dot(H, px, py, 1.45, { hide: !!q.blink, z: 3.1 });
+    H('ink', line(px - 3.4, py, px + 3.4, py), Object.assign({ speed: .3, gap: .02, hide: !q.blink, z: 3.1 }, D));
+    H('ink', line(px - 5.6, py - 3.2, px + 5.6, py - 3.8), Object.assign({ speed: .3, gap: .02, hide: !smug || !!q.blink, z: 3.2 }, D));
+    const t = (sad ? 1 : 0) * (i ? -1 : 1), up = q.mouth === 3 ? 2 : 0, bx = i ? HX + 20 : HX + 1.5, by = (i ? HY - 11.2 : HY - 14.4) - up; H('ink', line(bx - 3.5, by + t * 1.3, bx + 3.5, by - t * 1.3 - .6), Object.assign({ w: BW * .85, speed: .4, gap: .03, z: 3.3 }, D)); });
+  H('ink', bez(HX + 12.6, HY + 6, HX + 14.2, HY + 11.2, HX + 11, HY + 12.6, HX + 9.6, HY + 10.4, 8), Object.assign({ w: BW * .9, speed: .5, gap: .1, z: 3 }, D));   // a nose like a small j
+  const mx = HX + 6, my = HY + 16.6, w = 4.2;
+  [line(mx - 3, my, mx + 3, my), bez(mx - w, my + 1.6, mx - 2, my - 1.7, mx + 2, my - 1.7, mx + w, my + 1.6), bez(mx - 3.6, my - .4, mx, my + 1.6, mx + 3, my + 1, mx + 5.4, my - 2.4), arc(mx, my + .4, 2, 2.6, 0, 360, 12)]
+    .forEach((P, i) => H('ink', P, Object.assign({ speed: .5, gap: i ? .02 : .2, hide: (q.mouth || 0) !== i, z: 3 }, D)));
   // a thin neck, a long striped top
-  B('ink', line(-1 + sx * .6, -140, sx, NECK + 1), { gap: .25, z: .5 }); B('ink', line(5 + sx * .6, -140, 6 + sx, NECK + 1), { gap: .05, z: .5 });
-  B('ink', smooth(poly(-10 + sx * .5, -140, -13.5, -122, -13.5, -71, 13.5, -71, 13.5, -122, 8 + sx * .5, -141), true), { under: true, z: 0 });
-  [-128, -118, -108, -98, -88, -79].forEach(y => B('ink', line(-13, y + .6, 13, y - .4), { gap: .05, speed: .8, w: 1, z: .1 }));
-  // sleeves: striped tubes with a small hand at the end
-  const arm = (sg, a, sx0, z, gap) => { const sy = -134, L = 25, HW = 4.4, ex = sx0 + sg * Math.sin(a[0]) * L, ey = sy + Math.cos(a[0]) * L, a2 = a[0] + a[1], hx2 = ex + sg * Math.sin(a2) * L, hy = ey + Math.cos(a2) * L;
-    const C = bez(sx0, sy, ex, ey, ex, ey, hx2, hy, 8), Lf = [], Rt = [], N = C.length / 2, nr = i => { const j = Math.min(N - 2, i), dx = C[2 * j + 2] - C[2 * j], dy = C[2 * j + 3] - C[2 * j + 1], d = Math.hypot(dx, dy) || 1; return [-dy / d * HW, dx / d * HW]; };
-    for (let i = 0; i < N; i++) { const n = nr(i); Lf.push(C[2 * i] + n[0], C[2 * i + 1] + n[1]); Rt.unshift(C[2 * i] - n[0], C[2 * i + 1] - n[1]); }
-    B('ink', arc(hx2 + sg * Math.sin(a2) * 3.4, hy + Math.cos(a2) * 3.4, 4.2, 4.2, -90, 270, 10), { z: z + .005, gap: .03, under: true });
-    B('ink', Lf.concat(Rt, [Lf[0], Lf[1]]), { z: z + .01, gap, under: true });
-    [2, 4, 6].forEach(i => { const n = nr(i); B('ink', line(C[2 * i] + n[0], C[2 * i + 1] + n[1], C[2 * i] - n[0], C[2 * i + 1] - n[1]), { z: z + .02, gap: .02, speed: .6, w: 1 }); }); };
-  arm(-1, q.armL, -9 + sx * .5, -2, .2); arm(1, q.armR, 6 + sx * .5, 4, .15);
-  // black jeans, all leg. white trainers.
-  [[-6.5, q.legL, -1.2], [6.5, q.legR, -1]].forEach(([lx, a, z], i) => { const fx = lx + Math.sin(a) * 66, fy = -71 + Math.cos(a) * 66, nx = Math.cos(a) * 5, ny = -Math.sin(a) * 5;
-    F(B, poly(lx - nx, -71, lx + nx, -71, fx + nx, fy + ny, fx - nx, fy - ny, lx - nx, -71), 15 + i, { gap: i ? .1 : .25, z });
-    B('ink', smooth(poly(fx - 6, fy - 1, fx - 6, fy + 5, fx + 15, fy + 5, fx + 14, fy, fx + 5, fy - 3), true), { gap: .12, under: true, z: z + .05 }); });
+  B('ink', line(3.5, -139, 6.5, -149), { gap: .25, z: .5 }); B('ink', line(9, -139, 12, -148.5), { gap: .05, z: .5 });
+  B('ink', join(smooth(poly(-12, -100, -12, -120, -9.5, -132, 0, -140, 10, -140, 13.5, -131, 14, -100), false), poly(14, -100, 13.5, -76, -12, -76, -12, -100)), { under: true, z: 0 });
+  [-131, -124, -117, -110, -103, -96, -89, -82].forEach((y, i) => B('ink', line(i ? -11.6 : -9.4, y + .5, 13.4, y - .3), { gap: .04, speed: .8, w: BW * .9, z: .1, wob: .5 }));
+  // thin striped sleeves that hang a long way, a small hand at the end
+  const arm = (sg, a, sx0, z, gap) => { const sy = -134, L = 33, ex = sx0 + sg * Math.sin(a[0]) * L, ey = sy + Math.cos(a[0]) * L, a2 = a[0] + a[1], hx2 = ex + sg * Math.sin(a2) * L, hy = ey + Math.cos(a2) * L;
+    const C = bez(sx0, sy, ex, ey, ex, ey, hx2, hy, 10);
+    B('ink', arc(hx2 + sg * Math.sin(a2) * 2.6, hy + Math.cos(a2) * 2.6, 3.5, 3.9, -90, 270, 10), { z: z + .005, gap: .03, under: true, wob: .4 });
+    B('ink', tubeP(C, 3.3), { z: z + .01, gap, under: true, wob: .6 });
+    [2, 3, 4, 5, 6, 7, 8].forEach(i => { const dx = C[2 * i + 2] - C[2 * i - 2], dy = C[2 * i + 3] - C[2 * i - 1], d = Math.hypot(dx, dy) || 1, nx = -dy / d * 3.1, ny = dx / d * 3.1; B('ink', line(C[2 * i] + nx, C[2 * i + 1] + ny, C[2 * i] - nx, C[2 * i + 1] - ny), { z: z + .02, gap: .01, speed: .5, w: BW * .9, wob: .2 }); }); };
+  arm(-1, q.armL, -9.5, -2, .2); arm(1, q.armR, 11.5, 4, .15);
+  // black jeans, two long legs with a gap between them. white trainers.
+  [[-6.8, q.legL, -1.2], [7.4, q.legR, -1]].forEach(([lx, a, z], i) => { const fx = lx + Math.sin(a) * 69, fy = -76 + Math.cos(a) * 69, nx = Math.cos(a) * 4.9, ny = -Math.sin(a) * 4.9;
+    F(B, poly(lx - nx, -76, lx + nx, -76, fx + nx, fy + ny, fx - nx, fy - ny, lx - nx, -76), 15 + i, { gap: i ? .1 : .25, z });
+    B('ink', smooth(poly(fx - 5, fy - 1, fx - 6, fy + 5, fx + 3, fy + 6.6, fx + 12, fy + 6, fx + 12, fy + 2, fx + 4, fy - 2), true), { gap: .12, under: true, z: z + .05, wob: .5 }); });
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
@@ -198,46 +200,55 @@ function pose3(t) {
   return q;
 }
 const prop = (P, id, o) => { o = o || {}; const pen = o.pen || 'ink'; return { pts: resample(o.clean ? P : wob(P, 1, id * 13, true), 2.4), p: PENS[pen], pen, w: o.w || 1, id }; };
-const FROG = [prop(arc(-6, -16, 4.6, 4.6, 0, 360), 30012, { w: 1.2 }), prop(arc(6, -16, 4.6, 4.6, 0, 360), 30013, { w: 1.2 }), prop(smooth(poly(-10.5, -15, -14, -9, -12, -1, 12, -1, 14, -9, 10.5, -15, 6, -11.5, -6, -11.5), true), 30011, { w: 1.2 }), prop(line(-6.5, -7.5, 6.5, -7.8), 30014, { w: 1 }), prop(poly(-9, -3, -11, 1.5, -8.5, -.5, -7, 1.8, -5.5, -.5, -3.5, 1.5, -4, -3), 30015, { w: .9 }), prop(poly(4, -3, 3.5, 1.5, 5.5, -.5, 7, 1.8, 8.5, -.5, 11, 1.5, 9, -3), 30016, { w: .9 }), prop(bez(12, -8, 21, -9, 21, 0, 13, -1), 30017, { w: 1 }), prop(bez(-12, -8, -21, -9, -21, 0, -13, -1), 30018, { w: 1 })];
-// otis: half her height, mostly head. messy black hair, a white t-shirt, a backpack. faces left, toward her.
-function otisRig(ps) { const out = [], K = .6, pl = P => P.map((v, i) => i % 2 ? v * K : -v * K), B = (P, o) => out.push(Object.assign({ P: pl(P), w: .72 }, o));
-  const A = { point: [[.55, -1.3], [1.5, .07]], idle: [[.12, .05], [.12, .05]], shrug: [[1.0, 1.25], [1.0, 1.25]] }[ps], LG = ps === 'point' ? [-.38, .38] : [0, 0];
-  B(smooth(poly(-12, -60, -29, -60, -32, -44, -30, -28, -12, -28), true), { under: 1 }); B(line(-29, -40, -15, -40), { w: .8 });  // the backpack
-  [[-6.5, LG[0]], [6.5, LG[1]]].forEach(([lx, a]) => { const fx = lx + Math.sin(a) * 28, fy = -31 + Math.cos(a) * 28 - (a ? 1 : 0), nx = Math.cos(a) * 5.4, ny = -Math.sin(a) * 5.4;
-    B(poly(lx - nx, -32, lx + nx, -32, fx + nx, fy + ny, fx - nx, fy - ny, lx - nx, -32), { fill: 1 }); B(smooth(poly(fx - 6, fy - 1, fx - 6, fy + 5, fx + 13, fy + 5, fx + 12, fy, fx + 4, fy - 3), true), { under: 1 }); });
-  const arm = (sg, a, sx) => { const sy = -55, L = 12.5, HW = 3.6, ex = sx + sg * Math.sin(a[0]) * L, ey = sy + Math.cos(a[0]) * L, a2 = a[0] + a[1], hx = ex + sg * Math.sin(a2) * L, hy = ey + Math.cos(a2) * L;
-    const C = bez(sx, sy, ex, ey, ex, ey, hx, hy, 8), Lf = [], Rt = [], N = C.length / 2; for (let i = 0; i < N; i++) { const j = Math.min(N - 2, i), dx = C[2 * j + 2] - C[2 * j], dy = C[2 * j + 3] - C[2 * j + 1], d = Math.hypot(dx, dy) || 1, n = [-dy / d * HW, dx / d * HW]; Lf.push(C[2 * i] + n[0], C[2 * i + 1] + n[1]); Rt.unshift(C[2 * i] - n[0], C[2 * i + 1] - n[1]); }
-    const cx = hx + sg * Math.sin(a2) * 3, cy = hy + Math.cos(a2) * 3; B(arc(cx, cy, 4, 4, 0, 360, 10), { under: 1 });
-    if (ps === 'point' && sg > 0) B(poly(cx + 2, cy - 2.6, cx + 12, cy - 2.2, cx + 12.5, cy + .4, cx + 2.5, cy + .8), { under: 1 });   // and one finger
-    B(Lf.concat(Rt, [Lf[0], Lf[1]]), { under: 1 }); };
-  arm(-1, A[0], -10);
-  B(smooth(poly(-12, -60, -14, -30, 14, -30, 12, -60), true), { under: 1 });                                   // the t-shirt
-  B(bez(-7, -59, -11, -50, -11, -42, -9, -34), { w: .8 });                                                     // a strap
-  arm(1, A[1], 8);
-  const HY = -82;
-  B(arc(2, HY, 24, 22, 0, 360, 26), { under: 1 });
-  B(poly(-21, HY, -23, HY - 10, -19, HY - 19, -25, HY - 25, -14, HY - 23, -11, HY - 28, -3, HY - 25, 4, HY - 29, 10, HY - 24, 18, HY - 25, 23, HY - 15, 26, HY - 6, 21, HY - 12, 16, HY - 9, 11, HY - 14, 5, HY - 10, 0, HY - 15, -6, HY - 9, -10, HY - 13, -15, HY - 5, -21, HY), { fill: 1 });
-  for (const ex of [5, 18]) B(arc(ex, HY + 3, 1.2, 1.4, 0, 420, 8), { w: 1.15 });
-  B(arc(12.5, HY + 8, 2, 2.2, 60, 300, 8), { w: .55 });                                                         // a nose like a c
-  if (ps === 'point') { B(line(0, HY - 5, 8, HY - 2), { w: .6 }); B(line(15, HY - 2, 22, HY - 5), { w: .6 });           // he means it
-    B(join(bez(3, HY + 12, 7, HY + 20, 15, HY + 19, 19, HY + 10), line(19, HY + 10, 3, HY + 12)), { under: 1, w: .6 }); }
-  else B(ps === 'shrug' ? line(6, HY + 14, 15, HY + 14) : bez(5, HY + 14, 8, HY + 17, 13, HY + 17, 16, HY + 14), { w: .65 });
+const FROG = (() => { const out = [], B = (P, o) => out.push(Object.assign(prop(P, 30011 + out.length, Object.assign({ pen: 'bold', w: .62 }, o)), o && o.under ? { under: P } : {}));
+  B(bez(11, -10, 21, -11, 22, -1, 13, -1)); B(bez(-11, -10, -21, -11, -22, -1, -13, -1));                                   // haunches
+  B(smooth(poly(-12, -13, -15, -7, -12.5, -1, 12.5, -1, 15, -7, 12, -13, 0, -15), true), { under: 1 });                    // a wide flat body
+  B(arc(-6, -17, 4.7, 4.7, 0, 360, 14), { under: 1 }); B(arc(6, -17, 4.7, 4.7, 0, 360, 14), { under: 1 });                // eyes on top
+  B(bez(-9, -8.6, -4, -7.6, 4, -7.6, 9, -8.6));                                                                           // a mouth that has seen things
+  B(poly(-9.5, -4, -11.5, 1.6, -8.8, -.6, -7.2, 2, -5.6, -.6, -3.4, 1.6, -4.2, -4)); B(poly(4.2, -4, 3.4, 1.6, 5.6, -.6, 7.2, 2, 8.8, -.6, 11.5, 1.6, 9.5, -4));
+  B(poly(15, -1, 19.5, 1.4, 17, -1.2, 21.5, .4)); B(poly(-15, -1, -19.5, 1.4, -17, -1.2, -21.5, .4)); return out; })();
+function drawFrog(boil) { FROG.forEach(it => { if (it.under) { ctx.fillStyle = PAPER; ctx.beginPath(); for (let i = 0; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.fill(); } drawStroke(it, 1, boil + it.id); }); }
+// otis: half her height and a third of that is head. messy black hair, white t-shirt, backpack. he faces left, toward her.
+function otisRig(ps) { const out = [], K = .565, W = .52, B = (P, o) => out.push(Object.assign({ P: P.map(v => v * K), w: W, wob: .6 }, o)), D = { wob: 0 };
+  B(smooth(poly(14, -57, 26, -57, 30, -50, 30, -31, 26, -27, 14, -27), true), { under: 1 }); B(bez(19, -44, 23, -42, 27, -42, 29.5, -44), { w: W * .9 });   // the backpack and its pocket
+  const leg = (x0, x1) => { B(tubeP(line(x0, -30, x1, -6), 5.3), { fill: 1 }); B(smooth(poly(x1 + 5, -7, x1 + 6, -1.2, x1 - 2, .4, x1 - 10, -.2, x1 - 10, -4, x1 - 3, -8), true), { under: 1, wob: .4 }); };
+  if (ps === 'point') { leg(8.5, 19); leg(-3.5, -15); B(poly(-12, -32, 15, -32, 16, -24, -13, -24), { fill: 1 }); } else { leg(9.5, 9.5); leg(-4.5, -4.5); }
+  const hand = (x, y) => B(arc(x, y, 3.2, 3.4, 0, 360, 12), { under: 1, wob: 0 });
+  const back = ps === 'point' ? poly(15, -52, 21, -45, 23, -37) : ps === 'shrug' ? poly(15, -52, 22, -44, 27, -51) : poly(15, -53, 17, -40, 17.5, -29);
+  hand(back[4] + (ps === 'shrug' ? 1.5 : .3), back[5] + (ps === 'shrug' ? -2.5 : 2.6)); B(tubeP(resample(back, 3), 2.7), { under: 1 });
+  B(poly(-11, -57, -13, -29, 16, -29, 15, -57, -11, -57), { under: 1 });                                         // the t-shirt
+  B(bez(-7, -56, -9.5, -48, -9.5, -40, -8, -32), { w: W * .9 }); B(bez(11, -56, 13, -48, 13, -40, 12, -32), { w: W * .9 });   // the straps
+  if (ps === 'point') { B(tubeP(line(-10, -51, -30, -51.5), 2.7), { under: 1, wob: 0 }); B(smooth(poly(-33, -54.6, -42.5, -54.4, -44.4, -53, -42.5, -51.6, -33, -51.4), false), { under: 1, wob: 0 }); hand(-32, -50.6); B(poly(-9.5, -56, -17, -56, -17.5, -46.5, -10.5, -46, -9.5, -56), { under: 1, wob: .3 }); }
+  else { const fr = ps === 'shrug' ? poly(-11, -52, -18, -44, -23, -51) : poly(-11.5, -53, -13.5, -40, -14, -29); hand(fr[4] + (ps === 'shrug' ? -1.5 : -.3), fr[5] + (ps === 'shrug' ? -2.5 : 2.6)); B(tubeP(resample(fr, 3), 2.7), { under: 1 }); }
+  // the head: big and round, an ear at the back, hair with a ragged fringe and a tuft that won't lie down
+  const HY = -71;
+  B(arc(16.5, HY + 1, 3, 3.8, -110, 110, 8), { under: 1, wob: .3 });
+  B(arc(0, HY, 18, 16.6, 0, 360, 26), { under: 1 });
+  B(poly(-16.5, HY - 3, -18.5, HY - 11, -16, HY - 19, -9, HY - 24, 0, HY - 25.5, 9, HY - 24, 13, HY - 22, 15.5, HY - 28, 17.5, HY - 21, 19.5, HY - 12, 17.5, HY - 2, 14.5, HY - 8, 11, HY - 13, 7, HY - 8.5, 3, HY - 14, -1, HY - 9, -5, HY - 14.5, -9, HY - 9, -12.5, HY - 12.5, -14.5, HY - 6, -16.5, HY - 3), { fill: 1, wob: .3 });
+  for (const ex of [-9.5, -.5]) B(arc(ex, HY + .5, 1.6, 1.9, 0, 360, 10), Object.assign({ fill: 1 }, D));
+  B(arc(-5.4, HY + 5, 2, 2.2, 50, 310, 8), Object.assign({ w: W * .85 }, D));                                // a nose like a c
+  if (ps === 'point') { B(line(-14, HY - 4.6, -7.5, HY - 1.8), D); B(line(-3.5, HY - 1.8, 3, HY - 4.6), D);                    // he means it
+    B(join(bez(-10.5, HY + 7.6, -8, HY + 14.5, -1, HY + 14, 2, HY + 6.4), line(2, HY + 6.4, -10.5, HY + 7.6)), Object.assign({ under: 1 }, D)); B(line(-9, HY + 9.6, .6, HY + 8.8), Object.assign({ w: W * .7 }, D)); }
+  else { if (ps === 'shrug') { B(line(-12.5, HY - 4.4, -7, HY - 5), D); B(line(-3.5, HY - 5, 2, HY - 4.4), D); }
+    B(ps === 'shrug' ? line(-7.5, HY + 9.6, -1.5, HY + 9.4) : line(-7, HY + 9.4, -2, HY + 9.6), D); }
   return out; }
 const KIDC = {};
-const kidStrokes = ps => KIDC[ps] || (KIDC[ps] = otisRig(ps).map((e, i) => { const it = prop(e.P, 30101 + i, { w: e.w }); if (e.under) it.under = e.P; if (e.fill) it.poly = e.P; return it; }));
-// the lizard. it rides on top of the backpack with its tail hanging down the back.
-const LZ = P => P.map((v, i) => i % 2 ? v * .6 : -v * .6), LIZP = LZ(smooth(poly(-11, -66, -17, -70, -24, -68, -29, -62, -33, -50, -36, -38, -40, -32, -36, -31, -32, -37, -29, -48, -25, -58, -18, -61, -12, -62), true));
-const LIZ = [prop(LIZP, 30121, { w: .6 }), prop(LZ(poly(-22, -60, -20, -55, -17, -55)), 30122, { w: .45 }), prop(LZ(poly(-30, -52, -27, -48, -24, -49)), 30123, { w: .45 })];
+const kidItem = (e, id) => { const it = { pts: resample(e.wob ? wob(e.P, e.wob, id * 13, true) : e.P, e.wob ? 2.4 : 1), p: PENS.bold, pen: 'bold', w: e.w, id }; if (e.under) it.under = e.P; if (e.fill) it.poly = it.pts; return it; };
+const kidStrokes = ps => KIDC[ps] || (KIDC[ps] = otisRig(ps).map((e, i) => kidItem(e, 30101 + i)));
+// the lizard. it rides on top of the backpack, looking where he looks, tail hanging down the back.
+const LIZ = (() => { const K = .565, out = [], B = (P, o) => out.push(kidItem(Object.assign({ P: P.map(v => v * K), w: .44, wob: 0 }, o), 30151 + out.length));
+  B(smooth(poly(14.5, -66.5, 17, -70.5, 22, -71, 25.5, -68, 28.5, -62, 31, -54, 34, -47, 38, -43.5, 41.5, -45.5, 42, -41, 36.5, -39.5, 30.5, -45, 27, -54, 24, -61, 20.5, -64.5, 16, -64), true), { under: 1, wob: 0 }); B(arc(19.6, -68, .8, .8, 0, 360, 8), { fill: 1, wob: 0 });
+  [poly(27.5, -57, 24, -55, 22.6, -56.6), poly(31, -48.5, 27.6, -46.4, 26, -48)].forEach(P => B(P, { wob: 0 })); return out; })();
+function drawKidItem(it, boil) { if (it.under || it.poly) { ctx.fillStyle = it.poly ? INK : PAPER; ctx.beginPath(); const P = it.under || it.poly; for (let i = 0; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.fill(); } drawStroke(it, 1, boil + it.id); }
 function drawKid(x, hop, ps, boil, liz) { ctx.save(); ctx.translate(x, GY - hop); ctx.scale(1.85, 1.85);
-  for (const it of kidStrokes(ps)) { if (it.under || it.poly) { ctx.fillStyle = it.poly ? INK : PAPER; ctx.beginPath(); const P = it.under || it.poly; for (let i = 0; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.fill(); } drawStroke(it, 1, boil + it.id);
-    if (liz > 0 && it.id === 30102) { ctx.save(); ctx.translate(0, (1 - liz) * 6); ctx.globalAlpha = liz; ctx.fillStyle = PAPER; ctx.beginPath(); for (let i = 0; i < LIZP.length; i += 2) ctx.lineTo(LIZP[i], LIZP[i + 1]); ctx.fill();
-      LIZ.forEach(l => drawStroke(l, 1, boil + l.id)); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(17.5 * .6, -66.5 * .6, .8, 0, TAU); ctx.fill(); ctx.restore(); } }
+  for (const it of kidStrokes(ps)) drawKidItem(it, boil);
+  if (liz > 0) { ctx.save(); ctx.translate(0, (1 - liz) * 5); ctx.globalAlpha = liz; LIZ.forEach(it => drawKidItem(it, boil)); ctx.restore(); }
   ctx.restore(); }
-function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T - ta) / .16), sc = e < 1 ? .6 + e * .5 : 1, cx = b.x + b.w / 2, cy = b.y + b.h / 2, P = rr(b.x, b.y, b.w, b.h, 11);
-  const base = b.tip[0] < cx ? b.x + 18 : b.x + b.w - 34, edge = b.y + b.h - 1, tail = [base, edge, b.tip[0], b.tip[1], base + 16, edge];
+function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T - ta) / .16), sc = e < 1 ? .6 + e * .5 : 1, cx = b.x + b.w / 2, cy = b.y + b.h / 2, P = rr(b.x, b.y, b.w, b.h, b.h / 2 - 1);
+  const base = b.tip[0] < cx ? b.x + 24 : b.x + b.w - 42, edge = b.y + b.h - 1, tx = b.tip[0], ty = b.tip[1], tail = join(bez(base, edge, base + 1, edge + (ty - edge) * .55, (base + tx) / 2, ty - (ty - edge) * .2, tx, ty, 8), bez(tx, ty, (base + 18 + tx) / 2 + 2, ty - (ty - edge) * .35, base + 17, edge + (ty - edge) * .4, base + 18, edge, 8));
   ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
-  ctx.fillStyle = PAPER; ctx.beginPath(); for (let j = 0; j < P.length; j += 2) ctx.lineTo(P[j], P[j + 1]); ctx.fill(); drawStroke({ pts: resample(P, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30200 + i }, 1, boil);
-  ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
+  ctx.fillStyle = PAPER; ctx.beginPath(); for (let j = 0; j < P.length; j += 2) ctx.lineTo(P[j], P[j + 1]); ctx.fill(); drawStroke({ pts: resample(wob(P, .7, 40 + i, true), 3), p: PENS.bold, pen: 'bold', w: .95, id: 30200 + i }, 1, boil);
+  ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(base - 1, edge - 2); for (let j = 0; j < tail.length; j += 2) ctx.lineTo(tail[j], tail[j + 1]); ctx.lineTo(base + 19, edge - 2); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.bold, pen: 'bold', w: .95, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
 // entry four. she says it first. he says ok.
 const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 262, y: 548, w: 62, h: 36, s: 'ok.', tip: [316, 600] }; let TUE = -1, DONE2 = 1e9;
@@ -269,10 +280,10 @@ function drawDayProps(boil) {
 }
 function drawPlanProps(boil) { // the frog
   const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), fx = lerp(430, 248, k), fy = -Math.abs(Math.sin(k * Math.PI * 3)) * 24;
-  ctx.save(); ctx.translate(fx, GY + fy); ctx.scale(1.5, 1.5); FROG.forEach(it => drawStroke(it, 1, boil + it.id)); ctx.restore();
-  const bl = ((T + .4) % 2.9) < .12; ctx.fillStyle = INK; for (const ex of [-6, 6]) { ctx.beginPath(); if (bl) ctx.rect(fx + ex * 1.5 - 3.5, GY + fy - 25, 7, 1.8); else ctx.arc(fx + ex * 1.5 - 1.5, GY + fy - 24, 2.2, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(fx, GY + fy); ctx.scale(1.5, 1.5); drawFrog(boil); ctx.restore();
+  const bl = ((T + .4) % 2.9) < .12; ctx.fillStyle = INK; for (const ex of [-6, 6]) { ctx.beginPath(); if (bl) ctx.rect(fx + ex * 1.5 - 3.5, GY + fy - 26.5, 7, 1.8); else ctx.arc(fx + ex * 1.5, GY + fy - 25.5, 2.1, 0, TAU); ctx.fill(); }
 }
-function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: 1.2, z: e.z })); }
+function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap, speed: e.speed, w: e.w, wob: e.wob == null ? 1 : e.wob, z: e.z })); }
 
 // ---------- the script ----------
 let PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
@@ -525,7 +536,7 @@ function drawStroke(it, frac, boil, alMul) {
     const q = Math.floor(i / 5), f = (i % 5) / 5, j0x = hash(sd + q * 2) - .5, j1x = hash(sd + q * 2 + 2) - .5, j0y = hash(sd + q * 2 + 1001) - .5, j1y = hash(sd + q * 2 + 1003) - .5; // slow wander along the line, not per-point noise
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
-      const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
+      const u = i / (n - 1), taper = p.even ? Math.min(1, u * 12 + .7) * Math.min(1, (1 - u) * 12 + .7) : Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = p.even ? .95 + .1 * hash(it.id * 17 + Math.floor(i / 7)) : .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
       const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
       ctx.globalAlpha = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1); ctx.lineWidth = w0 * taper * press;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
@@ -614,7 +625,7 @@ function frame(now) {
   let cloudX = 0;
   const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(Q, drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(Q, drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(it.wamt ? wob(e.P, it.wamt, it.wseed, true) : e.P, 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   const drawYou = () => { for (const s of PL) if (s.page === cur) drawStroke(s, 1, boil, 1); };
