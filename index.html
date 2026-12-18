@@ -511,7 +511,7 @@ function build() {
   N3.more = TEND - .4; W(2.4);
   SAY('p3f', ["i'm not answering that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
   W(.3);
-  DROP(376, 598);
+  DROP(298, 612);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
 }
 // she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
@@ -739,7 +739,7 @@ function drawText(it, t) {
 }
 
 // ---------- you ----------
-const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [236, 640], PSPD = 0, CURPAGE = 0;
+const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [298, 612], PSPD = 0, CURPAGE = 0;
 const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
