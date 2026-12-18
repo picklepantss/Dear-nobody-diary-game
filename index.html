@@ -27,7 +27,7 @@ function hash(n) { n = Math.imul(n ^ 61 ^ (n >>> 16), 9); n ^= n >>> 4; n = Math
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const PAPER = '#f6efde', INK = '#1d1a19', GRAPHITE = '#93836f', RED = '#e0364a', RULE = '#9dbfe0';
-const PURPLE = '#7a45d8', PINK = '#ee3d96', TEAL = '#0c9f9c', BLUE = '#2d5fd6'; // the gel pens. she has the twelve-pack.
+const PURPLE = '#6f5e9c', PINK = '#c4627f', TEAL = '#4c8c88', BLUE = '#3a528c'; // the gel pens. she has the twelve-pack.
 const FONT = '"Nanum Pen Script","Bradley Hand","Comic Sans MS",cursive';
 const PW = 390, PH = 780; // the page, in design units. it is scaled to fit the screen.
 
@@ -80,7 +80,7 @@ const PENS = {
   you: { col: INK, w: 2.3, al: 1, jit: .6, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
   red: { col: RED, w: 2.2, al: 1, jit: .4, speed: 170, hz: 3300, vol: 1 },           // the one she crosses things out with
   purple: { col: PURPLE, w: 1.9, al: 1, jit: .4 }, pink: { col: PINK, w: 1.9, al: 1, jit: .4 }, teal: { col: TEAL, w: 1.9, al: 1, jit: .4 }, blue: { col: BLUE, w: 1.9, al: 1, jit: .4 }, // margin colours
-  hiY: { col: '#ffe74a', w: 19, al: .6, jit: .15 }, hiP: { col: '#ff9fd2', w: 19, al: .6, jit: .15 }, hiG: { col: '#a4ec6e', w: 19, al: .6, jit: .15 }, hiB: { col: '#8fd0ff', w: 19, al: .6, jit: .15 } // highlighters
+  hiY: { col: '#f6e27a', w: 17, al: .42, jit: .15 }, hiP: { col: '#f0b6cf', w: 17, al: .42, jit: .15 }, hiG: { col: '#c3dd9a', w: 17, al: .42, jit: .15 }, hiB: { col: '#b4d2ea', w: 17, al: .42, jit: .15 } // highlighters
 };
 
 // ---------- the timeline ----------
@@ -120,7 +120,7 @@ const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 2
 const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
 const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
 const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
-const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#f6cf62'; // june's hoodie: a size up, the colour of a highlighter
+const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#ead28f'; // june's hoodie: a size up, the colour of a highlighter
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
@@ -158,7 +158,7 @@ function rig(q, withHatch) {
   sink = 0;
   [[-5.3, q.fL, -1.2], [5.3, q.fR, -1]].forEach(([hx, f, z], i) => { const hy = HIP + q.hip + low, dx = f[0], dy = -8 - f[1] - hy, d0 = Math.hypot(dx, dy), d = Math.min(LG - .05, d0), ux = dx / d0, uy = dy / d0, ex = hx + ux * d, ey = hy + uy * d, h = Math.sqrt(LG * LG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25; // hip, knee, ankle: the knee goes wherever it has to
     F(B, sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ex, ey, 14), J ? 4.2 : 3.1), 15 + i, { gap: i ? .1 : .25, z });
-    B('ink', rot(smooth(poly(ex - 6, ey, ex - 6, ey + 8, ex + 17, ey + 8, ex + 15, ey + 2, ex + 5, ey - 1), true), f[2], ex, ey + 4), { gap: .12, under: true, tint: J ? '#7fd9cf' : '#ff8fc6', z: z + .05 }); }); // trainers: hers are pink. obviously.
+    B('ink', rot(smooth(poly(ex - 6, ey, ex - 6, ey + 8, ex + 17, ey + 8, ex + 15, ey + 2, ex + 5, ey - 1), true), f[2], ex, ey + 4), { gap: .12, under: true, tint: J ? '#b4d8d2' : '#efbcd0', z: z + .05 }); }); // trainers: hers are pink. obviously.
   sink = q.hip + low;
   // face: glasses too big for it, two dots, a nose that leads the way
   if (!J) {
@@ -255,14 +255,14 @@ function drawParts(ps, x, y, s, flip, boil) { ctx.save(); ctx.translate(x, y); c
     if (e.fill) { ctx.fillStyle = e.fill; ctx.beginPath(); ctx.moveTo(e.pts[0], e.pts[1]); for (let i = 2; i < e.pts.length; i += 2) ctx.lineTo(e.pts[i], e.pts[i + 1]); ctx.closePath(); ctx.fill(); }
     drawStroke(e, 1, boil + e.id); }
   ctx.restore(); }
-const PAP = { fill: PAPER }, BLK = { fill: INK }, GRN = { fill: '#bfe98f' }; // coloured in with highlighter, mostly inside the lines
+const PAP = { fill: PAPER }, BLK = { fill: INK }, GRN = { fill: '#d2e0ad' }; // coloured in with highlighter, mostly inside the lines
 // otis: about up to her shoulder. scruffy hair, freckles, shorts, a backpack that is mostly lizard. he faces right unless flipped.
 // o: { arm: idle|point|shrug|talk, mouth: grin|laugh|smile|flat|o, brow: none|smug|up, look: [x, y], blink }
 function otisParts(o) { const out = [], A = (id, P, e) => out.push(Object.assign({ id: 30100 + id, P }, e)), D = (x, y, r) => out.push({ dot: [x, y, r] });
   const arm = (id, sg, a, sx) => { const sy = -93, L = 16, ex = sx + sg * Math.sin(a[0]) * L, ey = sy + Math.cos(a[0]) * L, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * L, hy = ey + dy * L;
     A(id, sleeve(bez(sx, sy, ex, ey, ex, ey, hx, hy, 10), 2.3), PAP); A(id + 1, arc(hx + dx * 2.4, hy + dy * 2.4, 3.2, 3.2, -90, 270, 10), PAP); if (o.arm === 'point' && sg > 0) A(id + 2, line(hx + dx * 4.5, hy + dy * 4.5, hx + dx * 10.5, hy + dy * 10.5), { w: .95 }); };
   const arms = { idle: [[-.15, -.1], [-.08, .2]], point: [[-.15, -.1], [1.85, 0]], shrug: [[-.75, -1.35], [-.75, -1.35]], talk: [[-1.0, -.8], [-.08, .2]] }[o.arm];
-  A(1, rr(-30, -98, 22, 42, 6), { fill: '#a9d2fb' }); A(2, bez(-30, -87, -23, -83, -15, -83, -8, -87, 8), { pen: 'fine' }); A(3, rr(-26.5, -76, 13, 13, 3), { pen: 'fine' });   // the backpack
+  A(1, rr(-30, -98, 22, 42, 6), { fill: '#c6d6e6' }); A(2, bez(-30, -87, -23, -83, -15, -83, -8, -87, 8), { pen: 'fine' }); A(3, rr(-26.5, -76, 13, 13, 3), { pen: 'fine' });   // the backpack
   arm(10, -1, arms[0], 5);
   [[6.5, 7.5, 20], [-5, -5, 24]].forEach(([hx, fx, id]) => { A(id, sleeve(line(hx, -40, fx, -7), 2.9), PAP); A(id + 1, smooth(poly(fx - 5, -7, fx - 5, 0, fx + 13, 0, fx + 12, -4.5, fx + 4, -8), true), PAP); });
   A(30, poly(-10.5, -58, 11.5, -58, 12.5, -37, 2, -37, .8, -46, -1.5, -37, -11.5, -37, -10.5, -58), BLK);                                                          // shorts
@@ -283,7 +283,7 @@ function otisParts(o) { const out = [], A = (id, P, e) => out.push(Object.assign
 // the lizard: lies along the top of the backpack with its chin on his shoulder
 function lizParts() { const out = [], T = P => P.map((v, i) => (i % 2 ? -98 : -26) + v * 1.25), A = (id, P, e) => out.push(Object.assign({ id: 30160 + id, P: T(P) }, e));
   A(1, join(bez(-8, -2.5, -15, -3, -19, -9, -14, -13, 10), bez(-14, -13, -11, -15, -9.5, -11.5, -12.5, -10.5, 6)), { w: .9 });                                   // a tail with a curl in it
-  A(2, smooth(poly(-9, -1.5, -6, -5.5, 1, -6.5, 6, -8, 11.5, -5, 7.5, -2, 2, -.8, -4, -.5), true), { fill: '#8fe3cf' });
+  A(2, smooth(poly(-9, -1.5, -6, -5.5, 1, -6.5, 6, -8, 11.5, -5, 7.5, -2, 2, -.8, -4, -.5), true), { fill: '#bfdcd2' });
   A(3, poly(-4.5, -5.6, -3, -8.6, -1.4, -6.1, .5, -9.2, 1.8, -6.6, 3.8, -9.6, 4.8, -7.4), { w: .8, clean: true });                                               // spines
   A(4, poly(4, -1.6, 6, 1, 9.2, .2), { w: .85, clean: true }); A(5, poly(-1.5, -1, -3.5, 1, -6.6, .6), { w: .85, clean: true });                                // feet
   A(6, line(11, -4.4, 7.4, -3.5), { w: .7, clean: true });
@@ -389,31 +389,32 @@ function mkDoodles(cover) { const out = []; let id = 41000;
     if (type === 'txt') d.txt = arg; else d.ps = DSH[type](arg).map((e, i) => { const P = e.P || e, k = d.id + i; return { id: k, pen, p: PENS[pen], w: 1, fill: e.P ? e.fill : 0, pts: resample(pen[0] === 'h' ? P : wob(P, .5, k * 13, true), 2.4) }; });
     out.push(d); };
   const after = (s, n) => { const it = TL.find(i => i.k === 'text' && i.s === s); return () => it.t0 + it.dur * (n || 1) + .1; };
-  const col = (page, list) => list.forEach(([type, pen, anim], i) => D(page, type, 22 + (i % 2 ? 1.5 : -1.5), 150 + i * 75, .82, (hash(page * 9 + i) - .5) * .5, pen, 5 + i * 2.6, anim)); // down the margin, one after another, while she's meant to be writing
+  const col = (page, list) => { const r = rng(page * 31 + 7), cl = [150 + r() * 160, 380 + r() * 140, 600 + r() * 110], pens = ['blue', 'blue', 'blue', 'pencil', 'pencil', 'ink', list[0][1]]; // a few clumps, mostly biro and pencil, mostly not moving
+    list.slice(0, 6).forEach(([type, , anim], i) => { const edge = r() < .22, c = cl[i % 3]; D(page, type, edge ? 372 + r() * 12 : 8 + r() * 30, c + (r() - .5) * 90, .45 + r() * .65, (r() - .5) * 1.1, pens[Math.floor(r() * pens.length)], 4 + r() * 22, r() < .4 ? anim : 0); }); };
   // the cover. (the pages don't exist until it's opened.)
   if (cover) { D(-1, 'star', 78, 222, 1.5, -.2, 'pink', -1, 'tw'); D(-1, 'spark', 316, 236, 1.2, 0, 'teal', -1, 'tw'); D(-1, 'heart', 300, 470, 1.4, .2, 'pink', -1); D(-1, 'spiral', 84, 480, 1.4, 0, 'blue', -1); D(-1, 'star', 330, 330, .9, .3, 'purple', -1); D(-1, 'bolt', 60, 350, 1.1, -.2, 'teal', -1); D(-1, 'ln', 78, 296, 1, -.03, 'hiY', -1, 0, 236); return out; }
   // dear nobody,
   D(0, 'ln', 58, 135, 1, -.02, 'hiY', after('dear nobody,'), 0, 178);
-  D(0, 'txt', 58, 80, 30, -.05, 'pink', 1.2, 0, 'KEEP OUT!!'); D(0, 'star', 196, 62, .9, .2, 'purple', 2.4, 'tw'); D(0, 'star', 220, 86, .55, -.3, 'teal', 2.8, 'tw');
-  D(0, 'txt', 92, 102, 20, -.03, 'teal', 5, 0, '(esp. you, mom)');
+  D(0, 'txt', 64, 84, 28, -.09, 'pink', 1.2, 0, 'KEEP OUT!!'); D(0, 'star', 204, 58, .8, .3, 'blue', 2.4, 0);
+  D(0, 'txt', 150, 104, 19, .04, 'pencil', 5, 0, '(esp. you, mom)');
   col(0, [['heart', 'pink', 'beat'], ['spiral', 'teal', 'spin'], ['star', 'purple', 'tw'], ['flower', 'pink', 'wig'], ['bolt', 'blue', 'tw'], ['smiley', 'teal', 'bob'], ['cube', 'purple', 'wig'], ['spark', 'pink', 'tw']]);
-  D(0, 'planet', 344, 520, 1.15, 0, 'blue', 12, 'wig'); D(0, 'spark', 370, 486, .6, 0, 'purple', 13, 'tw');
-  D(0, 'ttt', 96, 690, 1.25, -.06, 'purple', 22); D(0, 'alien', 176, 688, 1.4, .08, 'teal', 28, 'bob');
+  D(0, 'planet', 350, 536, .95, .2, 'pencil', 12, 0);
+  D(0, 'ttt', 84, 700, 1.1, -.12, 'pencil', 22); D(0, 'alien', 250, 724, 1.0, .15, 'blue', 28, 0);
   // ok. i thought about it.
-  D(PLAN, 'ln', 58, 137, 1, -.01, 'hiG', after('ok. the system.'), 0, 186);
-  D(PLAN, 'txt', 58, 82, 30, -.06, 'blue', 1, 0, 'THE SYSTEM'); D(PLAN, 'spark', 186, 60, .8, 0, 'pink', 2, 'tw'); D(PLAN, 'spark', 200, 88, .5, 0, 'teal', 2.3, 'tw');
-  D(PLAN, 'txt', 214, 100, 22, .04, 'purple', 6, 0, 'no surprises.'); D(PLAN, 'ln', 210, 93, 1, .05, 'red', () => N.wood + .6, 0, 108);
-  D(PLAN, 'txt', 204, 754, 27, -.03, 'teal', () => N.facts + 2.2, 0, "(it's still here.)");
+  D(PLAN, 'wave', 60, 154, 1, .015, 'pencil', after('ok. the system.'), 0, 170); D(PLAN, 'ln', 64, 159, 1, -.01, 'pencil', after('ok. the system.', 1.3), 0, 150);
+  D(PLAN, 'txt', 250, 74, 24, .1, 'pencil', 1, 0, 'THE SYSTEM'); D(PLAN, 'cube', 232, 66, .7, .2, 'pencil', 2, 0);
+  D(PLAN, 'txt', 70, 96, 22, -.05, 'blue', 6, 0, 'no surprises.'); D(PLAN, 'ln', 66, 90, 1, -.04, 'red', () => N.wood + .6, 0, 108);
+  D(PLAN, 'txt', 214, 756, 22, -.04, 'pencil', () => N.facts + 2.2, 0, "(it's still here.)");
   col(PLAN, [['star', 'teal', 'tw'], ['bolt', 'purple', 'wig'], ['heart', 'pink', 'beat'], ['peace', 'blue', 'spin'], ['spiral', 'pink', 'spin'], ['smiley', 'purple', 'bob'], ['flower', 'teal', 'wig'], ['check', 'blue', 0]]);
   // monday.
-  D(DAY, 'ln', 58, 136, 1, -.02, 'hiB', after('monday.'), 0, 112);
-  D(DAY, 'cloud', 208, 70, 1.5, 0, 'blue', 1.2, 'bob'); D(DAY, 'bolt', 210, 98, .75, .1, 'purple', 2, 'tw'); D(DAY, 'txt', 246, 92, 30, .08, 'purple', 2.8, 0, 'ugh.');
+  D(DAY, 'ln', 60, 151, 1, -.02, 'ink', after('monday.'), 0, 96);
+  D(DAY, 'cloud', 300, 96, 1.2, .1, 'pencil', 1.2, 0); D(DAY, 'bolt', 304, 118, .6, .1, 'pencil', 2, 0); D(DAY, 'txt', 196, 138, 26, -.1, 'blue', 2.8, 0, 'ugh.');
   col(DAY, [['spiral', 'blue', 'spin'], ['star', 'pink', 'tw'], ['cube', 'teal', 'wig'], ['alien', 'purple', 'bob'], ['heart', 'pink', 'beat'], ['bolt', 'blue', 'tw'], ['peace', 'teal', 'spin'], ['spark', 'purple', 'tw']]);
   D(DAY, 'scrib', 96, 78, 1.5, .3, 'ink', () => N3.kid + 2.2); D(DAY, 'scrib', 142, 84, 1.1, -.5, 'ink', () => N3.more + 1);  // and then the margins stop being fun
   // tuesday.
-  D(TUE, 'ln', 58, 136, 1, -.02, 'hiY', after('tuesday.'), 0, 114);
-  D(TUE, 'bulb', 206, 80, 1.4, .1, 'pink', 1, 'tw'); D(TUE, 'txt', 232, 92, 29, -.05, 'teal', 1.8, 0, 'rule 4??');
-  D(TUE, 'txt', 58, 86, 26, -.06, 'purple', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'spark', 152, 62, .6, 0, 'pink', () => N4.ask + .6, 'tw'); D(TUE, 'star', 170, 92, .6, .2, 'teal', () => N4.ask + 1, 'tw');
+  D(TUE, 'ln', 58, 137, 1, -.03, 'hiY', after('tuesday.'), 0, 60);
+  D(TUE, 'txt', 236, 110, 24, .07, 'pencil', 1.8, 0, 'rule 4??');
+  D(TUE, 'txt', 150, 78, 24, -.08, 'blue', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'star', 344, 430, .6, .2, 'pink', () => N4.ask + 1.8, 'tw');
   col(TUE, [['flower', 'pink', 'wig'], ['star', 'blue', 'tw'], ['smiley', 'purple', 'bob'], ['spiral', 'teal', 'spin'], ['heart', 'pink', 'beat'], ['check', 'purple', 0], ['bolt', 'teal', 'tw'], ['peace', 'pink', 'spin']]);
   return out; }
 function drawDoodles(cur, pst, boil) { const key = cur < 0 ? 1 : 2 + TL.length; // tuesday isn't written until monday's been dealt with
@@ -459,7 +460,7 @@ function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || size +
   TEND = base + VO[key].d; }
 function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
-  SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: PURPLE });
+  SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: BLUE });
   W(.5);
   SAY('p1b', ['my mom got me a diary because', 'i "never say anything."'], 62, 182, 24); W(.4);
   SAY('p1c', ['so. here. this is me saying things.'], 62, 240, 24);
@@ -485,7 +486,7 @@ function build() {
   TURN(); PLAN = PAGE;
   // entry two
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p2a', ['ok. the system.'], 62, 146, 34, { col: TEAL });
+  SAY('p2a', ['ok. the system.'], 62, 146, 34, { col: BLUE });
   N.enter = TEND - 1; W(.4);
   SAY('p2b', ['i have a system for school.', 'it has three rules.'], 62, 184, 24); W(.3); SAY('p2c', ['one. sit at the back.'], 62, 236, 24);
   W(.9);
@@ -495,7 +496,7 @@ function build() {
   W(.5); N.frog = TEND; W(4.8);
   N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 196, 480, 24); W(.3);
   N.facts = TEND; SAY('p2h', ["there's a frog now.", "it won't leave.", "it's looking at me."], 196, 508, 23); W(1.6);
-  SAY('p2i', ['this changes nothing.'], 196, 634, 25, { col: PINK });
+  SAY('p2i', ['this changes nothing.'], 196, 634, 25);
   W(3.0);
   TURN(); DAY = PAGE;
   // entry three
@@ -510,7 +511,7 @@ function build() {
   N3.more = TEND - .4; W(2.4);
   SAY('p3f', ["i'm not answering that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
   W(.3);
-  DROP(322, 606);
+  DROP(376, 598);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
 }
 // she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
@@ -529,7 +530,7 @@ function buildAfter(lx, ly) {
 function buildTuesday() {
   TURN(); TUE = PAGE;
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p4a', ['tuesday.'], 62, 146, 38, { col: PINK }); N4.enter = TEND - 1; W(.5);
+  SAY('p4a', ['tuesday.'], 62, 146, 38, { col: BLUE }); N4.enter = TEND - 1; W(.5);
   SAY('p4b', ['a new girl started today.', 'an actual one. extremely tall.'], 62, 178, 23); W(.7);
   N4.walk = TEND; SAY('p4c', ['she walked right up to my desk', 'and said "is that a WOOD FROG."'], 62, 230, 23);
   W(.3); N4.ok = TEND; W(2.4);
@@ -649,8 +650,8 @@ function makePaper() { // made once per size: notebook paper with tooth, blue ru
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   const bleed = 400; x.fillStyle = PAPER; x.fillRect(-bleed, -bleed, PW + bleed * 2, PH + bleed * 2);
   for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(255,246,225,.10)' : 'rgba(120,84,40,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .75; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
-  x.strokeStyle = '#f0619c'; x.globalAlpha = .6; x.lineWidth = 1.3; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
+  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .5; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
+  x.strokeStyle = '#d9788f'; x.globalAlpha = .42; x.lineWidth = 1.3; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
   for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
@@ -729,7 +730,7 @@ function drawText(it, t) {
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly; if (kn && !it.hit) it.hit = [];
-  ctx.save(); ctx.translate(it.x, it.y); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .034); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
+  ctx.save(); ctx.translate(it.x + (hash(it.seed * 2.1 + 3) - .5) * 9, it.y + (hash(it.seed * 3.3 + 1) - .5) * 3); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
     let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? 1e9 : flyHit(x + w / 2, it.y - it.size * .3); const dt = T - it.hit[i]; if (dt > 0) { const fl = 758 - hash(it.seed + i * 5) * 16 - it.y, h = hash(it.seed + i * 11) - .5; fy = Math.min(fl, -120 * dt + 520 * dt * dt); const td = fy >= fl ? (120 + Math.sqrt(14400 + 2080 * fl)) / 1040 : dt; fx = h * 90 * td; fr = h * 9 * td; } } // knocked off its line: up a bit, then down to the bottom of the page with the others
