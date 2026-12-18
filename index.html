@@ -93,7 +93,7 @@ function S(pen, P, o) { // a stroke
   TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
-function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
+function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, rot: o.rot || 0, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
 function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: 1.0 }); TEND += it.dur; PAGE++; return it; }                 // the page turns
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function GRAB(x, y) { const it = pin({ k: 'grab', t0: TEND, dur: .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
@@ -228,7 +228,7 @@ function pose(t) {
   return q;
 }
 // entry two. she has decided to be someone else. then a frog shows up.
-const GY = 716;
+const GY = 716, FLOOR = () => CURPAGE === PLAN ? 600 : CURPAGE === DAY ? 600 : CURPAGE === TUE ? 480 : GY; // there's no ground. this is just the ruled line they happen to be standing on, and it's a different one every page.
 function pose2(t) {
   const q = base(-170), X = -22;
   const w = t - N.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
@@ -242,7 +242,7 @@ function pose2(t) {
   return q;
 }
 // entry three. the entrance, the shoe, and then the name.
-const X3 = [-10, 110]; // where she goes down, and where she ends up
+const X3 = [-10, 136]; // where she goes down, and where she ends up
 function pose3(t) {
   const q = base(-170), w = t - N3.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
   q.x = lerp(-170, X3[1], sm(w, .2, 2.8)); stride(q, q.x + 170, X3[1] + 170, { S: 32, lift: 5, arms: .2 }); if (w > 2.8) pk(q);   // in, and to her seat. no eye contact.
@@ -295,8 +295,8 @@ function lizParts() { const out = [], T = P => P.map((v, i) => (i % 2 ? -98 : -2
   const e = T([7.2, -5.6]); out.push({ dot: [e[0], e[1], 1] });
   return out; }
 function drawOtis(x, hop, o, boil, liz) { const s = BEA2.s, f = o.flip || 1; o.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0;
-  drawParts(parts('otis' + o.arm + o.mouth + o.brow + o.blink + o.look, () => otisParts(o)), x, GY - hop, s, f, boil);
-  if (liz > 0) { ctx.save(); ctx.translate(x, GY - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-70, -150, 90, 52.6); ctx.clip(); drawParts(parts('liz', lizParts), 0, (1 - liz) * 10, 1, 1, boil); ctx.restore(); } }
+  drawParts(parts('otis' + o.arm + o.mouth + o.brow + o.blink + o.look, () => otisParts(o)), x, FLOOR() - hop, s, f, boil);
+  if (liz > 0) { ctx.save(); ctx.translate(x, FLOOR() - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-70, -150, 90, 52.6); ctx.clip(); drawParts(parts('liz', lizParts), 0, (1 - liz) * 10, 1, 1, boil); ctx.restore(); } }
 // the frog: a wood frog, sideways on, looking at her. the dark mask behind the eye is how you know.
 function frogParts(bl) { const out = [], A = (id, P, e) => out.push(Object.assign({ id: 30010 + id, P }, e));
   A(1, arc(-5.5, -22.5, 4.6, 4.6, 170, 370, 10), PAP);                                                                                                         // the other eye, round the back
@@ -316,7 +316,7 @@ function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T 
   ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
 // entry four. she says it first. he says ok.
-const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 44, y: 462, w: 104, h: 36, s: 'whatever.', tip: [110, 512] }; let TUE = -1, DONE2 = 1e9;
+const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 3, y: 254, w: 100, h: 36, s: 'whatever.', tip: [98, 306] }; let TUE = -1, DONE2 = 1e9;
 function pose4(t) {
   const q = base(-170), w = t - N4.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
   q.x = lerp(-170, 0, sm(w, .2, 2.4)); stride(q, q.x + 170, 170, { S: 32, lift: 5, arms: .2 }); if (w >= 2.4) pk(q);
@@ -328,7 +328,7 @@ function pose4(t) {
   return q;
 }
 // bea. new on tuesday. nine feet tall and she has seen the frog.
-const BS = 1.12, BEAX = [450, 268], FROGX = 192, BB = { x: 188, y: 430, w: 186, h: 38, s: 'is that a WOOD FROG', tip: [286, 484] };
+const BS = 1.12, BEAX = [450, 268], FROGX = 192, BB = { x: 140, y: 302, w: 122, h: 36, s: 'WOOD FROG!!', tip: [262, 270] };
 function beaTue(t) {
   const k = t - N4.walk; if (k < 0) return null; const q = base(0); q.who = 'bea'; q.flip = -1; q.blink = blinks(t + 1.3); q.lean = sway(t + 2); q.tail = .08 * Math.sin(t * 2.2); q.mouth = 2;
   const px = lerp(BEAX[0], BEAX[1], sm(k, 0, 1.7)); q.x = px / BS; stride(q, (BEAX[0] - px) / BS, (BEAX[0] - BEAX[1]) / BS, { S: 50, lift: 10, arms: .5, lean: 1.8 }); q.tail += .4 * Math.sin(Math.min(1, k / 1.7) * Math.PI);
@@ -339,13 +339,13 @@ function beaTue(t) {
   const b = t - N4.blank; if (b > 0) { q.hip = 0; q.lean = sway(t + 2); q.mouth = 2; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .5]; }
   return q;
 }
-function drawPuppet(q, sc, boil) { ctx.save(); ctx.translate(0, GY); ctx.scale(sc, sc);
+function drawPuppet(q, sc, boil) { ctx.save(); ctx.translate(0, FLOOR()); ctx.scale(sc, sc);
   const fillP = (P, col, o, al) => { o = o || 0; ctx.globalAlpha = al || 1; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(P[0] + o, P[1] + o * .7); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i] + o, P[i + 1] + o * .7); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
   rig(q, false).map((e, i) => (e.i = i, e)).sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(e => { if (e.hide) return; if (e.under) { fillP(e.under, PAPER); if (e.tint) fillP(e.under, e.tint, 2.6, .8); } if (e.poly) fillP(e.poly, INK, 0, .3);
     const st = { id: 52000 + e.i * 7, pen: e.pen, p: PENS[e.pen], w: e.w || 1, pts: resample(e.clean || e.poly ? e.P : wob(e.P, 1.1, e.i * 13 + 5, true), 2.4) }; drawStroke(st, 1, boil + e.i); if (!e.poly) drawStroke(st, 1, boil + e.i + 9, .5); });
   ctx.restore(); }
 function drawTueProps(boil) {
-  const bl = ((T + .4) % 2.9) < .12; drawParts(parts('frog' + bl, () => frogParts(bl)), FROGX, GY, 1.3, 1, boil);     // it came to school
+  const bl = ((T + .4) % 2.9) < .12; drawParts(parts('frog' + bl, () => frogParts(bl)), FROGX, FLOOR(), 1.3, 1, boil);     // it came to school
   const q = beaTue(T); if (q) drawPuppet(q, BS, boil);
   const k = T - N4.walk, o = T - N4.ok; if (k > 1.7 && o < .5) drawBub(BB, 6, boil, N4.walk + 1.7);
   if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
@@ -353,7 +353,7 @@ function drawTueProps(boil) {
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
 const bubT = b => (b.m === 'kid' ? N3.kid : N3.more) + b.at;
 function drawDayProps(boil) {
-  { const bl = ((T + 1.1) % 3.3) < .12; if (T > N3.enter + 3.4) drawParts(parts('frog' + bl, () => frogParts(bl)), 352, GY, 1.2, 1, boil); } // nobody mentions the frog
+  { const bl = ((T + 1.1) % 3.3) < .12; if (T > N3.enter + 3.4) drawParts(parts('frog' + bl, () => frogParts(bl)), 340, FLOOR(), 1.2, 1, boil); } // nobody mentions the frog
   // the boy behind her
   const k = T - N3.kid, a = T - N3.calm; if (k > 0) { let x = lerp(-80, OT3, sm(k, 0, 1.2)), hop = k < 1.2 ? Math.abs(Math.sin(k * 9)) * 3 : 0; const st = { flip: 1, arm: k > 1.0 ? 'point' : 'idle', mouth: k > 1.5 && k < 3.4 ? 'laugh' : 'grin', brow: 'smug', look: [1, -.8] };
     if (a > .4) { x = lerp(OT3, -90, sm(a, .4, 2.4)); hop = Math.abs(Math.sin(a * 9)) * 3; st.flip = -1; st.arm = 'idle'; st.mouth = 'smile'; st.brow = 'none'; st.look = [0, 0]; } // and off he goes
@@ -362,8 +362,8 @@ function drawDayProps(boil) {
   BUB.forEach((b, i) => drawBub(b, i, boil, bubT(b)));
 }
 function drawPlanProps(boil) { // the frog
-  const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), fx = lerp(440, 256, k), fy = -Math.abs(Math.sin(k * Math.PI * 3)) * 24, bl = ((T + .4) % 2.9) < .12;
-  drawParts(parts('frog' + bl, () => frogParts(bl)), fx, GY + fy, 1.35, 1, boil);
+  const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), fx = lerp(440, 246, k), fy = -Math.abs(Math.sin(k * Math.PI * 3)) * 24, bl = ((T + .4) % 2.9) < .12;
+  drawParts(parts('frog' + bl, () => frogParts(bl)), fx, FLOOR() + fy, 1.1, 1, boil);
 }
 // ---------- the margins ----------
 // she can't leave a margin alone: gel pens, highlighters, and whatever she's thinking about instead of the thing she's writing about.
@@ -406,20 +406,20 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(0, 'planet', 350, 536, .95, .2, 'pencil', 12, 0);
   D(0, 'ttt', 84, 700, 1.1, -.12, 'pencil', 22); D(0, 'alien', 250, 724, 1.0, .15, 'blue', 28, 0);
   // ok. i thought about it.
-  D(PLAN, 'wave', 60, 154, 1, .015, 'pencil', after('ok. the rules.'), 0, 170); D(PLAN, 'ln', 64, 159, 1, -.01, 'pencil', after('ok. the rules.', 1.3), 0, 150);
+  D(PLAN, 'wave', 108, 166, 1, -.06, 'pencil', after('ok. the rules.'), 0, 200);
   D(PLAN, 'txt', 250, 74, 24, .1, 'pencil', 1, 0, 'THE RULES'); D(PLAN, 'cube', 232, 66, .7, .2, 'pencil', 2, 0);
   D(PLAN, 'txt', 70, 96, 22, -.05, 'blue', 6, 0, 'no surprises.'); D(PLAN, 'ln', 66, 90, 1, -.04, 'red', () => N.wood + .6, 0, 108);
-  D(PLAN, 'txt', 214, 756, 22, -.04, 'pencil', () => N.facts + 2.2, 0, "(it's still here.)");
+  D(PLAN, 'txt', 262, 556, 20, .1, 'pencil', () => N.facts + 2.2, 0, "(it's still here.)");
   col(PLAN, [['star', 'teal', 'tw'], ['bolt', 'purple', 'wig'], ['heart', 'pink', 'beat'], ['peace', 'blue', 'spin'], ['spiral', 'pink', 'spin'], ['smiley', 'purple', 'bob'], ['flower', 'teal', 'wig'], ['check', 'blue', 0]]);
   // monday.
-  D(DAY, 'ln', 60, 151, 1, -.02, 'ink', after('monday.'), 0, 96);
-  D(DAY, 'cloud', 300, 96, 1.2, .1, 'pencil', 1.2, 0); D(DAY, 'bolt', 304, 118, .6, .1, 'pencil', 2, 0); D(DAY, 'txt', 196, 138, 26, -.1, 'blue', 2.8, 0, 'ugh.');
+  
+  D(DAY, 'cloud', 150, 70, 1.2, .1, 'pencil', 1.2, 0); D(DAY, 'bolt', 154, 92, .6, .1, 'pencil', 2, 0); D(DAY, 'txt', 74, 132, 26, -.12, 'blue', 2.8, 0, 'ugh.');
   col(DAY, [['spiral', 'blue', 'spin'], ['star', 'pink', 'tw'], ['cube', 'teal', 'wig'], ['alien', 'purple', 'bob'], ['heart', 'pink', 'beat'], ['bolt', 'blue', 'tw'], ['peace', 'teal', 'spin'], ['spark', 'purple', 'tw']]);
-  D(DAY, 'scrib', 96, 78, 1.5, .3, 'ink', () => N3.kid + 2.2); D(DAY, 'scrib', 142, 84, 1.1, -.5, 'ink', () => N3.more + 1);  // and then the margins stop being fun
+  D(DAY, 'scrib', 330, 232, 1.5, .3, 'ink', () => N3.kid + 2.2); D(DAY, 'scrib', 356, 268, 1.1, -.5, 'ink', () => N3.more + 1);  // and then the margins stop being fun
   // tuesday.
-  D(TUE, 'ln', 58, 137, 1, -.03, 'hiY', after('tuesday.'), 0, 60);
-  D(TUE, 'txt', 236, 110, 24, .07, 'pencil', 1.8, 0, 'rule 4??');
-  D(TUE, 'txt', 150, 78, 24, -.08, 'blue', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'star', 344, 430, .6, .2, 'pink', () => N4.ask + 1.8, 'tw');
+  D(TUE, 'ln', 60, 106, 1, -.04, 'hiY', after('tuesday.'), 0, 60);
+  D(TUE, 'txt', 250, 92, 24, .07, 'pencil', 1.8, 0, 'rule 4??');
+  D(TUE, 'txt', 306, 250, 22, .12, 'blue', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'star', 344, 430, .6, .2, 'pink', () => N4.ask + 1.8, 'tw');
   col(TUE, [['flower', 'pink', 'wig'], ['star', 'blue', 'tw'], ['smiley', 'purple', 'bob'], ['spiral', 'teal', 'spin'], ['heart', 'pink', 'beat'], ['check', 'purple', 0], ['bolt', 'teal', 'tw'], ['peace', 'pink', 'spin']]);
   return out; }
 function drawDoodles(cur, pst, boil) { const key = cur < 0 ? 1 : 2 + TL.length; // tuesday isn't written until monday's been dealt with
@@ -437,7 +437,7 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 // ---------- the script ----------
 let jt = 0, PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
 let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, BEA2 = { x: 118, y: GY, s: 1.06 }, OT3 = 95, OT4 = 322, X4 = 88;
-const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'are you NEW?', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 442, w: 116, h: 36, s: 'new kid!', tip: [36, 494], m: 'more', at: .2, vo: 'k1' }, { x: 246, y: 436, w: 130, h: 38, s: 'HI NEW KID', tip: [388, 492], m: 'more', at: 1.0, vo: 'k2' }];
+const BUB = [{ x: 30, y: 392, w: 176, h: 38, s: 'are you NEW?', tip: [108, 446], m: 'kid', at: 1.5, vo: 'k0' }, { x: 66, y: 330, w: 116, h: 36, s: 'new kid!', tip: [36, 382], m: 'more', at: .2, vo: 'k1' }, { x: 246, y: 316, w: 130, h: 38, s: 'HI NEW KID', tip: [388, 372], m: 'more', at: 1.0, vo: 'k2' }];
 const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
 const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
 // she writes a sentence (maybe over a few lines) and says it as she goes.
@@ -489,73 +489,72 @@ function build() {
   SAY('p1k', ["i'm FINE."], 62, 634, 30);
   M.kend = TEND; W(.9); M.grab = M.walk = TEND; M.fly = TEND + 4.1; FADES.cloud = M.fly + .15; W(4.1 + FLYD + .5);
   TURN(); PLAN = PAGE;
-  // entry two
-  S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p2a', ['ok. the rules.'], 62, 146, 34, { col: BLUE });
+  // entry two: a list. sort of.
+  SAY('p2a', ['ok. the rules.'], 112, 154, 42, { col: BLUE, rot: -.06 });
   N.enter = TEND - 1; W(.4);
-  SAY('p2b', ['i have rules for school.', 'there are three.'], 62, 184, 24); W(.3); SAY('p2c', ['one. back row. always.'], 62, 236, 24);
+  SAY('p2b', ['i have rules for school.', 'there are three.'], 62, 198, 22, { lh: 24 }); W(.3);
+  SAY('p2c', ['one. back row. always.'], 86, 268, 29, { rot: .025 });
   W(.9);
-  N.old = TEND; SAY('p2d', ['two. if anyone asks anything,', 'the answer is "whatever."', 'it works on everything.'], 62, 276, 24); W(.5);
-  SAY('p2e', ['three. care about nothing.'], 62, 354, 24); W(.7);
-  N.newme = TEND; SAY('p2f', ['it works. a whole year and', 'nobody at that school knows', 'one real thing about me.'], 62, 394, 24);
+  N.old = TEND; SAY('p2d', [['two. if anyone asks anything,', 118, 310], ['the answer is "whatever."', 134, 334], ['it works on everything.', 180, 360]], 118, 310, 22); W(.5);
+  SAY('p2e', ['three. care about nothing.'], 60, 404, 28, { rot: -.03 }); W(.7);
+  N.newme = TEND; SAY('p2f', ['it works. a whole year and', 'nobody at that school knows', 'one real thing about me.'], 164, 452, 21, { lh: 24 });
   W(.5); N.frog = TEND; W(4.8);
-  N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 196, 480, 24); W(.3);
-  N.facts = TEND; SAY('p2h', ["there's a frog now.", "it won't leave.", "it's looking at me."], 196, 508, 23); W(1.6);
-  SAY('p2i', ['this changes nothing.'], 196, 634, 25);
+  N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 150, 642, 27, { rot: -.05 }); W(.3);
+  N.facts = TEND; SAY('p2h', [["there's a frog now.", 64, 684], ["it won't leave.", 238, 698], ["it's looking at me.", 108, 728]], 64, 684, 22); W(1.6);
+  SAY('p2i', ['this changes nothing.'], 198, 766, 24, { rot: -.03 });
   W(3.0);
   TURN(); DAY = PAGE;
-  // entry three
-  S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p3a', ['monday.'], 62, 146, 38, { col: BLUE }); W(.5);
-  SAY('p3b', ['the rules held for six hours.', 'then: a new seating chart.'], 62, 178, 23);
+  // entry three: the writing gets interrupted halfway down
+  SAY('p3a', ['monday.'], 196, 126, 48, { col: BLUE, rot: .05 }); W(.5);
+  SAY('p3b', ['the rules held for six hours.', 'then: a new seating chart.'], 62, 172, 23, { lh: 25 });
   N3.enter = TEND - .6; W(2.6);
-  SAY('p3c', ['i got the front row.'], 62, 232, 23); W(1.8);
-  SAY('p3d', ['and the boy behind me said,', 'loudly, to everyone:'], 62, 262, 23);
+  SAY('p3c', ['i got the front row.'], 150, 230, 23, { rot: -.02 }); W(1.8);
+  SAY('p3d', ['and the boy behind me said,', 'loudly, to everyone:'], 62, 262, 23, { lh: 24 });
   N3.kid = TEND - 1.2; W(2.6);
-  SAY('p3e', ["i've been in his class", 'since september.', 'of LAST year.'], 62, 316, 23);
+  SAY('p3e', [["i've been in his class", 70, 638], ['since september.', 100, 662]], 70, 638, 23); TXT('of LAST year.', 152, 692, 30, { rot: -.03 });
   N3.more = TEND - .4; W(2.4);
-  SAY('p3f', ["i'm not answering that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
+  SAY('p3f', ["i'm not answering that."], 62, 722, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 124, 746, 23, { rot: .015 });
   W(.3);
-  DROP(298, 612);
+  DROP(146, 596);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
 }
 // she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
 function buildAfter(lx, ly) {
   const missed = BUB.filter(b => !b.hit);
   W(.5); GRAB(lx, ly); W(.5); N3.after = TEND;
-  if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', ["fine. i'll do it."], 62, 746, 23); }
-  else SAY('p3h', ['thanks.'], 62, 746, 23);
+  if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', ["fine. i'll do it."], 62, 773, 23); }
+  else SAY('p3h', ['thanks.'], 62, 773, 23);
   N3.calm = TEND; W(.9);
-  SAY('p3i', ["it's june, by the way."], 190, 746, 23); W(.3); SAY('p3j', ['two years.'], 62, 771, 23); W(.8); SAY('p3k', ['TWO.'], 150, 771, 23);
+  SAY('p3i', ["it's june, by the way."], 196, 773, 23); W(.3); SAY('p3j', ['two years.'], 304, 500, 21, { rot: .04 }); W(.8); SAY('p3k', ['TWO.'], 306, 544, 36, { rot: -.08 });
   W(.8);
-  TXT('- J.', 326, 772, 32);
+  TXT('- J.', 330, 596, 30);
   DONE_T = TEND; W(3.2);
   buildTuesday();
 }
 function buildTuesday() {
   TURN(); TUE = PAGE;
-  S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p4a', ['tuesday.'], 62, 146, 38, { col: BLUE }); N4.enter = TEND - 1; W(.5);
-  SAY('p4b', ['a new girl started today.', 'an actual one. extremely tall.'], 62, 178, 23); W(.7);
-  N4.walk = TEND; SAY('p4c', ['she walked right up to my desk', 'and said "is that a WOOD FROG."'], 62, 230, 23);
+  // entry four: the picture's in the middle of the page and the writing goes round it
+  SAY('p4a', ['tuesday.'], 62, 114, 36, { col: BLUE, rot: -.04 }); N4.enter = TEND - 1; W(.5);
+  SAY('p4b', ['a new girl started today.', 'an actual one. extremely tall.'], 62, 152, 22, { lh: 24 }); W(.7);
+  N4.walk = TEND; SAY('p4c', ['she walked right up to my desk', 'and said "is that a WOOD FROG."'], 62, 206, 22, { lh: 24 });
   W(.3); N4.ok = TEND; W(2.4);
-  SAY('p4d', ['i said "whatever."'], 62, 282, 23); W(.5);
-  SAY('p4e', [["that's rule two.", 226, 284], ['it does not work on her.', 62, 306]], 62, 282, 23); W(.8);
-  SAY('p4f', ['her name is bea. she knows', 'everything about frogs.'], 62, 336, 23); N4.liz = TEND - 1.6; W(.9);
-  SAY('p4g', ['i did not ask about the frogs.'], 62, 388, 23); N4.ask = TEND - .3; W(2.8);
-  SAY('p4h', ['...i asked one question.'], 62, 412, 23); W(1.2);
-  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 444, 23); S('ink', line(204, 448, 372, 446), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
-  SAY('p4j', ['you were there. you write it.'], 62, 470, 23);
+  SAY('p4d', ['i said "whatever."'], 62, 524, 23); W(.5);
+  SAY('p4e', [["that's rule two.", 236, 528], ['it does not work on her.', 98, 554]], 62, 524, 23); W(.8);
+  SAY('p4f', ['her name is bea. she knows', 'everything about frogs.'], 62, 592, 23, { lh: 24 }); N4.liz = TEND - 1.6; W(.9);
+  SAY('p4g', ['i did not ask about the frogs.'], 62, 644, 23); N4.ask = TEND - .3; W(2.8);
+  SAY('p4h', ['...i asked one question.'], 62, 670, 23, { rot: .02 }); W(1.2);
+  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 710, 23); S('ink', line(204, 714, 372, 712), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
+  SAY('p4j', ['you were there. you write it.'], 62, 738, 23);
   W(.3);
-  DROP(66, 652);
+  DROP(300, 676);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
 }
 // she reads what you wrote. she keeps it.
 function buildAfter2(lx, ly) {
   W(.6); GRAB(lx, ly); N4.after = TEND; W(1.8);
-  SAY('p4k', ['huh.'], 62, 746, 24); W(.7);
-  SAY('p4l', ["i'm not crossing that out."], 118, 746, 24); W(.9);
-  TXT('- J.', 326, 772, 32);
+  SAY('p4k', ['huh.'], 62, 768, 24); W(.7);
+  SAY('p4l', ["i'm not crossing that out."], 118, 768, 24); W(.9);
+  TXT('- J.', 336, 500, 32);
   DONE2 = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
 const VI = { x: 338, y: 402, s: .55 }; // where she's drawn: small, on a ruled line, in among the writing
@@ -735,7 +734,7 @@ function drawText(it, t) {
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly; if (kn && !it.hit) it.hit = [];
-  ctx.save(); ctx.translate(it.x + (hash(it.seed * 2.1 + 3) - .5) * 9, it.y + (hash(it.seed * 3.3 + 1) - .5) * 3); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
+  ctx.save(); ctx.translate(it.x + (hash(it.seed * 2.1 + 3) - .5) * 9, it.y + (hash(it.seed * 3.3 + 1) - .5) * 3); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05 + (it.rot || 0)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
     let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? 1e9 : flyHit(x + w / 2, it.y - it.size * .3); const dt = T - it.hit[i]; if (dt > 0) { const fl = 758 - hash(it.seed + i * 5) * 16 - it.y, h = hash(it.seed + i * 11) - .5; fy = Math.min(fl, -120 * dt + 520 * dt * dt); const td = fy >= fl ? (120 + Math.sqrt(14400 + 2080 * fl)) / 1040 : dt; fx = h * 90 * td; fr = h * 9 * td; } } // knocked off its line: up a bit, then down to the bottom of the page with the others
@@ -744,7 +743,7 @@ function drawText(it, t) {
 }
 
 // ---------- you ----------
-const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [298, 612], PSPD = 0, CURPAGE = 0;
+const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [146, 596], PSPD = 0, CURPAGE = 0;
 const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
@@ -774,7 +773,7 @@ function frame(now) {
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
-  const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0;
+  const ACT = cur === 0 ? VI : cur === PLAN ? { x: 92, y: 600, s: .8 } : cur === DAY ? { x: 118, y: 600, s: 1.06 } : { x: 118, y: 480, s: 1.06 }; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
   if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; it.tint = e.tint; it.w = (e.w || 1) * (cur === 0 ? 1.5 : 1); if (e.poly) { it.poly = e.poly; it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt * 1.7, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
@@ -801,7 +800,7 @@ function frame(now) {
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
-  if (waiting && INKLEN < 5 && now - GATE.since > 2500) { ctx.font = '24px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.textAlign = 'center'; ctx.globalAlpha = .75 + .25 * Math.sin(now / 480); ctx.fillText(GATE.kind === 'bub' ? '(scribble on them. with your finger.)' : '(write on the line. with your finger.)', PW / 2, 756); ctx.textAlign = 'left'; ctx.globalAlpha = 1; } // under the ground line, where nobody is standing
+  if (false && waiting) { ctx.font = '24px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.textAlign = 'center'; ctx.globalAlpha = .75 + .25 * Math.sin(now / 480); ctx.fillText(GATE.kind === 'bub' ? '(scribble on them. with your finger.)' : '(write on the line. with your finger.)', PW / 2, 756); ctx.textAlign = 'left'; ctx.globalAlpha = 1; } // under the ground line, where nobody is standing
   // where is the pen, and who has it
   const isPen = it => it.k !== 'call', end = it => it.k === 'text' ? [it.x + textW(it), it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
   const start = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 0)) : OFF;
