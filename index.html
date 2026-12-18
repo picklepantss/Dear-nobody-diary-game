@@ -6,7 +6,7 @@
 <title>Dear Nobody</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Rock+Salt&display=swap">
 <style>
 html,body{height:100%;margin:0;background:#f3ecdb;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -93,7 +93,7 @@ function S(pen, P, o) { // a stroke
   TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
-function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, rot: o.rot || 0, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
+function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, rot: o.rot || 0, font: o.font || null, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
 function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: 1.0 }); TEND += it.dur; PAGE++; return it; }                 // the page turns
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function GRAB(x, y) { const it = pin({ k: 'grab', t0: TEND, dur: .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
@@ -120,7 +120,7 @@ const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 2
 const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
 const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
 const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
-const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#a9a7b8', CAP = '#b86a6f'; // june's jacket: a size up, washed-out grey, somebody else's first
+const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#8f8b9d'; // june's jacket: a size up, washed-out grey, somebody else's first
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
@@ -133,19 +133,16 @@ function rig(q, withHatch) {
   const out = [];
   const J = q.who !== 'bea', low = J ? 24 : 0, LG = J ? 74 : LEG, HD = J ? 1.2 : HK; // june is the default: shorter in the leg, bigger in the head
   let sink = q.hip + low; // when her knees bend, everything above them comes down too
-  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean - (J && !q.spin ? .05 : 0), 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
-  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head - (J ? .05 : 0), 0, NKY);
+  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean + (J && !q.spin ? .03 : 0), 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
+  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head + (J ? .05 : 0), 0, NKY);
   const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
   const G = (pen, P, o) => { if (!q.gl) return H(pen, P, o); const c = hs([11, -149]); B(pen, rot(hs(P), q.gl[2], c[0], c[1]).map((v, i) => v + q.gl[i % 2]), o); }; // her glasses can leave her face
   const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: place(hatch(Q, 3.1, 1.25, seed, 1)), gap: .05, z: o.z }); }; // outline, then coloured in solid black
   // head: small, and out in front of her shoulders
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
-  if (J) { F(H, smooth(poly(-10, -160, -16, -156, -18, -143, -17, -134, -22, -129, -13, -131, -9, -136, -7, -146, -6, -158), true), 11, { gap: .2, z: 2 });             // a choppy bob that stops at her jaw and flicks out
-    F(H, smooth(poly(6, -166, 25, -164, 28, -154, 23, -158, 18, -152, 13, -158, 8, -155), true), 12, { gap: .1, z: 2 });                                              // a fringe swept across under the cap
-    H('ink', smooth(poly(19, -165, 26, -163, 28, -155, 23, -158, 20, -154), true), { gap: .05, w: .8, under: true, tint: '#c98aa0', z: 2.05 });                       // the streak, done in the bathroom sink
-    H('ink', smooth(poly(-15, -158, -32, -153, -33, -148, -14, -152), true), { gap: .08, under: true, tint: CAP, z: 2.1 });                                           // the brim: pointing the wrong way, on purpose
-    H('ink', smooth(poly(-16, -157, -14, -170, -5, -179, 9, -181, 21, -175, 26, -164, 12, -166, -2, -164), true), { gap: .1, under: true, tint: CAP, z: 2.2 });       // a cap, on backwards
-    H('fine', arc(17, -165.5, 5, 4.5, 185, 355, 8), { gap: .04, w: .9, clean: true, under: true, z: 2.3 }); }                                                         // and the gap above the strap
+  if (J) { F(H, smooth(poly(-4, -174, -14, -168, -19, -152, -18, -136, -24, -124, -16, -127, -13, -119, -9, -129, -6, -140, -6, -160), true), 11, { gap: .2, z: 2 });   // black, box dye, long at the back and hacked into points
+    F(H, smooth(poly(-8, -172, 6, -178, 20, -175, 27, -164, 25, -158, 18, -159, 11, -152, 6, -143, -2, -137, -8, -146, -8, -160), true), 12, { gap: .1, z: 2 });       // and a fringe that comes all the way across and eats one eye
+    H('ink', smooth(poly(9, -175, 15, -175, 8, -153, 3, -146), true), { gap: .05, w: .8, under: true, tint: '#c98aa0', z: 2.05 }); }                                    // the streak, done in the bathroom sink
   else {
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
@@ -156,7 +153,7 @@ function rig(q, withHatch) {
   else { B('ink', TORSO, { under: true, z: 0 }); STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 })); }
   // arms that hang from shoulders. the far one goes behind her, the near one in front.
   const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * ARM, ey = SHY + Math.cos(a[0]) * ARM, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * ARM, hy = ey + dy * ARM;
-    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), J ? 3.3 : 2.3), { z, gap, under: true, tint: J ? HOOD : null }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
+    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), J ? 3.3 : 2.3), { z, gap, under: true, tint: J ? HOOD : null }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); if (J) [.5, .68, .86].forEach(k => B('fine', line(ex + dx * ARM * k + dy * 3.3, ey + dy * ARM * k - dx * 3.3, ex + dx * ARM * k - dy * 3.3, ey + dy * ARM * k + dx * 3.3), { z: z + .02, gap: .02, w: 1.5, clean: true })); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
   arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
   // black jeans, all leg, and big trainers pointing the way she's facing
   sink = 0;
@@ -170,7 +167,7 @@ function rig(q, withHatch) {
   G('ink', arc(2.2, -149, 8.2, 8.2, -80, 300, 18), { speed: .7, gap: .5, w: 1.2, under: true, z: 3 }); G('ink', arc(19.6, -148.7, 7, 7.3, -80, 300, 16), { speed: .7, gap: .1, w: 1.2, under: true, z: 3 });
   G('ink', bez(10.2, -150.6, 11, -152.6, 12, -152.6, 12.8, -150.4, 6), { gap: .06, speed: .5, w: 1.1, clean: true, z: 3 }); G('ink', line(-5.8, -150.4, -13, -152), { gap: .06, speed: .5, w: 1.1, z: 2.5 });   // a bridge over the nose, and an arm back to her ear
   }
-  [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r * (J ? .6 : 1), py = -148.4 + q.look[1] * (J ? 1.8 : 3.4); if (J) H('ink', line(cx - 4.2, -150.7, cx + 4.6, -150.1), { w: 1.75, speed: .3, gap: .1, clean: true, z: 3.1 }); // june's eyelids: permanently at half mast
+  (J ? [[19.6, 3.1]] : [[2.6, 3.8], [19.6, 3.1]]).forEach(([cx, r]) => { const px = cx + q.look[0] * r * (J ? .6 : 1), py = -148.4 + q.look[1] * (J ? 1.8 : 3.4); if (J) H('ink', line(cx - 4.2, -150.7, cx + 4.6, -150.1), { w: 1.75, speed: .3, gap: .1, clean: true, z: 3.1 }); // june's eyelids: permanently at half mast
     H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py + (J ? .5 : 0), 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1, hide: J && !!q.blink }); });
   H('ink', join(line(11.3, -143.8, 11.6, -140.6), bez(11.6, -140.6, 11.8, -138, 9.4, -137.7, 8.6, -139.5, 10)), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a little J of a nose, between her eyes
   H('ink', (J ? [line(8.5, -136, 15.5, -135.8), line(8.5, -135.5, 15.5, -136.3), bez(8.5, -135.6, 11, -135.3, 13.5, -135.8, 16.2, -137.8, 8), arc(12, -135.5, 1.7, 2, 0, 360, 10)] : [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)])[q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
@@ -467,6 +464,9 @@ function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || size +
     for (let t = ta; t < tb; t += .04) km.push([t - ta, clamp(kAt(K, t) - c0, 0, ln.length)]); km.push([tb - ta, ln.length]);
     const it = { k: 'text', s: ln, x: lx, y: ly, size, col: o.col || INK, al: 1, t0: base + ta, dur: tb - ta, km, seed: SID++ * 13, grp: o.grp || null, g }; if (!i) it.vo = key; pin(it); });
   TEND = base + VO[key].d; }
+const MAD = '"Rock Salt", ' + FONT; // the other handwriting. the one that presses too hard.
+const STRIKE = (x0, x1, y) => S('ink', poly(x0, y, x1, y - 3, x0 + 4, y + 3, x1 + 2, y), pg({ speed: 2.6, gap: .1, wob: .8, w: .7 }));
+const UL = (x0, x1, y) => S('ink', poly(x0, y, x1, y - 2, x0 + 5, y + 4, x1 + 3, y + 2), pg({ speed: 2.4, gap: .08, wob: .8 }));
 function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: BLUE });
@@ -480,9 +480,12 @@ function build() {
   M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
   SAY('p1e', ['yes, i cut my own hair.'], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ['no, it is not "a phase."'], 62, 338, 24);
   W(1.8);
-  SAY('p1g', ['teachers keep asking', "if i'm ok."], 62, 384, 24); W(.4);
-  SAY('p1h', ['mom says i walk around', 'under "a little cloud."', 'whatever that means.'], 62, 446, 24); W(.6);
-  SAY('p1i', ["i don't have", 'a cloud.'], 62, 536, 24); W(.3);
+  SAY('p1g', ['times a teacher asked if', 'i\'m "ok" this week:'], 62, 384, 24);
+  [0, 1].forEach(g => { for (let i = 0; i < 4; i++) S('ink', line(226 + g * 36 + i * 6, 394 + (i % 2), 225 + g * 36 + i * 6, 411), pg({ speed: 2, gap: .12, wob: .6 })); S('ink', line(221 + g * 36, 409, 249 + g * 36, 396), pg({ speed: 2, gap: .12, wob: .6 })); }); // she's been counting
+  W(.5); S('ink', line(298, 395, 297, 411), pg({ speed: 1.2, gap: .3, wob: .6 })); W(.4);
+  SAY('p1h', ['mom says i walk around', 'under "a little cloud."'], 62, 446, 24); W(.5); TXT('whatever that means.', 128, 494, 20, { col: GRAPHITE, rot: -.04, cps: 22 }); W(.6);
+  TXT("it's not like i'm", 62, 524, 22, { cps: 9 }); W(.9); STRIKE(60, 172, 518); W(.4);                    // she starts a sentence. she thinks better of it.
+  SAY('p1i', ["i do NOT have a cloud."], 62, 558, 26, { cps: 20 }); UL(84, 124, 563); W(.3);
   TXT("i'm", 62, 596, 24); TXT('tired', 97, 596, 24); W(.35); S('ink', poly(95, 589, 139, 585, 97, 592, 141, 588, 99, 595, 140, 592), pg({ speed: 2.4, gap: .1, wob: .8 })); W(.3); TXT('fine.', 148, 596, 24); // nearly
   W(.8);
   // the pen has other ideas
@@ -490,7 +493,7 @@ function build() {
   S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 }));
   M.rain = TEND; W(2.4);
-  SAY('p1k', ["i'm FINE."], 62, 634, 30);
+  SAY('p1k', ["i'm FINE."], 62, 640, 21, { font: MAD, cps: 6, rot: -.03 }); UL(60, 196, 648);
   M.kend = TEND; W(.9); M.grab = M.walk = TEND; M.fly = TEND + 4.1; FADES.cloud = M.fly + .15; W(4.1 + FLYD + .5);
   TURN(); PLAN = PAGE;
   // entry two: a list. sort of.
@@ -505,7 +508,8 @@ function build() {
   W(.5); N.frog = TEND; W(4.8);
   N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 150, 642, 27, { rot: -.05 }); W(.3);
   N.facts = TEND; SAY('p2h', [["there's a frog now.", 64, 684], ["it won't leave.", 238, 698], ["it's looking at me.", 108, 728]], 64, 684, 22); W(1.6);
-  SAY('p2i', ['this changes nothing.'], 198, 766, 24, { rot: -.03 });
+  TXT("it's kind of cu", 252, 736, 20, { cps: 10 }); W(.5); STRIKE(250, 340, 731); W(.7);
+  SAY('p2i', ['this changes nothing.'], 198, 766, 24, { rot: -.03, cps: 24 }); UL(196, 362, 771);
   W(3.0);
   TURN();
   // a page with no date on it. just the frog, bigger than it needs to be.
@@ -518,11 +522,13 @@ function build() {
   // entry three: the writing gets interrupted halfway down
   SAY('p3a', ['monday.'], 196, 126, 48, { col: BLUE, rot: .05 }); W(.5);
   SAY('p3b', ['the rules held for six hours.', 'then: a new seating chart.'], 62, 172, 23, { lh: 25 });
-  N3.enter = TEND - .6; W(2.6);
+  N3.enter = TEND - .6; W(.5);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 292 + c * 22 + (r % 2), y = 150 + r * 15; S('ink', poly(x, y, x + 18, y + 1, x + 18, y + 11, x, y + 10, x, y), pg({ speed: 2.6, gap: .06, wob: .5, w: .8 })); } // the seating chart, as she remembers it
+  S('ink', poly(315, 181, 331, 191, 323, 186, 331, 181, 315, 191), pg({ speed: 2, gap: .1, wob: .4 })); TXT('me', 362, 192, 17, { col: BLUE }); S('ink', poly(359, 187, 336, 186, 341, 182, 336, 186, 341, 190), pg({ speed: 2, gap: .05, wob: .4, w: .8 })); W(.8);
   SAY('p3c', ['i got the front row.'], 150, 230, 23, { rot: -.02 }); W(1.8);
   SAY('p3d', ['and the boy behind me said,', 'loudly, to everyone:'], 62, 262, 23, { lh: 24 });
   N3.kid = TEND - 1.2; W(2.6);
-  SAY('p3e', [["i've been in his class", 70, 638], ['since september.', 100, 662]], 70, 638, 23); TXT('of LAST year.', 152, 692, 30, { rot: -.03 });
+  SAY('p3e', [["i've been in his class", 70, 638], ['since september.', 100, 662]], 70, 638, 23); TXT('of LAST year.', 132, 696, 20, { rot: -.03, font: MAD, cps: 7 });
   N3.more = TEND - .4; W(2.4);
   SAY('p3f', ["i'm not answering that."], 62, 722, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 124, 746, 23, { rot: .015 });
   W(.3);
@@ -536,7 +542,7 @@ function buildAfter(lx, ly) {
   if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', ["fine. i'll do it."], 62, 773, 23); }
   else SAY('p3h', ['thanks.'], 62, 773, 23);
   N3.calm = TEND; W(.9);
-  SAY('p3i', ["it's june, by the way."], 196, 773, 23); W(.3); SAY('p3j', ['two years.'], 304, 500, 21, { rot: .04 }); W(.8); SAY('p3k', ['TWO.'], 306, 544, 36, { rot: -.08 });
+  SAY('p3i', ["it's june, by the way."], 196, 773, 23); W(.3); SAY('p3j', ['two years.'], 304, 500, 21, { rot: .04 }); W(.8); SAY('p3k', ['TWO.'], 300, 546, 25, { rot: -.08, font: MAD, cps: 5 });
   W(.8);
   TXT('- J.', 330, 596, 30);
   DONE_T = TEND; W(3.2);
@@ -551,7 +557,9 @@ function buildTuesday() {
   W(.3); N4.ok = TEND; W(2.4);
   SAY('p4d', ['i said "whatever."'], 62, 524, 23); W(.5);
   SAY('p4e', [["that's rule two.", 236, 528], ['it does not work on her.', 98, 554]], 62, 524, 23); W(.8);
-  SAY('p4f', ['her name is bea. she knows', 'everything about frogs.'], 62, 592, 23, { lh: 24 }); N4.liz = TEND - 1.6; W(.9);
+  SAY('p4f', ['her name is bea. she knows', 'everything about frogs.'], 62, 592, 23, { lh: 24 }); N4.liz = TEND - 1.6; W(.6);
+  TXT('frog facts:', 292, 582, 19, { col: BLUE, rot: .03 });
+  [['1. they FREEZE', 284, 602], ['2. all winter!!', 290, 620], ['3. then thaw??', 296, 664]].forEach(f => TXT(f[0], f[1], f[2], 18, { col: BLUE, rot: .03, cps: 20 })); W(.4); // against her will
   SAY('p4g', ['i did not ask about the frogs.'], 62, 644, 23); N4.ask = TEND - .3; W(2.8);
   SAY('p4h', ['...i asked one question.'], 62, 670, 23, { rot: .02 }); W(1.2);
   N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 710, 23); S('ink', line(204, 714, 372, 712), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
@@ -749,7 +757,7 @@ function drawText(it, t) {
   const k = t - it.t0; if (k <= 0) return null; const n = Math.min(it.s.length, Math.floor(it.km ? kAt(it.km, k) + .001 : k / it.dur * it.s.length + .001));
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
-  ctx.font = (it.size * (1 + (hash(it.seed * .71 + 2) - .5) * .16)).toFixed(1) + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
+  ctx.font = (it.size * (1 + (hash(it.seed * .71 + 2) - .5) * .16)).toFixed(1) + 'px ' + (it.font || FONT); ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly; if (kn && !it.hit) it.hit = [];
   ctx.save(); ctx.translate(it.x + (hash(it.seed * 2.1 + 3) - .5) * 9, it.y + (hash(it.seed * 3.3 + 1) - .5) * 3); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05 + (it.rot || 0)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
@@ -863,7 +871,7 @@ function frame(now) {
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   requestAnimationFrame(frame);
 }
-function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(it.s).width; }
+function textW(it) { ctx.font = it.size + 'px ' + (it.font || FONT); return ctx.measureText(it.s).width; }
 
 build();
 addEventListener('resize', resize); resize();
@@ -874,7 +882,7 @@ const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = 
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
 addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (!started) begin(); else fast = true; } });
 addEventListener('keyup', () => { fast = false; });
-(document.fonts ? Promise.race([document.fonts.load('30px "Nanum Pen Script"'), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { fontsReady = true; }, () => { fontsReady = true; });
+(document.fonts ? Promise.race([Promise.all([document.fonts.load('30px "Nanum Pen Script"'), document.fonts.load('20px "Rock Salt"')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { fontsReady = true; }, () => { fontsReady = true; });
 requestAnimationFrame(frame);
 </script>
 </body>
