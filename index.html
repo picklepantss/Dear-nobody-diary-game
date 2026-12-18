@@ -13,7 +13,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Dear Nobody. A diary page. Bea writes in it and draws herself."></canvas>
+<canvas id="c" aria-label="Dear Nobody. A diary page. June writes in it and draws herself."></canvas>
 <script>
 'use strict';
 // Dear Nobody. One diary page at a time. She writes, then draws herself, stroke by stroke, and the drawing gets up and acts it out.
@@ -120,46 +120,56 @@ const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 2
 const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
 const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
 const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
+const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#f6cf62'; // june's hoodie: a size up, the colour of a highlighter
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
 function reach(tx, ty, far) { const sg = far ? -1 : 1, u = sg * (tx - SHX[far ? 0 : 1]), v = ty - SHY, D = Math.min(ARM * 2 - .5, Math.hypot(u, v)), phi = Math.atan2(u, v), b = Math.acos(D / (ARM * 2)); return far ? [phi + b, -2 * b] : [phi - b, 2 * b]; }
 const lerpA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const POCK = [reach(6, -107), reach(1, -107, 1)], pk = q => { q.armR = POCK[0]; q.armL = POCK[1]; }; // hands in the hoodie pocket: june's resting state
 const PUSH = reach(22, -181), CHIN = reach(13, -168), SELF = reach(8, -138), FACE = reach(17, -184), TOP = reach(13, -199); // glasses, chin, chest, face, the top of her head
 const PERCH = [-4.5, -15.3, -.3]; // where her glasses end up when they're not on her nose
 function rig(q, withHatch) {
   const out = [];
-  let sink = q.hip; // when her knees bend, everything above them comes down too
+  const J = q.who !== 'bea', low = J ? 24 : 0, LG = J ? 74 : LEG, HD = J ? 1.04 : HK; // june is the default: shorter in the leg, bigger in the head
+  let sink = q.hip + low; // when her knees bend, everything above them comes down too
   const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
-  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HK - q.br : v * HK), q.head, 0, NKY);
+  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head, 0, NKY);
   const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
   const G = (pen, P, o) => { if (!q.gl) return H(pen, P, o); const c = hs([11, -149]); B(pen, rot(hs(P), q.gl[2], c[0], c[1]).map((v, i) => v + q.gl[i % 2]), o); }; // her glasses can leave her face
   const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05, z: o.z }); }; // outline, then coloured in solid black
   // head: small, and out in front of her shoulders
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
+  if (J) { F(H, smooth(poly(-16, -150, -15, -166, -6, -176, 8, -178, 22, -171, 27, -159, 25, -153, 20, -159, 15, -154, 10, -160, 4, -154, -1, -159, -6, -151, -9, -141, -13, -133, -17, -139), true), 11, { gap: .2, z: 2 });   // hair she cuts herself
+    F(H, rot(smooth(poly(-3, -176, -9, -183, -11, -187, -5, -184, -1, -179, 2, -177), true), q.tail * .6, -2, -176), 12, { gap: .1, z: 1.9 }); }                                             // and the bit that won't lie down
+  else {
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
+  }
   // a long neck, a long striped top on a bent back
   B('ink', line(-4.5, -156, -2, -176), { gap: .25, z: .5 }); B('ink', line(1.5, -156, 3.5, -176), { gap: .05, z: .5 });
-  B('ink', TORSO, { under: true, z: 0 });
-  STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 }));
+  if (J) { B('ink', TORSO_J, { under: true, tint: HOOD, z: 0 }); B('fine', bez(-9, -106, -4, -113, 7, -113, 11, -106, 8), { gap: .1, z: .1 }); B('fine', bez(-9, -157, -3, -149, 4, -149, 8, -157, 8), { gap: .08, z: .1 }); B('fine', line(-1.5, -150, -2.2, -141), { gap: .05, z: .1 }); B('fine', line(2.2, -150, 3.2, -141), { gap: .05, z: .1 }); } // pocket, hood, strings
+  else { B('ink', TORSO, { under: true, z: 0 }); STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 })); }
   // arms that hang from shoulders. the far one goes behind her, the near one in front.
   const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * ARM, ey = SHY + Math.cos(a[0]) * ARM, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * ARM, hy = ey + dy * ARM;
-    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), 2.3), { z, gap, under: true }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); };
+    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), J ? 3.3 : 2.3), { z, gap, under: true, tint: J ? HOOD : null }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); };
   arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
   // black jeans, all leg, and big trainers pointing the way she's facing
   sink = 0;
-  [[-5.3, q.fL, -1.2], [5.3, q.fR, -1]].forEach(([hx, f, z], i) => { const hy = HIP + q.hip, dx = f[0], dy = -8 - f[1] - hy, d0 = Math.hypot(dx, dy), d = Math.min(LEG - .05, d0), ux = dx / d0, uy = dy / d0, ex = hx + ux * d, ey = hy + uy * d, h = Math.sqrt(LEG * LEG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25; // hip, knee, ankle: the knee goes wherever it has to
-    F(B, sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ex, ey, 14), 3.1), 15 + i, { gap: i ? .1 : .25, z });
-    B('ink', rot(smooth(poly(ex - 6, ey, ex - 6, ey + 8, ex + 17, ey + 8, ex + 15, ey + 2, ex + 5, ey - 1), true), f[2], ex, ey + 4), { gap: .12, under: true, tint: '#ff8fc6', z: z + .05 }); }); // pink trainers. obviously.
-  sink = q.hip;
+  [[-5.3, q.fL, -1.2], [5.3, q.fR, -1]].forEach(([hx, f, z], i) => { const hy = HIP + q.hip + low, dx = f[0], dy = -8 - f[1] - hy, d0 = Math.hypot(dx, dy), d = Math.min(LG - .05, d0), ux = dx / d0, uy = dy / d0, ex = hx + ux * d, ey = hy + uy * d, h = Math.sqrt(LG * LG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25; // hip, knee, ankle: the knee goes wherever it has to
+    F(B, sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ex, ey, 14), J ? 4.2 : 3.1), 15 + i, { gap: i ? .1 : .25, z });
+    B('ink', rot(smooth(poly(ex - 6, ey, ex - 6, ey + 8, ex + 17, ey + 8, ex + 15, ey + 2, ex + 5, ey - 1), true), f[2], ex, ey + 4), { gap: .12, under: true, tint: J ? '#7fd9cf' : '#ff8fc6', z: z + .05 }); }); // trainers: hers are pink. obviously.
+  sink = q.hip + low;
   // face: glasses too big for it, two dots, a nose that leads the way
+  if (!J) {
   G('ink', arc(2.2, -149, 8.2, 8.2, -80, 300, 18), { speed: .7, gap: .5, w: 1.2, under: true, z: 3 }); G('ink', arc(19.6, -148.7, 7, 7.3, -80, 300, 16), { speed: .7, gap: .1, w: 1.2, under: true, z: 3 });
   G('ink', bez(10.2, -150.6, 11, -152.6, 12, -152.6, 12.8, -150.4, 6), { gap: .06, speed: .5, w: 1.1, clean: true, z: 3 }); G('ink', line(-5.8, -150.4, -13, -152), { gap: .06, speed: .5, w: 1.1, z: 2.5 });   // a bridge over the nose, and an arm back to her ear
-  [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r, py = -148.4 + q.look[1] * 3.4; H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py, 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1 }); });
+  }
+  [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r * (J ? .6 : 1), py = -148.4 + q.look[1] * (J ? 1.8 : 3.4); if (J) H('ink', line(cx - 4.2, -150.7, cx + 4.2, -150.3), { w: 1.3, speed: .3, gap: .1, clean: true, z: 3.1 }); // june's eyelids: permanently at half mast
+    H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py + (J ? .5 : 0), 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1, hide: J && !!q.blink }); });
   H('ink', join(line(11.3, -143.8, 11.6, -140.6), bez(11.6, -140.6, 11.8, -138, 9.4, -137.7, 8.6, -139.5, 10)), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a little J of a nose, between her eyes
-  H('ink', [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)][q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
-  { const ty = (q.mouth === 2 ? -135.2 : -135.9) + 1.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
+  H('ink', (J ? [line(8.5, -136, 15.5, -135.8), line(8.5, -135.5, 15.5, -136.3), bez(8.5, -135.6, 11, -135.3, 13.5, -135.8, 16.2, -137.8, 8), arc(12, -135.5, 1.7, 2, 0, 360, 10)] : [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)])[q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
+  if (!J) { const ty = (q.mouth === 2 ? -135.2 : -135.9) + 1.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
@@ -204,35 +214,21 @@ function pose2(t) {
   const w = t - N.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
   q.x = lerp(-170, X, sm(w, .2, 2.4)); stride(q, q.x + 170, X + 170);
   if (w > 2.8 && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; q.fR = [6, 0, -.32 * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
-  if (t > N.old && t < N.newme) { q.mouth = 1; q.look = [0, .7]; q.lean += .04; q.head = .12; q.hip = 3; }    // the old her
-  const n = t - N.newme; if (n > 0) { q.lean -= .05; q.head = -.08; q.mouth = 2; if (n > .6 && n < 2.6) q.armR = PUSH; } // the new her: taller already
-  const f = t - N.frog; if (f > 0) { q.mouth = 0; q.head = 0; q.lean = -.03; if (f > .6 && f < 1.0) q.blink = 0; if (f > 1.0) q.look = [1, .8]; if (f > 2.0 && f < 3.0) { q.look = [-.6, -.7]; q.head = -.1; q.armR = [-.3, -.3]; q.armL = [.25, .3]; } // hands behind her back. she is not looking at the frog.
-    if (f >= 3.0) { q.look = [1, .8]; q.mouth = 1; q.x += Math.sin(t * 40) * .5; q.hip = bounce(t, 11, 1.6); } } // she is trying very hard
+  if (t > N.old && t < N.newme) { q.look = [-.5, .1]; q.head = .04; pk(q); }                                          // rule two
+  const n = t - N.newme; if (n > 0) { pk(q); q.look = [0, 0]; if (n > 3) q.mouth = 2; } // it works. the nearest she gets to smug.
+  const f = t - N.frog; if (f > 0) { q.mouth = 0; q.head = 0; pk(q); if (f > 1.0) q.look = [1, .8]; if (f > 2.4 && f < 3.6) { q.look = [0, 0]; q.head = -.02; } } // she looks at the frog. she looks at you. she looks at the frog.
   if (t > N.wood) { q.look = [1, .9]; q.mouth = 0; q.hip = 0; }
-  const d = t - N.facts; if (d > 0) { const go = sm(d, 0, 1.0), dn = sm(d, .8, 1.5); q.x = X + 14 * go; stride(q, 14 * go, 14, { S: 14, lift: 4, arms: 0 }); q.lean = .1 * dn; q.hip = 13 * dn + bounce(d, 6, 2) * dn; q.head = .12; q.look = [1, 1]; q.mouth = Math.floor(d * 7) % 2 ? 3 : 0; if (d > 1.2) q.armR = [.85 + Math.sin(d * 4) * .15, .25]; } // and there she goes: down on her knees, nearly, telling it everything
+  const d = t - N.facts; if (d > 0) { const go = sm(d, 0, 1.0), dn = sm(d, .8, 1.5); q.x = X + 14 * go; stride(q, 14 * go, 14, { S: 14, lift: 4, arms: 0 }); q.lean = .1 * dn; q.hip = 13 * dn + bounce(d, 6, 2) * dn; q.head = .12; q.look = [1, 1]; q.mouth = 0; q.armL = base(0).armL; q.armR = d > 2.2 && d < 3.3 ? [.95, .2] : base(0).armR; } // and there she goes: down on her knees, nearly, telling it everything
   return q;
 }
 // entry three. the entrance, the shoe, and then the name.
 const X3 = [-10, 110]; // where she goes down, and where she ends up
 function pose3(t) {
-  const q = base(-170); q.mouth = 2;
-  const w = t - N3.enter; if (w < 0) return q; q.blink = blinks(t);
-  q.x = lerp(-170, X3[0], Math.min(1, w / 1.8));
-  if (w < 1.8) { q.lean = -.07; q.head = -.12; q.blink = 1; stride(q, q.x + 170, 1e6, { S: 54, lift: 14, arms: .5, lean: 0 }); }                // the walk she practised: chin up, eyes shut, legs for days
-  else if (w < 4.5) { const f = Math.min(1, (w - 1.8) / .3), bnc = w > 2.1 ? Math.max(0, Math.sin((w - 2.1) * 16)) * .12 * Math.max(0, 1 - (w - 2.1) * 2.4) : 0; // the shoe she didn't practise
-    q.spin = f * f * 1.5 - bnc; q.armL = [-2.6, -.2]; q.armR = [2.5, .25]; q.mouth = w < 2.7 ? 3 : 1; q.fL = [21, 2.3 + 10 * Math.max(0, Math.sin((w - 2.1) * 5)) * Math.max(0, 1 - (w - 2.1)), .7]; q.fR = [-8, .3, 0]; q.blink = w > 2.1 && w < 3.6 ? 1 : 0; q.look = [1, 0];
-    if (w > 3.6) q.head = -.3 * sm(w, 3.6, 3.9); }                                                           // ...ow
-  else { q.spin = 1.5 * (1 - sm(w, 4.5, 5.0)); q.mouth = 0; q.lean = sway(t); }
-  if (w > 2.1 && w < 7.2) { const u = clamp((w - 2.1) / .32, 0, 1), e = 1 - (1 - u) * (1 - u), hop = Math.sin(u * Math.PI), on = 1 - sm(w, 6.75, 7.1); // her glasses jump off her nose and land in her hair
-    q.gl = [(PERCH[0] * e - hop * 16) * on, PERCH[1] * e * on, (PERCH[2] * e - hop * .9) * on]; }
-  if (w >= 5.0 && w < 7.5) {                                                                                  // she can't see a thing. they're on her head.
-    q.look = w < 5.45 ? [-1, 0] : w < 5.9 ? [1, 0] : w < 6.4 ? [0, .3] : [.2, -1]; q.head = w < 5.45 ? -.06 : w < 5.9 ? .08 : 0; q.lean += w < 5.9 ? .04 : 0; if (w > 5.9 && w < 6.75) q.mouth = 3;
-    q.armR = w < 5.9 ? [.5, .9] : w < 6.4 ? FACE : w < 6.75 ? TOP : w < 7.2 ? PUSH : base(0).armR; if (w < 5.9) q.armL = [-.6, -.9]; }  // hands out in front, feeling for the world
-  if (w >= 7.5) { q.x = lerp(X3[0], X3[1], sm(w, 7.5, 9.3)); q.look = [1, 0]; q.head = -.05; stride(q, q.x - X3[0], X3[1] - X3[0], { S: 17, lift: 3, arms: 0, lean: 0 }); } // and walks on in tiny stiff steps, like nothing happened
-  const k = t - N3.kid; if (k > .3) { q.look = [-1, .2]; q.head = -.05; q.armL = [-.05, 0]; q.armR = [0, .04]; } if (k > 1.7) { q.mouth = 1; q.lean = .03; q.head = .08; q.hip = 2; q.look = [1, .5]; } // she goes rigid. she doesn't turn round.
-  const m = t - N3.more; if (m > 0) { const sh = sm(m, .8, 2); q.look = m < .8 ? [-1, -.8] : m < 1.6 ? [1, -.8] : [0, .9]; q.head = m < .8 ? -.1 : m < 1.6 ? -.04 : .06 + .16 * sh; q.lean = .03 + .03 * sh; q.hip = 2 + 8 * sh; q.mouth = 1; q.armL = lerpA(q.armL, [.1, .5], sh); q.armR = lerpA(q.armR, [.25, .5], sh); } // and then she tries to be shorter
-  const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, 0, c); q.head = lerp(q.head, 0, c); q.hip = lerp(q.hip, 0, c); q.armL = lerpA(q.armL, base(0).armL, c); q.armR = lerpA(q.armR, base(0).armR, c); q.look = [0, 0]; q.mouth = 0;
-    if (a > 4) { q.mouth = 2; q.hip = bounce(a - 4, 8, 2.5) * Math.max(0, 1 - (a - 4) * .8); } }
+  const q = base(-170), w = t - N3.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
+  q.x = lerp(-170, X3[1], sm(w, .2, 2.8)); stride(q, q.x + 170, X3[1] + 170, { S: 32, lift: 5, arms: .2 }); if (w > 2.8) pk(q);   // in, and to her seat. no eye contact.
+  const k = t - N3.kid; if (k > .3) { q.look = [-1, .2]; q.head = -.05; } if (k > 1.7) { q.lean = .03; q.head = .08; q.hip = 2; q.look = [1, .5]; } // she doesn't turn round
+  const m = t - N3.more; if (m > 0) { const sh = sm(m, .8, 2); q.look = m < .8 ? [-1, -.8] : m < 1.6 ? [1, -.8] : [0, 0]; q.head = m < .8 ? -.1 : m < 1.6 ? -.04 : .04 + .1 * sh; q.lean = .03 + .03 * sh; q.hip = 2 + 6 * sh; if (m > 1.6) q.blink = (m * .5) % 1 < .5 ? q.blink : 1; } // and then she looks at you. for a long time.
+  const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, 0, c); q.head = lerp(q.head, 0, c); q.hip = lerp(q.hip, 0, c); q.look = [0, 0]; q.mouth = 0; if (a > 4) q.mouth = 2; }
   return q;
 }
 // ---------- everyone else: otis, his lizard, the frog ----------
@@ -300,32 +296,44 @@ function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T 
   ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
 // entry four. she says it first. he says ok.
-const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] }; let TUE = -1, DONE2 = 1e9;
+const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 58, y: 462, w: 62, h: 36, s: 'ok.', tip: [108, 512] }; let TUE = -1, DONE2 = 1e9;
 function pose4(t) {
-  const q = base(-170);
-  const w = t - N4.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
-  q.x = lerp(-170, 0, sm(w, .2, 2.2)); stride(q, q.x + 170, 170); if (w >= 2.2 && t < N4.walk) { q.mouth = 2; q.look = [.3, -1]; q.armR = CHIN; q.hip = bounce(t, 2.6, 2); }   // scheming. she bobs when she schemes.
-  const k = t - N4.walk; if (k > 0) { q.x = X4 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x, X4, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } // she marches right up to him. hand on heart.
-  const o = t - N4.ok; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; q.blink = (o * 2.5) % 1 < .25 ? 1 : q.blink; } } // ...ok? she had a whole speech.
-  const l = t - N4.liz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; }                                                     // she is not interested in the lizard
-  const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
-  const b = t - N4.blank; if (b > 0) { q.lean = .09 * (1 - sm(b, 0, .6)); q.hip = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [-.2, -1]; q.head = -.07; }                              // she doesn't know either
-  const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > 1.6) { q.mouth = 2; q.hip = bounce(f - 1.6, 8, 2.5) * Math.max(0, 1 - (f - 1.6) * .8); } if (f > 4.5) { q.look = [0, 0]; q.head = 0; } }
+  const q = base(-170), w = t - N4.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
+  q.x = lerp(-170, 0, sm(w, .2, 2.4)); stride(q, q.x + 170, 170, { S: 32, lift: 5, arms: .2 }); if (w >= 2.4) pk(q);
+  const k = t - N4.walk; if (k > .5) { q.look = [1, -1]; q.head = -.12 * sm(k, .5, 1.4); }                             // she has to look a long way up
+  const l = t - N4.liz; if (l > .5) { q.look = [1, .7]; q.head = .05; }                                                // and then a long way down
+  const a = t - N4.ask; if (a > .4 && a < 2.2) { q.armR = [.45, 1.7]; q.mouth = a < 1.5 ? 3 : 0; q.look = [1, .5]; }   // one question. one finger.
+  const b = t - N4.blank; if (b > 0) { q.look = [0, 0]; q.head = 0; }
+  const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > 1.6) q.mouth = 2; if (f > 4.5) { q.look = [0, 0]; q.head = 0; } }
   return q;
 }
+// bea. new on tuesday. nine feet tall and she has seen the frog.
+const BS = 1.12, BEAX = [450, 268], FROGX = 192, BB = { x: 188, y: 430, w: 186, h: 38, s: 'is that a WOOD FROG', tip: [286, 484] };
+function beaTue(t) {
+  const k = t - N4.walk; if (k < 0) return null; const q = base(0); q.who = 'bea'; q.flip = -1; q.blink = blinks(t + 1.3); q.lean = sway(t + 2); q.tail = .08 * Math.sin(t * 2.2); q.mouth = 2;
+  const px = lerp(BEAX[0], BEAX[1], sm(k, 0, 1.7)); q.x = px / BS; stride(q, (BEAX[0] - px) / BS, (BEAX[0] - BEAX[1]) / BS, { S: 50, lift: 10, arms: .5, lean: 1.8 }); q.tail += .4 * Math.sin(Math.min(1, k / 1.7) * Math.PI);
+  if (k > 1.7) { q.look = [1, .9]; q.head = .08; q.mouth = 3; q.armR = [1.0, .25]; }                                   // she points. she can't not.
+  const o = t - N4.ok; if (o > .9) { q.look = [1, .5]; q.head = .03; q.mouth = 2; q.armR = base(0).armR; }             // "ok" is a yes, as far as she's concerned
+  const l = t - N4.liz; if (l > 0) { const dn = sm(l, 0, .8); q.lean = .1 * dn; q.hip = 13 * dn + bounce(l, 6, 2) * dn; q.head = .12; q.look = [1, 1]; q.mouth = Math.floor(l * 7) % 2 ? 3 : 0; q.armR = [.85 + Math.sin(l * 4) * .15, .25]; } // down on her knees, nearly, telling it everything
+  const a = t - N4.ask; if (a > 1.5) { const up = sm(a, 1.5, 2); q.lean = .1 * (1 - up); q.hip = 13 * (1 - up) + bounce(a, 7, 3) * up; q.head = 0; q.look = [1, .5]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 2; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // somebody asked. both hands.
+  const b = t - N4.blank; if (b > 0) { q.hip = 0; q.lean = sway(t + 2); q.mouth = 2; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .5]; }
+  return q;
+}
+function drawPuppet(q, sc, boil) { ctx.save(); ctx.translate(0, GY); ctx.scale(sc, sc);
+  const fillP = (P, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); };
+  rig(q, false).map((e, i) => (e.i = i, e)).sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(e => { if (e.hide) return; if (e.under) fillP(e.under, e.tint || PAPER); if (e.poly) return fillP(e.poly, INK);
+    drawStroke({ id: 52000 + e.i * 7, pen: e.pen, p: PENS[e.pen], w: e.w || 1, pts: resample(e.clean ? e.P : wob(e.P, .66, e.i * 13 + 5, true), 2.4) }, 1, boil + e.i); });
+  ctx.restore(); }
 function drawTueProps(boil) {
-  const w = T - N4.enter; if (w < -1) return; const x = lerp(450, OT4, sm(w, -1, .4)), hop = w < .4 ? Math.abs(Math.sin(w * 9)) * 3 : 0, k = T - N4.walk, o = T - N4.ok, l = T - N4.liz, a = T - N4.ask, b = T - N4.blank;
-  const st = { flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0] };
-  if (k > .8) { st.look = [1, -1]; st.brow = 'up'; st.mouth = 'flat'; }                                         // he has to look a long way up
-  if (o > .6) { st.brow = 'none'; if (o < 2.6) st.arm = 'shrug'; else st.mouth = 'smile'; }                     // ok.
-  if (a > .6 && b < 0) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally.
-  if (b > 0) { st.mouth = 'grin'; st.look = [1, -1]; }
-  drawOtis(x, hop, st, boil, l > 0 ? Math.min(1, l / .3) : 0);
+  const bl = ((T + .4) % 2.9) < .12; drawParts(parts('frog' + bl, () => frogParts(bl)), FROGX, GY, 1.3, 1, boil);     // it came to school
+  const q = beaTue(T); if (q) drawPuppet(q, BS, boil);
+  const k = T - N4.walk, o = T - N4.ok; if (k > 1.7 && o < .5) drawBub(BB, 6, boil, N4.walk + 1.7);
   if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
 }
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
 const bubT = b => (b.m === 'kid' ? N3.kid : N3.more) + b.at;
 function drawDayProps(boil) {
+  { const bl = ((T + 1.1) % 3.3) < .12; if (T > N3.enter + 3.4) drawParts(parts('frog' + bl, () => frogParts(bl)), 352, GY, 1.2, 1, boil); } // nobody mentions the frog
   // the boy behind her
   const k = T - N3.kid, a = T - N3.calm; if (k > 0) { let x = lerp(-80, OT3, sm(k, 0, 1.2)), hop = k < 1.2 ? Math.abs(Math.sin(k * 9)) * 3 : 0; const st = { flip: 1, arm: k > 1.0 ? 'point' : 'idle', mouth: k > 1.5 && k < 3.4 ? 'laugh' : 'grin', brow: 'smug', look: [1, -.8] };
     if (a > .4) { x = lerp(OT3, -90, sm(a, .4, 2.4)); hop = Math.abs(Math.sin(a * 9)) * 3; st.flip = -1; st.arm = 'idle'; st.mouth = 'smile'; st.brow = 'none'; st.look = [0, 0]; } // and off he goes
@@ -374,13 +382,13 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(0, 'txt', 58, 80, 30, -.05, 'pink', 1.2, 0, 'KEEP OUT!!'); D(0, 'star', 196, 62, .9, .2, 'purple', 2.4, 'tw'); D(0, 'star', 220, 86, .55, -.3, 'teal', 2.8, 'tw');
   D(0, 'txt', 92, 102, 20, -.03, 'teal', 5, 0, '(esp. you, mom)');
   col(0, [['heart', 'pink', 'beat'], ['spiral', 'teal', 'spin'], ['star', 'purple', 'tw'], ['flower', 'pink', 'wig'], ['bolt', 'blue', 'tw'], ['smiley', 'teal', 'bob'], ['cube', 'purple', 'wig'], ['spark', 'pink', 'tw']]);
-  D(0, 'planet', 336, 296, 1.15, 0, 'blue', 12, 'wig'); D(0, 'spark', 364, 262, .6, 0, 'purple', 13, 'tw'); D(0, 'spark', 306, 330, .45, 0, 'pink', 13.5, 'tw');
+  D(0, 'planet', 336, 296, 1.15, 0, 'blue', 12, 'wig'); D(0, 'spark', 364, 262, .6, 0, 'purple', 13, 'tw');
   D(0, 'ttt', 96, 690, 1.25, -.06, 'purple', 22); D(0, 'alien', 176, 688, 1.4, .08, 'teal', 28, 'bob');
   // ok. i thought about it.
-  D(PLAN, 'ln', 58, 137, 1, -.01, 'hiG', after('ok. i thought about it.'), 0, 258);
-  D(PLAN, 'txt', 58, 82, 30, -.06, 'blue', 1, 0, 'new me!!'); D(PLAN, 'spark', 158, 60, .8, 0, 'pink', 2, 'tw'); D(PLAN, 'spark', 176, 88, .5, 0, 'teal', 2.3, 'tw');
-  D(PLAN, 'txt', 226, 100, 22, .04, 'purple', 6, 0, 'no frogs.'); D(PLAN, 'ln', 222, 94, 1, .07, 'red', () => N.facts + 1.4, 0, 72);
-  D(PLAN, 'txt', 204, 754, 27, -.03, 'teal', () => N.facts + 2.2, 0, 'FROGS RULE'); D(PLAN, 'heart', 332, 744, .9, .15, 'pink', () => N.facts + 3.2, 'beat');
+  D(PLAN, 'ln', 58, 137, 1, -.01, 'hiG', after('ok. the system.'), 0, 186);
+  D(PLAN, 'txt', 58, 82, 30, -.06, 'blue', 1, 0, 'THE SYSTEM'); D(PLAN, 'spark', 186, 60, .8, 0, 'pink', 2, 'tw'); D(PLAN, 'spark', 200, 88, .5, 0, 'teal', 2.3, 'tw');
+  D(PLAN, 'txt', 214, 100, 22, .04, 'purple', 6, 0, 'no surprises.'); D(PLAN, 'ln', 210, 93, 1, .05, 'red', () => N.wood + .6, 0, 108);
+  D(PLAN, 'txt', 204, 754, 27, -.03, 'teal', () => N.facts + 2.2, 0, "(it's still here.)");
   col(PLAN, [['star', 'teal', 'tw'], ['bolt', 'purple', 'wig'], ['heart', 'pink', 'beat'], ['peace', 'blue', 'spin'], ['spiral', 'pink', 'spin'], ['smiley', 'purple', 'bob'], ['flower', 'teal', 'wig'], ['check', 'blue', 0]]);
   // monday.
   D(DAY, 'ln', 58, 136, 1, -.02, 'hiB', after('monday.'), 0, 112);
@@ -389,8 +397,8 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(DAY, 'scrib', 96, 78, 1.5, .3, 'ink', () => N3.kid + 2.2); D(DAY, 'scrib', 142, 84, 1.1, -.5, 'ink', () => N3.more + 1);  // and then the margins stop being fun
   // tuesday.
   D(TUE, 'ln', 58, 136, 1, -.02, 'hiY', after('tuesday.'), 0, 114);
-  D(TUE, 'bulb', 206, 80, 1.4, .1, 'pink', 1, 'tw'); D(TUE, 'txt', 232, 92, 29, -.05, 'teal', 1.8, 0, 'plan B!!');
-  D(TUE, 'txt', 58, 86, 26, -.06, 'purple', () => N4.liz + .8, 0, 'a LIZARD??'); D(TUE, 'spark', 152, 62, .6, 0, 'pink', () => N4.ask + .6, 'tw'); D(TUE, 'star', 170, 92, .6, .2, 'teal', () => N4.ask + 1, 'tw');
+  D(TUE, 'bulb', 206, 80, 1.4, .1, 'pink', 1, 'tw'); D(TUE, 'txt', 232, 92, 29, -.05, 'teal', 1.8, 0, 'rule 4??');
+  D(TUE, 'txt', 58, 86, 26, -.06, 'purple', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'spark', 152, 62, .6, 0, 'pink', () => N4.ask + .6, 'tw'); D(TUE, 'star', 170, 92, .6, .2, 'teal', () => N4.ask + 1, 'tw');
   col(TUE, [['flower', 'pink', 'wig'], ['star', 'blue', 'tw'], ['smiley', 'purple', 'bob'], ['spiral', 'teal', 'spin'], ['heart', 'pink', 'beat'], ['check', 'purple', 0], ['bolt', 'teal', 'tw'], ['peace', 'pink', 'spin']]);
   return out; }
 function drawDoodles(cur, pst, boil) { const key = cur < 0 ? 1 : 2 + TL.length; // tuesday isn't written until monday's been dealt with
@@ -407,8 +415,8 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 
 // ---------- the script ----------
 let PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
-let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, a: 0 }, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 88;
-const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'nice one, beanpole.', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 442, w: 116, h: 36, s: 'beanpole!', tip: [36, 494], m: 'more', at: .2, vo: 'k1' }, { x: 246, y: 436, w: 130, h: 38, s: 'BEANPOLE', tip: [388, 492], m: 'more', at: 1.0, vo: 'k2' }];
+let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, a: 0 }, BEA2 = { x: 118, y: GY, s: 1.06 }, OT3 = 95, OT4 = 322, X4 = 88;
+const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'are you NEW?', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 442, w: 116, h: 36, s: 'new kid!', tip: [36, 494], m: 'more', at: .2, vo: 'k1' }, { x: 246, y: 436, w: 130, h: 38, s: 'HI NEW KID', tip: [388, 492], m: 'more', at: 1.0, vo: 'k2' }];
 const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
 const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
 // she writes a sentence (maybe over a few lines) and says it as she goes.
@@ -424,9 +432,10 @@ function voKeys(key, text) {
 const kAt = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i]; return b[0] > a[0] ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) : b[1]; } return K[K.length - 1][1]; };
 const tAt = (K, c, late) => { if (late) { for (let i = K.length - 1; i > 0; i--) if (K[i - 1][1] <= c && c <= K[i][1]) { const a = K[i - 1], b = K[i]; return b[1] > a[1] ? a[0] + (b[0] - a[0]) * (c - a[1]) / (b[1] - a[1]) : b[0]; } }
   for (let i = 1; i < K.length; i++) if (K[i][1] >= c) { const a = K[i - 1], b = K[i]; return b[1] > a[1] ? a[0] + (b[0] - a[0]) * (c - a[1]) / (b[1] - a[1]) : a[0]; } return K[K.length - 1][0]; };
+const VOICE = false; // june hasn't been recorded yet. the old takes in vo/ are bea's.
 function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || size + 2, g = { key, voiced: false };
   lines = lines.map((l, i) => Array.isArray(l) ? l : [l, x, y + i * lh]);
-  if (!VO[key]) { lines.forEach(([ln, lx, ly], i) => { const it = TXT(ln, lx, ly, size, o); it.g = g; }); return; }
+  if (!VOICE || !VO[key]) { lines.forEach(([ln, lx, ly], i) => { const it = TXT(ln, lx, ly, size, o); it.g = g; }); return; }
   const text = lines.map(l => l[0]).join('|'), K = voKeys(key, text); TEND += .25; const base = TEND; let c = 0;
   lines.forEach(([ln, lx, ly], i) => { const c0 = c, c1 = c + ln.length; c = c1 + 1;
     const ta = i ? tAt(K, c0, true) : 0, tb = Math.max(ta + .05, tAt(K, c1, false)), km = [];
@@ -437,56 +446,56 @@ function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: PURPLE });
   W(.5);
-  SAY('p1b', ['mom says i should keep a diary', 'because i "hold things in."'], 62, 182, 24); W(.4);
-  SAY('p1c', ['so. this is me holding things out.'], 62, 240, 24);
+  SAY('p1b', ['my mom got me a diary because', 'i "never say anything."'], 62, 182, 24); W(.4);
+  SAY('p1c', ['so. here. this is me saying things.'], 62, 240, 24);
   W(.6);
   buildVi();
   W(.4);
   SAY('p1d', ["that's me."], 62, 286, 24);
   M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
-  SAY('p1e', ["i'm taller in real life."], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ["it doesn't help."], 62, 338, 24);
+  SAY('p1e', ['i look like this all the time.'], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ["it's not a mood. it's my face."], 62, 338, 24);
   W(1.8);
-  SAY('p1g', ["we're moving on friday.", 'new town, new school.'], 62, 384, 24); W(.4);
-  SAY('p1h', ['mom keeps saying', '"fresh start"', "like it's a prize."], 62, 446, 24); W(.6);
-  SAY('p1i', ["i don't need a", 'fresh start.'], 62, 536, 24); W(.3);
-  SAY('p1j', ['i was fine.'], 62, 596, 24);
+  SAY('p1g', ['teachers keep asking', "if i'm ok."], 62, 384, 24); W(.4);
+  SAY('p1h', ['mom says i walk around', 'under "a little cloud."', "that's not a thing."], 62, 446, 24); W(.6);
+  SAY('p1i', ["i don't have", 'a cloud.'], 62, 536, 24); W(.3);
+  SAY('p1j', ["i'm fine."], 62, 596, 24);
   W(.8);
   // the pen has other ideas
-  const cx = VI.x + 10, cy = VI.y - 240 * VI.s; M.cloud = TEND;
+  const cx = VI.x + 10, cy = VI.y - 222 * VI.s; M.cloud = TEND;
   S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', gap: .1 }));
   M.rain = TEND; W(2.4);
-  SAY('p1k', ['i WAS fine.'], 62, 634, 30);
+  SAY('p1k', ["i'm FINE."], 62, 634, 30);
   W(1.0); M.walk = TEND; W(4.6);
   TURN(); PLAN = PAGE;
   // entry two
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
-  SAY('p2a', ['ok. i thought about it.'], 62, 146, 32, { col: TEAL });
+  SAY('p2a', ['ok. the system.'], 62, 146, 34, { col: TEAL });
   N.enter = TEND - 1; W(.4);
-  SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 184, 24); W(.3); SAY('p2c', ['so i could be anyone.'], 62, 236, 24);
+  SAY('p2b', ['i have a system for school.', 'it has three rules.'], 62, 184, 24); W(.3); SAY('p2c', ['one. sit at the back.'], 62, 236, 24);
   W(.9);
-  N.old = TEND; SAY('p2d', ['at my old school i was the girl', 'who ran for the bus every morning', 'and talked about frogs.'], 62, 276, 24); W(.5);
-  SAY('p2e', ["i'm not doing that again."], 62, 354, 24); W(.7);
-  N.newme = TEND; SAY('p2f', ["new me doesn't run.", "new me doesn't talk much.", 'new me has never heard of frogs.'], 62, 394, 24);
+  N.old = TEND; SAY('p2d', ['two. answer everything with', 'one word. "fine" works for', 'almost all of it.'], 62, 276, 24); W(.5);
+  SAY('p2e', ['three. never be interesting.'], 62, 354, 24); W(.7);
+  N.newme = TEND; SAY('p2f', ['it works. i went a whole year', 'without anyone learning', 'a single thing about me.'], 62, 394, 24);
   W(.5); N.frog = TEND; W(4.8);
-  N.wood = TEND; SAY('p2g', ["...that's a wood frog."], 196, 480, 24); W(.3);
-  N.facts = TEND; SAY('p2h', ['they can freeze solid', 'all winter and just', 'wake up in spring.'], 196, 508, 23); W(1.6);
-  SAY('p2i', ['starting monday.'], 218, 634, 27, { col: PINK });
+  N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 196, 480, 24); W(.3);
+  N.facts = TEND; SAY('p2h', ["there's a frog now.", "it won't leave.", "it's looking at me."], 196, 508, 23); W(1.6);
+  SAY('p2i', ['this changes nothing.'], 196, 634, 25, { col: PINK });
   W(3.0);
   TURN(); DAY = PAGE;
   // entry three
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
   SAY('p3a', ['monday.'], 62, 146, 38, { col: BLUE }); W(.5);
-  SAY('p3b', ["i didn't run. i walked in slow,", "like i'd been there for years."], 62, 178, 23);
+  SAY('p3b', ['the system held for six hours.', 'then: a new seating chart.'], 62, 178, 23);
   N3.enter = TEND - .6; W(2.6);
-  SAY('p3c', ['my shoe disagreed.'], 62, 232, 23); W(1.8);
-  SAY('p3d', ['and then a boy behind me said it.', 'first hour. first day.'], 62, 262, 23);
+  SAY('p3c', ['i got the front row.'], 62, 232, 23); W(1.8);
+  SAY('p3d', ['and the boy behind me said,', 'loudly, to everyone:'], 62, 262, 23);
   N3.kid = TEND - 1.2; W(2.6);
-  SAY('p3e', ['same name as the old school.', "i didn't even tell anyone.", "it's like it's written on me."], 62, 316, 23);
+  SAY('p3e', ["i've been in his class", 'since september.', 'of LAST year.'], 62, 316, 23);
   N3.more = TEND - .4; W(2.4);
-  SAY('p3f', ["i can't look at that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
+  SAY('p3f', ["i'm not answering that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
   W(.3);
-  DROP(288, 652);
+  DROP(322, 606);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
 }
 // she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
@@ -496,9 +505,9 @@ function buildAfter(lx, ly) {
   if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', ["fine. i'll do it."], 62, 746, 23); }
   else SAY('p3h', ['thanks.'], 62, 746, 23);
   N3.calm = TEND; W(.9);
-  SAY('p3i', ["it's Bea, by the way."], 190, 746, 23); W(.3); SAY('p3j', ['Bea Poole.'], 62, 771, 23); W(.8); SAY('p3k', ['i know. i KNOW.'], 150, 771, 23);
+  SAY('p3i', ["it's june, by the way."], 190, 746, 23); W(.3); SAY('p3j', ['two years.'], 62, 771, 23); W(.8); SAY('p3k', ['TWO.'], 150, 771, 23);
   W(.8);
-  TXT('- B.', 326, 772, 32);
+  TXT('- J.', 326, 772, 32);
   DONE_T = TEND; W(3.2);
   buildTuesday();
 }
@@ -506,13 +515,13 @@ function buildTuesday() {
   TURN(); TUE = PAGE;
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
   SAY('p4a', ['tuesday.'], 62, 146, 38, { col: PINK }); N4.enter = TEND - 1; W(.5);
-  SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 178, 23); W(.7);
-  N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', '"yeah. beanpole. that\'s me."'], 62, 230, 23);
+  SAY('p4b', ['a new girl started today.', 'an actual one. extremely tall.'], 62, 178, 23); W(.7);
+  N4.walk = TEND; SAY('p4c', ['she walked right up to my desk', 'and said "is that a WOOD FROG."'], 62, 230, 23);
   W(.3); N4.ok = TEND; W(2.4);
-  SAY('p4d', ['he said "ok."'], 62, 282, 23); W(.5);
-  SAY('p4e', [["that's it. just ok.", 172, 282], ['like it was never even a big deal.', 62, 306]], 62, 282, 23); W(.8);
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 336, 23); N4.liz = TEND - 1.6; W(.9);
-  SAY('p4g', ['i did not ask about the lizard.'], 62, 388, 23); N4.ask = TEND - .3; W(2.8);
+  SAY('p4d', ['i said "ok."'], 62, 282, 23); W(.5);
+  SAY('p4e', [["that's rule two.", 166, 282], ['it does not work on her.', 62, 306]], 62, 282, 23); W(.8);
+  SAY('p4f', ['her name is bea. she knows', 'everything about frogs.'], 62, 336, 23); N4.liz = TEND - 1.6; W(.9);
+  SAY('p4g', ['i did not ask about the frogs.'], 62, 388, 23); N4.ask = TEND - .3; W(2.8);
   SAY('p4h', ['...i asked one question.'], 62, 412, 23); W(1.2);
   N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 444, 23); S('ink', line(204, 448, 372, 446), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
   SAY('p4j', ['you were there. you write it.'], 62, 470, 23);
@@ -525,7 +534,7 @@ function buildAfter2(lx, ly) {
   W(.6); GRAB(lx, ly); N4.after = TEND; W(1.8);
   SAY('p4k', ['huh.'], 62, 746, 24); W(.7);
   SAY('p4l', ["i'm not crossing that out."], 118, 746, 24); W(.9);
-  TXT('- B.', 326, 772, 32);
+  TXT('- J.', 326, 772, 32);
   DONE2 = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
 const VI = { x: 292, y: 704, s: 1.22 }; // where she stands on the page
@@ -596,14 +605,13 @@ function tuneTick() { // called every frame; schedules notes a little ahead
 const CUES = {}; function cue(id, t, fn) { if (CUES[id] || T < t) return; CUES[id] = 1; if (T < t + .6) fn(); } // each noise once, and not at all if you skipped past it
 // her recorded lines. if one hasn't loaded (or you're skipping ahead) she babbles it instead
 const VOB = {}; let voLoading = false;
-function voLoad() { if (voLoading || !Snd.a) return; voLoading = true; for (const k of Object.keys(VO).concat(['k0', 'k1', 'k2', 'k3'])) fetch('vo/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => Snd.a.decodeAudioData(b, buf => { VOB[k] = buf; }, () => {})).catch(() => {}); }
+function voLoad() { if (voLoading || !Snd.a || !VOICE) return; voLoading = true; for (const k of Object.keys(VO).concat(['k0', 'k1', 'k2', 'k3'])) fetch('vo/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => Snd.a.decodeAudioData(b, buf => { VOB[k] = buf; }, () => {})).catch(() => {}); }
 function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VOB[k]) return false; const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = vol || 1; src.connect(g); g.connect(Snd.a.destination); src.start(); if (Snd.mu) { const t = Snd.a.currentTime; Snd.mu.gain.cancelScheduledValues(t); Snd.mu.gain.setTargetAtTime(.2, t, .08); Snd.mu.gain.setTargetAtTime(.55, t + VOB[k].duration, .35); } return true; }
 function soundScript(cur, waiting) {
   voLoad();
   if (cur === 0) { TUNE.mood = T > M.alive + .3 ? (T > M.cloud ? 2 : 1) : 0; cue('hop', M.alive, () => SFX.pop()); cue('sigh', M.rain + 1.0, SFX.sigh); }
   if (cur === PLAN) { TUNE.mood = 1; cue('rib1', N.frog + 1.5, () => SFX.ribbit()); cue('rib2', N.frog + 3.4, () => SFX.ribbit()); cue('rib3', N.facts + 5.5, () => SFX.ribbit()); }
   if (cur === DAY) { TUNE.mood = T > N3.kid + 1.5 && T < N3.calm ? 2 : 1;
-    cue('trip', N3.enter + 2.05, SFX.thud);
     BUB.forEach((b, i) => cue('bub' + i, bubT(b), () => { SFX.pop(); if (!playVo(b.vo, .8)) SFX.jeer(.08); }));
     cue('end', DONE_T - .4, SFX.end); }
   if (cur === TUE) { TUNE.mood = 1; cue('ok', N4.ok + .6, () => { SFX.pop(); playVo('k3', .8); }); cue('liz', N4.liz, () => SFX.pop()); cue('end2', DONE2 - .4, SFX.end); }
@@ -766,7 +774,7 @@ function frame(now) {
   if (cur === PLAN) drawPlanProps(boil);
   if (cur === TUE) drawTueProps(boil);
   drawYou(); // your scribbles go on top of everything
-  if (cur === 0 && T > M.rain) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
+  if (cur === 0 && T > M.rain) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 222 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
     for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
