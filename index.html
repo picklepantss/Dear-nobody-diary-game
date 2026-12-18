@@ -120,7 +120,7 @@ const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 2
 const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
 const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
 const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
-const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#a9a7b8'; // june's jacket: a size up, washed-out grey, somebody else's first
+const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#a9a7b8', CAP = '#b86a6f'; // june's jacket: a size up, washed-out grey, somebody else's first
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
@@ -133,23 +133,26 @@ function rig(q, withHatch) {
   const out = [];
   const J = q.who !== 'bea', low = J ? 24 : 0, LG = J ? 74 : LEG, HD = J ? 1.2 : HK; // june is the default: shorter in the leg, bigger in the head
   let sink = q.hip + low; // when her knees bend, everything above them comes down too
-  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
-  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head, 0, NKY);
+  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean - (J && !q.spin ? .05 : 0), 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
+  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head - (J ? .05 : 0), 0, NKY);
   const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
   const G = (pen, P, o) => { if (!q.gl) return H(pen, P, o); const c = hs([11, -149]); B(pen, rot(hs(P), q.gl[2], c[0], c[1]).map((v, i) => v + q.gl[i % 2]), o); }; // her glasses can leave her face
   const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: place(hatch(Q, 3.1, 1.25, seed, 1)), gap: .05, z: o.z }); }; // outline, then coloured in solid black
   // head: small, and out in front of her shoulders
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
-  if (J) { F(H, smooth(poly(-16, -150, -15, -166, -6, -176, 8, -178, 22, -171, 27, -159, 25, -153, 20, -159, 15, -154, 10, -160, 4, -154, -1, -159, -6, -151, -9, -141, -13, -133, -17, -139), true), 11, { gap: .2, z: 2 });   // hair she cuts herself
-    H('ink', smooth(poly(12, -177, 21, -172, 26, -161, 22, -156, 18, -163, 14, -169), true), { gap: .05, w: .8, under: true, tint: '#c98aa0', z: 2.05 });                                                         // and one streak, done in the bathroom sink
-    F(H, rot(smooth(poly(-3, -176, -9, -183, -11, -187, -5, -184, -1, -179, 2, -177), true), q.tail * .6, -2, -176), 12, { gap: .1, z: 1.9 }); }                                             // and the bit that won't lie down
+  if (J) { F(H, smooth(poly(-10, -160, -16, -156, -18, -143, -17, -134, -22, -129, -13, -131, -9, -136, -7, -146, -6, -158), true), 11, { gap: .2, z: 2 });             // a choppy bob that stops at her jaw and flicks out
+    F(H, smooth(poly(6, -166, 25, -164, 28, -154, 23, -158, 18, -152, 13, -158, 8, -155), true), 12, { gap: .1, z: 2 });                                              // a fringe swept across under the cap
+    H('ink', smooth(poly(19, -165, 26, -163, 28, -155, 23, -158, 20, -154), true), { gap: .05, w: .8, under: true, tint: '#c98aa0', z: 2.05 });                       // the streak, done in the bathroom sink
+    H('ink', smooth(poly(-15, -158, -32, -153, -33, -148, -14, -152), true), { gap: .08, under: true, tint: CAP, z: 2.1 });                                           // the brim: pointing the wrong way, on purpose
+    H('ink', smooth(poly(-16, -157, -14, -170, -5, -179, 9, -181, 21, -175, 26, -164, 12, -166, -2, -164), true), { gap: .1, under: true, tint: CAP, z: 2.2 });       // a cap, on backwards
+    H('fine', arc(17, -165.5, 5, 4.5, 185, 355, 8), { gap: .04, w: .9, clean: true, under: true, z: 2.3 }); }                                                         // and the gap above the strap
   else {
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
   }
   // a long neck, a long striped top on a bent back
   B('ink', line(-4.5, -156, -2, -176), { gap: .25, z: .5 }); B('ink', line(1.5, -156, 3.5, -176), { gap: .05, z: .5 });
-  if (J) { B('ink', TORSO_J, { under: true, tint: HOOD, z: 0 }); B('fine', poly(-13.5, -131, -9, -128, -11.5, -124, -7.5, -121), { gap: .05, w: .9, clean: true, z: .1 }); } // pocket, collar, a zip, and a lightning bolt she drew on in biro
+  if (J) { B('ink', TORSO_J, { under: true, tint: HOOD, z: 0 }); B('fine', poly(-13.5, -131, -9, -128, -11.5, -124, -7.5, -121), { gap: .05, w: .9, clean: true, z: .1 }); B('fine', bez(-13, -99, -12, -84, 2, -83, 7, -97, 10), { gap: .05, w: .9, z: .15 }); } // pocket, collar, a zip, and a lightning bolt she drew on in biro
   else { B('ink', TORSO, { under: true, z: 0 }); STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 })); }
   // arms that hang from shoulders. the far one goes behind her, the near one in front.
   const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * ARM, ey = SHY + Math.cos(a[0]) * ARM, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * ARM, hy = ey + dy * ARM;
