@@ -394,7 +394,7 @@ function build() {
   N3.more = TEND - .4; W(2.4);
   SAY('p3f', ["i can't look at that."], 62, 396, 23); W(.3); SAY('p3g', ['you do it. cross it out.'], 62, 420, 23);
   W(.3);
-  DROP(210, 752);
+  DROP(288, 652);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
 }
 // she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
@@ -425,7 +425,7 @@ function buildTuesday() {
   N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 444, 23); S('ink', line(204, 448, 372, 446), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
   SAY('p4j', ['you were there. you write it.'], 62, 470, 23);
   W(.3);
-  DROP(150, 752);
+  DROP(66, 652);
   CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
 }
 // she reads what you wrote. she keeps it.
@@ -598,10 +598,10 @@ const HAND = (() => {
 })();
 const INTRO_T = 0, HOME = [PW * .5, PH * .56], SKIN = '#f4e4c8';
 function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her hand holding the pen, 'empty' = her hand alone, 'pen' = the pen alone
-  const h = lift * 8, rv = clamp(T / INTRO_T, 0, 1), boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
+  const h = lift * 8, rv = INTRO_T ? clamp(T / INTRO_T, 0, 1) : 1, boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
   let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
   const fill = (P, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
-  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(1.22, 1.22);
+  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(.95, .95);
   const k = DPR * LAY.s; ctx.shadowColor = 'rgba(70,45,15,' + (.32 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
   if (mode !== 'pen') { fill(HAND.bodyFill, SKIN, rv * rv); ctx.shadowColor = 'transparent'; lines(HAND.body); }
   if (mode !== 'empty') {
@@ -624,7 +624,8 @@ function drawText(it, t) {
 
 // ---------- you ----------
 const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [236, 640], PSPD = 0, CURPAGE = 0;
-const REST = [PW + 20, PH * .86], LYANG = -.2, OFF = [PW + 110, PH * .62], offFrom = p => [PW + 170, p[1] + 150];
+const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
+const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
 function plStart(pt) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6] }); LY = pt; tick(.02); }
 function plMove(pt) { const s = PL[PL.length - 1]; if (!s || s.raw.length > 4000) return; const n = s.raw.length, d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return; s.raw.push(pt[0], pt[1]); s.pts = resample(s.raw, 2.4); INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
@@ -635,7 +636,7 @@ function openGate() {
 
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
-  let waiting = false;
+  let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
   if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
@@ -693,13 +694,13 @@ function frame(now) {
       let prev = null, next = null; for (const it of TL) { if (!isPen(it)) continue; if (it.t0 + it.dur <= T) prev = it; else if (it.t0 > T && !next) next = it; }
       if (prev && prev.k === 'drop') pen = null;                                                            // it's on the page. her hand is gone.
       else if (!next || next.k === 'drop') { if (prev) { const a = end(prev); pen = [a[0], a[1], .18]; } }   // hovering
-      else if (next.k !== 'grab') { const a = prev ? end(prev) : HOME, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, gapT = next.t0 - t0, k = clamp((T - t0) / Math.max(.001, gapT), 0, 1), e = ease(k);
+      else if (next.k !== 'grab') { const a = prev ? end(prev) : OFF, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, gapT = next.t0 - t0, k = clamp((T - t0) / Math.max(.001, gapT), 0, 1), e = ease(k);
         if (gapT > 1.6 && prev) { const out = sm(T, t0 + .15, t0 + .75) - sm(T, next.t0 - .6, next.t0), back = T > (t0 + next.t0) / 2, c = back ? b : a; pen = [lerp(c[0], REST[0], out), lerp(c[1], REST[1], out), Math.min(1, .2 + out)]; } // nothing to write for a bit: the hand gets out of the way
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  if (false) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
-  // no hand and no pen: the writing and drawing appear on their own
+  if (pen) drawPen(pen[0], pen[1], true, pen[2], penCol, mode); // her hand, writing and drawing
+  if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
   // sound
   PSPD *= .86; if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; }
   if (turn) { const k = (T - turn.t0) / turn.dur; level = .2 * Math.sin(k * Math.PI); hz = 500 + 1300 * k; }
