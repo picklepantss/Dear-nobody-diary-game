@@ -421,6 +421,7 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(TUE, 'txt', 250, 92, 24, .07, 'pencil', 1.8, 0, 'rule 4??');
   D(TUE, 'txt', 306, 250, 22, .12, 'blue', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'star', 344, 430, .6, .2, 'pink', () => N4.ask + 1.8, 'tw');
   col(TUE, [['flower', 'pink', 'wig'], ['star', 'blue', 'tw'], ['smiley', 'purple', 'bob'], ['spiral', 'teal', 'spin'], ['heart', 'pink', 'beat'], ['check', 'purple', 0], ['bolt', 'teal', 'tw'], ['peace', 'pink', 'spin']]);
+  D(0, 'txt', 380, 716, 18, -1.57, 'pencil', 30, 0, 'this is so dumb'); D(DAY, 'txt', 30, 640, 20, -1.57, 'pencil', () => N3.more + 2, 0, 'worst. day. ever.'); D(TUE, 'txt', 26, 470, 19, -1.57, 'blue', () => N4.liz + 1, 0, 'who even likes frogs');
   return out; }
 function drawDoodles(cur, pst, boil) { const key = cur < 0 ? 1 : 2 + TL.length; // tuesday isn't written until monday's been dealt with
      if (DOODK !== key) { DOOD = mkDoodles(cur < 0); DOODK = key; } const an = RM ? 0 : 1;
@@ -503,6 +504,13 @@ function build() {
   N.facts = TEND; SAY('p2h', [["there's a frog now.", 64, 684], ["it won't leave.", 238, 698], ["it's looking at me.", 108, 728]], 64, 684, 22); W(1.6);
   SAY('p2i', ['this changes nothing.'], 198, 766, 24, { rot: -.03 });
   W(3.0);
+  TURN();
+  // a page with no date on it. just the frog, bigger than it needs to be.
+  W(.6); frogParts(false).forEach(e => { const P = e.dot ? arc(e.dot[0], e.dot[1], e.dot[2], e.dot[2], 0, 400, 10) : e.P; S('ink', P.map((v, k) => k % 2 ? 474 + v * 7 : 218 + v * 7), pg({ wob: 2.4, gap: .25, w: 1.5, speed: 1.5 })); });
+  W(.9); TXT('it has a face like a thumb.', 92, 566, 22, { rot: -.03 }); W(1.0);
+  TXT("i'm not naming it.", 176, 664, 27, { rot: .04 }); W(1.4);
+  TXT('(gary)', 304, 742, 17, { col: GRAPHITE, rot: -.12 }); M.frogpg = TEND;
+  W(2.8);
   TURN(); DAY = PAGE;
   // entry three: the writing gets interrupted halfway down
   SAY('p3a', ['monday.'], 196, 126, 48, { col: BLUE, rot: .05 }); W(.5);
@@ -643,30 +651,31 @@ function soundScript(cur, waiting) {
 // ---------- drawing ----------
 const cvs = document.getElementById('c'), mainCtx = cvs.getContext('2d'), inkCv = document.createElement('canvas'), inkCtx = inkCv.getContext('2d');
 let ctx = mainCtx, toothPat = null; // ink is drawn on its own layer so the paper's tooth can bite into it
-let W_ = 0, H_ = 0, DPR = 1, LAY = { s: 1, x: 0, y: 0 }, paperCv = null, T = 0, started = false, fast = false, last = 0, fontsReady = false;
+let W_ = 0, H_ = 0, DPR = 1, LAY = { s: 1, x: 0, y: 0 }, paperCv = null, PAPERS = {}, T = 0, started = false, fast = false, last = 0, fontsReady = false;
 function resize() {
   W_ = innerWidth; H_ = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5); cvs.width = Math.round(W_ * DPR); cvs.height = Math.round(H_ * DPR); inkCv.width = cvs.width; inkCv.height = cvs.height;
   const s = Math.min(W_ / PW, H_ / PH); LAY = { s, x: (W_ - PW * s) / 2, y: (H_ - PH * s) / 2 }; paperCv = null;
 }
-function makePaper() { // made once per size: notebook paper with tooth, blue rules, a pink margin, a soft light in the middle
-  const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR;
+function makePaper(pg) { // made once per size: notebook paper with tooth, blue rules, a pink margin, a soft light in the middle
+  const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31 + (pg + 1) * 17), k = DPR, ry = Math.round((hash(pg * 3.1 + 9) - .5) * 14), mx = 46 + Math.round((hash(pg * 5.3 + 2) - .5) * 8); // the rules and the margin never land in quite the same place twice
   x.fillStyle = PAPER; x.fillRect(0, 0, c.width, c.height);
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   const bleed = 400; x.fillStyle = PAPER; x.fillRect(-bleed, -bleed, PW + bleed * 2, PH + bleed * 2);
   for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(255,246,225,.10)' : 'rgba(120,84,40,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .5; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
-  x.strokeStyle = '#d9788f'; x.globalAlpha = .42; x.lineWidth = 1.3; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
-  { const gr = rng(211); x.lineCap = 'round'; // the other side of the page showing through, backwards
-    for (let y = 150; y < 700; y += 26 + gr() * 10) { let gx = 330 - gr() * 30; const end = 70 + gr() * 120; x.strokeStyle = 'rgba(38,42,62,.045)'; x.lineWidth = 1.6; while (gx > end) { const w = 8 + gr() * 26; x.beginPath(); x.moveTo(gx, y + gr() * 3); for (let u = 0; u < w; u += 3) x.lineTo(gx - u, y + (gr() - .5) * 7); x.stroke(); gx -= w + 5 + gr() * 6; } }
-    for (const [sx, sy, sr, a] of [[300, 610, 60, .05], [120, 420, 44, .035], [250, 210, 36, .03], [70, 700, 50, .04]]) { const g = x.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, 'rgba(60,60,75,' + a + ')'); g.addColorStop(1, 'rgba(60,60,75,0)'); x.fillStyle = g; x.save(); x.translate(sx, sy); x.scale(1.7, 1); x.translate(-sx, -sy); x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); x.restore(); } // where the side of her hand dragged
-    x.strokeStyle = 'rgba(120,84,40,.07)'; x.lineWidth = 2.2; x.beginPath(); x.ellipse(322, 86, 30, 28, .3, .4, 5.6); x.stroke(); x.strokeStyle = 'rgba(120,84,40,.035)'; x.lineWidth = 5; x.beginPath(); x.ellipse(322, 86, 27, 25, .3, 0, TAU); x.stroke(); } // somebody put a mug on it
+  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .5; x.beginPath(); for (let y = 82 + ry; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
+  x.strokeStyle = '#d9788f'; x.globalAlpha = .42; x.lineWidth = 1.3; x.beginPath(); x.moveTo(mx, -bleed); x.lineTo(mx + (hash(pg * 7.7) - .5) * 5, PH + bleed); x.stroke(); x.globalAlpha = 1;
+  { const gr = rng(211 + (pg + 1) * 29), gy0 = 110 + gr() * 260, gy1 = 380 + gr() * 340; x.lineCap = 'round'; // the other side of the page showing through, backwards
+    for (let y = gy0; y < gy1; y += 26 + gr() * 10) { let gx = 330 - gr() * 30; const end = 70 + gr() * 120; x.strokeStyle = 'rgba(38,42,62,.045)'; x.lineWidth = 1.6; while (gx > end) { const w = 8 + gr() * 26; x.beginPath(); x.moveTo(gx, y + gr() * 3); for (let u = 0; u < w; u += 3) x.lineTo(gx - u, y + (gr() - .5) * 7); x.stroke(); gx -= w + 5 + gr() * 6; } }
+    for (const [sx, sy, sr, a] of [0, 1, 2, 3].map(() => [50 + gr() * 300, 140 + gr() * 580, 30 + gr() * 40, .025 + gr() * .035])) { const g = x.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, 'rgba(60,60,75,' + a + ')'); g.addColorStop(1, 'rgba(60,60,75,0)'); x.fillStyle = g; x.save(); x.translate(sx, sy); x.scale(1.7, 1); x.translate(-sx, -sy); x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); x.restore(); } // where the side of her hand dragged
+    if ((pg + 4) % 3 === 0) { const cx = 70 + gr() * 250, cy = 90 + gr() * 600; x.strokeStyle = 'rgba(120,84,40,.07)'; x.lineWidth = 2.2; x.beginPath(); x.ellipse(cx, cy, 30, 28, .3, .4, 5.6); x.stroke(); x.strokeStyle = 'rgba(120,84,40,.035)'; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, cy, 27, 25, .3, 0, TAU); x.stroke(); } // somebody put a mug on this one
+    x.fillStyle = hash(pg * 2.3) < .5 ? 'rgba(255,240,205,' + (.1 * hash(pg * 4.1)) + ')' : 'rgba(150,160,190,' + (.06 * hash(pg * 4.1)) + ')'; x.fillRect(-400, -400, PW + 800, PH + 800); }
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
   for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
   // mottling: the pulp is never quite even
   for (let i = 0; i < 260; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (6 + r() * 26) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(255,247,228,.05)' : 'rgba(120,84,40,.025)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   // a couple of soft creases from being carried around in a bag
-  for (const [x0, y0, x1, y1] of [[.52, -.02, .7, 1.02], [-.02, .31, 1.02, .27]]) { for (const [off, col] of [[-.7, 'rgba(110,78,40,.10)'], [.7, 'rgba(255,250,236,.16)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = x0 * c.width, py = y0 * c.height; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = lerp(x0, x1, t) * c.width + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = lerp(y0, y1, t) * c.height + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
+  for (const [x0, y0, x1, y1] of [[.2 + r() * .6, -.02, .2 + r() * .6, 1.02], [-.02, .15 + r() * .7, 1.02, .15 + r() * .7]].slice(0, 1 + (pg + 3) % 2)) { for (const [off, col] of [[-.7, 'rgba(110,78,40,.10)'], [.7, 'rgba(255,250,236,.16)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = x0 * c.width, py = y0 * c.height; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = lerp(x0, x1, t) * c.width + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = lerp(y0, y1, t) * c.height + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
   for (let i = 0; i < c.width * c.height / 2600; i++) { const px = r() * c.width, py = r() * c.height, a = r() * TAU, l = (2 + r() * 9) * k; x.strokeStyle = r() < .6 ? 'rgba(255,248,232,.12)' : 'rgba(110,78,40,.07)'; x.lineWidth = .6 * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } // fibres
   const cx = c.width / 2, cy = c.height * .58, g = x.createRadialGradient(cx, cy, c.height * .12, cx, cy, Math.max(c.width, c.height) * .78); g.addColorStop(0, 'rgba(255,248,230,.10)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(96,62,24,.13)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
   // the same tooth, as a tile that eats little holes out of the ink layer: gel and graphite sit on the bumps and miss the dips
@@ -737,7 +746,7 @@ function drawText(it, t) {
   const k = t - it.t0; if (k <= 0) return null; const n = Math.min(it.s.length, Math.floor(it.km ? kAt(it.km, k) + .001 : k / it.dur * it.s.length + .001));
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
-  ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
+  ctx.font = (it.size * (1 + (hash(it.seed * .71 + 2) - .5) * .16)).toFixed(1) + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly; if (kn && !it.hit) it.hit = [];
   ctx.save(); ctx.translate(it.x + (hash(it.seed * 2.1 + 3) - .5) * 9, it.y + (hash(it.seed * 3.3 + 1) - .5) * 3); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05 + (it.rot || 0)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
@@ -763,8 +772,9 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
   if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
-  if (!paperCv) paperCv = makePaper();
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
+  if (!paperCv) { PAPERS = {}; paperCv = 1; } const paper = n => PAPERS[n] || (PAPERS[n] = makePaper(n));
+  let pg0 = 0, tn0 = false; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) tn0 = true; else pg0++; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paper(started ? pg0 + (tn0 ? 1 : 0) : -1), 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   const boil = RM ? 0 : Math.floor(T * 6);
   if (!started) { // the closed page: just an invitation, in pencil
@@ -841,12 +851,11 @@ function frame(now) {
   if (level >= 0) sndPen(Snd.on ? level * .7 : 0, hz);
   soundScript(cur, waiting);
   // the sound switch, top corner
-  ctx.font = '22px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .75; ctx.fillText(Snd.on ? 'sound: on' : 'sound: off', PW - 92, 40); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
   ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (turn) { // the old page slides away to the left, over the new one
     const dx = Math.round(ease((T - turn.t0) / turn.dur) * (cvs.width + 80 * DPR));
-    ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paperCv, -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
+    ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paper(pg0), -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
   } else { ctx.globalAlpha = .07; for (const [ox, oy] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.9, .9], [-.9, -.9]]) ctx.drawImage(inkCv, ox * DPR, oy * DPR); ctx.globalAlpha = .93; ctx.drawImage(inkCv, 0, 0); ctx.globalAlpha = 1; } // it bleeds a little, and it's never quite opaque
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   requestAnimationFrame(frame);
@@ -856,7 +865,7 @@ function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(i
 build();
 addEventListener('resize', resize); resize();
 function begin() { sndStart(); if (!started) { started = true; T = 0; } }
-cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (started && q[0] > PW - 104 && q[1] < 56) { Snd.on = !Snd.on; sndStart(); return; } if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
+cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
 cvs.addEventListener('pointermove', e => { if (PRESS && DRAWMODE) plMove(pagePt(e)); });
 const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
