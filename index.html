@@ -27,7 +27,7 @@ function hash(n) { n = Math.imul(n ^ 61 ^ (n >>> 16), 9); n ^= n >>> 4; n = Math
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const PAPER = '#f6efde', INK = '#262a3e', GRAPHITE = '#93836f', RED = '#e0364a', RULE = '#9dbfe0';
-const PURPLE = '#6f5e9c', PINK = '#c4627f', TEAL = '#4c8c88', BLUE = '#3a528c'; // the gel pens. she has the twelve-pack.
+const PURPLE = '#6f5e9c', PINK = '#e8468a', TEAL = '#4c8c88', BLUE = '#3a528c'; // the gel pens. she has the twelve-pack.
 const FONT = '"Nanum Pen Script","Bradley Hand","Comic Sans MS",cursive';
 const PW = 390, PH = 780; // the page, in design units. it is scaled to fit the screen.
 
@@ -80,7 +80,7 @@ const PENS = {
   you: { col: INK, w: 2.3, al: 1, jit: .6, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
   red: { col: RED, w: 2.2, al: 1, jit: .4, speed: 170, hz: 3300, vol: 1 },           // the one she crosses things out with
   purple: { col: PURPLE, w: 1.9, al: 1, jit: .4 }, pink: { col: PINK, w: 1.9, al: 1, jit: .4 }, teal: { col: TEAL, w: 1.9, al: 1, jit: .4 }, blue: { col: BLUE, w: 1.9, al: 1, jit: .4 }, // margin colours
-  hiY: { col: '#f6e27a', w: 17, al: .42, jit: .15 }, hiP: { col: '#f0b6cf', w: 17, al: .42, jit: .15 }, hiG: { col: '#c3dd9a', w: 17, al: .42, jit: .15 }, hiB: { col: '#b4d2ea', w: 17, al: .42, jit: .15 } // highlighters
+  hiY: { col: '#ffe03d', w: 17, al: .55, jit: .15 }, hiP: { col: '#ff8fc2', w: 17, al: .5, jit: .15 }, hiG: { col: '#c3dd9a', w: 17, al: .42, jit: .15 }, hiB: { col: '#b4d2ea', w: 17, al: .42, jit: .15 } // highlighters
 };
 
 // ---------- the timeline ----------
@@ -94,7 +94,7 @@ function S(pen, P, o) { // a stroke
 }
 function W(t) { TEND += t; }
 function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, rot: o.rot || 0, font: o.font || null, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
-function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: 1.0 }); TEND += it.dur; PAGE++; return it; }                 // the page turns
+function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: 1.5 }); TEND += it.dur; PAGE++; return it; }                 // the page turns
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function GRAB(x, y) { const it = pin({ k: 'grab', t0: TEND, dur: .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
 function CALL(fn) { TL.push({ k: 'call', t0: TEND, fn }); }
@@ -142,7 +142,7 @@ function rig(q, withHatch) {
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
   if (J) { F(H, smooth(poly(-4, -174, -14, -168, -19, -152, -18, -136, -24, -124, -16, -127, -13, -119, -9, -129, -6, -140, -6, -160), true), 11, { gap: .2, z: 2 });   // black, box dye, long at the back and hacked into points
     F(H, smooth(poly(-8, -172, 6, -178, 20, -175, 27, -164, 25, -158, 18, -159, 11, -152, 6, -143, -2, -137, -8, -146, -8, -160), true), 12, { gap: .1, z: 2 });       // and a fringe that comes all the way across and eats one eye
-    H('ink', smooth(poly(9, -175, 15, -175, 8, -153, 3, -146), true), { gap: .05, w: .8, under: true, tint: '#c98aa0', z: 2.05 }); }                                    // the streak, done in the bathroom sink
+    H('ink', smooth(poly(9, -175, 15, -175, 8, -153, 3, -146), true), { gap: .05, w: .8, under: true, tint: '#f0468c', z: 2.05 }); }                                    // the streak, done in the bathroom sink
   else {
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
@@ -180,7 +180,7 @@ function rig(q, withHatch) {
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
 const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 };
 // the way out: up off her line, round over the writing, down through the last thing she wrote, and gone
-const FLYP = [[338, 402], [338, 402], [328, 296], [250, 236], [150, 262], [84, 350], [70, 490], [104, 604], [200, 646], [292, 596], [344, 470], [362, 300], [404, 120], [480, -60], [480, -60]], FLYD = 4.4;
+const FLYP = [[322, 402], [322, 402], [328, 296], [250, 236], [150, 262], [84, 350], [70, 490], [104, 604], [200, 646], [292, 596], [344, 470], [362, 300], [404, 120], [480, -60], [480, -60]], FLYD = 4.4;
 const flyAt = v => { const n = FLYP.length - 3, f = clamp(v, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let v = 0; v <= 1; v += 1 / 200) { const a = flyAt(v), b = flyAt(v + .01), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; FLYS.push([M.fly + v * FLYD, a[0] + (b[0] - a[0]) / d * 34, a[1] + (b[1] - a[1]) / d * 34]); } } for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < 27) return q[0]; return 1e9; }; // when (if ever) she clips a letter on her way past
 // standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
@@ -471,29 +471,23 @@ function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: BLUE });
   W(.5);
-  SAY('p1b', ['my mom got me a diary because', 'i "never say anything."'], 62, 182, 24); W(.4);
-  SAY('p1c', ['so. here. this is me saying things.'], 62, 240, 24);
-  W(.6);
+  SAY('p1b', ["i'm june."], 62, 204, 40, { col: PINK, cps: 8 }); W(.7);
   buildVi();
   W(.4);
-  SAY('p1d', ["that's me."], 62, 286, 24);
+  SAY('p1d', ["that's me."], 92, 268, 30, { rot: -.05 }); S('ink', poly(190, 262, 232, 268, 270, 292, 258, 291, 270, 292, 267, 280), pg({ speed: 1.6, gap: .15, wob: .9 }));
   M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
-  SAY('p1e', ['yes, i cut my own hair.'], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ['yes, i can see fine.'], 62, 338, 24);
+  SAY('p1e', ['cut my own hair.'], 62, 334, 26); W(.85); M.cool = TEND; SAY('p1f', ['i can see FINE.'], 84, 364, 26, { rot: .02 });
   W(1.8);
-  SAY('p1g', ['times a teacher asked if', 'i\'m "ok" this week:'], 62, 384, 24);
-  [0, 1].forEach(g => { for (let i = 0; i < 4; i++) S('ink', line(226 + g * 36 + i * 6, 394 + (i % 2), 225 + g * 36 + i * 6, 411), pg({ speed: 2, gap: .12, wob: .6 })); S('ink', line(221 + g * 36, 409, 249 + g * 36, 396), pg({ speed: 2, gap: .12, wob: .6 })); }); // she's been counting
-  W(.5); S('ink', line(298, 395, 297, 411), pg({ speed: 1.2, gap: .3, wob: .6 })); W(.4);
-  SAY('p1h', ['mom says i walk around', 'under "a little cloud."'], 62, 446, 24); W(.5); TXT('whatever that means.', 128, 494, 20, { col: GRAPHITE, rot: -.04, cps: 22 }); W(.6);
-  TXT("it's not like i'm", 62, 524, 22, { cps: 9 }); W(.9); STRIKE(60, 172, 518); W(.4);                    // she starts a sentence. she thinks better of it.
-  SAY('p1i', ["i do NOT have a cloud."], 62, 558, 26, { cps: 20 }); UL(84, 124, 563); W(.3);
-  TXT("i'm", 62, 596, 24); TXT('tired', 97, 596, 24); W(.35); S('ink', poly(95, 589, 139, 585, 97, 592, 141, 588, 99, 595, 140, 592), pg({ speed: 2.4, gap: .1, wob: .8 })); W(.3); TXT('fine.', 148, 596, 24); // nearly
+  SAY('p1h', ['mom says i walk around', 'under "a little cloud."'], 62, 430, 24); W(.6);
+  SAY('p1i', ["i do NOT have a cloud."], 62, 502, 27, { cps: 20 }); UL(86, 128, 507); W(.3);
+  TXT("i'm", 62, 562, 26); TXT('tired', 99, 562, 26); W(.35); S('ink', poly(97, 555, 143, 551, 99, 558, 145, 554, 101, 561, 144, 558), pg({ speed: 2.4, gap: .1, wob: .8 })); W(.3); TXT('fine.', 154, 562, 26); // nearly
   W(.8);
   // the pen has other ideas
   const cx = VI.x + 10, cy = VI.y - 222 * VI.s; M.cloud = TEND;
   S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 }));
   M.rain = TEND; W(2.4);
-  SAY('p1k', ["i'm FINE."], 62, 640, 21, { font: MAD, cps: 6, rot: -.03 }); UL(60, 196, 648);
+  SAY('p1k', ["i'm FINE."], 62, 632, 23, { font: MAD, cps: 6, rot: -.03 }); UL(60, 206, 641);
   M.kend = TEND; W(.9); M.grab = M.walk = TEND; M.fly = TEND + 4.1; FADES.cloud = M.fly + .15; W(4.1 + FLYD + .5);
   TURN(); PLAN = PAGE;
   // entry two: a list. sort of.
@@ -586,7 +580,7 @@ function buildAfter2(lx, ly) {
   TXT('- J.', 336, 500, 32);
   DONE2 = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
-const VI = { x: 338, y: 402, s: .55 }; // where she's drawn: small, on a ruled line, in among the writing
+const VI = { x: 322, y: 402, s: .72 }; // where she's drawn: small, on a ruled line, in among the writing
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
@@ -789,6 +783,8 @@ function openGate() {
   GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'frog') buildFrog(lx, ly, INKLEN > 40); else if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
 }
 
+const creases = (cx, cy, R, sd, m) => {for (let j = 0; j < 22; j++) { const h = i => hash(j * 13.7 + i * 5.1 + sd), a = h(1) * 6.283, r0 = R * 1.1 * h(2), x0 = cx + Math.cos(a) * r0, y0 = cy + Math.sin(a) * r0, rr = R * (.35 + .5 * h(3)), a1 = h(4) * 6.283, a2 = a1 + .7 + h(5) * 1.4;
+      ctx.fillStyle = j % 2 ? 'rgba(60,38,12,' + (m * (.05 + .13 * h(6))).toFixed(3) + ')' : 'rgba(255,255,255,' + (m * (.08 + .2 * h(6))).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a1) * rr, y0 + Math.sin(a1) * rr); ctx.lineTo(x0 + Math.cos(a2) * rr, y0 + Math.sin(a2) * rr); ctx.fill(); } }; // facets: what paper does when you hate it
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started && !PEEK) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
@@ -812,7 +808,7 @@ function frame(now) {
   let cloudX = 0;
   const ACT = cur === 0 ? VI : cur === PLAN ? { x: 92, y: 600, s: .8 } : cur === DAY ? (sz => ({ x: 262 - 136 * sz, y: 600, s: sz }))(1.06 * (1 - .4 * sm(T, N3.more + .8, N3.more + 2.4) * (1 - sm(T, N3.calm, N3.calm + .7)))) : { x: 118, y: 480, s: 1.06 }; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; it.tint = e.tint; it.w = (e.w || 1) * (cur === 0 ? 1.5 : 1); if (e.poly) { it.poly = e.poly; it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt * 1.7, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; it.tint = e.tint; it.w = (e.w || 1) * (cur === 0 ? 1.25 : 1); if (e.poly) { it.poly = e.poly; it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt * 1.7, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   drawDoodles(cur, pst, boil); // the margins, under everything
   // what you drew
@@ -858,7 +854,7 @@ function frame(now) {
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  if (cur === 0 && T > M.kend && !turn) { const g = T - M.grab, hv = [322, 262], k = sm(T, M.kend, M.kend + .7); pen = [lerp(150, hv[0], k), lerp(626, hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
+  if (cur === 0 && T > M.kend && !turn) { const g = T - M.grab, hv = [VI.x - 14, VI.y - 255 * VI.s], k = sm(T, M.kend, M.kend + .7); pen = [lerp(150, hv[0], k), lerp(626, hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
     if (g > 1.02) { const o = offFrom(hv), e = sm(g, 1.5, 2.5); pen = [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1]; mode = 'empty';   // an empty hand, for a second, and then no hand
       const toP = P => { const x = VI.x + P[0] * VI.s, y = VI.y + P[1] * VI.s, cx = VI.x + SPIN.x * VI.s, cy = VI.y + SPIN.y * VI.s, c = Math.cos(SPIN.a), n = Math.sin(SPIN.a); return [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]; };
       const dw = RIGP.wtip && g > 1.8 && g < 3.3, tip = toP(dw ? RIGP.wtip : RIGP.hand || [0, -100]), fl = g > 4.1; if (!jt) { jt = 1; tick(.05, 1200); }
@@ -875,10 +871,18 @@ function frame(now) {
   // the sound switch, top corner
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
   ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (turn) { // the old page slides away to the left, over the new one
-    const dx = Math.round(ease((T - turn.t0) / turn.dur) * (cvs.width + 80 * DPR));
-    ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paper(pg0), -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
-  } else { ctx.globalAlpha = .07; for (const [ox, oy] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.9, .9], [-.9, -.9]]) ctx.drawImage(inkCv, ox * DPR, oy * DPR); ctx.globalAlpha = .93; ctx.drawImage(inkCv, 0, 0); ctx.globalAlpha = 1; } // it bleeds a little, and it's never quite opaque
+  if (turn) { // the old page gets screwed up into a ball, in three goes, and thrown
+    const k = clamp((T - turn.t0) / turn.dur, 0, 1), Wd = cvs.width, Hd = cvs.height, cx = Wd / 2, cy = Hd / 2, q3 = Math.min(2.999, k / .6 * 3), m = clamp((Math.floor(q3) + ease(clamp((q3 % 1) * 1.7, 0, 1))) / 3, 0, 1);
+    const toss = clamp((k - .62) / .38, 0, 1), sc = lerp(1, .24, m), R = Math.min(Wd, Hd) * .62, sd = turn.t0, n = 26, P = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .3, c = Math.cos(a), sn = Math.sin(a), tr = Math.min(Math.abs((Wd / 2 + 60) / c), Math.abs((Hd / 2 + 60) / sn)) * 1.12, r = lerp(tr, R * (.72 + .5 * hash(i * 7.3 + sd)), m); P.push(cx + c * r, cy + sn * r); }
+    const path = () => { ctx.beginPath(); for (let i = 0; i < P.length; i += 2) i ? ctx.lineTo(P[i], P[i + 1]) : ctx.moveTo(P[0], P[1]); ctx.closePath(); };
+    ctx.save(); ctx.translate(cx + toss * toss * Wd * 1.1, cy - Math.sin(toss * Math.PI * .8) * Hd * .16 + toss * toss * Hd * .35); ctx.rotate(m * .35 * (hash(sd) < .5 ? -1 : 1) + toss * 4.5); ctx.scale(sc * (1 - .08 * Math.sin(q3 * Math.PI)), sc); ctx.translate(-cx, -cy);
+    ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 30 * DPR; ctx.shadowOffsetY = 10 * DPR; ctx.fillStyle = PAPER; path(); ctx.fill(); ctx.restore();
+    path(); ctx.clip(); ctx.drawImage(paper(pg0), 0, 0); ctx.drawImage(inkCv, 0, 0);
+    creases(cx, cy, R, sd, m);
+    ctx.restore();
+  } else { ctx.globalAlpha = .07; for (const [ox, oy] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.9, .9], [-.9, -.9]]) ctx.drawImage(inkCv, ox * DPR, oy * DPR); ctx.globalAlpha = .93; ctx.drawImage(inkCv, 0, 0); ctx.globalAlpha = 1; if (PEEK) creases(cvs.width / 2, cvs.height / 2, Math.max(cvs.width, cvs.height) * .7, cur + 3, .55); } // a page you've fished back out of the bin stays creased
+  // it bleeds a little, and it's never quite opaque
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   if (!turn) { const ear = (sx, on) => { if (!on) return; const x = sx < 0 ? 0 : PW, d = -sx * 30; ctx.fillStyle = '#cfc3a6'; ctx.beginPath(); ctx.moveTo(x, PH); ctx.lineTo(x + d, PH); ctx.lineTo(x, PH - 30); ctx.fill(); ctx.fillStyle = '#efe6d0'; ctx.strokeStyle = 'rgba(90,70,40,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d, PH); ctx.lineTo(x + d, PH - 30); ctx.lineTo(x, PH - 30); ctx.closePath(); ctx.fill(); ctx.stroke(); };
     ear(-1, cur > 0); ear(1, PEEK > 0); } // dog-eared corners: back a page, forward a page
