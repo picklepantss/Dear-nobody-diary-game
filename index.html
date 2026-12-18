@@ -711,17 +711,16 @@ const HAND = (() => {
   };
 })();
 const INTRO_T = 0, HOME = [PW * .5, PH * .56], SKIN = '#f3d6b4';
-function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her hand holding the pen, 'empty' = her hand alone, 'pen' = the pen alone
-  const h = lift * 8, rv = INTRO_T ? clamp(T / INTRO_T, 0, 1) : 1, boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
+function drawPen(x, y, down, lift, col, mode, ang) { // no hand: the pen writes by itself. mode 'empty' is the moment it isn't there; ang is for when it's lying down or in someone's grip
+  if (mode === 'empty') return;
+  const h = lift * 8, rv = INTRO_T ? clamp(T / INTRO_T, 0, 1) : 1, boil = RM ? 0 : Math.floor(T * 6), all = HAND.pen;
   let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
   const fill = (P, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
-  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(.95, .95);
+  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(ang != null ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(.95, .95);
   const k = DPR * LAY.s; ctx.shadowColor = 'rgba(70,45,15,' + (.32 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
-  if (mode !== 'pen') { fill(HAND.bodyFill, SKIN, rv * rv); ctx.shadowColor = 'transparent'; lines(HAND.body); }
   if (mode !== 'empty') {
   fill(poly(0, 0, 9, -3.2, 82, -3.2, 82, 3.2, 9, 3.2), '#ffffff', rv * rv); fill(poly(72, -3.2, 82, -3.2, 82, 3.2, 72, 3.2), col, rv * rv * .9); fill(poly(0, 0, 9, -3.2, 9, 3.2), col, rv * rv * .55); // the pen: its cap and nose say which one she picked up
   ctx.shadowColor = 'transparent'; lines(HAND.pen); }
-  if (mode !== 'pen') { fill(HAND.idxFill, SKIN, rv * rv); lines(HAND.idx); fill(HAND.thumbFill, SKIN, rv * rv); lines(HAND.thumbL); }
   ctx.restore();
 }
 function drawText(it, t) {
