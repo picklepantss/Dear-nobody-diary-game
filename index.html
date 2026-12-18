@@ -362,7 +362,7 @@ function drawDayProps(boil) {
   BUB.forEach((b, i) => drawBub(b, i, boil, bubT(b)));
 }
 function drawPlanProps(boil) { // the frog
-  const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), fx = lerp(440, 246, k), fy = -Math.abs(Math.sin(k * Math.PI * 3)) * 24, bl = ((T + .4) % 2.9) < .12;
+  const f = T - N.frog; if (f <= 0) return; const k = Math.min(1, f / 1.5), F0 = N.from || [440, 600], fx = lerp(F0[0], 246, k), fy = (F0[1] - 600) * (1 - k) * (1 - k) - Math.abs(Math.sin(k * Math.PI * 3)) * 24, bl = ((T + .4) % 2.9) < .12;
   drawParts(parts('frog' + bl, () => frogParts(bl)), fx, FLOOR() + fy, 1.1, 1, boil);
 }
 // ---------- the margins ----------
@@ -409,7 +409,7 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(PLAN, 'wave', 108, 166, 1, -.06, 'pencil', after('ok. the rules.'), 0, 200);
   D(PLAN, 'txt', 250, 74, 24, .1, 'pencil', 1, 0, 'THE RULES'); D(PLAN, 'cube', 232, 66, .7, .2, 'pencil', 2, 0);
   D(PLAN, 'txt', 70, 96, 22, -.05, 'blue', 6, 0, 'no surprises.'); D(PLAN, 'ln', 66, 90, 1, -.04, 'red', () => N.wood + .6, 0, 108);
-  D(PLAN, 'txt', 262, 556, 20, .1, 'pencil', () => N.facts + 2.2, 0, "(it's still here.)");
+  D(PLAN, 'txt', 54, 640, 19, -.06, 'pencil', () => N.facts + 2.2, 0, "(it's still here.)");
   col(PLAN, [['star', 'teal', 'tw'], ['bolt', 'purple', 'wig'], ['heart', 'pink', 'beat'], ['peace', 'blue', 'spin'], ['spiral', 'pink', 'spin'], ['smiley', 'purple', 'bob'], ['flower', 'teal', 'wig'], ['check', 'blue', 0]]);
   // monday.
   
@@ -478,7 +478,7 @@ function build() {
   W(.4);
   SAY('p1d', ["that's me."], 62, 286, 24);
   M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
-  SAY('p1e', ['yes, i cut my own hair.'], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ['no, it is not "a phase."'], 62, 338, 24);
+  SAY('p1e', ['yes, i cut my own hair.'], 62, 312, 24); W(.85); M.cool = TEND; SAY('p1f', ['yes, i can see fine.'], 62, 338, 24);
   W(1.8);
   SAY('p1g', ['times a teacher asked if', 'i\'m "ok" this week:'], 62, 384, 24);
   [0, 1].forEach(g => { for (let i = 0; i < 4; i++) S('ink', line(226 + g * 36 + i * 6, 394 + (i % 2), 225 + g * 36 + i * 6, 411), pg({ speed: 2, gap: .12, wob: .6 })); S('ink', line(221 + g * 36, 409, 249 + g * 36, 396), pg({ speed: 2, gap: .12, wob: .6 })); }); // she's been counting
@@ -505,8 +505,18 @@ function build() {
   N.old = TEND; SAY('p2d', [['two. if anyone asks anything,', 118, 310], ['the answer is "whatever."', 134, 334], ['it works on everything.', 180, 360]], 118, 310, 22); W(.5);
   SAY('p2e', ['three. care about nothing.'], 60, 404, 28, { rot: -.03 }); W(.7);
   N.newme = TEND; SAY('p2f', ['it works. a whole year and', 'nobody at that school knows', 'one real thing about me.'], 164, 452, 21, { lh: 24 });
-  W(.5); N.frog = TEND; W(4.8);
-  N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 150, 642, 27, { rot: -.05 }); W(.3);
+  W(1.1); SAY('p2x', ['p.s. do NOT touch my pen.'], 170, 538, 22, { rot: .02 }); W(.3);
+  DROP(238, 578);
+  CALL(() => { INKLEN = 0; GATE = { t0: TEND, open: false, since: 0, kind: 'frog' }; });
+}
+// you touched her pen. whatever you drew, it's a frog now.
+function buildFrog(lx, ly, drew) {
+  const mine = PL.filter(s => s.page === PLAN); let n = 0, fx = 0, fy = 0; for (const s of mine) for (let i = 0; i < s.pts.length; i += 2) { fx += s.pts[i]; fy += s.pts[i + 1]; n++; }
+  N.from = drew && n ? [fx / n, fy / n] : [440, 600];
+  W(.5); GRAB(lx, ly); W(.4);
+  if (drew) { TXT('i SAID.', 296, 592, 20, { rot: -.04, cps: 7 }); W(.5); }
+  N.frog = TEND; W(4.8);
+  N.wood = TEND; SAY('p2g', ["...i didn't draw that."], 150, 642, 27, { rot: -.05 }); if (drew) { W(.6); TXT('(YOU did.)', 316, 654, 18, { col: GRAPHITE, rot: -.08, cps: 9 }); } W(.3);
   N.facts = TEND; SAY('p2h', [["there's a frog now.", 64, 684], ["it won't leave.", 238, 698], ["it's looking at me.", 108, 728]], 64, 684, 22); W(1.6);
   TXT("it's kind of cu", 252, 736, 20, { cps: 10 }); W(.5); STRIKE(250, 340, 731); W(.7);
   SAY('p2i', ['this changes nothing.'], 198, 766, 24, { rot: -.03, cps: 24 }); UL(196, 362, 771);
@@ -763,12 +773,12 @@ function drawText(it, t) {
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
     let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? 1e9 : flyHit(x + w / 2, it.y - it.size * .3); const dt = T - it.hit[i]; if (dt > 0) { const fl = 758 - hash(it.seed + i * 5) * 16 - it.y, h = hash(it.seed + i * 11) - .5; fy = Math.min(fl, -120 * dt + 520 * dt * dt); const td = fy >= fl ? (120 + Math.sqrt(14400 + 2080 * fl)) / 1040 : dt; fx = h * 90 * td; fr = h * 9 * td; } } // knocked off its line: up a bit, then down to the bottom of the page with the others
-    ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 2.4 + jy * .5); ctx.rotate(rot + fr); ctx.globalAlpha = it.al * a * (.72 + .28 * hash(it.seed + i * 17)); ctx.fillText(ch, 0, 0); if (hash(it.seed + i * 23) < .3) ctx.fillText(ch, .5, .3); ctx.restore(); x += w; }
+    ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 2.4 + jy * .5); ctx.rotate(rot + fr); ctx.scale(1 + (hash(it.seed + i * 29) - .5) * .16, 1 + (hash(it.seed + i * 41) - .5) * .24); ctx.globalAlpha = it.al * a * (.72 + .28 * hash(it.seed + i * 17)); ctx.fillText(ch, 0, 0); if (hash(it.seed + i * 23) < .3) ctx.fillText(ch, .5, .3); ctx.restore(); x += w; }
   ctx.restore(); ctx.globalAlpha = 1; return n < it.s.length ? [x + 2, it.y - it.size * .22] : null;
 }
 
 // ---------- you ----------
-const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [146, 596], PSPD = 0, CURPAGE = 0;
+const PL = []; let PEEK = 0, SW = null, PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [146, 596], PSPD = 0, CURPAGE = 0;
 const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
@@ -776,13 +786,14 @@ function plStart(pt) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE,
 function plMove(pt) { const s = PL[PL.length - 1]; if (!s || s.raw.length > 4000) return; const n = s.raw.length, d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return; s.raw.push(pt[0], pt[1]); s.pts = resample(s.raw, 2.4); INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
 function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) if (s.page === DAY) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
 function openGate() {
-  GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
+  GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'frog') buildFrog(lx, ly, INKLEN > 40); else if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
 }
 
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started && !PEEK) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
-  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
+  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (!PRESS && ((INKLEN > 40 && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) || (GATE.kind === 'frog' && INKLEN <= 40 && now - GATE.since > 18000 && !PEEK))) { openGate(); waiting = false; } }
+  const REALT = T; if (PEEK > 0) { const tn = TL.filter(i => i.k === 'turn' && REALT >= i.t0 + i.dur); PEEK = Math.min(PEEK, tn.length); if (PEEK) { T = tn[tn.length - PEEK].t0 - .03; waiting = false; } } // leafing back: the page as she left it // she is waiting for you
   if (!paperCv) { PAPERS = {}; paperCv = 1; } const paper = n => PAPERS[n] || (PAPERS[n] = makePaper(n));
   let pg0 = 0, tn0 = false; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) tn0 = true; else pg0++; }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paper(started ? pg0 + (tn0 ? 1 : 0) : -1), 0, 0);
@@ -869,6 +880,9 @@ function frame(now) {
     ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paper(pg0), -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
   } else { ctx.globalAlpha = .07; for (const [ox, oy] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.9, .9], [-.9, -.9]]) ctx.drawImage(inkCv, ox * DPR, oy * DPR); ctx.globalAlpha = .93; ctx.drawImage(inkCv, 0, 0); ctx.globalAlpha = 1; } // it bleeds a little, and it's never quite opaque
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
+  if (!turn) { const ear = (sx, on) => { if (!on) return; const x = sx < 0 ? 0 : PW, d = -sx * 30; ctx.fillStyle = '#cfc3a6'; ctx.beginPath(); ctx.moveTo(x, PH); ctx.lineTo(x + d, PH); ctx.lineTo(x, PH - 30); ctx.fill(); ctx.fillStyle = '#efe6d0'; ctx.strokeStyle = 'rgba(90,70,40,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + d, PH); ctx.lineTo(x + d, PH - 30); ctx.lineTo(x, PH - 30); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+    ear(-1, cur > 0); ear(1, PEEK > 0); } // dog-eared corners: back a page, forward a page
+  T = REALT;
   requestAnimationFrame(frame);
 }
 function textW(it) { ctx.font = it.size + 'px ' + (it.font || FONT); return ctx.measureText(it.s).width; }
@@ -876,11 +890,11 @@ function textW(it) { ctx.font = it.size + 'px ' + (it.font || FONT); return ctx.
 build();
 addEventListener('resize', resize); resize();
 function begin() { sndStart(); if (!started) { started = true; T = 0; } }
-cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
+cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (!started) begin(); else { sndStart(); if (q[1] > PH - 44 && q[0] < 44 && CURPAGE > 0) { PEEK++; return; } if (q[1] > PH - 44 && q[0] > PW - 44 && PEEK > 0) { PEEK--; return; } SW = [e.clientX, e.clientY]; if (PEEK) return; if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
 cvs.addEventListener('pointermove', e => { if (PRESS && DRAWMODE) plMove(pagePt(e)); });
 const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = false; };
-addEventListener('pointerup', up); addEventListener('pointercancel', up);
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (!started) begin(); else fast = true; } });
+addEventListener('pointerup', e => { if (SW && !DRAWMODE) { const dx = e.clientX - SW[0], dy = e.clientY - SW[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx > 0) PEEK++; else PEEK = Math.max(0, PEEK - 1); } } SW = null; up(); }); addEventListener('pointercancel', up);
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (!started) begin(); else if (!PEEK) fast = true; } if (e.code === 'ArrowLeft' && started) PEEK++; if (e.code === 'ArrowRight') PEEK = Math.max(0, PEEK - 1); });
 addEventListener('keyup', () => { fast = false; });
 (document.fonts ? Promise.race([Promise.all([document.fonts.load('30px "Nanum Pen Script"'), document.fonts.load('20px "Rock Salt"')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { fontsReady = true; }, () => { fontsReady = true; });
 requestAnimationFrame(frame);
