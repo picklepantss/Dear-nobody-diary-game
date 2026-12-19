@@ -459,7 +459,7 @@ function build() {
   N.wood = TEND; SAY('p2g', ["...that's a wood frog."], 196, 480, 24); W(.3);
   N.facts = TEND; SAY('p2h', ['they can freeze solid', 'all winter and just', 'wake up in spring.'], 196, 508, 23); W(1.6);
   SAY('p2i', ['starting monday.'], 218, 634, 27);
-  W(3.0);
+  W(2.5);
   TURN(); DAY = PAGE;
   // entry three
   SHADOW(102, 46, 3); SHADOW(247, 50, 4);
@@ -486,7 +486,7 @@ function buildAfter(lx, ly) {
   SAY('p3i', ["it's Bea, by the way."], 190, 746, 23); W(.3); SAY('p3j', ['Bea Poole.'], 62, 771, 23); W(.8); SAY('p3k', ['i know. i KNOW.'], 150, 771, 23);
   W(.8);
   TXT('- B.', 326, 772, 32);
-  DONE_T = TEND; W(3.2);
+  DONE_T = TEND; W(2.7);
   buildTuesday();
 }
 function buildTuesday() {
@@ -723,7 +723,7 @@ function drawText(it, t) {
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
     let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? [1e9, 0, 0] : flyHit(x + w / 2, it.y - it.size * .3); const H = it.hit[i], dt = T - H[0]; if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
       const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < .16, fl = (st ? 770 - h2 * 22 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
-      fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 14, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
+      fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 36, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
     const sz = 1 + (hash(it.seed + i * 17) - .5) * .12; ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 3.2 + jy * .5); ctx.rotate(rot * 1.5 + fr); ctx.scale(sz, sz); ctx.globalAlpha = it.al * a; ctx.fillText(ch, 0, 0); ctx.restore(); x += w; }
   ctx.restore(); ctx.globalAlpha = 1; return n < it.s.length ? [x + 2, it.y - it.size * .22] : null;
 }
