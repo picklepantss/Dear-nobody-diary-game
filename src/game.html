@@ -99,7 +99,6 @@ function CALL(fn) { TL.push({ k: 'call', t0: TEND, fn }); }
 // this is how she draws herself: a ponytail, glasses too big for her face, a long striped top,
 // black jeans that go on forever, big trainers. and, later, her own personal rain cloud.
 const mir = P => P.map((v, i) => i % 2 ? v : -v);
-function again(P, seed, o) { const r = rng(seed); S('fine', P.map(v => v + (r() - .5) * 3.4), Object.assign({ speed: 1.7, gap: .05 }, o)); } // the second pass over a line. never lands in the same place.
 function scrib(P, seed, gap) { S('fill', hatch(P, gap || 2.5, 1.05 + (seed % 3) * .12, seed), { gap: .16 }); S('fill', hatch(P, (gap || 2.5) * 2.4, 1.4 + (seed % 2) * .15, seed + 1), { gap: .05 }); } // scribbled in, two directions
 // she is a puppet made of pen lines: the same handful of strokes every frame, re-posed. that's what lets the drawing get up and walk.
 // rig(q) returns her strokes for a pose, in drawing order. feet at (0,0), up is negative, about 156 tall.
@@ -552,12 +551,12 @@ function buildAfter2(lx, ly) {
   DONE2 = TEND; W(1.9);
   TXT('p.s. the lizard', 62, 548, 22, { mute: 1 }); W(.1); TXT('is called gary.', 70, 573, 22, { mute: 1 }); W(.9); // that was the question
   DROP(78, 640); W(5.5);                                                                                                // she puts the pen down. she leaves it open a while.
-  CALL(() => { ENDT = T; LY = [78, 640]; }); W(4);                                                                                      // and then she closes it
+  CALL(() => { ENDT = T; LY = [78, 640]; musicFadeOut(2.6); }); W(4);                                                                                      // and then she closes it
 }
 // the same diary, from the top. she picks the pen up from wherever she left it.
-function again() { TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9;
+function restart() { TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9;
   PLAN = DAY = TUE = -1; DONE_T = DONE2 = ENDT = 1e9; ENDED = 0; GATE = null; jt = 0; FLYS = null; INKLEN = 0; PL.length = 0; BUB.forEach(b => { b.hit = false; });
-  for (const o of [CUES, FADES, RIGP, PENB]) for (const k in o) delete o[k]; SPR.pg = -1; TUNE.i = 0; build(); }
+  for (const o of [CUES, FADES, RIGP, PENB]) for (const k in o) delete o[k]; SPR.pg = -1; soundReset(); build(); }
 const VI = { x: 292, y: 704, s: 1.22 }; // where she stands on the page
 
 // ---------- sound: the pen is paper noise through a filter. it scratches harder when the nib is really moving ----------
@@ -1029,7 +1028,7 @@ function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(i
 
 build();
 addEventListener('resize', resize); resize();
-function begin() { sndStart(); if (!started) { if (ENDED) again(); started = true; T = 0; } }
+function begin() { sndStart(); if (!started) { if (ENDED) restart(); started = true; T = 0; } }
 cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (started && q[0] > PW - 104 && q[1] < 56) { Snd.on = !Snd.on; sndStart(); return; } if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
 cvs.addEventListener('pointermove', e => { if (PRESS && DRAWMODE) plMove(pagePt(e)); });
 const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = false; };
