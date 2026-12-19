@@ -24,7 +24,7 @@ const timeline = page => page.evaluate(`(() => { const r = v => v > 1e8 ? null :
   o.text = TL.filter(i => i.k === 'text').map(i => [i.page, r(i.t0), r(i.t0 + (i.vo ? 0 : i.dur)), i.vo || '', i.s]); return o; })()`);
 // scribble over a box like a player would (for the gates)
 async function scribble(page, x0 = 60, y0 = 340, w = 270, h = 120) { await page.mouse.move(x0, y0); await page.mouse.down();
-  for (let k = 0; k < 44; k++) await page.mouse.move(x0 + (k % 11) * w / 10, y0 + Math.floor(k / 11) * h / 4 + (k % 2) * h / 3, { steps: 2 }); await page.mouse.up(); }
+  for (let k = 1; k < 44; k++) await page.mouse.move(x0 + (k % 11) * w / 10, y0 + Math.floor(k / 11) * h / 4 + (k % 2) * h / 3, { steps: 2 }); await page.mouse.up(); }
 // the same with a finger (real touch events, through the devtools protocol). needs open({ touch: true })
 async function touchScribble(page, x0 = 60, y0 = 340, w = 270, h = 120) { const cdp = page.__cdp || (page.__cdp = await page.context().newCDPSession(page)), pt = k => ({ x: x0 + (k % 11) * w / 10, y: y0 + Math.floor(k / 11) * h / 4 + (k % 2) * h / 3 });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0)] });

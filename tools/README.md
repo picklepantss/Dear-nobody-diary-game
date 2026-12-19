@@ -14,7 +14,7 @@
 | frames of a moment | `node tools/filmstrip.js --from "M.grab - .5" --n 16 --every 300 --out /tmp/s.png` |
 | record the sound | `node tools/record-audio.js --secs 90 --out /tmp/rec` |
 | loudness + spectrogram | `python3 tools/audio-report.py /tmp/rec` |
-| phones, tablet, desktop: fit, touch, skip, sound switch, gate | `node tools/devices.js --out /tmp/devices` |
+| phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate | `node tools/devices.js --out /tmp/devices` |
 
 Game time is the page's global `T`; jump with `T = <expr>`. Markers: `M` (entry one),
 `N` (two), `N3` (three), `N4` (four), `TL` timeline, `TEND`, `GATE`, `CURPAGE`.
