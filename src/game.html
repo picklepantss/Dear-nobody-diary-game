@@ -190,7 +190,15 @@ function flyState(tau) { const s = flyS(tau);
 const dragPt = F => [F.c[0] - Math.sin(F.a) * 17 * F.s, F.c[1] + Math.cos(F.a) * 17 * F.s]; // the pen is in her hand, down by her side, and its tip is on the paper
 // the line she leaves behind her
 let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; let L = 0; for (let i = 0; i <= FLYD * 90; i++) { const p = dragPt(flyState(i / 90)); if (i) L += Math.hypot(p[0] - P[P.length - 2], p[1] - P[P.length - 1]); P.push(p[0], p[1]); cum.push(L); }
-  return TRL = { cum, L, it: { pts: resample(wob(P, .5, 4321, true), 2.4), p: PENS.ink, pen: 'ink', w: .8, id: 31007 } }; }
+  // a real pen going that fast: it swings wide where she's quick and wavers where she's slow, it bears down on the turns and goes thin on the straights,
+  // and for a stretch it skips and lays down a second, fainter line beside the first
+  const n = P.length / 2, sp = i => Math.hypot(P[2 * Math.min(n - 1, i + 1)] - P[2 * Math.max(0, i - 1)], P[2 * Math.min(n - 1, i + 1) + 1] - P[2 * Math.max(0, i - 1) + 1]) * 45, vmax = Math.max(...Array.from({ length: n }, (_, i) => sp(i))), r = rng(4321), ph = [r() * 9, r() * 9, r() * 9];
+  const Q = [], V = []; for (let i = 0; i < n; i++) { const a = 2 * Math.max(0, i - 1), b = 2 * Math.min(n - 1, i + 1), dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], d = Math.hypot(dx, dy) || 1, v = sp(i) / vmax, o = 5 * Math.sin(cum[i] * .008 + ph[0]) * (.3 + .7 * v) + 1.2 * Math.sin(cum[i] * .05 + ph[1]) * (1 - v) + .7 * Math.sin(cum[i] * .21 + ph[2]) * v;
+    Q.push(P[2 * i] - dy / d * o, P[2 * i + 1] + dx / d * o); V.push(v); }
+  const pts = resample(Q, 2.4), pw = []; let j = 0, acc = 0; for (let k = 0; k < pts.length / 2; k++) { const Lk = k * 2.4; while (j < n - 2 && acc + Math.hypot(Q[2 * j + 2] - Q[2 * j], Q[2 * j + 3] - Q[2 * j + 1]) < Lk) { acc += Math.hypot(Q[2 * j + 2] - Q[2 * j], Q[2 * j + 3] - Q[2 * j + 1]); j++; }
+    pw.push((.75 + .8 * (1 - V[j]) * (1 - V[j])) * (.85 + .3 * Math.sin(k * .09 + ph[1]) * Math.sin(k * .023 + ph[2]))); }
+  const a2 = Math.floor(pts.length / 2 * .55), b2 = Math.floor(pts.length / 2 * .71), D = []; for (let k = a2; k < b2; k++) { const u = (k - a2) / (b2 - a2), dx = pts[2 * k + 2] - pts[2 * k - 2], dy = pts[2 * k + 3] - pts[2 * k - 1], d = Math.hypot(dx, dy) || 1, o = 2.4 * Math.sin(u * Math.PI) + .6; D.push(pts[2 * k] + dy / d * o, pts[2 * k + 1] - dx / d * o); }
+  return TRL = { cum, L, it: { pts, pw, p: PENS.ink, pen: 'ink', w: 1, id: 31007 }, dbl: { pts: D, p: PENS.fine, pen: 'fine', w: .7, id: 31008 }, a2: a2 / (pts.length / 2), b2: b2 / (pts.length / 2) }; }
 const trailFrac = tau => { const R = trail(), f = clamp(tau, 0, FLYD) * 90, i = Math.min(R.cum.length - 2, Math.floor(f)); return lerp(R.cum[i], R.cum[i + 1], f - i) / R.L; };
 // when (if ever) she clips a letter on her way past, and which way she was going
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let tau = .1; tau <= FLYD; tau += .01) { const F = flyState(tau), F2 = flyState(tau + .02), ux = Math.sin(F.a), uy = -Math.cos(F.a), bx = -F.flip * Math.cos(F.a), by = -F.flip * Math.sin(F.a); let vx = F2.c[0] - F.c[0], vy = F2.c[1] - F.c[1]; const vd = Math.hypot(vx, vy) || 1;
@@ -220,13 +228,17 @@ function settle(q, cur) { const dt = T - SPR.t, snap = RM || SPR.pg !== cur || d
 // at a gate the clock stops for her, but she doesn't: she breathes, blinks, shifts her weight, watches you scribble, and if you leave it a while she looks up at you.
 // all on the wall clock, and it all fades away once you've done, so nothing jumps when her clock starts again.
 const IDL = { on: 0, w: 0, t: 0, g: 0, k: 0, lk: [0, 0] };
+// what you wrote on this page: where it is, and where her eyes would be along it, u seconds into reading it (left to right, a line at a time, and again)
+function youBox() { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const s of PL) if (s.page === CURPAGE) for (let i = 0; i < s.pts.length; i += 2) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); y0 = Math.min(y0, s.pts[i + 1]); y1 = Math.max(y1, s.pts[i + 1]); } return x1 > x0 ? [x0, y0, x1, y1] : null; }
+function readAt(u) { const b = youBox(); if (!b) return null; const L = Math.max(1, Math.min(3, Math.round((b[3] - b[1]) / 26))), per = .6 + (b[2] - b[0]) / 160, f = (u / per) % L, ln = Math.floor(f); return [lerp(b[0], b[2], sm(f - ln, .08, .92)), L > 1 ? lerp(b[1] + 8, b[3] - 8, ln / (L - 1)) : (b[1] + b[3]) / 2]; }
 function idleLife(q, now, waiting, A) { const dt = IDL.t ? clamp((now - IDL.t) / 1000, 0, .1) : 0; IDL.t = now;
   IDL.on = RM ? 0 : clamp(IDL.on + (waiting ? 2 : -2.4) * dt, 0, 1); if (waiting) IDL.w += dt; else if (!IDL.on) { IDL.w = 0; IDL.g = 0; IDL.k = 0; }
   const e = IDL.on * IDL.on * (3 - 2 * IDL.on), w = IDL.w; if (!e || Math.abs(q.spin) > .3) return q;
   q.hip += e * ((1 - Math.cos(w * 1.7)) * .5 + (1 - Math.cos(w * .43)) * .9); q.lean += e * .008 * Math.sin(w * .43); q.br = lerp(q.br, Math.sin((T + w) * 1.9) * 1.1, e); // in, out, and every so often onto the other foot
   if (e > .5) q.blink = ((w + 1.1) % 3.6) < .12 || ((w + 2.9) % 8.3) < .1 ? 1 : 0;
-  const ink = PRESS || (INKLEN >= 5 && now - LASTUP < 1500), still = INKLEN < 5 ? w : (now - LASTUP) / 1000, hx = A.x + (q.x + 12) * A.s, hy = A.y + (q.y - 188 + q.hip) * A.s, k = 1 - Math.exp(-dt * 8);
-  IDL.g = lerp(IDL.g, !ink && still > 5 && (still - 5) % 6.5 < 1.7 ? 1 : 0, k); IDL.k = lerp(IDL.k, ink ? 1 : 0, k); if (ink) IDL.lk = IDL.lk.map((v, i) => lerp(v, clamp((LY[i] - (i ? hy : hx)) / 70 * (i ? 1 : q.flip < 0 ? -1 : 1), -1, 1), k));
+  const rd = GATE && GATE.kind === 'blank' && INKLEN >= 5 && !PRESS ? readAt(w) : null; // at the blank line she reads what you've written
+  const ink = PRESS || rd || (INKLEN >= 5 && now - LASTUP < 1500), still = INKLEN < 5 ? w : (now - LASTUP) / 1000, hx = A.x + (q.x + 12) * A.s, hy = A.y + (q.y - 188 + q.hip) * A.s, k = 1 - Math.exp(-dt * (rd ? 12 : 8)), tp = rd || LY;
+  IDL.g = lerp(IDL.g, !ink && still > 5 && (still - 5) % 6.5 < 1.7 ? 1 : 0, k); IDL.k = lerp(IDL.k, ink ? 1 : 0, k); if (ink) IDL.lk = IDL.lk.map((v, i) => lerp(v, clamp((tp[i] - (i ? hy : hx)) / (rd && !i ? 100 : 70) * (i ? 1 : q.flip < 0 ? -1 : 1), -1, 1), k));
   const g = IDL.g * e, c = IDL.k * e; q.look = [lerp(lerp(q.look[0], .15, g), IDL.lk[0], c), lerp(lerp(q.look[1], .1, g), IDL.lk[1], c)]; q.head = lerp(q.head, 0, g) + .08 * c * clamp(IDL.lk[1], 0, 1); // ...well? / oh, what's that
   return q; }
 function pose(t) {
@@ -400,7 +412,7 @@ function drawOtis(x, hop, o, boil, liz) { const s = BEA2.s, f = o.flip || 1, ie 
   OTS.t = T; OTS.x = x; const walk = clamp(OTS.v / 30, 0, 1), still = walk < .02 && OTS.a.every((a, i) => Math.abs(a[0] - tg[i][0]) + Math.abs(a[1] - tg[i][1]) < .01); o.ph = OTS.d / s / 12 * Math.PI; o.step = walk; o.arms = OTS.a; if (walk > .02) hop = Math.abs(Math.cos(o.ph)) * 2.6 * walk;
   const br = ie ? 1 + .007 * ie * Math.sin(iw * 2.1) : 1; if (br !== 1) { ctx.save(); ctx.translate(x, GY); ctx.scale(1, br); ctx.translate(-x, -GY); } // and breathes
   drawParts(still ? parts('otis' + o.arm + o.mouth + o.brow + o.blink + o.look, () => otisParts(Object.assign({}, o, { arms: null, step: 0 }))) : partsNow(otisParts(o)), x, GY - hop, s, f, boil);
-  if (liz > 0) { const li = Math.min(1, liz), pk = Math.max(0, liz - 1); ctx.save(); ctx.translate(x, GY - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-80, -170, 100, 72.6); ctx.clip(); // liz: 0..1 how far out of the bag, 1..2 how far up he has his head
+  if (liz > 0) { const li = Math.min(1, liz), pk = Math.max(0, liz - 1); ctx.save(); ctx.translate(x, GY - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-80, -170, 100, 76); ctx.clip(); // liz: 0..1 how far out of the bag, 1..2 how far up he has his head
     ctx.translate(-40, -98 + (1 - li) * 26 - pk * 3); ctx.rotate(-.45 * pk); ctx.translate(28, -2 * pk); ctx.scale(1.45, 1.45); ctx.translate(12, 98); drawParts(parts('liz', lizParts), 0, 0, 1, 1, boil); ctx.restore(); } // bigger than life, growing back from his chin on Otis's shoulder
   if (br !== 1) ctx.restore(); }
 // the frog: a wood frog, sideways on, looking at her. the dark mask behind the eye is how you know.
@@ -437,6 +449,7 @@ function pose4(t) {
   const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
   const b = t - N4.blank; if (b > 0) { q.lean = .09 * (1 - sm(b, 0, .6)); q.hip = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [-.2, -1]; q.head = -.07; }                              // she doesn't know either
   const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > 1.6) { q.mouth = 2; q.hip = bounce(f - 1.6, 8, 2.5) * Math.max(0, 1 - (f - 1.6) * .8); } if (f > 4.5) { q.look = [0, 0]; q.head = 0; } }
+  const rp = t > N4.blank && t < LN("i'm not crossing") ? readAt(t - N4.blank) : null; if (rp) { const hx = BEA2.x + (q.x + 12) * BEA2.s, hy = GY + (q.y - 188 + q.hip) * BEA2.s; q.look = [clamp((rp[0] - hx) / 100, -1, 1), clamp((rp[1] - hy) / 70, -1, 1)]; q.head = clamp((rp[1] - hy) / 500, -.12, .12); if (t < LN('huh.')) q.mouth = 0; } // reading what you wrote. all of it.
   const gz = t - endG(); if (gz > .2) { const e = sm(gz, .2, .6), wv = sm(gz, .9, 1.2) * (1 - sm(gz, 2.3, 2.7)); q.look = [lerp(q.look[0], .15, e), lerp(q.look[1], .1, e)]; q.head = lerp(q.head, -.03, e); q.hip = lerp(q.hip, 0, e); if (e > .5) q.mouth = 2; if (wv > 0) { q.armR = lerpA(q.armR, [1.2, 1.3 + .4 * Math.sin((gz - .9) * 10)], wv); q.lean -= .02 * wv; } } // that's all. bye. (that's to you.)
   return q;
 }
@@ -452,7 +465,7 @@ function drawTueProps(boil) {
   if (b > 0) { st.mouth = 'grin'; st.look = [1, -1]; }
   const pe = sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) + (T > DONE2 ? peekG() : 0); // he comes up out of the bag for a look round, then lies back down along the top of it
   if (pe > .3) st.look = [-1, -.6]; // and Otis looks round at him
-  drawOtis(x, hop, st, boil, l > 0 ? Math.min(1, l / .35) + pe : 0);
+  drawOtis(x, hop, st, boil, l >= 0 ? 1 + pe : 0);
   if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
 }
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
@@ -466,10 +479,14 @@ function drawDayProps(boil) {
   // what he says. and then what everyone says.
   BUB.forEach((b, i) => drawBub(b, i, boil, bubT(b)));
 }
-function drawPlanProps(boil) { // the frog
-  const f = T - N.frog, x0 = Math.max(440, EDGE() + 10), H = Math.max(3, Math.ceil((x0 - 222) / 73)), c = Math.min(H, (f - 1.5) / .5 + H); if (c <= 0 || f < -60) return; const n = Math.min(H - 1, Math.floor(c)), h = c - n, u = Math.min(1, h / .74), air = c < H && h < .74, bl = ((T + .4) % 2.9) < .12;
-  // hops, the last three each a bit smaller (on a wide screen he has further to come, so he sets off sooner): up nose first, out flat, down nose first, and a squash where he lands
-  const fx = lerp(x0, 222, (n + u) / H), fy = air ? -Math.sin(u * Math.PI) * ([28, 22, 15][n - H + 3] || 28) : 0, rot = air ? .32 * Math.cos(u * Math.PI) : 0, gq = c < H ? (h >= .74 ? Math.sin((h - .74) / .26 * Math.PI) : 0) : Math.max(0, Math.sin(clamp((f - 1.5) / .28, 0, 1) * Math.PI)), th = !air && c >= H && f > 2 && (T * 1.7) % 1 < .35;
+// drawing something in, stroke by stroke, with her pen, exactly where (and as wobbly as) it will be when it comes to life: map takes its own space to the page
+function drawIn(ps, map, o) { return ps.map(e => { const P = e.dot ? arc(e.dot[0], e.dot[1], e.dot[2] * .8, e.dot[2] * .8, 0, 360, 8) : e.pts, Q = []; for (let i = 0; i < P.length; i += 2) Q.push(...map(P[i], P[i + 1]));
+  const it = S(e.dot ? 'fill' : e.pen || 'ink', Q, Object.assign({ layer: 'page', clean: 1, w: (e.w || 1) * (o.sc || 1), gap: .06, min: .06 }, o)); if (e.fill === PAPER) it.under = it.pts; if (e.fill === INK || e.dot) it.poly = it.pts; return it; }); }
+const FROGX = Math.min(430, PW - 62); // where she draws him: over on the right, by the edge of the page
+function drawPlanProps(boil) { // the frog. she draws him; he blinks; and then he's off
+  const f = T - N.frog; if (f <= 0) return; const x0 = FROGX, H = 3, c = clamp((f - .45) / .5, 0, H), n = Math.min(H - 1, Math.floor(c)), h = c - n, u = Math.min(1, h / .74), air = c > 0 && c < H && h < .74, bl = f < .45 ? f > .12 && f < .24 : ((T + .4) % 2.9) < .12;
+  // three hops, each a bit smaller: up nose first, out flat, down nose first, and a squash where he lands
+  const fx = lerp(x0, 222, (n + u) / H), fy = air ? -Math.sin(u * Math.PI) * [28, 22, 15][n] : 0, rot = air ? .32 * Math.cos(u * Math.PI) : 0, gq = c < H ? (h >= .74 ? Math.sin((h - .74) / .26 * Math.PI) : 0) : Math.max(0, Math.sin(clamp((f - 1.95) / .28, 0, 1) * Math.PI)), th = !air && c >= H && f > 2.45 && (T * 1.7) % 1 < .35;
   ctx.save(); ctx.translate(fx, GY + fy); ctx.rotate(rot); ctx.scale(1 + .1 * gq, 1 - .14 * gq + (air ? .04 : 0));
   drawParts(parts('frog' + bl + air + th, () => frogParts(bl, air, th)), 0, 0, 1.35, 1, boil); ctx.restore();
 }
@@ -549,7 +566,7 @@ function build() {
   N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 274, .012], 'and talked about frogs.'], 62, 242, 24); W(.5);
   SAY('p2e', ["i'm not doing that again."], 62, 337, 24); W(.7);
   N.newme = TEND; SAY('p2f', ["new me doesn't run.", "new me doesn't talk much.", 'new me has never heard of frogs.'], 62, 370, 24);
-  W(.5); N.frog = TEND; W(4.8);
+  W(.5); const fr = drawIn(parts('frogfalsefalsefalse', () => frogParts(false, false, false)), (x, y) => [FROGX + x * 1.35, GY + y * 1.35], { speed: 1.25, sc: 1.35 }); W(.3); N.frog = TEND; fr.forEach(it => { it.off = N.frog; }); W(4.2); // she draws a frog. it blinks.
   N.wood = TEND; SAY('p2g', ["...that's a wood frog."], 190, 466, 24); W(.3);
   N.facts = TEND; SAY('p2h', ['they can freeze solid', ['all winter and just', 194, 529], 'wake up in spring.'], 196, 498, 23); W(1.6);
   SAY('p2i', ['starting monday.'], 218, 625, 27);
@@ -594,7 +611,7 @@ function buildTuesday() {
   W(.3); N4.ok = TEND; W(2.4);
   SAY('p4d', ['he said "ok."'], 62, 274, 23); W(.5);
   SAY('p4e', [["that's it. just ok.", 172, 273], ['like it was never even a big deal.', 62, 306, .02]], 62, 274, 23); W(.8);
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); N4.liz = TEND - 1.6; W(.9);
+  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
   SAY('p4g', ['i did not ask about the lizard.'], 62, 402, 23); N4.ask = TEND - .3; W(2.8);
   SAY('p4h', ['...i asked one question.'], 64, 432, 23); W(1.2);
   N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 466, 23); S('ink', line(202, 467, 372, 465), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
@@ -903,7 +920,7 @@ function drawStroke(it, frac, boil, alMul) {
     const q = Math.floor(i / 5), f = (i % 5) / 5, j0x = hash(sd + q * 2) - .5, j1x = hash(sd + q * 2 + 2) - .5, j0y = hash(sd + q * 2 + 1001) - .5, j1y = hash(sd + q * 2 + 1003) - .5; // slow wander along the line, not per-point noise
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
-      const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
+      const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = it.pw ? it.pw[i] : .82 + .36 * hash(it.id * 17 + Math.floor(i / 7)); // pw: her own pressure, point by point
       const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
       const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1), lw = w0 * taper * press;
       if (open && a === 1 && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
@@ -1044,12 +1061,13 @@ function draw(now) {
   const drawYou = () => { for (const s of PL) if (s.page === cur) drawStroke(s, 1, boil, 1); };
   // what she drew herself, once she had the pen: a scribble through her cloud, and the line she leaves behind her
   let beaDraws = 0; if (cur === 0 && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1;
-    if (T > M.fly) { drawStroke(trail().it, trailFrac(T - M.fly), 31007); if (T < M.fly + FLYD) beaDraws = .3; } }
+    if (T > M.fly) { const R = trail(), tf = trailFrac(T - M.fly); drawStroke(R.it, tf, 31007); if (tf > R.a2) drawStroke(R.dbl, (tf - R.a2) / (R.b2 - R.a2), 31008, .55); if (T < M.fly + FLYD) beaDraws = .3; } }
   if (cur === DAY) drawDayProps(boil);
+  if (cur === TUE) drawTueProps(boil); // under what she draws, so a lizard drawn on him sits on top
   // what she drew
   for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && STAGE)) && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
-    const al = fade(it); if (al <= 0 || it.hide) continue;
+    const al = fade(it); if (al <= 0 || it.hide || T >= (it.off || 1e9)) continue; // off: drawn in, and now it's alive and drawing itself
     ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } } else if (it.follow) ctx.translate(cloudX, 0);
     if (it.under && k >= 1) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
@@ -1058,7 +1076,6 @@ function draw(now) {
     if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
   if (cur === PLAN) drawPlanProps(boil);
-  if (cur === TUE) drawTueProps(boil);
   drawYou(); // your scribbles go on top of everything
   if (cur === 0 && T > M.rain && T < M.grab + 2.9) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4) * (1 - sm(T, M.grab + 2.3, M.grab + 2.85)); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
     for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
