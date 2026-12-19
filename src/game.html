@@ -898,16 +898,16 @@ function drawStroke(it, frac, boil, alMul) {
   const P = it.pts, p = it.p, n = P.length / 2, m = Math.max(2, Math.ceil(n * frac)); if (frac <= 0) return;
   const jit = p.jit * (RM ? .4 : 1), sd = it.id * 131 + boil * 977, w0 = p.w * it.w;
   ctx.strokeStyle = p.col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  let px = 0, py = 0, open = 0; // open: the width of a run of solid segments still being added to one path
+  let px = 0, py = 0, open = 0, oa = 1; // open: the width of a run of solid segments still being added to one path
   for (let i = 0; i < m; i++) {
     const q = Math.floor(i / 5), f = (i % 5) / 5, j0x = hash(sd + q * 2) - .5, j1x = hash(sd + q * 2 + 2) - .5, j0y = hash(sd + q * 2 + 1001) - .5, j1y = hash(sd + q * 2 + 1003) - .5; // slow wander along the line, not per-point noise
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
       const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
       const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
-      const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1), lw = w0 * taper * press;
-      if (open && a === 1 && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
-      else { if (open) ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); if (a === 1) open = lw; else { ctx.stroke(); open = 0; } }
+      const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : it.doodle ? .75 + .5 * hash(it.id * 29 + Math.floor(i / 7)) : 1), lw = w0 * taper * press;
+      if (open && (a === 1 || it.doodle) && a === oa && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
+      else { if (open) ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); if (a === 1 || it.doodle) { open = lw; oa = a; } else { ctx.stroke(); open = 0; } } // (your pencil: a run at a time too, so a long doodle costs little)
     }
     px = x; py = y;
   }
@@ -969,18 +969,30 @@ function drawText(it, t) {
 const tAng = it => (hash(it.seed * 1.37 + 5) - .5) * .05 + (it.tilt || 0), tRot = (it, px, py) => { const a = tAng(it), c = Math.cos(a), s = Math.sin(a), dx = px - it.x, dy = py - it.y; return [it.x + dx * c - dy * s, it.y + dx * s + dy * c]; }; // a line that runs downhill takes the pen downhill with it
 
 // ---------- you ----------
-const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [150, 452], PSPD = 0, CURPAGE = 0;
+const DPEN = { col: GRAPHITE, w: .95, al: .5, jit: 1.1, speed: 300, hz: 1500, vol: .5 }; // your own pencil, between her lines: grey, thin, a bit rough
+const PL = []; let DOODLE = false, DOODN = 0, PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [150, 452], PSPD = 0, CURPAGE = 0;
 const EDGE = () => SHEET.x1 + 30; // just past the right-hand edge of the sheet: where drawings come on from (on a phone, the screen's edge)
 const SEDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide: where her real hand goes, over the desk and away
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [SEDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
-function plStart(pt, quiet) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); LY = pt; if (!quiet) tick(.02); }
+function plStart(pt, quiet, dood) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: dood ? DPEN : PENS.you, pen: dood ? 'doodle' : 'you', doodle: !!dood, w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); if (!dood) LY = pt; if (!quiet) tick(.02); }
 function plMove(pt) { let s = PL[PL.length - 1]; if (!s) return; let n = s.raw.length; const d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return;
-  if (n > 4000) { plStart([s.raw[n - 2], s.raw[n - 1]], true); s = PL[PL.length - 1]; } // a long scribble carries on as a new line, rather than the ink running out under your finger
+  if (n > 4000) { plStart([s.raw[n - 2], s.raw[n - 1]], true, s.doodle); s = PL[PL.length - 1]; } // a long scribble carries on as a new line, rather than the ink running out under your finger
   s.raw.push(pt[0], pt[1]); const o = s.pts, r = s.rs; o.length -= 2; let px = r[0], py = r[1], need = r[2], dx = pt[0] - px, dy = pt[1] - py, dd = Math.hypot(dx, dy); // the same even spacing as resample(), worked out only for the new bit
   while (dd >= need) { px += dx / dd * need; py += dy / dd * need; o.push(px, py); dx = pt[0] - px; dy = pt[1] - py; dd = Math.hypot(dx, dy); need = 2.4; } r[0] = pt[0]; r[1] = pt[1]; r[2] = need - dd; o.push(pt[0], pt[1]);
-  INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
-function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) if (s.page === DAY) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
+  if (s.doodle) DOODN += d; else { INKLEN += d; LY = pt; } PSPD = Math.min(1, PSPD + d * .05); } // a doodle is yours, but it isn't an answer: it doesn't count at a gate
+// your finished doodles on this page, drawn once and kept: however much you scribble, a frame costs the same. (redrawn if the page, the size or the strokes change)
+const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); // a finger, not a mouse
+const DC = { cv: null, key: '', has: new Set() };
+function doodleCache(cur, live) {
+  const key = [cur, inkCv.width, inkCv.height, DPR, LAY.s, LAY.x, LAY.y].join(' '); let n = 0; for (const s of PL) if (s.doodle && s.page === cur && s !== live && DC.has.has(s)) n++;
+  if (key !== DC.key || n !== DC.has.size) { DC.key = key; DC.has.clear(); if (!DC.cv || DC.cv.width !== inkCv.width || DC.cv.height !== inkCv.height) { DC.cv = document.createElement('canvas'); DC.cv.width = inkCv.width; DC.cv.height = inkCv.height; } else DC.cv.getContext('2d').clearRect(0, 0, DC.cv.width, DC.cv.height); }
+  const o = ctx, x = DC.cv.getContext('2d'); let add = false;
+  try { for (const s of PL) if (s.doodle && s.page === cur && s !== live && !DC.has.has(s)) { if (!add) { add = true; ctx = x; x.save(); x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); x.beginPath(); x.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); x.clip(); } drawStroke(s, 1, 0, 1); DC.has.add(s); } }
+  finally { if (add) x.restore(); ctx = o; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(DC.cv, 0, 0); ctx.restore();
+}
+function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) if (s.page === DAY && !s.doodle) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
 // she's waiting for you. the pen is lying right there. if nothing happens for a while she pencils a note next to it,
 // and only if you still don't move, a smaller one. never instructions: it's her diary, it's her handwriting.
 const NOTE = { bub: { at: [302, 562], s: 'go on.', s2: [290, 590, 'all of them.'], arrow: poly(334, 542, 344, 526, 339, 508, 327, 495), later: [279, 690, '(just scribble.)'] },
@@ -1023,13 +1035,15 @@ function draw(now) {
   const boil = RM ? 0 : Math.floor(BT() * 6);
   if (!started) { // the diary, shut, and an invitation, in pencil on the cover
     drawCover(1); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-    ctx.font = '26px ' + FONT; ctx.fillStyle = '#e6dac4'; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText(fontsReady ? 'tap to open' : '...', PW / 2, PH * .58); ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    ctx.font = '26px ' + FONT; ctx.fillStyle = '#e6dac4'; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText(fontsReady ? 'tap to open' : '...', PW / 2, PH * .58); ctx.globalAlpha = 1;
+    if (fontsReady && W_ > H_ * 1.2 && H_ < 600 && COARSE) { ctx.font = '23px ' + FONT; ctx.globalAlpha = .5 * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText('(better the other way up.)', PW / 2 + 4, PH * .58 + 44); ctx.globalAlpha = 1; } // a phone on its side: a page this tall is small that way. she says so, quietly
+    ctx.textAlign = 'left';
     return;
   }
   let turn = null, cur = 0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; cur++; }
   if (turn && !turn.snap) cur--; // the old page, one last time, to take a picture of it before it gets screwed up
   CURPAGE = cur; DRAWMODE = waiting;
-  if (DRAWMODE && HOLDAT && !PRESS && !KEYPEN) { HOLDAT = 0; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) { HOLDKEY = false; keyPenStart(); } } // already holding on when the pen became yours: it starts from right there
+  if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) { HOLDKEY = false; keyPenStart(); } } // already holding on when the pen became yours: it starts from right there
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
@@ -1041,7 +1055,9 @@ function draw(now) {
   if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, ACT), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide || Q.park; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
-  const drawYou = () => { for (const s of PL) if (s.page === cur) drawStroke(s, 1, boil, 1); };
+  const drawYou = () => { const live = DOODLE ? PL[PL.length - 1] : null; // your pencil stays still on the paper; only her lines and your pen boil
+    if (PL.some(s => s.doodle && s.page === cur && s !== live)) doodleCache(cur, live); else if (DC.cv) { DC.cv = null; DC.key = ''; DC.has.clear(); }
+    for (const s of PL) if (s.page === cur && (!s.doodle || s === live)) drawStroke(s, 1, s.doodle ? 0 : boil, 1); };
   // what she drew herself, once she had the pen: a scribble through her cloud, and the line she leaves behind her
   let beaDraws = 0; if (cur === 0 && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1;
     if (T > M.fly) { drawStroke(trail().it, trailFrac(T - M.fly), 31007); if (T < M.fly + FLYD) beaDraws = .3; } }
@@ -1103,7 +1119,7 @@ function draw(now) {
   // sound
   PSPD *= .86; const nib = penMotion(pen, level > 0 && !beaDraws), grit = hz && hz < 2000 ? 1.2 : .3; // pencil is gritty; the gel pen glides
   if (level > 0 && !beaDraws) { level *= .35 + .65 * Math.min(1, nib); hz *= .92 + .16 * Math.min(1, nib); } // the scratch comes and goes with the nib: letter by letter when she writes
-  if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; }
+  if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; } else if (DOODLE && PSPD > .03 && level < .06 * PSPD) { level = .015 + .06 * PSPD; hz = 1700 + 500 * PSPD; } // your pencil: quieter than the pen at a gate, and under hers
   if (Snd.a && Snd.a.currentTime < Snd.vu && hz) hz *= 1.3; // while she talks the scratch sits up above her voice
   if (turn) level = 0; // the page makes its own noise (crumple)
   if (RUBT != null && T - RUBT < 1.1) level = -1; // the rub has its own sound envelope
@@ -1122,7 +1138,7 @@ function draw(now) {
 }
 // one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
 const PENCUR = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27%3E%3Cpath d=%27M3 21l2-6L17 3l4 4L9 19z%27 fill=%27%23f7ecd8%27 stroke=%27%231d1a19%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M3 21l2-6 4 4z%27 fill=%27%231d1a19%27/%3E%3C/svg%3E") 3 21, crosshair';
-let FERR = 0, HOLDAT = 0, PID = null, HOLDPT = null, HOLDKEY = false; const PACE = { last: 0, iv: [], drops: 0, slow: 0 };
+let FERR = 0, HOLDAT = 0, PID = null, HOLDPT = null, HOLD0 = null, HOLDC = null, HOLDKEY = false; const PACE = { last: 0, iv: [], drops: 0, slow: 0 };
 function frame(now) {
   if (innerWidth !== RW || innerHeight !== RH) resize(); // a phone turned on its side doesn't always say so in time
   if (started && !document.hidden) { if (PACE.last) PACE.iv.push(now - PACE.last); PACE.last = now; // a phone that can't keep up (under ~22 frames a second) draws a little less finely: decided in one go once it has been slow for a few seconds, once more at most, never below 1.25. a quick one never does.
@@ -1197,9 +1213,13 @@ const soundHit = e => { const s = LAY.s, r = LAY.x + PW * s; return e.clientX > 
 function setSound(on) { Snd.on = on; if (!on) voCut(); if (Snd.out) { const t = Snd.a.currentTime; Snd.out.gain.cancelScheduledValues(t); Snd.out.gain.setTargetAtTime(on ? 1 : 0, t, .02); } }
 cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; // one finger, the main button
   if (!started) { begin(); return; } sndStart(); if (soundHit(e)) { setSound(!Snd.on); return; }
-  if (DRAWMODE) { PRESS = true; PID = e.pointerId; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = pagePt(e); } });
-cvs.addEventListener('pointermove', e => { if (HOLDAT && !PRESS && e.pointerId === PID) HOLDPT = pagePt(e); if (!PRESS || !DRAWMODE || e.pointerId !== PID) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
-const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; PID = null; HOLDAT = 0; HOLDPT = null; HOLDKEY = false; fast = false; KEYPEN = false; };
+  if (DRAWMODE) { PRESS = true; PID = e.pointerId; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT && !DOODLE) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = HOLD0 = pagePt(e); HOLDC = [e.clientX, e.clientY]; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } });
+cvs.addEventListener('pointermove', e => { if (e.pointerId !== PID || !started) return; if ((HOLDAT || DOODLE) && !PRESS) HOLDPT = pagePt(e);
+  if (HOLDAT && !fast && !PRESS && !DRAWMODE && HOLDC && Math.hypot(e.clientX - HOLDC[0], e.clientY - HOLDC[1]) > 8) { HOLDAT = 0; DOODLE = true; plStart(HOLD0, true, true); } // a finger that moves is drawing, not asking to skip: it leaves pencil on the page, and she carries on talking
+  if (!(PRESS && DRAWMODE) && !(DOODLE && !DRAWMODE)) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  if (DOODLE && (!PL.length || PL[PL.length - 1].page !== CURPAGE)) plStart(pagePt(es[0] || e), true, true); // the page turned under your finger: carry on on the new one
+  for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame // every point the finger passed through, not just one a frame
+const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; DOODLE = false; PID = null; HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; HOLDKEY = false; fast = false; KEYPEN = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
 addEventListener('touchend', () => { if (started) sndStart(); }, { passive: true }); addEventListener('click', () => { if (started) sndStart(); }); // some phones only let sound start when the finger lifts
 cvs.addEventListener('contextmenu', e => e.preventDefault()); // a long press is a skip, not a menu

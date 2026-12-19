@@ -1,5 +1,5 @@
 // Opens the game on several screens (phones by touch, desktops by mouse) and checks the things that break by device:
-// the page fits, tap opens it, a held finger skips ahead and lets go, the sound switch toggles, the scribble lands under the finger,
+// the page fits, tap opens it, a held finger skips ahead and lets go, a moving one draws in pencil without skipping, the sound switch toggles, the scribble lands under the finger,
 // the gate opens. Saves a sheet of screens per device (writing, the flight in entry one, the hand leaving, the gate).
 //   node tools/devices.js [--out dir] [--dev phone,small,land,tablet,desk,hd] [--html path]
 const { open, scribble, touchScribble, touchHold, sheet } = require('./lib'); const fs = require('fs');
@@ -14,6 +14,8 @@ const DEV = { phone: [390, 844, 3, 1], small: [360, 640, 2, 1], land: [844, 390,
     const L = await ev('LAY'), scr = (x, y) => [L.x + x * L.s, L.y + y * L.s]; r.page = `${(390 * L.s).toFixed(0)}x${(780 * L.s).toFixed(0)}px`; r.canvas = await ev('cvs.width + "x" + cvs.height');
     await ev('T = 8'); await page.waitForTimeout(200); const T0 = await ev('T'), t0 = Date.now(); await down(true); await page.waitForTimeout(2000); const T1 = await ev('T'), t1 = Date.now(); await down(false); await page.waitForTimeout(400);
     r.skip = `x${((T1 - T0) / ((t1 - t0) / 1000)).toFixed(1)}`; r.letGo = !(await ev('fast'));
+    await ev('T = 12'); await page.waitForTimeout(200); const d0 = await ev('T'), w0 = Date.now(), b = scr(60, 560); await (touch ? touchScribble(page, b[0], b[1], 200 * L.s, 90 * L.s) : scribble(page, b[0], b[1], 200 * L.s, 90 * L.s)); // drawing during the story: pencil on the page, no skip
+    const d1 = await ev('[T, PL.filter(s => s.doodle).length, fast]'); r.doodle = d1[1] && !d1[2] ? `pencil, time x${((d1[0] - d0) / ((Date.now() - w0) / 1000)).toFixed(1)}` : 'no pencil'; await shot('a0-doodle');
     await ev('T = 6'); await page.waitForTimeout(250); await shot('a-writing');
     for (const f of [2.6, 4.6, 5.6]) { await ev(`T = M.fly + ${f}`); await page.waitForTimeout(150); await shot('b-fly' + f); }
     await ev('T = M.grab + 1.8'); await page.waitForTimeout(150); await shot('c-hand');
