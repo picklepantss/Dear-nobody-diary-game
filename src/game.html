@@ -749,7 +749,7 @@ function gateNote(now) { const N_ = NOTE[GATE.kind], w = (now - GATE.since) / 10
   drawStroke(N_.it[0], clamp((k - .55) / .3, 0, 1), N_.it[0].id, al); drawStroke(N_.it[1], clamp((k - .86) / .14, 0, 1), N_.it[1].id, al);
   if (k2 > 0) { const [lx, ly, ls] = N_.later; ctx.font = '19px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .8 * al; ctx.fillText(ls.slice(0, Math.ceil(ls.length * k2)), lx, ly); }
   ctx.globalAlpha = 1; }
-const nudge = () => { if (!GATE || GATE.open || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GATE.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
+const nudge = () => { if (RM || !GATE || GATE.open || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GATE.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
   if (ph < .03 && GATE.nk !== Math.floor(w / 3.2)) { GATE.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
 function openGate() {
   GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
