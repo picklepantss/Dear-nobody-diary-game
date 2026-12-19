@@ -123,53 +123,45 @@ const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.
 const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#8f8b9d'; // june's jacket: a size up, washed-out grey, somebody else's first
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
-const JG = { SHX: [11, -12], SHY: -104, ARM: 25, HIP: -56, LG: 52, NK: -112 }; // june's joints: far shoulder, near shoulder, hips, how long a leg is, where her head pivots
+const JG = { SHX: [1, -1], SHY: -103, ARM: 25, HIP: -56, LG: 57, NK: -112 }; // june's joints: far shoulder, near shoulder, hips, how long a leg is, where her head pivots
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
 function reach(tx, ty, far) { const sg = far ? -1 : 1, A = JG.ARM, u = sg * (tx - JG.SHX[far ? 0 : 1]), v = ty - JG.SHY, D = Math.min(A * 2 - .5, Math.hypot(u, v)), phi = Math.atan2(u, v), b = Math.acos(D / (A * 2)); return far ? [phi + b, -2 * b] : [phi - b, 2 * b]; }
 const lerpA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
-const POCK = [reach(-9, -55), reach(9, -55, 1)], pk = q => { q.armR = POCK[0]; q.armL = POCK[1]; }; // hands shoved in her pockets: june's resting state
+const POCK = [reach(-17, -60), reach(17, -60, 1)], pk = q => { q.armR = POCK[0]; q.armL = POCK[1]; }; // hands shoved in her pockets: june's resting state
 const CHIN = reach(11, -117), HAIR = '#96643f', FLAN = '#cf5a44', JEAN = '#7895c9';
 const STAR = (cx, cy, r) => { const o = []; for (let i = 0; i <= 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, k = i % 2 ? r * .42 : r; o.push(cx + Math.cos(a) * k, cy + Math.sin(a) * k); } return o; };
-// june. drawn from nothing, the way you'd draw yourself in the back of a maths book:
-// a big head, short brown hair that does what it wants, a plaid shirt and jeans that are both a bit too big, enormous shoes.
-// feet at (0,0), up is negative, about 188 tall, and more than a third of that is head. always the same strokes in the same order.
+// june. a stick figure, the way you'd draw yourself in the back of a maths book:
+// a round head, two dots and a mouth, a bit of hair, one line for a body, four for the rest.
+// feet at (0,0), up is negative, about 160 tall. always the same strokes in the same order.
 function rigJ(q) {
   const out = [], fl = q.flip || 1, A = JG.ARM;
   let sink = q.hip;
   const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + fl * R[i]; R[i + 1] += q.y; } return R; };
   const hs = P => rot(P.map((v, i) => i % 2 ? v - (q.br || 0) : v), q.head, 0, JG.NK);
   const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
-  const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: place(hatch(Q, 3.1, 1.25, seed, 1)), gap: .05, z: o.z }); };
-  // her face first: big and round
-  H('ink', arc(2, -144, 33, 31, -100, 262, 30), { gap: .4, under: true, z: 1 });
-  // hair: brown, short, cut a while ago and not thought about since. it flicks out at the jaw.
-  H('ink', poly(-4, -185, -24, -181, -37, -166, -42, -146, -40, -126, -47, -112, -37, -116, -34, -106, -26, -114, -18, -110, 20, -110, 27, -115, 34, -107, 37, -117, 46, -114, 41, -132, 42, -152, 36, -170, 22, -182, -4, -185), { gap: .25, under: true, tint: HAIR, z: -2.6 });
-  H('ink', poly(-33, -150, -30, -167, -14, -178, 8, -179, 25, -175, 34, -160, 36, -146, 30, -150, 27, -160, 18, -165, 10, -156, 2, -163, -6, -152, -14, -160, -22, -148, -27, -154, -33, -150), { gap: .12, under: true, tint: HAIR, z: 2 });
-  H('fine', line(-10, -176, -18, -159), { gap: .04, w: .8, z: 2.05 }); H('fine', line(4, -177, 8, -163), { gap: .03, w: .8, z: 2.05 }); H('fine', line(18, -174, 25, -162), { gap: .03, w: .8, z: 2.05 });
-  H('ink', bez(3, -182, 4, -190, 9, -194, 13, -188, 8), { gap: .04, w: 1, z: 2.05 });                                                                                 // the bit that won't lie down
-  // two eyes, half shut. nothing is worth opening them all the way for.
-  const bl = !!q.blink; [-8, 15].forEach(cx => { const px = cx + q.look[0] * 2.4, py = -137.6 + q.look[1] * 2.2;
-    H('ink', arc(px, py, 2.3, 2.6, 0, 400, 10), { gap: .06, w: 1.8, speed: .5, hide: bl, z: 3.1 });
-    H('ink', bl ? line(cx - 5, -137.4, cx + 5, -137) : line(cx - 5.6, -142.4, cx + 5.6, -142.8), { gap: .04, w: 1.8, speed: .4, clean: true, z: 3.2 }); });
-  H('fine', line(4.5, -133, 6.5, -130), { gap: .04, w: .8, clean: true, z: 3 });
-  H('ink', [bez(0, -124, 3, -123.3, 7, -123.3, 10, -125.4, 8), bez(0, -122.6, 3, -124.8, 7, -124.8, 10, -122.6, 8), bez(-1, -125.5, 3, -121.5, 7, -121.5, 11, -126, 8), arc(4.5, -123.6, 2.3, 2.9, 0, 360, 10)][q.mouth || 0], { gap: .15, w: 1, speed: .5, z: 3 });
-  // a neck, a white t-shirt, and over it a plaid shirt a size too big, never buttoned
-  B('fine', line(-3.5, -115, -3.5, -107), { gap: .1, z: .5 }); B('fine', line(4, -115, 4, -107), { gap: .03, z: .5 });
-  B('ink', poly(-12, -109, 12, -109, 13, -57, -13, -56, -12, -109), { gap: .2, under: true, z: 0 });
-  B('ink', poly(-14, -110, -5, -110, -7, -51, -21, -51, -19, -90, -14, -110), { gap: .1, under: true, tint: FLAN, z: .1 }); B('ink', poly(6, -110, 15, -110, 20, -90, 22, -51, 9, -51, 6, -110), { gap: .05, under: true, tint: FLAN, z: .1 });
-  [[-18, -95, -6, -96], [-19, -78, -7, -79], [-20, -63, -7, -63], [-12, -110, -14, -51], [7, -96, 18, -95], [8, -79, 20, -78], [9, -63, 21, -63], [13, -110, 15, -51]].forEach(l => B('fine', line(...l), { gap: .02, w: .8, clean: true, z: .15 }));
-  // arms: sleeves too long, pushed up or hanging
-  const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = JG.SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * A, ey = JG.SHY + Math.cos(a[0]) * A, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * A, hy = ey + dy * A, C = bez(sx, JG.SHY, ex, ey, ex, ey, hx, hy, 12), n = C.length / 2;
-    B('ink', sleeve(C, 4.8), { z, gap, under: true, tint: FLAN });
-    [.34, .66, .9].forEach(k => { const i = clamp(Math.round(k * (n - 1)), 1, n - 2), tx = C[2 * i + 2] - C[2 * i - 2], ty = C[2 * i + 3] - C[2 * i - 1], d = Math.hypot(tx, ty) || 1; B('fine', line(C[2 * i] - ty / d * 4.8, C[2 * i + 1] + tx / d * 4.8, C[2 * i] + ty / d * 4.8, C[2 * i + 1] - tx / d * 4.8), { z: z + .01, gap: .02, w: .8, clean: true }); });
-    B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.6, 3.6, -90, 270, 10), { z: z + .02, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
+  // her head: one circle
+  H('ink', arc(1, -135, 23, 23, -100, 268, 30), { gap: .4, under: true, z: 1 });
+  // two dots. a line each when she blinks.
+  const bl = !!q.blink; [-7, 9].forEach(cx => { const px = cx + q.look[0] * 2.4, py = -138 + q.look[1] * 2.2;
+    H('ink', line(px, py - 1.5, px + .2, py + 1.5), { gap: .08, w: 2.1, speed: .5, clean: true, hide: bl, z: 3.1 });
+    H('ink', line(cx - 3.5, -138, cx + 3.5, -138), { gap: .02, w: 1.2, speed: .4, clean: true, hide: !bl, z: 3.2 }); });
+  H('ink', [bez(-4, -127, -1, -124.6, 4, -124.6, 7, -127.6, 8), bez(-4, -125, -1, -127, 4, -127, 7, -125, 8), bez(-5, -128, -1, -122.5, 4, -122.5, 8, -128.6, 8), arc(1.5, -125.6, 2.4, 3, 0, 360, 10)][q.mouth || 0], { gap: .15, w: 1, speed: .5, clean: true, z: 3 });
+  // hair: a fringe, a bit down each side, and the one bit that won't lie down
+  H('ink', smooth(poly(-21, -144, -11, -149, -2, -144, 9, -150, 23, -146)), { gap: .25, w: .9, z: 2 });
+  H('ink', bez(-15, -153, -27, -146, -25, -128, -30, -113, 10), { gap: .08, w: .9, z: 2 });
+  H('ink', bez(17, -153, 28, -146, 27, -128, 32, -114, 10), { gap: .06, w: .9, z: 2 });
+  H('ink', bez(2, -158, 2, -166, 8, -170, 12, -164, 8), { gap: .05, w: .9, z: 2.05 });
+  // one line down
+  B('ink', line(0, -112, 0, JG.HIP), { gap: .2, z: 0 });
+  // arms
+  const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = JG.SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * A, ey = JG.SHY + Math.cos(a[0]) * A, hx = ex + sg * Math.sin(a[0] + a[1]) * A, hy = ey + Math.cos(a[0] + a[1]) * A;
+    B('ink', bez(sx, JG.SHY, ex, ey, ex, ey, hx, hy, 12), { z, gap }); if (!far) out.hand = place([hx, hy]); };
   arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
-  // jeans with room in them, and shoes two sizes up
+  // legs, and a foot on the end of each
   sink = 0;
-  [[-6, q.fL, -1.2], [6, q.fR, -1]].forEach(([hx, ft, z], i) => { const hy = JG.HIP + q.hip, dx = ft[0], dy = -8 - ft[1] - hy, d0 = Math.hypot(dx, dy) || 1, d = Math.min(JG.LG - .05, d0), ux = dx / d0, uy = dy / d0, ax = hx + ux * d, ay = hy + uy * d, h = Math.sqrt(JG.LG * JG.LG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25;
-    B('ink', sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ax, ay, 14), 4.7), { gap: i ? .1 : .25, under: true, tint: JEAN, z });
-    B('ink', rot(smooth(poly(ax - 8, ay - 5, ax - 9, ay + 8, ax + 20, ay + 8, ax + 21, ay + 1, ax + 12, ay - 3, ax + 5, ay - 2, ax + 4, ay - 7), true), ft[2], ax, ay + 4), { gap: .12, under: true, z: z + .05 });
-    B('fine', rot(join(line(ax - 9, ay + 4.6, ax + 20.5, ay + 5), line(ax + 12.5, ay + 5, ax + 11.5, ay - 3)), ft[2], ax, ay + 4), { gap: .04, w: .9, clean: true, z: z + .06 }); });
+  [[-1, q.fL, -1.2], [1, q.fR, -1]].forEach(([hx, ft, z], i) => { const hy = JG.HIP + q.hip, dx = ft[0] + (i ? 7 : -7), dy = -1 - ft[1] - hy, d0 = Math.hypot(dx, dy) || 1, d = Math.min(JG.LG - .05, d0), ux = dx / d0, uy = dy / d0, ax = hx + ux * d, ay = hy + uy * d, h = Math.sqrt(JG.LG * JG.LG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h, ky = hy + uy * d / 2 - ux * h;
+    B('ink', bez(hx, hy, kx, ky, kx, ky, ax, ay, 14), { gap: i ? .1 : .25, z });
+    B('ink', rot(line(ax, ay, ax + (i ? 10 : -10), ay + .5), ft[2], ax, ay), { gap: .03, z: z + .05 }); });
   sink = q.hip;
   // wings. she doesn't have any until she draws them on herself.
   const wn = q.wing || 0, fp = (q.flap || 0) * .45; [0, 1].forEach(i => { const P = rot(smooth(poly(0, 0, -12, -20, -32, -30, -46, -20, -37, -13, -44, -5, -33, 0, -37, 8, -20, 6), true).map((v, k) => k % 2 ? v - 96 : v - 10 + i * 5), (i ? .5 : .05) + fp * (i ? 1.3 : 1), -10 + i * 5, -96), f = clamp(wn * 2 - i, 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
@@ -227,7 +219,8 @@ const FLYP = [[318, 408], [318, 408], [328, 296], [250, 236], [150, 262], [84, 3
 const flyAt = v => { const n = FLYP.length - 3, f = clamp(v, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let v = 0; v <= 1; v += 1 / 200) { const a = flyAt(v), b = flyAt(v + .01), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; FLYS.push([M.fly + v * FLYD, a[0] + (b[0] - a[0]) / d * 34, a[1] + (b[1] - a[1]) / d * 34]); } } for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < 27) return q[0]; return 1e9; }; // when (if ever) she clips a letter on her way past
 // standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
-const base = x => ({ x, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [-.14, -.1], armR: [-.03, .13], fL: [0, 0, 0], fR: [0, 0, 0], hip: 0, tail: 0, br: 0, flip: 1, spin: 0, gl: null });
+const BA = { armL: [-.14, -.1], armR: [-.03, .13] }; // how bea's arms hang
+const base = x => ({ x, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [-.5, .16], armR: [-.46, .18], fL: [0, 0, 0], fR: [0, 0, 0], hip: 0, tail: 0, br: 0, flip: 1, spin: 0, gl: null });
 // walking. d is how far she has come and D how far she is going, so her feet land where they should and stay there: no sliding.
 // each foot is planted for half the cycle, then lifts, swings through and comes down heel first. her arms go the other way.
 function stride(q, d, D, o) { o = o || {}; const S = o.S || 46, amp = clamp(Math.min(d, D - d) / (S * .5), 0, 1), u = ((d / (2 * S)) % 1 + 1) % 1, lift = o.lift || 7, sw = o.arms == null ? .34 : o.arms;
@@ -373,13 +366,13 @@ function pose4(t) {
 // bea. new on tuesday. nine feet tall and she has seen the frog.
 const BS = 1.3, BEAX = [490, 338], FROGX = 226, BB = { x: 160, y: 240, w: 122, h: 36, s: 'WOOD FROG!!', tip: [308, 262] };
 function beaTue(t) {
-  const k = t - N4.walk; if (k < 0) return null; const q = base(0); q.who = 'bea'; q.flip = -1; q.blink = blinks(t + 1.3); q.lean = sway(t + 2); q.tail = .08 * Math.sin(t * 2.2); q.mouth = 2;
+  const k = t - N4.walk; if (k < 0) return null; const q = base(0); q.who = 'bea'; q.armL = BA.armL; q.armR = BA.armR; q.flip = -1; q.blink = blinks(t + 1.3); q.lean = sway(t + 2); q.tail = .08 * Math.sin(t * 2.2); q.mouth = 2;
   const px = lerp(BEAX[0], BEAX[1], sm(k, 0, 1.7)); q.x = px / BS; stride(q, (BEAX[0] - px) / BS, (BEAX[0] - BEAX[1]) / BS, { S: 50, lift: 10, arms: .5, lean: 1.8 }); q.tail += .4 * Math.sin(Math.min(1, k / 1.7) * Math.PI);
   if (k > 1.7) { q.look = [1, .9]; q.head = .08; q.mouth = 3; q.armR = [1.0, .25]; }                                   // she points. she can't not.
-  const o = t - N4.ok; if (o > .9) { q.look = [1, .5]; q.head = .03; q.mouth = 2; q.armR = base(0).armR; }             // "ok" is a yes, as far as she's concerned
+  const o = t - N4.ok; if (o > .9) { q.look = [1, .5]; q.head = .03; q.mouth = 2; q.armR = BA.armR; }             // "ok" is a yes, as far as she's concerned
   const l = t - N4.liz; if (l > 0) { const dn = sm(l, 0, .8); q.lean = .1 * dn; q.hip = 13 * dn + bounce(l, 6, 2) * dn; q.head = .12; q.look = [1, 1]; q.mouth = Math.floor(l * 7) % 2 ? 3 : 0; q.armR = [.85 + Math.sin(l * 4) * .15, .25]; } // down on her knees, nearly, telling it everything
   const a = t - N4.ask; if (a > 1.5) { const up = sm(a, 1.5, 2); q.lean = .1 * (1 - up); q.hip = 13 * (1 - up) + bounce(a, 7, 3) * up; q.head = 0; q.look = [1, .5]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 2; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // somebody asked. both hands.
-  const b = t - N4.blank; if (b > 0) { q.hip = 0; q.lean = sway(t + 2); q.mouth = 2; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .5]; }
+  const b = t - N4.blank; if (b > 0) { q.hip = 0; q.lean = sway(t + 2); q.mouth = 2; q.armR = BA.armR; q.armL = BA.armL; q.look = [1, .5]; }
   return q;
 }
 function drawPuppet(q, sc, boil) { ctx.save(); ctx.translate(0, FLOOR()); ctx.scale(sc, sc);
@@ -855,7 +848,7 @@ function frame(now) {
     ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } } else if (it.follow) ctx.translate(cloudX, 0);
     if (it.under && k >= 1) { const u = it.under, f = (c, o) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(u[0] + o, u[1] + o * .7); for (let i = 2; i < u.length; i += 2) ctx.lineTo(u[i] + o, u[i + 1] + o * .7); ctx.closePath(); ctx.fill(); }; f(PAPER, 0); if (it.tint) { ctx.globalAlpha = .8; f(it.tint, 2.6); ctx.globalAlpha = 1; } } // colour goes on after, and misses a bit // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.globalAlpha = .3; ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } // a grey smudge under the scribble
-    drawStroke(it, fr, k < 1 ? it.id : boil, al); if (it.rig != null && !it.poly && k >= 1) drawStroke(it, 1, boil + 5 + it.id, .5); // every line gone over twice, never in the same place
+    drawStroke(it, fr, k < 1 ? it.id : boil, al); // every line gone over twice, never in the same place
     ctx.restore();
     if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
