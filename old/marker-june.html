@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dear Nobody</title>
+<style>
+html,body{height:100%;margin:0;background:#2b2725;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Dear Nobody. A diary page. June writes in it with a marker and draws herself."></canvas>
+<script>
+'use strict';
+// DEAR NOBODY. entry one.
+// one pen, one hand, one colour. nothing appears: every mark on the page is a line being drawn, at the speed a person draws it.
+
+const PW = 390, PH = 780, TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const sm = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAPER = '#faf5e8', BLK = '#1b1a1a', PINK = '#ff3d8b', DESK = '#2b2725';
+
+// ---------- lines that aren't straight ----------
+function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const h = (a, b) => { let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(s, 1442695041) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
+const push = (p, amp, f, s) => [p[0] + (vnoise(p[0] * f, p[1] * f, s) - .5) * 2 * amp, p[1] + (vnoise(p[0] * f + 31.7, p[1] * f + 11.3, s + 7) - .5) * 2 * amp];
+function parse(d) { const tk = d.match(/[MLCZ]|-?\d*\.?\d+/g), out = []; let cur = null, i = 0, cmd = '', x = 0, y = 0;
+  const num = () => parseFloat(tk[i++]);
+  const lineTo = (nx, ny) => { const L = Math.hypot(nx - x, ny - y), n = Math.max(1, Math.ceil(L / 4)); for (let k = 1; k <= n; k++) cur.push([x + (nx - x) * k / n, y + (ny - y) * k / n]); x = nx; y = ny; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) cmd = tk[i++];
+    if (cmd === 'M') { x = num(); y = num(); cur = [[x, y]]; out.push(cur); cmd = 'L'; }
+    else if (cmd === 'L') lineTo(num(), num());
+    else if (cmd === 'C') { const x1 = num(), y1 = num(), x2 = num(), y2 = num(), x3 = num(), y3 = num(), x0 = x, y0 = y; for (let k = 1; k <= 18; k++) { const t = k / 18, u = 1 - t; cur.push([u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]); } x = x3; y = y3; }
+    else if (cmd === 'Z') { lineTo(cur[0][0], cur[0][1]); cmd = ''; }
+    else i++; }
+  return out; }
+let SHID = 1;
+const shape = (d, amp, f) => ({ subs: typeof d === 'string' ? parse(d) : d, amp: amp == null ? 3.2 : amp, f: f || .028, seed: SHID++ * 17, c: {} });
+// the same line three slightly different ways. flick between them, slowly, and the drawing breathes.
+function pts(sh, b) { b = b || 0; return sh.c[b] || (sh.c[b] = sh.subs.map(s => s.map(p => { let q = push(p, sh.amp, sh.f, sh.seed); if (b) q = push(q, .8, .08, 500 + b * 31 + sh.seed); return q; }))); }
+const LEN = new WeakMap();
+function lens(P) { let L = LEN.get(P); if (!L) { L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); LEN.set(P, L); } return L; }
+// ink. a marker is never the same width twice: it's drawn a few points at a time and each bit is a little fatter or thinner than the last.
+function ink(c, P, k, w, seed) { if (k <= 0) return; const n = P.length, L = lens(P), tot = L[n - 1];
+  if (tot < w * .9) { c.beginPath(); c.arc(P[0][0], P[0][1], w * .6, 0, TAU); c.fill(); return; }
+  const lim = tot * k; c.lineCap = c.lineJoin = 'round';
+  for (let i = 0; i < n - 1; i += 4) { if (L[i] >= lim) break; c.lineWidth = w * (.86 + .3 * vnoise(i * .31, seed * .7, 3)); c.beginPath(); c.moveTo(P[i][0], P[i][1]);
+    for (let j = i + 1; j <= Math.min(i + 4, n - 1); j++) { if (L[j] <= lim) c.lineTo(P[j][0], P[j][1]); else { const f = (lim - L[j - 1]) / (L[j] - L[j - 1]); c.lineTo(lerp(P[j - 1][0], P[j][0], f), lerp(P[j - 1][1], P[j][1], f)); break; } }
+    c.stroke(); } }
+function inkAll(c, subs, k, w, seed) { let tot = 0; for (const s of subs) tot += lens(s)[s.length - 1]; let left = tot * k; for (const s of subs) { if (left <= 0) break; const l = lens(s)[s.length - 1]; ink(c, s, Math.min(1, left / l), w, seed++); left -= l; } }
+function trace(c, subs) { c.beginPath(); for (const s of subs) { c.moveTo(s[0][0], s[0][1]); for (let i = 1; i < s.length; i++) c.lineTo(s[i][0], s[i][1]); c.closePath(); } }
+// colouring in: one long back-and-forth line, wide enough to nearly cover. nearly.
+function scribble(x0, y0, x1, y1, gap, ang, seed) { const r = rng(seed), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.hypot(x1 - x0, y1 - y0) / 2 + 6, ca = Math.cos(ang), sa = Math.sin(ang), p = []; let side = 1;
+  for (let v = -R; v <= R; v += gap) { for (const u of side > 0 ? [-R, R] : [R, -R]) { const uu = u + (r() - .5) * 10, vv = v + (r() - .5) * gap * .7; p.push([cx + uu * ca - vv * sa, cy + uu * sa + vv * ca]); } side = -side; }
+  return p; }
+function strokeOn(c, P, k) { const L = lens(P), lim = L[P.length - 1] * k; c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) { if (L[i] <= lim) c.lineTo(P[i][0], P[i][1]); else { const f = (lim - L[i - 1]) / (L[i] - L[i - 1]); c.lineTo(lerp(P[i - 1][0], P[i][0], f), lerp(P[i - 1][1], P[i][1], f)); break; } } c.stroke(); }
+
+// ---------- her handwriting ----------
+// every letter is strokes, in the order and direction a hand makes them. baseline is y = 0, the tops of small letters are at -10.
+const G = {};
+const ln = (x1, y1, x2, y2) => { const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 1.1)), o = []; for (let i = 0; i <= n; i++) o.push([lerp(x1, x2, i / n), lerp(y1, y2, i / n)]); return o; };
+const ar = (cx, cy, rx, ry, a0, a1) => { const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 360 * TAU * (rx + ry) / 2 / 1.1)), o = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; };
+const cv = (x0, y0, x1, y1, x2, y2, x3, y3) => { const o = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; o.push([u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]); } return o; };
+const jn = (...p) => { const o = []; for (const a of p) for (const q of a) { const l = o[o.length - 1]; if (!l || Math.hypot(l[0] - q[0], l[1] - q[1]) > .05) o.push(q); } return o; };
+const dot = (x, y) => [[x, y], [x + .2, y + .25]];
+const def = (ch, w, s) => { G[ch] = { w, s }; };
+def('a', 11.2, [ar(4.9, -4.9, 4.1, 5, -38, -326), jn(ln(9, -10, 9, -2.2), ar(10.8, -2.2, 1.8, 2.2, 180, 100))]);
+def('b', 10.8, [ln(1, -18, 1, 0), ar(5.2, -4.9, 4.2, 5, 185, 532)]);
+def('c', 9.6, [ar(5.2, -4.9, 4.2, 5, -42, -318)]);
+def('d', 11.2, [ar(4.9, -4.9, 4.1, 5, -38, -326), jn(ln(9, -18, 9, -2.2), ar(10.8, -2.2, 1.8, 2.2, 180, 100))]);
+def('e', 10.4, [jn(ln(1.1, -5, 9.1, -5.5), ar(5.1, -4.9, 4.1, 5, -7, -312))]);
+def('f', 7.6, [jn(ar(6.2, -14.2, 3.2, 3.8, -25, -180), ln(3, -14.2, 3, 0)), ln(.2, -9.6, 6.6, -9.8)]);
+def('g', 11.2, [ar(4.9, -4.9, 4.1, 5, -38, -326), jn(ln(9, -10, 9, 3), ar(5.2, 3, 3.8, 4.2, 0, 150))]);
+def('h', 10.8, [ln(1, -18, 1, 0), jn(ar(4.8, -5.6, 3.8, 4.5, 180, 360), ln(8.6, -5.6, 8.6, 0))]);
+def('i', 4.4, [ln(1.5, -10, 1.5, 0), dot(1.6, -14.6)]);
+def('j', 6.4, [jn(ln(4.4, -10, 4.4, 3), ar(1.2, 3, 3.2, 4, 0, 135)), dot(4.5, -14.6)]);
+def('k', 9.6, [ln(1, -18, 1, 0), ln(7.8, -10, 1.3, -4.3), ln(3.6, -6, 8.2, 0)]);
+def('l', 4.4, [ln(1.5, -18, 1.5, 0)]);
+def('m', 14.6, [ln(1, -10, 1, 0), jn(ar(3.9, -6.1, 2.9, 4, 180, 360), ln(6.8, -6.1, 6.8, 0)), jn(ar(9.7, -6.1, 2.9, 4, 180, 360), ln(12.6, -6.1, 12.6, 0))]);
+def('n', 10.8, [ln(1, -10, 1, 0), jn(ar(4.8, -5.6, 3.8, 4.5, 180, 360), ln(8.6, -5.6, 8.6, 0))]);
+def('o', 10.6, [ar(5.2, -4.9, 4.3, 5, -105, -482)]);
+def('p', 10.8, [ln(1, -10, 1, 7), ar(5.2, -4.9, 4.2, 5, 185, 532)]);
+def('q', 11.2, [ar(4.9, -4.9, 4.1, 5, -38, -326), ln(9, -10, 9, 7)]);
+def('r', 8, [ln(1, -10, 1, 0), ar(4.8, -5.6, 3.8, 4.5, 180, 312)]);
+def('s', 9.4, [jn(cv(8, -8.2, 6.2, -10.9, 1.4, -10.5, 1.4, -7.5), cv(1.4, -4.6, 8.2, -5.4, 8.2, -2.4), cv(8.2, -2.4, 8.2, .8, 2.8, .9, .7, -1.7))]);
+def('t', 8.4, [jn(ln(3.8, -16.5, 3.8, -2.6), ar(6.4, -2.6, 2.6, 2.6, 180, 62)), ln(.2, -10, 7.6, -10.4)]);
+def('u', 10.8, [jn(ln(1, -10, 1, -4.4), ar(4.8, -4.4, 3.8, 4.5, 180, 0), ln(8.6, -4.4, 8.6, -10), ln(8.6, -10, 8.6, 0))]);
+def('v', 9.4, [jn(ln(.8, -10, 4.7, 0), ln(4.7, 0, 8.6, -10))]);
+def('w', 13.6, [jn(ln(.8, -10, 3.9, 0), ln(3.9, 0, 6.8, -8), ln(6.8, -8, 9.7, 0), ln(9.7, 0, 12.8, -10))]);
+def('x', 9, [ln(1, -10, 8, 0), ln(8, -10, 1, 0)]);
+def('y', 9.8, [ln(1, -10, 4.9, -.9), ln(8.8, -10, 2.4, 7)]);
+def('z', 9.4, [jn(ln(1, -10, 8, -10), ln(8, -10, 1, 0), ln(1, 0, 8.4, 0))]);
+def('.', 5, [dot(1.6, -.5)]); def(',', 5, [ln(1.9, -1.2, .5, 2.8)]); def("'", 3.8, [ln(1.7, -18, 1.2, -13.8)]); def(':', 5, [dot(1.6, -7.4), dot(1.6, -.5)]);
+def('-', 8, [ln(1, -5, 7, -5.2)]); def('!', 5, [ln(1.6, -18, 1.6, -5), dot(1.6, -.5)]); def('?', 9.4, [jn(ar(4.6, -14, 3.6, 4, 190, 420), ln(6.4, -10.5, 4.6, -5)), dot(4.6, -.5)]);
+
+// ---------- the timeline ----------
+const IT = [], CR = []; let TT = 0, PG = 0, TID = 1;
+function at(dur, o) { const it = Object.assign({ t0: TT, dur, page: PG, z: 5 }, o); IT.push(it); TT += dur; return it; }
+const W = d => { TT += d; };
+function CRUMPLE() { CR.push({ t0: TT, dur: RM ? .6 : 1.7, page: PG, seed: 40 + PG * 9 }); TT += RM ? .6 : 1.7; PG++; TT += .5; }
+const MK = 5.2, FN = 2.3; // the marker, and the fine end of it
+
+// writing. s is how many pixels one unit of a letter is: the body of a small letter is ten units tall.
+function WRITE(str, x, y, s, o) { o = o || {}; const w = o.w || (o.fine ? FN : MK), col = o.col || BLK, cps = o.cps || (o.fine ? 11.5 : 6), id = TID++, r = rng(id * 131 + 7), rot = (o.rot || 0) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), SL = .15;
+  const here = (u, v) => [x + u * s * cr - v * s * sr, y + u * s * sr + v * s * cr], sts = []; let px = 0, n = 0; const mark = [];
+  for (const ch of str) { mark.push(px); const g = G[ch]; if (!g) { px += 6.2; if (sts.length) sts[sts.length - 1].gap += .11; continue; } n++;
+    const dy = (r() - .5) * 1.3, sc = 1 + (r() - .5) * .09, rr = (r() - .5) * .07, c = Math.cos(rr), sn = Math.sin(rr);
+    g.s.forEach((st, i) => sts.push({ gap: i === g.s.length - 1 ? .06 : .035, P: st.map(p => { const gx = p[0] * sc - p[1] * sc * SL, gy = p[1] * sc; return push(here(px + gx * c - gy * sn, dy + gx * sn + gy * c), o.amp || Math.max(.55, s * .3), .04, id * 7); }) }));
+    px += g.w * sc + (r() - .5) * .5; }
+  mark.push(px);
+  let gaps = 0, len = 0; for (const st of sts) { st.L = lens(st.P)[st.P.length - 1] + 5 * s * .3 + 3; len += st.L; gaps += st.gap; } const dur = n / cps + gaps; let t = 0; for (const st of sts) { st.ts = t; st.te = t + st.L / len * (n / cps); t = st.te + st.gap; }
+  return at(dur, { z: 6, here, mark, draw(c, k, T) { const tl = T - this.t0; c.strokeStyle = c.fillStyle = col; for (let i = 0; i < sts.length; i++) { const st = sts[i]; if (tl <= st.ts) break; const u = clamp((tl - st.ts) / (st.te - st.ts), 0, 1); ink(c, st.P, u * (.35 + .65 * u * (2 - u)) / 1 > 1 ? 1 : .4 * u + .6 * u * u * (3 - 2 * u), w, id * 13 + i); } },
+    pen(T) { const tl = T - this.t0; for (const st of sts) if (tl >= st.ts && tl < st.te) return o.fine ? 'f' : 'm'; return null; } }); }
+// one line
+function STK(sh, col, w, dur, o) { return at(dur, Object.assign({ z: 4, pen: () => 'm', draw(c, k) { c.strokeStyle = c.fillStyle = col; inkAll(c, pts(sh, 0), k * (2 - k) * .5 + k * .5, w, sh.seed); } }, o)); }
+
+// ---------- june ----------
+const J = {
+  face: shape('M100 46 C134 46 150 70 150 94 C150 122 128 142 100 142 C72 142 50 122 50 94 C50 70 66 46 100 46 Z'),
+  hair: shape('M40 138 C26 90 44 32 100 30 C156 32 174 90 160 138 L153 124 L149 140 L146 118 L146 88 L133 78 L124 92 L111 76 L98 92 L85 76 L72 92 L61 80 L54 90 L54 118 L51 140 L46 124 Z'),
+  mouth: shape('M92 124 L109 122.5'),
+  hood: shape('M60 144 C46 154 42 200 48 258 L152 258 C158 200 154 154 140 144 C120 152 80 152 60 144 Z'),
+  bits: shape('M74 214 L126 214 L134 244 L66 244 Z M92 152 L90 174 M108 152 L110 180 M64 172 C58 196 60 214 74 220 M136 172 C142 196 140 214 126 220'),
+  jeans: shape('M54 258 L50 350 L94 350 L100 286 L106 350 L150 350 L146 258'),
+  shoeL: shape('M52 350 C38 354 36 374 60 374 L96 372 L96 350 Z'), shoeR: shape('M148 350 C162 354 164 374 140 374 L104 372 L104 350 Z'),
+  up: shape('M58 150 C4 124 4 14 100 6 C196 14 196 124 142 150'),
+};
+const boil = T => RM ? 0 : Math.floor(T * 4) % 3;
+function JUNE(q) { const lw = q.w / q.s, t = q.t = { done: 1e9, look0: 1e9, look1: 1e9, flat: 1e9 };
+  const inQ = (c, fn) => { c.save(); c.translate(q.x, q.y); c.scale(q.s, q.s); fn(); c.restore(); };
+  const out = (name, dur) => at(dur, { z: 4, pen: () => 'm', draw(c, k, T) { inQ(c, () => { c.strokeStyle = c.fillStyle = BLK; inkAll(c, pts(J[name], boil(T)), .45 * k + .55 * k * k * (3 - 2 * k), lw, J[name].seed); }); } });
+  const fill = (names, col, w, gap, ang, dur, z) => { let scr = null; return at(dur, { z, pen: () => 's', draw(c, k, T) { inQ(c, () => { if (!scr) { let a = 1e9, b = 1e9, e = -1e9, f = -1e9; for (const s of pts(J[names[0]], 0)) for (const p of s) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); e = Math.max(e, p[0]); f = Math.max(f, p[1]); } scr = scribble(a, b, e, f, gap, ang, J[names[0]].seed + 3); }
+      c.save(); c.beginPath(); for (const n of names) for (const s of pts(J[n], boil(T))) { c.moveTo(s[0][0], s[0][1]); for (let i = 1; i < s.length; i++) c.lineTo(s[i][0], s[i][1]); c.closePath(); } c.clip('evenodd');
+      if (col !== BLK) { c.globalCompositeOperation = 'multiply'; c.globalAlpha = .9; } c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; strokeOn(c, scr, k); c.restore(); }); } }); };
+  // her eyes are the part that's alive. she blinks, and she looks at what's being written about her.
+  const eyes = () => at(.5, { z: 4, pen: () => 'm', draw(c, k, T) { inQ(c, () => { const idle = T - t.done, bl = idle > 0 && (((idle + 2.9) % 4.3) < .13 || ((idle + 1.1) % 9.1) < .12), g = sm(T, t.look0, t.look0 + .3) * (1 - sm(T, t.look1, t.look1 + .35)), fl = sm(T, t.flat, t.flat + .25) * 2.6, b = boil(T), n = (i, a) => (vnoise(i * 3.1, b * 1.7, 9) - .5) * a, L = q.look || [0, 0];
+      c.strokeStyle = c.fillStyle = BLK; c.lineWidth = lw; c.lineCap = 'round'; const ly = bl ? 107.5 : 101 + fl;
+      c.beginPath(); c.moveTo(68 + n(1, 2), ly + n(2, 2)); c.lineTo(lerp(68, 90, Math.min(1, k * 2.4)) + n(3, 2), ly + 1 + n(4, 2)); c.stroke();
+      if (k > .42) { c.beginPath(); c.moveTo(110 + n(5, 2), ly + 1 + n(6, 2)); c.lineTo(lerp(110, 132, Math.min(1, (k - .42) * 2.4)) + n(7, 2), ly + n(8, 2)); c.stroke(); }
+      if (k > .84 && !bl) for (const x of [80, 121]) { c.beginPath(); c.arc(x + L[0] * g, 107.5 + L[1] * g + fl * .45, lw * .88, 0, TAU); c.fill(); } }); } });
+  return { t, out, fill, eyes,
+    draw() { out('face', .62); out('hair', .8); fill(['hair'], BLK, 13, 7.5, .5, .7, 3); W(.1); eyes(); out('mouth', .14); W(.18); out('hood', .66); out('bits', .62); out('jeans', .56); out('shoeL', .24); out('shoeR', .24); } }; }
+
+// ---------- the pages ----------
+let L1, L2;
+function build() {
+  // page one
+  W(.5);
+  const dd = WRITE('dear diary,', 50, 150, 2.8, { rot: -3 });
+  W(.85);
+  const a = dd.here(dd.mark[5] - 1.2, -5.6), b = dd.here(dd.mark[11] + .4, -4);
+  STK(shape([[a, [lerp(a[0], b[0], .5), lerp(a[1], b[1], .5) - 2], b].flatMap((p, i, q) => i ? ln(q[i - 1][0], q[i - 1][1], p[0], p[1]) : [])], 1.4, .03), PINK, 5.6, .2);
+  W(.45);
+  WRITE('nobody,', 46, 262, 4.3, { rot: -3, w: 5.8, cps: 5 });
+  W(.8);
+  WRITE("i'm june.", 58, 348, 2.5, { rot: -2 });
+  W(.8);
+  L1 = JUNE({ x: 168, y: 388, s: .8, w: 4.6, look: [-1.5, 3.2] }); L1.draw();
+  W(.3); L1.fill(['hood'], PINK, 13, 9.5, -.42, 1.0, 2.5); L1.t.done = TT;
+  W(.5);
+  WRITE("that's", 50, 492, 1.55, { fine: 1, rot: -7 }); WRITE('me.', 72, 522, 1.55, { fine: 1, rot: -7 });
+  W(.1); STK(shape('M112 516 C136 506 158 512 186 528', 1.5), BLK, FN, .28); STK(shape('M173 517 L187 529 L170 533', 1.2), BLK, FN, .16);
+  W(1.3);
+  L1.t.look0 = TT;
+  WRITE('this is stupid.', 122, 744, 1.55, { fine: 1, rot: -2 });
+  W(.5); L1.t.look1 = TT; W(1.0);
+  CRUMPLE();
+
+  // page two. she came back.
+  WRITE('ok.', 52, 156, 3.2, {});
+  W(1.0);
+  WRITE('new school', 52, 246, 3, { rot: -2 }); W(.15); WRITE('tomorrow.', 52, 316, 3, { rot: -2 });
+  W(1.1);
+  WRITE('the plan:', 58, 408, 1.7, { fine: 1, rot: -3 });
+  W(.5);
+  L2 = JUNE({ x: 112, y: 440, s: .62, w: 4.2, look: [0, 0] }); L2.draw(); L2.t.done = TT;
+  W(1.3);
+  L2.out('up', .7); W(.15); L2.fill(['up', 'face'], PINK, 14, 10, .35, .7, 2.5); L2.fill(['hood'], PINK, 13, 9.5, -.42, .8, 2.5);
+  W(.3); L2.t.flat = TT; W(.7);
+  STK(shape('M244 500 C234 492 226 488 214 486', 1.2), BLK, FN, .2); STK(shape('M224 480 L213 486 L222 494', 1), BLK, FN, .14);
+  WRITE('invisible.', 250, 512, 1.55, { fine: 1, rot: -4 });
+  W(.6);
+}
+
+// ---------- paper ----------
+let S = 1, OX = 0, OY = 0, CW = 0, CH = 0;
+const cvs = document.getElementById('c'), X = cvs.getContext('2d');
+const mk = () => document.createElement('canvas');
+const pg = mk(), pgx = pg.getContext('2d'), snap = mk(), snx = snap.getContext('2d'), paper = mk();
+function drawPaper() { const c = paper.getContext('2d'); c.setTransform(S, 0, 0, S, 0, 0); c.fillStyle = PAPER; c.fillRect(0, 0, PW, PH);
+  const r = rng(11); for (let i = 0; i < 5200; i++) { c.fillStyle = `rgba(90,70,40,${.02 + r() * .045})`; c.fillRect(r() * PW, r() * PH, .6 + r() * 1.2, .6 + r() * 1.2); }
+  c.strokeStyle = 'rgba(120,165,215,.42)'; c.lineWidth = 1; for (let y = 96; y < PH; y += 30) { c.beginPath(); c.moveTo(0, y + .5); c.lineTo(PW, y + .5); c.stroke(); }
+  c.strokeStyle = 'rgba(240,120,155,.5)'; c.beginPath(); c.moveTo(38.5, 0); c.lineTo(38.5, PH); c.stroke();
+  const g = c.createRadialGradient(PW / 2, PH / 2, PH * .3, PW / 2, PH / 2, PH * .75); g.addColorStop(0, 'rgba(120,90,40,0)'); g.addColorStop(1, 'rgba(120,90,40,.1)'); c.fillStyle = g; c.fillRect(0, 0, PW, PH); }
+function resize() { const dpr = Math.min(2, devicePixelRatio || 1); CW = cvs.width = Math.round(innerWidth * dpr); CH = cvs.height = Math.round(innerHeight * dpr);
+  S = Math.min(CW / PW, CH / PH); OX = Math.round((CW - PW * S) / 2); OY = Math.round((CH - PH * S) / 2);
+  for (const k of [pg, snap, paper]) { k.width = Math.round(PW * S); k.height = Math.round(PH * S); }
+  drawPaper(); for (const c of CR) c.shot = false; }
+function renderPage(c, p, T) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(paper, 0, 0); c.setTransform(S, 0, 0, S, 0, 0);
+  for (const it of ORD) if (it.page === p && T >= it.t0) it.draw(c, clamp((T - it.t0) / it.dur, 0, 1), T); }
+// the marker, before anybody picks it up
+function drawMarker(c, k) { const e = ease(k); c.save(); c.translate(204 + e * 260, 432 + e * 300); c.scale(1.2, 1.2); c.rotate(-.5 + e * .5 + (started ? 0 : Math.max(0, Math.sin(performance.now() / 1000 * .9 - 1)) ** 16 * .02)); c.globalAlpha = 1 - sm(k, .5, 1);
+  c.save(); c.shadowColor = 'rgba(60,40,10,.3)'; c.shadowBlur = (5 + e * 20) * S; c.shadowOffsetY = (3 + e * 22) * S; c.fillStyle = '#1d1c1c'; c.beginPath(); c.roundRect(-78, -10.5, 124, 21, 9); c.fill(); c.restore();
+  c.fillStyle = PINK; c.fillRect(-34, -10.5, 11, 21); c.fillStyle = '#2c2a2a'; c.beginPath(); c.moveTo(46, -9); c.lineTo(60, -6); c.lineTo(68, -3.2); c.lineTo(68, 3.2); c.lineTo(60, 6); c.lineTo(46, 9); c.closePath(); c.fill();
+  c.fillStyle = '#111'; c.beginPath(); c.moveTo(68, -3.2); c.lineTo(77, -1.2); c.lineTo(77, 1.6); c.lineTo(68, 3.2); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-68, -5.5); c.lineTo(-40, -5.5); c.moveTo(-18, -5.5); c.lineTo(40, -5.5); c.stroke();
+  c.save(); c.translate(-36, 64); c.rotate(.95); c.shadowColor = 'rgba(60,40,10,.3)'; c.shadowBlur = 5 * S; c.shadowOffsetY = 3 * S; c.fillStyle = '#1d1c1c'; c.beginPath(); c.roundRect(-22, -11.5, 44, 23, 8); c.fill(); c.restore();
+  c.restore(); }
+
+// ---------- screwing the page up ----------
+function mesh(cr) { const r = rng(cr.seed), nx = 6, ny = 11, V = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = i / nx * PW, y = j / ny * PH; let tx = (x - 195) * .25 + (r() - .5) * 46, ty = (y - 390) * .13 + (r() - .5) * 46; const d = Math.hypot(tx, ty); if (d > 56) { tx *= 56 / d; ty *= 56 / d; } V.push({ x, y, tx: 195 + tx, ty: 400 + ty, jx: (r() - .5) * 2, jy: (r() - .5) * 2 }); }
+  const TR = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; TR.push([a, b, d, r() - .5], [b, e, d, r() - .5]); }
+  for (let i = TR.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [TR[i], TR[k]] = [TR[k], TR[i]]; } cr.V = V; cr.TR = TR; }
+function drawCrumple(cr, u) { if (!cr.V) mesh(cr);
+  if (RM) { X.save(); X.globalAlpha = 1 - u; X.drawImage(snap, OX, OY); X.restore(); return; }
+  const kc = clamp(u / .58, 0, 1), kt = clamp((u - .68) / .32, 0, 1), e = .42 * ease(clamp(kc / .4, 0, 1)) + .58 * ease(clamp((kc - .48) / .52, 0, 1)); // two goes at it
+  const dx = kt * kt * (CW / S * .5 + 260) * .9 + kt * 60, dy = -150 * kt + 520 * kt * kt, ro = kt * 4.2, P = cr.V.map(v => [lerp(v.x, v.tx, e) + v.jx * 20 * Math.sin(Math.PI * e), lerp(v.y, v.ty, e) + v.jy * 20 * Math.sin(Math.PI * e)]);
+  X.save(); X.setTransform(S, 0, 0, S, OX, OY);
+  if (e > .3) { X.fillStyle = `rgba(40,30,15,${.14 * sm(e, .3, 1) * (1 - kt)})`; X.beginPath(); X.ellipse(195 + dx * .9, 458, lerp(150, 60, e), lerp(50, 13, e), 0, 0, TAU); X.fill(); }
+  X.translate(195 + dx, 400 + dy); X.rotate(ro); X.translate(-195, -400);
+  for (const [a, b, d, sh] of cr.TR) { const s0 = cr.V[a], s1 = cr.V[b], s2 = cr.V[d], d0 = P[a], d1 = P[b], d2 = P[d], gx = (d0[0] + d1[0] + d2[0]) / 3, gy = (d0[1] + d1[1] + d2[1]) / 3, inf = q => { const L = Math.hypot(q[0] - gx, q[1] - gy) || 1; return [q[0] + (q[0] - gx) / L * .8, q[1] + (q[1] - gy) / L * .8]; }, e0 = inf(d0), e1 = inf(d1), e2 = inf(d2);
+    const x0 = s0.x * S, y0 = s0.y * S, x1 = s1.x * S, y1 = s1.y * S, x2 = s2.x * S, y2 = s2.y * S, den = (x0 - x2) * (y1 - y2) - (x1 - x2) * (y0 - y2);
+    const A = ((d0[0] - d2[0]) * (y1 - y2) - (d1[0] - d2[0]) * (y0 - y2)) / den, C = ((d1[0] - d2[0]) * (x0 - x2) - (d0[0] - d2[0]) * (x1 - x2)) / den, E = d2[0] - A * x2 - C * y2, B = ((d0[1] - d2[1]) * (y1 - y2) - (d1[1] - d2[1]) * (y0 - y2)) / den, D = ((d1[1] - d2[1]) * (x0 - x2) - (d0[1] - d2[1]) * (x1 - x2)) / den, F = d2[1] - B * x2 - D * y2;
+    X.save(); X.beginPath(); X.moveTo(e0[0], e0[1]); X.lineTo(e1[0], e1[1]); X.lineTo(e2[0], e2[1]); X.closePath(); X.clip(); X.save(); X.transform(A, B, C, D, E, F); X.drawImage(snap, 0, 0); X.restore();
+    X.fillStyle = sh > 0 ? `rgba(255,255,255,${sh * .55 * e})` : `rgba(60,44,24,${-sh * .6 * e})`; X.fill(); X.restore(); }
+  X.restore(); }
+
+// ---------- sound: a marker on paper, and paper ----------
+const A = { a: null };
+function audio() { if (A.a) { if (A.a.state === 'suspended') A.a.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const a = A.a = new AC();
+  const b = A.buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .5 + (Math.random() * 2 - 1) * .5; d[i] = l * 1.6; }
+  A.out = a.createGain(); A.out.gain.value = .8; A.out.connect(a.destination);
+  const src = a.createBufferSource(); src.buffer = b; src.loop = true; A.pf = a.createBiquadFilter(); A.pf.type = 'bandpass'; A.pf.frequency.value = 1100; A.pf.Q.value = .7; A.pg = a.createGain(); A.pg.gain.value = 0; src.connect(A.pf); A.pf.connect(A.pg); A.pg.connect(A.out); src.start(); }
+function burst(dur, f0, f1, q, vol, type, when) { if (!A.a) return; const a = A.a, t = a.currentTime + (when || 0), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = A.buf; f.type = type || 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.012, dur * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(A.out); s.start(t, Math.random() * 1.5); s.stop(t + dur + .02); }
+function crackle() { for (let i = 0; i < 30; i++) { const w = Math.pow(Math.random(), .8) * .95; burst(.015 + Math.random() * .05, 2200 + Math.random() * 4500, 1500 + Math.random() * 1800, .6, (.06 + Math.random() * .16) * (w > .36 && w < .47 ? .25 : 1), 'highpass', w); } burst(.35, 420, 1500, .6, .07, 'bandpass', 1.15); }
+const PENS = { m: [.085, 1050], f: [.04, 2500], s: [.07, 800] }; let PENON = null;
+function pen(kind) { if (!A.a) return; const t = A.a.currentTime, p = PENS[kind]; if (!p) { A.pg.gain.setTargetAtTime(0, t, .012); PENON = null; return; }
+  if (PENON !== kind) { PENON = kind; burst(.018, p[1] * 1.6, p[1], 1, p[0] * .9); } // the tip touching down
+  A.pg.gain.setTargetAtTime(p[0] * (.7 + Math.random() * .6) * (fast ? .5 : 1), t, .02); A.pf.frequency.setTargetAtTime(p[1] * (.85 + Math.random() * .3), t, .05); }
+
+// ---------- running it ----------
+let T = -9, started = false, fast = false, last = 0, ORD = [], END = 0, ending = null;
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000) || 0; last = now;
+  if (started) { const a = T; T += dt * (fast && T > 0 && T < END ? 4 : 1); let on = null;
+    for (const it of IT) if (it.pen && T >= it.t0 && T < it.t0 + it.dur) on = it.pen(T) || on;
+    for (const c of CR) if (c.t0 >= a && c.t0 < T) crackle();
+    pen(on);
+    if (ending && T >= ending.t0 + ending.dur) { CR.pop(); ending = null; T = -.2; } }
+  draw(); requestAnimationFrame(frame); }
+function draw() { X.setTransform(1, 0, 0, 1, 0, 0); X.fillStyle = DESK; X.fillRect(0, 0, CW, CH);
+  let p = 0, cr = null; for (const c of CR) { if (T >= c.t0 + c.dur) p = c.page + 1; else if (T >= c.t0) { cr = c; p = c.page + 1; } }
+  renderPage(pgx, p, T);
+  if (T < -.2 && !ending) drawMarker(pgx, started ? clamp((T + 1.1) / .7, 0, 1) : 0);
+  X.save(); X.shadowColor = 'rgba(0,0,0,.45)'; X.shadowBlur = 24 * S / 2; X.shadowOffsetY = 6 * S / 2; X.drawImage(pg, OX, OY); X.restore();
+  if (cr) { if (!cr.shot) { renderPage(snx, cr.page, cr.t0 - .001); cr.shot = true; } drawCrumple(cr, (T - cr.t0) / cr.dur); } }
+function begin() { audio(); if (!started) { started = true; T = -1.1; burst(.12, 900, 500, .8, .05); return; }
+  if (T >= END && !ending) { ending = { t0: T, dur: RM ? .6 : 1.7, page: PG, seed: 77 }; CR.push(ending); crackle(); } }
+cvs.addEventListener('pointerdown', e => { e.preventDefault(); const was = started; begin(); if (was) fast = true; });
+addEventListener('pointerup', () => { fast = false; }); addEventListener('pointercancel', () => { fast = false; });
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); const was = started; if (!e.repeat) begin(); if (was) fast = true; } });
+addEventListener('keyup', () => { fast = false; });
+addEventListener('resize', resize);
+build(); END = TT; ORD = IT.slice().sort((a, b) => a.z - b.z || a.t0 - b.t0); resize();
+{ const q = new URLSearchParams(location.search); if (q.has('t')) { started = true; T = +q.get('t'); } if (q.has('hold')) frame = () => { draw(); }; } // ?t=12&hold : look at one moment
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
