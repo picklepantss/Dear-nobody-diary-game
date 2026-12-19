@@ -123,15 +123,64 @@ const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.
 const TORSO_J = join(bez(-10, -158, -17, -146, -17, -118, -14, -96, 14), line(-14, -96, 14, -95), bez(14, -95, 16, -118, 14, -142, 7, -158, 14), bez(7, -158, 1, -161, -5, -161, -10, -158, 6)), HOOD = '#8f8b9d'; // june's jacket: a size up, washed-out grey, somebody else's first
 const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
 const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
+const JG = { SHX: [11, -12], SHY: -104, ARM: 25, HIP: -56, LG: 52, NK: -112 }; // june's joints: far shoulder, near shoulder, hips, how long a leg is, where her head pivots
 // the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
-function reach(tx, ty, far) { const sg = far ? -1 : 1, u = sg * (tx - SHX[far ? 0 : 1]), v = ty - SHY, D = Math.min(ARM * 2 - .5, Math.hypot(u, v)), phi = Math.atan2(u, v), b = Math.acos(D / (ARM * 2)); return far ? [phi + b, -2 * b] : [phi - b, 2 * b]; }
+function reach(tx, ty, far) { const sg = far ? -1 : 1, A = JG.ARM, u = sg * (tx - JG.SHX[far ? 0 : 1]), v = ty - JG.SHY, D = Math.min(A * 2 - .5, Math.hypot(u, v)), phi = Math.atan2(u, v), b = Math.acos(D / (A * 2)); return far ? [phi + b, -2 * b] : [phi - b, 2 * b]; }
 const lerpA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
-const POCK = [reach(6, -107), reach(1, -107, 1)], pk = q => { q.armR = POCK[0]; q.armL = POCK[1]; }; // hands in the hoodie pocket: june's resting state
-const PUSH = reach(22, -181), CHIN = reach(13, -168), SELF = reach(8, -138), FACE = reach(17, -184), TOP = reach(13, -199); // glasses, chin, chest, face, the top of her head
-const PERCH = [-4.5, -15.3, -.3]; // where her glasses end up when they're not on her nose
+const POCK = [reach(-9, -55), reach(9, -55, 1)], pk = q => { q.armR = POCK[0]; q.armL = POCK[1]; }; // hands shoved in her pockets: june's resting state
+const CHIN = reach(11, -117);
+const STAR = (cx, cy, r) => { const o = []; for (let i = 0; i <= 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, k = i % 2 ? r * .42 : r; o.push(cx + Math.cos(a) * k, cy + Math.sin(a) * k); } return o; };
+// june. drawn from nothing, the way you'd draw yourself in the back of a maths book:
+// a head that is mostly hair, one eye, a black t-shirt over stripy sleeves, stick legs, enormous shoes.
+// feet at (0,0), up is negative, about 188 tall, and more than a third of that is head. always the same strokes in the same order.
+function rigJ(q) {
+  const out = [], fl = q.flip || 1, A = JG.ARM;
+  let sink = q.hip;
+  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + fl * R[i]; R[i + 1] += q.y; } return R; };
+  const hs = P => rot(P.map((v, i) => i % 2 ? v - (q.br || 0) : v), q.head, 0, JG.NK);
+  const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
+  const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: place(hatch(Q, 3.1, 1.25, seed, 1)), gap: .05, z: o.z }); };
+  // her face first: big and round
+  H('ink', arc(2, -144, 33, 31, -100, 262, 30), { gap: .4, under: true, z: 1 });
+  // the hair behind it: a black cloud with points on
+  F(H, poly(-4, -186, -24, -182, -38, -166, -43, -146, -40, -128, -46, -111, -36, -119, -32, -103, -24, -116, -16, -110, 20, -110, 26, -117, 33, -105, 36, -120, 45, -115, 40, -134, 42, -152, 36, -170, 22, -183, -4, -186), 11, { gap: .25, z: -2.6 });
+  // the fringe: all the way across, in spikes, over one eye
+  F(H, poly(8, -179, 24, -177, 34, -162, 27, -165, 23, -152, 15, -161, 9, -147, 3, -155, -4, -132, -10, -146, -18, -125, -23, -141, -31, -127, -34, -150, -30, -167, -14, -179, 8, -179), 12, { gap: .12, z: 2 });
+  H('ink', poly(4, -179, 11, -179, 1, -147, -4, -132, -6, -146, 4, -179), { gap: .05, w: .8, under: true, tint: PINK, z: 2.05 });                      // one streak. box dye, bathroom sink.
+  // the eye you can see: half shut, heavy on the eyeliner
+  const ex = 16, ey = -139, px = ex + q.look[0] * 3, py = ey + 1.8 + q.look[1] * 2.6, bl = !!q.blink;
+  H('ink', arc(ex, ey - 3, 8.2, 11, 0, 180, 14), { gap: .08, w: 1, under: true, hide: bl, z: 3 });
+  H('ink', arc(px, py, 2.6, 2.9, 0, 400, 10), { gap: .03, w: 1.7, speed: .5, hide: bl, z: 3.1 });
+  H('ink', bl ? poly(ex - 8, ey + 1, ex + 8.2, ey + 1.6, ex + 10.5, ey + .4) : poly(ex - 8.6, ey - 2.8, ex + 8.6, ey - 3.3, ex + 11.4, ey - 5.6), { gap: .05, w: 2.1, speed: .4, clean: true, z: 3.2 });
+  H('fine', line(ex - 3, ey + 10.4, ex + 4, ey + 10.8), { gap: .04, w: .7, clean: true, z: 3 });                                                                // she doesn't sleep. or says she doesn't.
+  H('ink', [line(4.5, -124.6, 13, -124.2), bez(4.5, -123.4, 7, -125.6, 10.5, -125.6, 13, -123.4, 8), bez(4.5, -125, 7.5, -123.8, 10.5, -124.4, 14.5, -127.6, 8), arc(9, -124.4, 2.2, 2.8, 0, 360, 10)][q.mouth || 0], { gap: .15, w: 1, speed: .5, z: 3 });
+  // a neck, briefly, and a black t-shirt with a star on it
+  B('fine', line(-3.5, -115, -3.5, -107), { gap: .1, z: .5 }); B('fine', line(4, -115, 4, -107), { gap: .03, z: .5 });
+  F(B, join(line(-13, -109, 12, -109), bez(12, -109, 17, -95, 15, -75, 16, -58, 8), line(16, -58, -16, -57), bez(-16, -57, -16, -75, -18, -95, -13, -109, 8)), 13, { gap: .2, z: 0 });
+  B('fine', STAR(0, -85, 8), { gap: .08, w: .8, clean: true, under: true, tint: PINK, z: .1 });
+  // arms: long sleeves underneath, stripes all the way down. the far one goes behind her, the near one in front.
+  const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = JG.SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * A, ey = JG.SHY + Math.cos(a[0]) * A, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * A, hy = ey + dy * A, C = bez(sx, JG.SHY, ex, ey, ex, ey, hx, hy, 12), n = C.length / 2;
+    B('ink', sleeve(C, 4.2), { z, gap, under: true, tint: PINK });
+    [.22, .42, .62, .82].forEach(k => { const i = clamp(Math.round(k * (n - 1)), 1, n - 2), tx = C[2 * i + 2] - C[2 * i - 2], ty = C[2 * i + 3] - C[2 * i - 1], d = Math.hypot(tx, ty) || 1; B('fine', line(C[2 * i] - ty / d * 4.2, C[2 * i + 1] + tx / d * 4.2, C[2 * i] + ty / d * 4.2, C[2 * i + 1] - tx / d * 4.2), { z: z + .01, gap: .02, w: 1.3, clean: true }); });
+    B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.6, 3.6, -90, 270, 10), { z: z + .02, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
+  arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
+  // black jeans with nothing in them, and shoes two sizes up
+  sink = 0;
+  [[-6, q.fL, -1.2], [6, q.fR, -1]].forEach(([hx, ft, z], i) => { const hy = JG.HIP + q.hip, dx = ft[0], dy = -8 - ft[1] - hy, d0 = Math.hypot(dx, dy) || 1, d = Math.min(JG.LG - .05, d0), ux = dx / d0, uy = dy / d0, ax = hx + ux * d, ay = hy + uy * d, h = Math.sqrt(JG.LG * JG.LG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25;
+    F(B, sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ax, ay, 14), 3.2), 15 + i, { gap: i ? .1 : .25, z });
+    B('ink', rot(smooth(poly(ax - 8, ay - 5, ax - 9, ay + 8, ax + 20, ay + 8, ax + 21, ay + 1, ax + 12, ay - 3, ax + 5, ay - 2, ax + 4, ay - 7), true), ft[2], ax, ay + 4), { gap: .12, under: true, z: z + .05 });
+    B('fine', rot(join(line(ax - 9, ay + 4.6, ax + 20.5, ay + 5), line(ax + 12.5, ay + 5, ax + 11.5, ay - 3)), ft[2], ax, ay + 4), { gap: .04, w: .9, clean: true, z: z + .06 }); });
+  sink = q.hip;
+  // wings. she doesn't have any until she draws them on herself.
+  const wn = q.wing || 0, fp = (q.flap || 0) * .45; [0, 1].forEach(i => { const P = rot(smooth(poly(0, 0, -12, -20, -32, -30, -46, -20, -37, -13, -44, -5, -33, 0, -37, 8, -20, 6), true).map((v, k) => k % 2 ? v - 96 : v - 10 + i * 5), (i ? .5 : .05) + fp * (i ? 1.3 : 1), -10 + i * 5, -96), f = clamp(wn * 2 - i, 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
+    B('ink', P.slice(0, n), { gap: .02, z: -3.1 - i * .1, hide: f <= 0, under: f >= 1, tint: '#ffffff' }); if (f > 0 && f < 1) out.wtip = place(P.slice(n - 2, n)); });
+  return out;
+}
+// bea's rig. she was drawn first, and differently: all leg, a ponytail, glasses too big for her face.
 function rig(q, withHatch) {
+  if (q.who !== 'bea') return rigJ(q);
   const out = [];
-  const J = q.who !== 'bea', low = J ? 24 : 0, LG = J ? 74 : LEG, HD = J ? 1.2 : HK; // june is the default: shorter in the leg, bigger in the head
+  const J = false, low = 0, LG = LEG, HD = HK; // june is the default: shorter in the leg, bigger in the head
   let sink = q.hip + low; // when her knees bend, everything above them comes down too
   const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean + (J && !q.spin ? .03 : 0), 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
   const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HD - q.br : v * HD), q.head + (J ? .05 : 0), 0, NKY);
@@ -140,10 +189,7 @@ function rig(q, withHatch) {
   const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: place(hatch(Q, 3.1, 1.25, seed, 1)), gap: .05, z: o.z }); }; // outline, then coloured in solid black
   // head: small, and out in front of her shoulders
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
-  if (J) { F(H, smooth(poly(-4, -174, -14, -168, -19, -152, -18, -136, -24, -124, -16, -127, -13, -119, -9, -129, -6, -140, -6, -160), true), 11, { gap: .2, z: 2 });   // black, box dye, long at the back and hacked into points
-    F(H, smooth(poly(-8, -172, 6, -178, 20, -175, 27, -164, 25, -158, 18, -159, 11, -152, 6, -143, -2, -137, -8, -146, -8, -160), true), 12, { gap: .1, z: 2 });       // and a fringe that comes all the way across and eats one eye
-    H('ink', smooth(poly(9, -175, 15, -175, 8, -153, 3, -146), true), { gap: .05, w: .8, under: true, tint: '#f0468c', z: 2.05 }); }                                    // the streak, done in the bathroom sink
-  else {
+  {
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
   }
@@ -172,15 +218,12 @@ function rig(q, withHatch) {
   H('ink', join(line(11.3, -143.8, 11.6, -140.6), bez(11.6, -140.6, 11.8, -138, 9.4, -137.7, 8.6, -139.5, 10)), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a little J of a nose, between her eyes
   H('ink', (J ? [line(8.5, -136, 15.5, -135.8), line(8.5, -135.5, 15.5, -136.3), bez(8.5, -135.6, 11, -135.3, 13.5, -135.8, 16.2, -137.8, 8), arc(12, -135.5, 1.7, 2, 0, 360, 10)] : [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)])[q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
   if (!J) { const ty = (q.mouth === 2 ? -135.2 : -135.9) + 1.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
-  // wings. she doesn't have any until she draws them on herself.
-  if (J) { const wn = q.wing || 0, fl = (q.flap || 0) * .45; [0, 1].forEach(i => { const P = rot(smooth(poly(0, 0, -12, -20, -32, -30, -46, -20, -37, -13, -44, -5, -33, 0, -37, 8, -20, 6), true).map((v, k) => k % 2 ? v - 150 : v - 8 + i * 5), (i ? .5 : .05) + fl * (i ? 1.3 : 1), -8 + i * 5, -150), f = clamp(wn * 2 - i, 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
-    B('ink', P.slice(0, n), { gap: .02, z: -3.1 - i * .1, hide: f <= 0, under: f >= 1, tint: '#ffffff' }); if (f > 0 && f < 1) out.wtip = place(P.slice(n - 2, n)); }); }
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
 const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 };
 // the way out: up off her line, round over the writing, down through the last thing she wrote, and gone
-const FLYP = [[322, 402], [322, 402], [328, 296], [250, 236], [150, 262], [84, 350], [70, 490], [104, 604], [200, 646], [292, 596], [344, 470], [362, 300], [404, 120], [480, -60], [480, -60]], FLYD = 4.4;
+const FLYP = [[318, 408], [318, 408], [328, 296], [250, 236], [150, 262], [84, 350], [70, 490], [104, 604], [200, 646], [292, 596], [344, 470], [362, 300], [404, 120], [480, -60], [480, -60]], FLYD = 4.4;
 const flyAt = v => { const n = FLYP.length - 3, f = clamp(v, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let v = 0; v <= 1; v += 1 / 200) { const a = flyAt(v), b = flyAt(v + .01), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; FLYS.push([M.fly + v * FLYD, a[0] + (b[0] - a[0]) / d * 34, a[1] + (b[1] - a[1]) / d * 34]); } } for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < 27) return q[0]; return 1e9; }; // when (if ever) she clips a letter on her way past
 // standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
@@ -226,7 +269,7 @@ function pose(t) {
 }
 // entry two. she has decided to be someone else. then a frog shows up.
 const GY = 716, FLOOR = () => CURPAGE === PLAN ? 600 : CURPAGE === DAY ? 600 : CURPAGE === TUE ? 480 : GY; // there's no ground. this is just the ruled line they happen to be standing on, and it's a different one every page.
-const sit = (q, k) => { if (k <= 0) return; q.hip = lerp(q.hip, 62, k); q.fR = [58 * k, 0, -.5 * k]; q.fL = [44 * k, 0, -.35 * k]; q.lean = lerp(q.lean, -.16, k); };
+const sit = (q, k) => { if (k <= 0) return; q.hip = lerp(q.hip, 44, k); q.fR = [42 * k, 0, -.5 * k]; q.fL = [29 * k, 0, -.35 * k]; q.lean = lerp(q.lean, -.16, k); };
 function pose2(t) {
   const q = base(-170), X = -22;
   const w = t - N.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
@@ -315,7 +358,7 @@ function drawBub(b, i, boil, ta) { if (T < ta) return; const e = Math.min(1, (T 
   ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
 // entry four. she says it first. he says ok.
-const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 3, y: 254, w: 100, h: 36, s: 'whatever.', tip: [98, 306] }; let TUE = -1, DONE2 = 1e9;
+const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9 }, OKB = { x: 3, y: 240, w: 100, h: 36, s: 'whatever.', tip: [92, 292] }; let TUE = -1, DONE2 = 1e9;
 function pose4(t) {
   const q = base(-170), w = t - N4.enter; if (w < 0) return q; q.blink = blinks(t); q.lean = sway(t);
   q.x = lerp(-170, 0, sm(w, .2, 2.4)); stride(q, q.x + 170, 170, { S: 32, lift: 5, arms: .2 }); if (w >= 2.4) pk(q);
@@ -580,7 +623,7 @@ function buildAfter2(lx, ly) {
   TXT('- J.', 336, 500, 32);
   DONE2 = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
-const VI = { x: 322, y: 402, s: .72 }; // where she's drawn: small, on a ruled line, in among the writing
+const VI = { x: 318, y: 408, s: .9 }; // where she's drawn: small, on a ruled line, in among the writing
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
