@@ -1139,26 +1139,29 @@ function frame(now) {
 // and on the way there it buckles. the bits that fold over show their back. then the ball gets thrown away.
 // the diary, shut: a plain card cover, a bit worn, with the label she wrote on. it opens at the start and she closes it at the end
 let coverCv = null, coverKey = '', OPENAT = 0;
-function makeCover() { const key = cvs.width + 'x' + cvs.height + (fontsReady ? 'f' : ''); if (coverCv && coverKey === key) return coverCv; coverKey = key;
-  const c = coverCv = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(91), k = DPR;
+const coverRect = () => { const f = DPR * LAY.s, X0 = Math.max(0, Math.round(DPR * LAY.x + SHEET.x0 * f)), Y0 = Math.max(0, Math.round(DPR * LAY.y + SHEET.y0 * f)); return [X0, Y0, Math.min(cvs.width, Math.round(DPR * LAY.x + SHEET.x1 * f)) - X0, Math.min(cvs.height, Math.round(DPR * LAY.y + SHEET.y1 * f)) - Y0]; }; // the sheet, in pixels: the cover is the same size
+function makeCover() { const R = coverRect(), key = R.join('x') + (fontsReady ? 'f' : ''); if (coverCv && coverKey === key) return coverCv; coverKey = key;
+  const c = coverCv = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; c.R = R; const x = c.getContext('2d'), r = rng(91), k = DPR;
   x.fillStyle = '#4b5e70'; x.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 140; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (30 + r() * 110) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(235,240,245,.035)' : 'rgba(10,18,30,.05)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   for (let i = 0; i < c.width * c.height / 150; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r()); x.fillStyle = 'rgba(235,240,245,' + (.02 + r() * .05) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(5,12,24,' + (.03 + r() * .06) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); } // card has a tooth too
   const sp = 34 * LAY.s * k; let g = x.createLinearGradient(0, 0, sp * 1.5, 0); g.addColorStop(0, 'rgba(8,14,24,.5)'); g.addColorStop(.62, 'rgba(8,14,24,.16)'); g.addColorStop(.66, 'rgba(235,240,245,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, sp * 1.5, c.height); // where it bends at the spine
   g = x.createRadialGradient(c.width / 2, c.height * .45, Math.min(c.width, c.height) * .3, c.width / 2, c.height * .45, Math.max(c.width, c.height) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,14,24,.28)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 70; i++) { const e = r() * 4 | 0, t = r(), px = e < 2 ? t * c.width : e === 2 ? c.width - r() * 6 * k : r() * 6 * k, py = e === 0 ? r() * 5 * k : e === 1 ? c.height - r() * 5 * k : t * c.height; x.strokeStyle = 'rgba(225,230,235,' + (.06 + r() * .1) + ')'; x.lineWidth = (.6 + r()) * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - .5) * 14 * k, py + (r() - .5) * 14 * k); x.stroke(); } // scuffed at the edges, from the bag
-  x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); x.save(); x.translate(PW * .5 + 8, PH * .37); x.rotate(-.035); // the label, not quite straight
+  x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x - R[0], DPR * LAY.y - R[1]); x.save(); x.translate(PW * .5 + 8, PH * .37); x.rotate(-.035); // the label, not quite straight
   x.shadowColor = 'rgba(5,10,20,.35)'; x.shadowBlur = 5 * k * LAY.s; x.shadowOffsetY = 2 * k * LAY.s; x.fillStyle = '#efe4cf'; x.beginPath(); x.moveTo(-104, -46); x.lineTo(106, -48); x.lineTo(104, 50); x.lineTo(-106, 48); x.closePath(); x.fill(); x.shadowColor = 'transparent';
   x.strokeStyle = RULE; x.globalAlpha = .7; x.lineWidth = 1; x.beginPath(); for (const y of [-6, 28]) { x.moveTo(-92, y + .5); x.lineTo(92, y + .5); } x.stroke(); x.strokeStyle = RED; x.globalAlpha = .45; x.strokeRect(-98.5, -40.5, 197, 85); x.globalAlpha = 1;
   if (fontsReady) { x.font = '36px ' + FONT; x.fillStyle = INK; x.fillText('dear nobody', -78, -10); x.font = '30px ' + FONT; x.rotate(.03); x.fillText('- B.', 34, 25); }
   x.restore(); return c; }
 // f: how shut it is, 0 open .. 1 shut. it swings over from the spine, and its edge throws a shadow on the page as it comes
-function drawCover(f) { if (f <= 0) return; const img = makeCover(), w = img.width, h = img.height; ctx.setTransform(1, 0, 0, 1, 0, 0);
+function drawCover(f) { if (f <= 0) return; const img = makeCover(), w = img.width, h = img.height, R = img.R; ctx.setTransform(1, 0, 0, 1, R[0], R[1]);
   if (RM || f >= 1) { ctx.globalAlpha = RM ? Math.min(1, f) : 1; ctx.drawImage(img, 0, 0); ctx.globalAlpha = 1; return; }
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); // its shadow falls on the paper, not the desk
   const th = (1 - f) * Math.PI / 2, co = Math.cos(th), si = Math.sin(th), D = 2.8 * Math.max(w, h), cx = w / 2, cy = h / 2, N = 56, X = u => { const s = D / (D - u * si); return [cx + (u * co - cx) * s, h * s]; };
   const E = X(w), sw = (10 + 260 * si) * DPR, g = ctx.createLinearGradient(E[0], 0, E[0] + sw, 0); g.addColorStop(0, 'rgba(60,40,15,' + (.34 - .2 * si) + ')'); g.addColorStop(1, 'rgba(60,40,15,0)'); ctx.fillStyle = g; ctx.fillRect(E[0], 0, sw, h);
   for (let i = 0; i < N; i++) { const u0 = i / N * w, u1 = (i + 1) / N * w, a = X(u0), b = X(u1), hh = (a[1] + b[1]) / 2; ctx.drawImage(img, u0, 0, u1 - u0, h, a[0], cy - hh / 2, b[0] - a[0] + 1, hh); }
   ctx.fillStyle = 'rgba(6,10,18,' + (.5 * si) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(E[0], cy - E[1] / 2); ctx.lineTo(E[0], cy + E[1] / 2); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); // tipped up, it's in its own shadow
+  ctx.restore();
 }
 function snapPage(turn) { const sl = Math.max(SHEET.x0, -LAY.x / LAY.s), st = Math.max(SHEET.y0, -LAY.y / LAY.s), SR = turn.SR = [sl, st, Math.min(SHEET.x1, (W_ - LAY.x) / LAY.s) - sl, Math.min(SHEET.y1, (H_ - LAY.y) / LAY.s) - st]; // the sheet, as much of it as you can see: not the desk
   const q = DPR * LAY.s * .75, c = document.createElement('canvas'); c.width = Math.ceil(SR[2] * q); c.height = Math.ceil(SR[3] * q); const x = c.getContext('2d'), lq = DPR * LAY.s, sx = DPR * LAY.x + SR[0] * lq, sy = DPR * LAY.y + SR[1] * lq, sw = lq * SR[2], sh = lq * SR[3];

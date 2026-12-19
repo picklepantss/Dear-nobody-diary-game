@@ -21,6 +21,6 @@ const DEV = { phone: [390, 844, 3, 1], small: [360, 640, 2, 1], land: [844, 390,
     await ev('T = GATE ? GATE.t0 - .5 : 176'); for (let i = 0; i < 20 && !(await ev('DRAWMODE')); i++) await page.waitForTimeout(250); await page.waitForTimeout(300);
     const a = scr(30, 440); await (touch ? touchScribble(page, a[0], a[1], 180 * L.s, 120 * L.s) : scribble(page, a[0], a[1], 180 * L.s, 120 * L.s)); await shot('d-gate');
     const st = await ev('PL.length ? PL[PL.length - 1].raw.slice(0, 2) : null'); r.inkUnderFinger = st ? `${Math.hypot(st[0] - 30, st[1] - 440).toFixed(1)} units off` : 'no ink';
-    await page.waitForTimeout(4000); r.gateOpened = await ev('!!(GATE && GATE.open)'); r.errors = g.errors.length ? g.errors.slice(0, 3) : 'none';
+    await page.waitForTimeout(8500); r.gateOpened = await ev('!!(GATE && GATE.open)'); r.errors = g.errors.length ? g.errors.slice(0, 3) : 'none';
     await sheet(g.browser, shots, `${out}/${name}.png`, shots.length, w > h ? 300 : 170); await g.close(); rows.push(r); console.log(JSON.stringify(r)); }
   console.log('sheets in', out); })();
