@@ -443,11 +443,6 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   if (cover) { D(-1, 'star', 78, 222, 1.5, -.2, 'pink', -1, 'tw'); D(-1, 'spark', 316, 236, 1.2, 0, 'teal', -1, 'tw'); D(-1, 'heart', 300, 470, 1.4, .2, 'pink', -1); D(-1, 'spiral', 84, 480, 1.4, 0, 'blue', -1); D(-1, 'star', 330, 330, .9, .3, 'purple', -1); D(-1, 'bolt', 60, 350, 1.1, -.2, 'teal', -1); D(-1, 'ln', 78, 296, 1, -.03, 'hiY', -1, 0, 236); return out; }
   // dear nobody,
   D(0, 'ln', 58, 135, 1, -.02, 'hiY', after('dear nobody,'), 0, 178);
-  D(0, 'txt', 64, 84, 28, -.09, 'pink', 1.2, 0, 'KEEP OUT!!'); D(0, 'star', 204, 58, .8, .3, 'blue', 2.4, 0);
-  D(0, 'txt', 150, 104, 19, .04, 'pencil', 5, 0, '(esp. you, mom)');
-  col(0, [['heart', 'pink', 'beat'], ['spiral', 'teal', 'spin'], ['star', 'purple', 'tw'], ['flower', 'pink', 'wig'], ['bolt', 'blue', 'tw'], ['smiley', 'teal', 'bob'], ['cube', 'purple', 'wig'], ['spark', 'pink', 'tw']]);
-  D(0, 'planet', 350, 536, .95, .2, 'pencil', 12, 0);
-  D(0, 'ttt', 84, 700, 1.1, -.12, 'pencil', 22); D(0, 'alien', 250, 724, 1.0, .15, 'blue', 28, 0);
   // ok. i thought about it.
   D(PLAN, 'wave', 108, 166, 1, -.06, 'pencil', after('ok. the rules.'), 0, 200);
   D(PLAN, 'txt', 250, 74, 24, .1, 'pencil', 1, 0, 'THE RULES'); D(PLAN, 'cube', 232, 66, .7, .2, 'pencil', 2, 0);
@@ -464,7 +459,7 @@ function mkDoodles(cover) { const out = []; let id = 41000;
   D(TUE, 'txt', 250, 92, 24, .07, 'pencil', 1.8, 0, 'rule 4??');
   D(TUE, 'txt', 204, 326, 22, -.1, 'blue', () => N4.walk + 1.2, 0, 'SO tall.'); D(TUE, 'star', 344, 430, .6, .2, 'pink', () => N4.ask + 1.8, 'tw');
   col(TUE, [['flower', 'pink', 'wig'], ['star', 'blue', 'tw'], ['smiley', 'purple', 'bob'], ['spiral', 'teal', 'spin'], ['heart', 'pink', 'beat'], ['check', 'purple', 0], ['bolt', 'teal', 'tw'], ['peace', 'pink', 'spin']]);
-  D(0, 'txt', 380, 716, 18, -1.57, 'pencil', 30, 0, 'this is so dumb'); D(DAY, 'txt', 30, 640, 20, -1.57, 'pencil', () => N3.more + 2, 0, 'worst. day. ever.'); D(TUE, 'txt', 26, 470, 19, -1.57, 'blue', () => N4.liz + 1, 0, 'who even likes frogs');
+  D(DAY, 'txt', 30, 640, 20, -1.57, 'pencil', () => N3.more + 2, 0, 'worst. day. ever.'); D(TUE, 'txt', 26, 470, 19, -1.57, 'blue', () => N4.liz + 1, 0, 'who even likes frogs');
   return out; }
 function drawDoodles(cur, pst, boil) { const key = cur < 0 ? 1 : 2 + TL.length; // tuesday isn't written until monday's been dealt with
      if (DOODK !== key) { DOOD = mkDoodles(cur < 0); DOODK = key; } const an = RM ? 0 : 1;
@@ -514,24 +509,20 @@ function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
   SAY('p1a', ['dear nobody,'], 62, 146, 40, { col: BLUE });
   W(.5);
-  SAY('p1b', ["i'm june."], 62, 204, 40, { col: PINK, cps: 8 }); W(.7);
-  buildVi();
-  W(.4);
-  SAY('p1d', ["that's me."], 92, 268, 30, { rot: -.05 }); S('ink', poly(190, 262, 232, 268, 270, 292, 258, 291, 270, 292, 267, 280), pg({ speed: 1.6, gap: .15, wob: .9 }));
-  M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
-  SAY('p1e', ['cut my own hair.'], 62, 334, 26); W(.85); M.cool = TEND; SAY('p1f', ['i can see FINE.'], 84, 364, 26, { rot: .02 });
-  W(1.8);
-  SAY('p1h', ['mom says i walk around', 'under "a little cloud."'], 62, 430, 24); W(.6);
-  SAY('p1i', ["i do NOT have a cloud."], 62, 502, 27, { cps: 20 }); UL(86, 128, 507); W(.3);
-  TXT("i'm", 62, 562, 26); TXT('tired', 99, 562, 26); W(.35); S('ink', poly(97, 555, 143, 551, 99, 558, 145, 554, 101, 561, 144, 558), pg({ speed: 2.4, gap: .1, wob: .8 })); W(.3); TXT('fine.', 154, 562, 26); // nearly
+  SAY('p1b', ["i'm june."], 62, 204, 40, { col: PINK, cps: 8 }); W(1.2);
+  buildVi();                                                     // nothing else happens while she draws herself
   W(.8);
+  SAY('p1d', ["that's me."], 262, 332, 28, { rot: .04, cps: 9 }); S('ink', poly(300, 342, 294, 364, 262, 384, 273, 375, 262, 384, 274, 388), pg({ speed: 1.4, gap: .2, wob: .9 }));
+  M.alive = TEND + .4; W(3.2);                                   // and then the drawing blinks
+  M.cool = TEND; W(3.4);                                         // she has a look at herself
+  SAY('p1k0', ["i'm fine."], 150, 592, 30, { cps: 7 });
+  W(1.4);
   // the pen has other ideas
-  const cx = VI.x + 10, cy = VI.y - 222 * VI.s; M.cloud = TEND;
-  S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
-  S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 }));
-  M.rain = TEND; W(2.4);
-  SAY('p1k', ["i'm FINE."], 62, 632, 23, { font: MAD, cps: 6, rot: -.03 }); UL(60, 206, 641);
-  M.kend = TEND; W(.9); M.grab = M.walk = TEND; M.fly = TEND + 4.1; FADES.cloud = M.fly + .15; W(4.1 + FLYD + .5);
+  const CS = VI.s / .72, cx = VI.x + 10, cy = VI.y - 222 * VI.s - 8 * CS; M.cloud = TEND;
+  S('ink', join(arc(cx - 16 * CS, cy, 11 * CS, 9 * CS, 150, 290), arc(cx, cy - 6 * CS, 13 * CS, 11 * CS, 200, 340), arc(cx + 16 * CS, cy, 11 * CS, 9 * CS, 250, 390), poly(cx + 23 * CS, cy + 7 * CS, cx - 23 * CS, cy + 8 * CS, cx - 26 * CS, cy + 2 * CS)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
+  M.rain = TEND; W(3.6);
+  SAY('p1k', ["i'm FINE."], 118, 662, 25, { font: MAD, cps: 5, rot: -.03 });
+  W(3.2);
   TURN(); PLAN = PAGE;
   // entry two: a list. sort of.
   SAY('p2a', ['ok. the rules.'], 112, 154, 42, { col: BLUE, rot: -.06 });
@@ -623,7 +614,7 @@ function buildAfter2(lx, ly) {
   TXT('- J.', 336, 500, 32);
   DONE2 = TEND; W(3600); TXT(' ', 62, 372, 30); // nothing after this yet: the hand just gets out of the way
 }
-const VI = { x: 318, y: 408, s: .9 }; // where she's drawn: small, on a ruled line, in among the writing
+const VI = { x: 200, y: 530, s: 1.15 }; // where she's drawn: small, on a ruled line, in among the writing
 
 // ---------- sound: the pen is a looping hiss through a filter. its loudness follows how fast the pen is moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0 };
@@ -851,7 +842,7 @@ function frame(now) {
   let cloudX = 0;
   const ACT = cur === 0 ? VI : cur === PLAN ? { x: 92, y: 600, s: .8 } : cur === DAY ? (sz => ({ x: 262 - 136 * sz, y: 600, s: sz }))(1.06 * (1 - .4 * sm(T, N3.more + .8, N3.more + 2.4) * (1 - sm(T, N3.calm, N3.calm + .7)))) : { x: 118, y: 480, s: 1.06 }; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; it.tint = e.tint; it.w = (e.w || 1) * (cur === 0 ? 1.25 : 1); if (e.poly) { it.poly = e.poly; it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt * 1.7, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; it.tint = e.tint; it.w = (e.w || 1) * 1; if (e.poly) { it.poly = e.poly; it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt * 1.7, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   drawDoodles(cur, pst, boil); // the margins, under everything
   // what you drew
@@ -871,8 +862,8 @@ function frame(now) {
   if (cur === PLAN) drawPlanProps(boil);
   if (cur === TUE) drawTueProps(boil);
   drawYou(); // your scribbles go on top of everything
-  if (cur === 0 && T > M.rain && T < M.fly) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 222 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
-    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (cur === 0 && T > M.rain && T < M.fly) { const CS = VI.s / .72, x0 = VI.x + 10 + cloudX, y0 = VI.y - 222 * VI.s + 2 * CS, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 2.1;
+    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 + (-22 + i * 5.6 + hash(i) * 3) * CS, y = y0 + ph * 62 * CS; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
