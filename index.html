@@ -265,7 +265,7 @@ function pose(t) {
 }
 // coming on from off the side of the screen, however wide it is. glide(tau) is how far there still is to go tau seconds before arriving:
 // at walking speed v, slowing to a stop over the last td seconds. before she sets off she waits just out of sight, and isn't drawn at all.
-const glide = (tau, v, td) => tau <= 0 ? 0 : tau < td ? v * tau * tau / (2 * td) : v * (tau - td / 2), LEDGE = () => Math.min(0, -LAY.x / LAY.s) - 30; // just past the left-hand side of the screen
+const glide = (tau, v, td) => tau <= 0 ? 0 : tau < td ? v * tau * tau / (2 * td) : v * (tau - td / 2), LEDGE = () => SHEET.x0 - 30; // just past the left-hand edge of the sheet of paper (on a phone, of the screen)
 const parkX = () => (LEDGE() - BEA2.x) / BEA2.s - 10; // where she waits, in her own units
 const pgT = p => { let n = 0; for (const it of TL) if (it.k === 'turn' && ++n === p) return it.t0 + .2; return -1e9; }; // when page p is there, underneath the one going in the bin
 // nobody sets off before their page is there: if it's a long way (a wide screen) they walk quicker, with longer steps, so they still arrive on the word (or, given leeway, a bit later)
@@ -798,31 +798,51 @@ function soundScript(cur, waiting) {
 // ---------- drawing ----------
 const cvs = document.getElementById('c'), mainCtx = cvs.getContext('2d'), inkCv = document.createElement('canvas'), inkCtx = inkCv.getContext('2d');
 let ctx = mainCtx, toothPat = null; // ink is drawn on its own layer so the paper's tooth can bite into it
-let W_ = 0, H_ = 0, DPR = 1, LAY = { s: 1, x: 0, y: 0 }, paperCv = null, T = 0, started = false, fast = false, last = 0, fontsReady = false;
+let W_ = 0, H_ = 0, DPR = 1, LAY = { s: 1, x: 0, y: 0 }, SHEET = { x0: 0, x1: PW, y0: 0, y1: PH }, paperCv = null, T = 0, started = false, fast = false, last = 0, fontsReady = false;
 let RW = -1, RH = -1, QUAL = 1; // QUAL: less than 1 if this device can't keep up at full sharpness
 function resize() { // three screen-sized canvases (this one, the ink, the paper): sharp, but never so big a phone runs out of room for them (ten million pixels each at most)
   RW = innerWidth; RH = innerHeight; W_ = Math.max(1, RW); H_ = Math.max(1, RH); DPR = Math.min(Math.max(1, Math.min(devicePixelRatio || 1, 2.5) * QUAL), Math.sqrt(1e7 / (W_ * H_))); cvs.width = Math.round(W_ * DPR); cvs.height = Math.round(H_ * DPR); inkCv.width = cvs.width; inkCv.height = cvs.height;
   cvs.style.width = W_ + 'px'; cvs.style.height = H_ + 'px'; // drawn at exactly the size it is shown, even while a phone is still deciding how big its screen is
   const s = Math.min(W_ / PW, H_ / PH); LAY = { s, x: (W_ - PW * s) / 2, y: (H_ - PH * s) / 2 }; paperCv = null;
+  // the sheet of paper, in page units: the page and a little more, lying on a desk. it runs off the top and bottom of the screen,
+  // and on a phone, where there'd only be a sliver of desk either side, off the sides too: the page is the whole screen there
+  const SB = 6, full = LAY.x - SB * s < 40; SHEET = { x0: full ? -LAY.x / s - 2 : -SB, x1: full ? (W_ - LAY.x) / s + 2 : PW + SB, y0: -LAY.y / s - 2, y1: (H_ - LAY.y) / s + 2, full };
 }
-function makePaper() { // made once per size: dark paper with tooth, ruled lines, a margin, punch holes, a soft light in the middle
-  const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR;
+function makeDesk(w, h, k) { // what the diary is lying on: an old dark table. quiet: a little grain, a little wear, darker away from the lamp
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rng(53), f = DPR * LAY.s;
+  x.fillStyle = '#3a2f28'; x.fillRect(0, 0, w, h);
+  for (let y = -10 * f; y < h + 10 * f; y += (1.6 + r() * 3.4) * f) { const a = r(), lt = a < .45, ph = r() * TAU, fr = (.004 + r() * .006) / f, am = (1 + r() * 4) * f; // the grain, running along the boards
+    x.strokeStyle = lt ? 'rgba(255,226,190,' + (.012 + r() * .03) + ')' : 'rgba(10,5,2,' + (.03 + r() * .07) + ')'; x.lineWidth = (.5 + r() * 1.8) * f; x.beginPath();
+    for (let px = -20 * f; px < w + 40 * f; px += 30 * f) { const py = y + Math.sin(px * fr + ph) * am + Math.sin(px * fr * 3.1 + ph * 2) * am * .3; px < 0 ? x.moveTo(px, py) : x.lineTo(px, py); } x.stroke(); }
+  for (let i = 0; i < w * h / 500; i++) { x.fillStyle = r() < .5 ? 'rgba(255,230,200,.025)' : 'rgba(0,0,0,.06)'; const sz = k * (.6 + r() * 1.4); x.fillRect(r() * w, r() * h, sz, sz); } // dust and wear
+  const g = x.createRadialGradient(w / 2, h * .45, Math.min(w, h) * .2, w / 2, h * .45, Math.max(w, h) * .75); g.addColorStop(0, 'rgba(255,214,160,.07)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  return c; }
+function makePaper() { // made once per size: the desk, then the sheet on it: dark paper with tooth, ruled lines, a margin, punch holes, a soft light in the middle
+  const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR, f = DPR * LAY.s;
+  const desk = makeDesk(c.width, c.height, k); x.drawImage(desk, 0, 0);
+  const X0 = Math.round(DPR * LAY.x + SHEET.x0 * f), X1 = Math.round(DPR * LAY.x + SHEET.x1 * f), Y0 = Math.round(DPR * LAY.y + SHEET.y0 * f), Y1 = Math.round(DPR * LAY.y + SHEET.y1 * f), SW = X1 - X0, SH = Y1 - Y0;
+  for (const [bl, dx, dy, a] of [[24, 3, 9, .5], [3, .5, 1.5, .4]]) { x.save(); x.shadowColor = 'rgba(14,8,3,' + a + ')'; x.shadowBlur = bl * f; x.shadowOffsetX = dx * f; x.shadowOffsetY = dy * f; x.fillStyle = PAPER; x.fillRect(X0, Y0, SW, SH); x.restore(); } // lying on it: a soft shadow, and a tight one where it touches
+  x.save(); x.beginPath(); x.rect(X0, Y0, SW, SH); x.clip(); // from here on, only the sheet
   x.fillStyle = PAPER; x.fillRect(0, 0, c.width, c.height);
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-  const bleed = 400, bx = Math.max(bleed, (LAY.x + 2) / LAY.s), by = Math.max(bleed, (LAY.y + 2) / LAY.s); x.fillStyle = PAPER; x.fillRect(-bx, -by, PW + bx * 2, PH + by * 2); // the paper, and its lines, go right to the edges of the screen
+  const bleed = 400, bx = Math.max(bleed, (LAY.x + 2) / LAY.s), by = Math.max(bleed, (LAY.y + 2) / LAY.s); x.fillStyle = PAPER; x.fillRect(-bx, -by, PW + bx * 2, PH + by * 2); // the paper, and its lines, go right to the edges of the sheet
   for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(255,246,225,.10)' : 'rgba(120,84,40,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .8; x.beginPath(); for (let y = 82; y < PH + by; y += 32) { x.moveTo(-bx, y + .5); x.lineTo(PW + bx, y + .5); } x.stroke();
   x.strokeStyle = RED; x.globalAlpha = .38; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -by); x.lineTo(46, PH + by); x.stroke(); x.globalAlpha = 1;
-  for (let y = 70; y < PH + by; y += 96) { x.fillStyle = '#5b4a38'; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.fill(); x.strokeStyle = 'rgba(60,40,20,.35)'; x.lineWidth = 1; x.stroke(); }
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
   for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
   // mottling: the pulp is never quite even
   for (let i = 0; i < 260; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (6 + r() * 26) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(255,247,228,.05)' : 'rgba(120,84,40,.025)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   // a couple of soft creases from being carried around in a bag
-  for (const [x0, y0, x1, y1] of [[.52, -.02, .7, 1.02], [-.02, .31, 1.02, .27]]) { for (const [off, col] of [[-.7, 'rgba(110,78,40,.10)'], [.7, 'rgba(255,250,236,.16)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = x0 * c.width, py = y0 * c.height; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = lerp(x0, x1, t) * c.width + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = lerp(y0, y1, t) * c.height + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
+  for (const [x0, y0, x1, y1] of [[.52, -.02, .7, 1.02], [-.02, .31, 1.02, .27]]) { for (const [off, col] of [[-.7, 'rgba(110,78,40,.10)'], [.7, 'rgba(255,250,236,.16)']]) { x.strokeStyle = col; x.lineWidth = 1.3 * k; x.beginPath(); let px = X0 + x0 * SW, py = Y0 + y0 * SH; x.moveTo(px + off * k, py + off * k); for (let t = .05; t <= 1.001; t += .05) { px = X0 + lerp(x0, x1, t) * SW + (hash(Math.round(t * 20) + x0 * 99) - .5) * 5 * k; py = Y0 + lerp(y0, y1, t) * SH + (hash(Math.round(t * 20) + y0 * 77) - .5) * 5 * k; x.lineTo(px + off * k, py + off * k); } x.stroke(); } }
   for (let i = 0; i < c.width * c.height / 2600; i++) { const px = r() * c.width, py = r() * c.height, a = r() * TAU, l = (2 + r() * 9) * k; x.strokeStyle = r() < .6 ? 'rgba(255,248,232,.12)' : 'rgba(110,78,40,.07)'; x.lineWidth = .6 * k; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } // fibres
-  const cx = c.width / 2, cy = c.height * .58, g = x.createRadialGradient(cx, cy, c.height * .12, cx, cy, Math.max(c.width, c.height) * .78); g.addColorStop(0, 'rgba(255,248,230,.10)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(96,62,24,.22)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  const cx = X0 + SW / 2, cy = Y0 + SH * .58, g = x.createRadialGradient(cx, cy, SH * .12, cx, cy, Math.max(SW, SH) * .78); g.addColorStop(0, 'rgba(255,248,230,.10)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(96,62,24,.22)'); x.fillStyle = g; x.fillRect(X0, Y0, SW, SH);
+  x.restore(); x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); // punch holes: the desk shows through, with the edge of the paper's shadow in it
+  for (let y = 70; y < SHEET.y1 + 8; y += 96) { if (y < SHEET.y0 - 8) continue; x.save(); x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.clip(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(desk, 0, 0); x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
+    x.fillStyle = 'rgba(14,8,3,.5)'; x.beginPath(); x.rect(10, y - 12, 24, 24); x.arc(22 + 1.6, y + 2.6, 6.5, 0, TAU, true); x.fill('evenodd'); x.restore();
+    x.strokeStyle = 'rgba(60,40,20,.35)'; x.lineWidth = 1; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.stroke(); }
+  x.setTransform(1, 0, 0, 1, 0, 0); if (!SHEET.full) { x.fillStyle = 'rgba(255,250,238,.28)'; x.fillRect(X0, Y0, Math.max(1, .7 * k), SH); x.fillRect(X1 - Math.max(1, .7 * k), Y0, Math.max(1, .7 * k), SH); } // a cut edge catches the light
   // the same tooth, as a tile that eats little holes out of the ink layer: gel and graphite sit on the bumps and miss the dips
   const tc = document.createElement('canvas'), ts = Math.round(220 * k); tc.width = tc.height = ts; const tx = tc.getContext('2d'), tr = rng(77);
   for (let i = 0; i < 220 * 220 * .55; i++) { tx.fillStyle = 'rgba(0,0,0,' + (tr() * tr() * .3) + ')'; const sz = k * (.45 + tr() * .9); tx.fillRect(tr() * ts, tr() * ts, sz, sz); }
@@ -906,8 +926,9 @@ function drawText(it, t) {
 
 // ---------- you ----------
 const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY = [150, 452], PSPD = 0, CURPAGE = 0;
-const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
-const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
+const EDGE = () => SHEET.x1 + 30; // just past the right-hand edge of the sheet: where drawings come on from (on a phone, the screen's edge)
+const SEDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide: where her real hand goes, over the desk and away
+const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [SEDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
 function plStart(pt, quiet) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); LY = pt; if (!quiet) tick(.02); }
 function plMove(pt) { let s = PL[PL.length - 1]; if (!s) return; let n = s.raw.length; const d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return;
@@ -946,7 +967,7 @@ function openGate() {
 
 function draw(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
-  let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
+  let waiting = false; REST[0] = SEDGE() + 20; OFF[0] = SEDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
   if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (INKLEN > 40 && !PRESS && (now - LASTUP > (GATE.kind === 'blank' ? 4000 : 2600) || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
@@ -961,6 +982,7 @@ function draw(now) {
   if (turn && !turn.snap) cur--; // the old page, one last time, to take a picture of it before it gets screwed up
   CURPAGE = cur; DRAWMODE = waiting;
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
+  ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
@@ -995,6 +1017,7 @@ function draw(now) {
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
   if (waiting) gateNote(now);
+  ctx.restore(); // off the paper again
   // where is the pen, and who has it
   const isPen = it => it.k !== 'call', end = it => it.k === 'text' ? [it.x + textW(it), it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
   const start = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 0)) : OFF;
@@ -1047,6 +1070,7 @@ function draw(now) {
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
 }
 // one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
+const PENCUR = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27%3E%3Cpath d=%27M3 21l2-6L17 3l4 4L9 19z%27 fill=%27%23f7ecd8%27 stroke=%27%231d1a19%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M3 21l2-6 4 4z%27 fill=%27%231d1a19%27/%3E%3C/svg%3E") 3 21, crosshair';
 let FERR = 0, HOLDAT = 0, PID = null; const PACE = { last: 0, iv: [], drops: 0, slow: 0 };
 function frame(now) {
   if (innerWidth !== RW || innerHeight !== RH) resize(); // a phone turned on its side doesn't always say so in time
@@ -1055,29 +1079,31 @@ function frame(now) {
       if (PACE.slow >= 2 && PACE.drops < 2 && DPR > 1.3 && !PACE.f) { PACE.drops++; PACE.slow = 0; PACE.f = clamp(Math.sqrt(28 / md), .55, .85); } }
     if (PACE.f && !VOP.length) { QUAL = Math.max(QUAL * PACE.f, 1.25 / Math.min(devicePixelRatio || 1, 2.5)); PACE.f = 0; resize(); } } else PACE.last = 0; // the change waits for a gap between her lines
   if (HOLDAT && !fast && performance.now() - HOLDAT > 220) { fast = true; voCut(); } // a finger held down skips ahead. a tap doesn't.
-  try { draw(now); } catch (e) { if (FERR++ < 5) console.error(e); ctx = mainCtx; for (const x of [mainCtx, inkCtx]) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent'; } }
+  try { draw(now); } catch (e) { if (FERR++ < 5) console.error(e); ctx = mainCtx; for (const x of [mainCtx, inkCtx]) { for (let i = 0; i < 40; i++) x.restore(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent'; } }
+  const cu = DRAWMODE && started ? PENCUR : ''; if (cvs.style.cursor !== cu) cvs.style.cursor = cu; // a pen, while the page is waiting for yours
   requestAnimationFrame(frame);
 }
 // ---------- the page gets screwed up ----------
 // a picture of the page as it was, cut into triangles. each corner of each triangle has somewhere to be in the ball,
 // and on the way there it buckles. the bits that fold over show their back. then the ball gets thrown away.
-function snapPage(turn) { const q = DPR * LAY.s * .75, c = document.createElement('canvas'); c.width = Math.ceil(PW * q); c.height = Math.ceil(PH * q); const x = c.getContext('2d'), sx = DPR * LAY.x, sy = DPR * LAY.y, sw = DPR * LAY.s * PW, sh = DPR * LAY.s * PH;
-  x.drawImage(paperCv, sx, sy, sw, sh, 0, 0, c.width, c.height); x.drawImage(inkCv, sx, sy, sw, sh, 0, 0, c.width, c.height); const lq = DPR * LAY.s; x.drawImage(paperCv, sx + (PW - 100) * lq, sy + 14 * lq, 100 * lq, 36 * lq, (PW - 100) * q, 14 * q, 100 * q, 36 * q); turn.snap = c; turn.q = q; // (not the sound switch: that stays where it is)
-  const r = rng(29 + turn.page * 17), nx = 6, ny = 11, V = [], TR = [], C = [PW * .5, PH * .5], ph = [r() * 6, r() * 6, r() * 6, r() * 6];
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x0 = i / nx * PW, y0 = j / ny * PH, u = (x0 - C[0]) / PW, v = (y0 - C[1]) / PH, a = Math.atan2(v, u) + (r() - .5) * 1.9, d = clamp(Math.hypot(u, v) * 1.6, .15, 1) * (.5 + r() * .55);
+function snapPage(turn) { const sl = Math.max(SHEET.x0, -LAY.x / LAY.s), st = Math.max(SHEET.y0, -LAY.y / LAY.s), SR = turn.SR = [sl, st, Math.min(SHEET.x1, (W_ - LAY.x) / LAY.s) - sl, Math.min(SHEET.y1, (H_ - LAY.y) / LAY.s) - st]; // the sheet, as much of it as you can see: not the desk
+  const q = DPR * LAY.s * .75, c = document.createElement('canvas'); c.width = Math.ceil(SR[2] * q); c.height = Math.ceil(SR[3] * q); const x = c.getContext('2d'), lq = DPR * LAY.s, sx = DPR * LAY.x + SR[0] * lq, sy = DPR * LAY.y + SR[1] * lq, sw = lq * SR[2], sh = lq * SR[3];
+  x.drawImage(paperCv, sx, sy, sw, sh, 0, 0, c.width, c.height); x.drawImage(inkCv, sx, sy, sw, sh, 0, 0, c.width, c.height); x.drawImage(paperCv, DPR * LAY.x + (PW - 100) * lq, DPR * LAY.y + 14 * lq, 100 * lq, 36 * lq, (PW - 100 - SR[0]) * q, (14 - SR[1]) * q, 100 * q, 36 * q); turn.snap = c; turn.q = q; // (not the sound switch: that stays where it is)
+  const r = rng(29 + turn.page * 17), nx = 6, ny = 11, V = [], TR = [], C = turn.C = [SR[0] + SR[2] * .5, SR[1] + SR[3] * .5], ph = [r() * 6, r() * 6, r() * 6, r() * 6];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x0 = SR[0] + i / nx * SR[2], y0 = SR[1] + j / ny * SR[3], u = (x0 - C[0]) / SR[2], v = (y0 - C[1]) / SR[3], a = Math.atan2(v, u) + (r() - .5) * 1.9, d = clamp(Math.hypot(u, v) * 1.6, .15, 1) * (.5 + r() * .55);
     V.push({ x: x0, y: y0, bx: Math.cos(a) * 54 * d, by: Math.sin(a) * 60 * d, mx: 34 * Math.sin(y0 * .021 + ph[0]) * Math.cos(x0 * .017 + ph[1]) + (r() - .5) * 16, my: 40 * Math.sin(x0 * .024 + ph[2]) * Math.cos(y0 * .013 + ph[3]) + (r() - .5) * 16 }); } // big soft buckles first, so it stays one sheet
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; TR.push([a, b, d, r() - .5, r()], [b, e, d, r() - .5, r()]); }
   TR.sort((p, q) => p[4] - q[4]); turn.V = V; turn.TR = TR; }
 function drawCrumple(turn, k) { if (!turn.snap) return; const q = turn.q, img = turn.snap; ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-  if (RM) { ctx.globalAlpha = 1 - sm(k, 0, 1); ctx.drawImage(img, 0, 0, PW, PH); ctx.globalAlpha = 1; return; }
+  const SR = turn.SR; if (RM) { ctx.globalAlpha = 1 - sm(k, 0, 1); ctx.drawImage(img, SR[0], SR[1], SR[2], SR[3]); ctx.globalAlpha = 1; return; }
   const e = .45 * ease(clamp(k / .26, 0, 1)) + .55 * ease(clamp((k - .32) / .28, 0, 1)), bk = Math.sin(Math.PI * clamp(e * 1.15, 0, 1)) * (1 - e * .6); // two goes at it: grab, then squeeze
-  const u = clamp((k - .62) / .38, 0, 1), cx = lerp(PW * .5, EDGE() + 90, u), cy = PH * .5 - 40 * sm(k, .1, .6) - 380 * u + 600 * u * u, ro = .35 * e + 5.5 * u * u; // and away it goes, over her shoulder
-  const P = turn.V.map(v => { const x = lerp(v.x - PW * .5, v.bx, e) + v.mx * bk, y = lerp(v.y - PH * .5, v.by, e) + v.my * bk, c = Math.cos(ro), s = Math.sin(ro); return [cx + x * c - y * s, cy + x * s + y * c]; });
+  const u = clamp((k - .62) / .38, 0, 1), cx = lerp(turn.C[0], SEDGE() + 90, u), cy = turn.C[1] - 40 * sm(k, .1, .6) - 380 * u + 600 * u * u, ro = .35 * e + 5.5 * u * u; // and away it goes, over her shoulder
+  const P = turn.V.map(v => { const x = lerp(v.x - turn.C[0], v.bx, e) + v.mx * bk, y = lerp(v.y - turn.C[1], v.by, e) + v.my * bk, c = Math.cos(ro), s = Math.sin(ro); return [cx + x * c - y * s, cy + x * s + y * c]; });
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const lift = sm(k, 0, .45) * (1 - u), g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(70,45,15,.28)'); g.addColorStop(1, 'rgba(70,45,15,0)'); // its shadow on the new page
   ctx.save(); ctx.translate((x0 + x1) / 2 + 10 * lift, (y0 + y1) / 2 + 16 * lift + 30 * u); ctx.scale((x1 - x0) * .62 + 10, (y1 - y0) * .62 + 10); ctx.globalAlpha = .4 + .6 * lift; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
   for (const [a, b, d, sh] of turn.TR) { const s0 = turn.V[a], s1 = turn.V[b], s2 = turn.V[d], d0 = P[a], d1 = P[b], d2 = P[d], gx = (d0[0] + d1[0] + d2[0]) / 3, gy = (d0[1] + d1[1] + d2[1]) / 3, fat = p => { const l = Math.hypot(p[0] - gx, p[1] - gy) || 1; return [p[0] + (p[0] - gx) / l * .7, p[1] + (p[1] - gy) / l * .7]; };
-    const X0 = s0.x * q, Y0 = s0.y * q, X1 = s1.x * q, Y1 = s1.y * q, X2 = s2.x * q, Y2 = s2.y * q, den = (X0 - X2) * (Y1 - Y2) - (X1 - X2) * (Y0 - Y2);
+    const X0 = (s0.x - SR[0]) * q, Y0 = (s0.y - SR[1]) * q, X1 = (s1.x - SR[0]) * q, Y1 = (s1.y - SR[1]) * q, X2 = (s2.x - SR[0]) * q, Y2 = (s2.y - SR[1]) * q, den = (X0 - X2) * (Y1 - Y2) - (X1 - X2) * (Y0 - Y2);
     const A = ((d0[0] - d2[0]) * (Y1 - Y2) - (d1[0] - d2[0]) * (Y0 - Y2)) / den, Cc = ((d1[0] - d2[0]) * (X0 - X2) - (d0[0] - d2[0]) * (X1 - X2)) / den, E = d2[0] - A * X2 - Cc * Y2, B = ((d0[1] - d2[1]) * (Y1 - Y2) - (d1[1] - d2[1]) * (Y0 - Y2)) / den, D = ((d1[1] - d2[1]) * (X0 - X2) - (d0[1] - d2[1]) * (X1 - X2)) / den, F = d2[1] - B * X2 - D * Y2;
     const f0 = fat(d0), f1 = fat(d1), f2 = fat(d2), back = A * D - B * Cc < 0; // folded over: this is the back of the paper
     ctx.save(); ctx.beginPath(); ctx.moveTo(f0[0], f0[1]); ctx.lineTo(f1[0], f1[1]); ctx.lineTo(f2[0], f2[1]); ctx.closePath(); ctx.clip();
