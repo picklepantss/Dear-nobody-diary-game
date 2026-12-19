@@ -6,7 +6,7 @@
 <title>Dear Nobody</title>
 <style>
 @font-face{font-family:"Nanum Pen Script";src:url(data:font/woff2;base64,__FONT_B64__) format("woff2")}
-html,body{height:100%;margin:0;background:#d9c19c;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#e1ccab;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style>
 </head>
@@ -521,16 +521,17 @@ const MUS = 2; // how loud the tune is when nobody is talking
 // a phone with its ringer switched off plays nothing from a page like this unless the page says it is playing something on purpose
 function unmute() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; const n = 4000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128);
-  const el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); el.loop = true; el.setAttribute('playsinline', ''); const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
-function sndStart() {
-  if (Snd.a) { if (Snd.a.state === 'suspended') Snd.a.resume(); return; }
+  const el = Snd.el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); el.loop = true; el.setAttribute('playsinline', ''); const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+function sndStart() { // every touch calls this: the first one makes the sound, later ones wake it if the phone put it to sleep ('suspended', or 'interrupted' by a call)
+  if (Snd.a) { if (Snd.a.state !== 'running' && !document.hidden) { const p = Snd.a.resume(); if (p && p.catch) p.catch(() => {}); } if (Snd.el && Snd.el.paused && !document.hidden) { const p = Snd.el.play(); if (p && p.catch) p.catch(() => {}); } return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const a = Snd.a = new AC(), n = a.sampleRate * 2, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0), r = rng(7);
   let b = 0; for (let i = 0; i < n; i++) { const w = r() * 2 - 1; b = b * .55 + w * .45; d[i] = w * .6 + b * .4; } // slightly coloured noise: paper tooth
   const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
   const f = Snd.f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = .9;
   const g = Snd.g = a.createGain(); g.gain.value = 0; const m = Snd.m = a.createGain(); m.gain.value = 1;
-  src.connect(f); f.connect(g); g.connect(m); m.connect(a.destination); src.start();
+  const out = Snd.out = a.createGain(); out.gain.value = Snd.on ? 1 : 0; out.connect(a.destination); // the sound switch: everything, her voice too, goes through here
+  src.connect(f); f.connect(g); g.connect(m); m.connect(out); src.start();
   const rs = a.createBufferSource(); rs.buffer = buf; rs.loop = true; const rf = a.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 5200; Snd.rain = a.createGain(); Snd.rain.gain.value = 0; rs.connect(rf); rf.connect(Snd.rain); Snd.rain.connect(m); rs.start();
   Snd.mu = a.createGain(); Snd.mu.gain.value = MUS; Snd.mu.connect(m);
   const ws = a.createBufferSource(); ws.buffer = buf; ws.loop = true; const wf = Snd.wf = a.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 600; wf.Q.value = 1.1; Snd.wind = a.createGain(); Snd.wind.gain.value = 0; ws.connect(wf); wf.connect(Snd.wind); Snd.wind.connect(m); ws.start(0, .7); // air going past
@@ -592,8 +593,18 @@ const CUES = {}; function cue(id, t, fn) { if (CUES[id] || T < t) return; CUES[i
 // her recorded lines. while one is still being unpacked (or you're skipping ahead) she babbles it instead
 const VOD = __VOD_JSON__; // filled in by tools/build.py from vo/*.mp3
 const VOB = {}; let voLoading = false;
-function voLoad() { if (voLoading || !Snd.a) return; voLoading = true; for (const k in VOD) { const s = atob(VOD[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); try { const p = Snd.a.decodeAudioData(u.buffer, buf => { VOB[k] = buf; }, () => {}); if (p && p.catch) p.catch(() => {}); } catch (_) {} } }
-function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VOB[k]) return false; const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = (vol || 1) * .9; src.connect(g); g.connect(Snd.a.destination); src.start(); if (Snd.mu) { const t = Snd.a.currentTime; Snd.mu.gain.cancelScheduledValues(t); Snd.mu.gain.setTargetAtTime(MUS * .35, t, .08); Snd.mu.gain.setTargetAtTime(MUS, t + VOB[k].duration, .35); } return true; }
+function voLoad() { if (voLoading || !Snd.a) return; voLoading = true; // unpacked in the order she says them, three at a time, so the first lines are ready first and the tap that opens the diary isn't held up
+  const order = TL.filter(it => it.vo).sort((a, b) => a.t0 - b.t0).map(it => it.vo), q = [...new Set([...order, ...Object.keys(VOD)])].filter(k => VOD[k]);
+  const next = () => { const k = q.shift(); if (!k) return; let done = false; const fin = () => { if (!done) { done = true; setTimeout(next, 0); } };
+    try { const s = atob(VOD[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      const p = Snd.a.decodeAudioData(u.buffer, buf => { VOB[k] = buf; fin(); }, fin); if (p && p.catch) p.catch(fin); } catch (_) { fin(); } };
+  setTimeout(() => { for (let i = 0; i < 3; i++) next(); }, 0); }
+const VOP = []; // the lines playing right now
+function voCut() { // she stops mid-line (you skipped ahead, or switched the sound off). what's left of the line she babbles, like any line she hasn't got a recording ready for
+  if (!Snd.a) return; const t = Snd.a.currentTime; for (const v of VOP.splice(0)) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + .06); v.src.stop(t + .07); } catch (_) {} for (const it of TL) if (it.g && it.g.key === v.k) it.g.voiced = false; }
+  if (Snd.mu) { Snd.mu.gain.cancelScheduledValues(t); Snd.mu.gain.setTargetAtTime(MUS, t, .2); } }
+function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VOB[k]) return false; const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = (vol || 1) * .9; src.connect(g); g.connect(Snd.out || Snd.a.destination); src.start();
+  const v = { src, g, k }; VOP.push(v); src.onended = () => { const i = VOP.indexOf(v); if (i >= 0) VOP.splice(i, 1); }; if (Snd.mu) { const t = Snd.a.currentTime; Snd.mu.gain.cancelScheduledValues(t); Snd.mu.gain.setTargetAtTime(MUS * .35, t, .08); Snd.mu.gain.setTargetAtTime(MUS, t + VOB[k].duration, .35); } return true; }
 function soundScript(cur, waiting) {
   voLoad();
   if (cur === 0) { const g = T - M.grab, tau = T - M.fly, up = tau > 0 && tau < FLYD; TUNE.mood = T > M.alive + .3 ? ((T > M.cloud && g < 2.8) || tau > FLYD + .2 ? 2 : 1) : 0; TUNE.quick = up; // the tune thins out under the cloud, picks up its feet while she's in the air, and goes quiet again for the red pen
@@ -617,19 +628,21 @@ function soundScript(cur, waiting) {
 const cvs = document.getElementById('c'), mainCtx = cvs.getContext('2d'), inkCv = document.createElement('canvas'), inkCtx = inkCv.getContext('2d');
 let ctx = mainCtx, toothPat = null; // ink is drawn on its own layer so the paper's tooth can bite into it
 let W_ = 0, H_ = 0, DPR = 1, LAY = { s: 1, x: 0, y: 0 }, paperCv = null, T = 0, started = false, fast = false, last = 0, fontsReady = false;
-function resize() {
-  W_ = innerWidth; H_ = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5); cvs.width = Math.round(W_ * DPR); cvs.height = Math.round(H_ * DPR); inkCv.width = cvs.width; inkCv.height = cvs.height;
+let RW = -1, RH = -1, QUAL = 1; // QUAL: less than 1 if this device can't keep up at full sharpness
+function resize() { // three screen-sized canvases (this one, the ink, the paper): sharp, but never so big a phone runs out of room for them (ten million pixels each at most)
+  RW = innerWidth; RH = innerHeight; W_ = Math.max(1, RW); H_ = Math.max(1, RH); DPR = Math.min(Math.max(1, Math.min(devicePixelRatio || 1, 2.5) * QUAL), Math.sqrt(1e7 / (W_ * H_))); cvs.width = Math.round(W_ * DPR); cvs.height = Math.round(H_ * DPR); inkCv.width = cvs.width; inkCv.height = cvs.height;
+  cvs.style.width = W_ + 'px'; cvs.style.height = H_ + 'px'; // drawn at exactly the size it is shown, even while a phone is still deciding how big its screen is
   const s = Math.min(W_ / PW, H_ / PH); LAY = { s, x: (W_ - PW * s) / 2, y: (H_ - PH * s) / 2 }; paperCv = null;
 }
 function makePaper() { // made once per size: dark paper with tooth, ruled lines, a margin, punch holes, a soft light in the middle
   const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR;
   x.fillStyle = PAPER; x.fillRect(0, 0, c.width, c.height);
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-  const bleed = 400; x.fillStyle = PAPER; x.fillRect(-bleed, -bleed, PW + bleed * 2, PH + bleed * 2);
+  const bleed = 400, bx = Math.max(bleed, (LAY.x + 2) / LAY.s), by = Math.max(bleed, (LAY.y + 2) / LAY.s); x.fillStyle = PAPER; x.fillRect(-bx, -by, PW + bx * 2, PH + by * 2); // the paper, and its lines, go right to the edges of the screen
   for (let i = 0; i < 60; i++) { const cx = -bleed + r() * (PW + bleed * 2), cy = -bleed + r() * (PH + bleed * 2), rr = 50 + r() * 190, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr), lt = r() < .5; g.addColorStop(0, lt ? 'rgba(255,246,225,.10)' : 'rgba(120,84,40,.035)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .8; x.beginPath(); for (let y = 82; y < PH + bleed; y += 32) { x.moveTo(-bleed, y + .5); x.lineTo(PW + bleed, y + .5); } x.stroke();
-  x.strokeStyle = RED; x.globalAlpha = .38; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -bleed); x.lineTo(46, PH + bleed); x.stroke(); x.globalAlpha = 1;
-  for (let y = 70; y < PH + bleed; y += 96) { x.fillStyle = '#5b4a38'; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.fill(); x.strokeStyle = 'rgba(60,40,20,.35)'; x.lineWidth = 1; x.stroke(); }
+  x.strokeStyle = RULE; x.lineWidth = 1; x.globalAlpha = .8; x.beginPath(); for (let y = 82; y < PH + by; y += 32) { x.moveTo(-bx, y + .5); x.lineTo(PW + bx, y + .5); } x.stroke();
+  x.strokeStyle = RED; x.globalAlpha = .38; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -by); x.lineTo(46, PH + by); x.stroke(); x.globalAlpha = 1;
+  for (let y = 70; y < PH + by; y += 96) { x.fillStyle = '#5b4a38'; x.beginPath(); x.arc(22, y, 6.5, 0, TAU); x.fill(); x.strokeStyle = 'rgba(60,40,20,.35)'; x.lineWidth = 1; x.stroke(); }
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
   for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
@@ -652,19 +665,20 @@ function drawStroke(it, frac, boil, alMul) {
   const P = it.pts, p = it.p, n = P.length / 2, m = Math.max(2, Math.ceil(n * frac)); if (frac <= 0) return;
   const jit = p.jit * (RM ? .4 : 1), sd = it.id * 131 + boil * 977, w0 = p.w * it.w;
   ctx.strokeStyle = p.col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  let px = 0, py = 0;
+  let px = 0, py = 0, open = 0; // open: the width of a run of solid segments still being added to one path
   for (let i = 0; i < m; i++) {
     const q = Math.floor(i / 5), f = (i % 5) / 5, j0x = hash(sd + q * 2) - .5, j1x = hash(sd + q * 2 + 2) - .5, j0y = hash(sd + q * 2 + 1001) - .5, j1y = hash(sd + q * 2 + 1003) - .5; // slow wander along the line, not per-point noise
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
       const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = .82 + .36 * hash(it.id * 17 + Math.floor(i / 7));
       const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
-      ctx.globalAlpha = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1); ctx.lineWidth = w0 * taper * press;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+      const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : 1), lw = w0 * taper * press;
+      if (open && a === 1 && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
+      else { if (open) ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); if (a === 1) open = lw; else { ctx.stroke(); open = 0; } }
     }
     px = x; py = y;
   }
-  ctx.globalAlpha = 1; return [px, py];
+  if (open) ctx.stroke(); ctx.globalAlpha = 1; return [px, py];
 }
 function strokePoint(it, frac) { const P = it.pts, n = P.length / 2, f = clamp(frac, 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i; return [lerp(P[i * 2], P[i * 2 + 2], t), lerp(P[i * 2 + 1], P[i * 2 + 3], t)]; }
 function toPage(it, pt) { return it.layer === 'page' ? pt : [VI.x + pt[0] * VI.s, VI.y + pt[1] * VI.s]; }
@@ -724,15 +738,19 @@ const PL = []; let PRESS = false, INKLEN = 0, LASTUP = 0, DRAWMODE = false, LY =
 const EDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide it is
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [EDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
-function plStart(pt) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6] }); LY = pt; tick(.02); }
-function plMove(pt) { const s = PL[PL.length - 1]; if (!s || s.raw.length > 4000) return; const n = s.raw.length, d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return; s.raw.push(pt[0], pt[1]); s.pts = resample(s.raw, 2.4); INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
+function plStart(pt, quiet) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: PENS.you, pen: 'you', w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); LY = pt; if (!quiet) tick(.02); }
+function plMove(pt) { let s = PL[PL.length - 1]; if (!s) return; let n = s.raw.length; const d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return;
+  if (n > 4000) { plStart([s.raw[n - 2], s.raw[n - 1]], true); s = PL[PL.length - 1]; } // a long scribble carries on as a new line, rather than the ink running out under your finger
+  s.raw.push(pt[0], pt[1]); const o = s.pts, r = s.rs; o.length -= 2; let px = r[0], py = r[1], need = r[2], dx = pt[0] - px, dy = pt[1] - py, dd = Math.hypot(dx, dy); // the same even spacing as resample(), worked out only for the new bit
+  while (dd >= need) { px += dx / dd * need; py += dy / dd * need; o.push(px, py); dx = pt[0] - px; dy = pt[1] - py; dd = Math.hypot(dx, dy); need = 2.4; } r[0] = pt[0]; r[1] = pt[1]; r[2] = need - dd; o.push(pt[0], pt[1]);
+  INKLEN += d; PSPD = Math.min(1, PSPD + d * .05); LY = pt; }
 function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) if (s.page === DAY) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
 function openGate() {
   GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
 }
 
-function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1);
+function draw(now) {
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
   if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
   if (!paperCv) paperCv = makePaper();
@@ -741,7 +759,7 @@ function frame(now) {
   const boil = RM ? 0 : Math.floor(T * 6);
   if (!started) { // the closed page: just an invitation, in pencil
     ctx.font = '26px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.textAlign = 'center'; ctx.globalAlpha = .45 + .25 * Math.sin(now / 520); ctx.fillText(fontsReady ? 'tap to open' : '...', PW / 2, PH * .5); ctx.globalAlpha = 1; ctx.textAlign = 'left';
-    requestAnimationFrame(frame); return;
+    return;
   }
   let turn = null, cur = 0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; else cur++; }
   CURPAGE = cur; DRAWMODE = waiting;
@@ -817,8 +835,7 @@ function frame(now) {
   if (turn) { const k = (T - turn.t0) / turn.dur; level = .2 * Math.sin(k * Math.PI); hz = 500 + 1300 * k; }
   if (RUBT != null && T - RUBT < 1.1) level = -1; // the rub has its own sound envelope
   if (T < INTRO_T) { level = .07 + .08 * hash(Math.floor(T * 14)); hz = 3000; }
-  if (level >= 0) sndPen(Snd.on ? level * .9 : 0, hz);
-  soundScript(cur, waiting);
+  try { if (level >= 0) sndPen(Snd.on ? level * .9 : 0, hz); soundScript(cur, waiting); } catch (e) { if (FERR++ < 5) console.error(e); } // whatever happens to the sound, the page still gets drawn
   // the sound switch, top corner
   ctx.font = '22px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .75; ctx.fillText(Snd.on ? 'sound: on' : 'sound: off', PW - 92, 40); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
@@ -828,19 +845,39 @@ function frame(now) {
     ctx.save(); ctx.shadowColor = 'rgba(60,38,12,.5)'; ctx.shadowBlur = 34 * DPR; ctx.shadowOffsetX = 14 * DPR; ctx.drawImage(paperCv, -dx, 0); ctx.restore(); ctx.drawImage(inkCv, -dx, 0);
   } else ctx.drawImage(inkCv, 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
+}
+// one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
+let FERR = 0, HOLDAT = 0, PID = null; const PACE = { last: 0, iv: [], drops: 0, slow: 0 };
+function frame(now) {
+  if (innerWidth !== RW || innerHeight !== RH) resize(); // a phone turned on its side doesn't always say so in time
+  if (started && !document.hidden) { if (PACE.last) PACE.iv.push(now - PACE.last); PACE.last = now; // a phone that can't keep up (under ~22 frames a second) draws a little less finely: decided in one go once it has been slow for a few seconds, once more at most, never below 1.25. a quick one never does.
+    if (PACE.iv.length >= 30) { const md = PACE.iv.sort((a, b) => a - b)[15]; PACE.iv = []; PACE.slow = md > 45 ? PACE.slow + 1 : 0;
+      if (PACE.slow >= 2 && PACE.drops < 2 && DPR > 1.3 && !PACE.f) { PACE.drops++; PACE.slow = 0; PACE.f = clamp(Math.sqrt(28 / md), .55, .85); } }
+    if (PACE.f && !VOP.length) { QUAL = Math.max(QUAL * PACE.f, 1.25 / Math.min(devicePixelRatio || 1, 2.5)); PACE.f = 0; resize(); } } else PACE.last = 0; // the change waits for a gap between her lines
+  if (HOLDAT && !fast && performance.now() - HOLDAT > 220) { fast = true; voCut(); } // a finger held down skips ahead. a tap doesn't.
+  try { draw(now); } catch (e) { if (FERR++ < 5) console.error(e); ctx = mainCtx; for (const x of [mainCtx, inkCtx]) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent'; } }
   requestAnimationFrame(frame);
 }
 function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(it.s).width; }
 
 build();
 addEventListener('resize', resize); resize();
-function begin() { sndStart(); if (!started) { started = true; T = 0; } }
-cvs.addEventListener('pointerdown', e => { e.preventDefault(); const q = pagePt(e); if (started && q[0] > PW - 104 && q[1] < 56) { Snd.on = !Snd.on; sndStart(); return; } if (!started) begin(); else { sndStart(); if (DRAWMODE) { PRESS = true; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else fast = true; } });
-cvs.addEventListener('pointermove', e => { if (PRESS && DRAWMODE) plMove(pagePt(e)); });
-const up = () => { if (PRESS) LASTUP = performance.now(); PRESS = false; fast = false; };
-addEventListener('pointerup', up); addEventListener('pointercancel', up);
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { if (!started) begin(); else fast = true; } });
-addEventListener('keyup', () => { fast = false; });
+function begin() { if (!started) { started = true; T = 0; } try { sndStart(); } catch (_) {} }
+// the sound switch: its words, and at least a fingertip's worth of screen around them, however small the page is drawn
+const soundHit = e => { const s = LAY.s, r = LAY.x + PW * s; return e.clientX > Math.min(LAY.x + (PW - 104) * s, r - 64) && e.clientX < r + 24 && e.clientY < Math.max(LAY.y + 56 * s, 48); };
+function setSound(on) { Snd.on = on; if (!on) voCut(); if (Snd.out) { const t = Snd.a.currentTime; Snd.out.gain.cancelScheduledValues(t); Snd.out.gain.setTargetAtTime(on ? 1 : 0, t, .02); } }
+cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; // one finger, the main button
+  if (!started) { begin(); return; } sndStart(); if (soundHit(e)) { setSound(!Snd.on); return; }
+  if (DRAWMODE) { PRESS = true; PID = e.pointerId; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT) HOLDAT = performance.now(); });
+cvs.addEventListener('pointermove', e => { if (!PRESS || !DRAWMODE || e.pointerId !== PID) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
+const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; PID = null; HOLDAT = 0; fast = false; };
+addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
+addEventListener('touchend', () => { if (started) sndStart(); }, { passive: true }); addEventListener('click', () => { if (started) sndStart(); }); // some phones only let sound start when the finger lifts
+cvs.addEventListener('contextmenu', e => e.preventDefault()); // a long press is a skip, not a menu
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!started) begin(); else if (!HOLDAT) { sndStart(); HOLDAT = performance.now(); } } });
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') up(); });
+document.addEventListener('visibilitychange', () => { up(); if (!Snd.a) return; // put away: everything stops where it is, her voice too, and picks up from there when you come back
+  if (document.hidden) { try { const p = Snd.a.suspend(); if (p && p.catch) p.catch(() => {}); } catch (_) {} if (Snd.el) Snd.el.pause(); } else if (started) sndStart(); });
 (document.fonts ? Promise.race([document.fonts.load('30px "Nanum Pen Script"'), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { fontsReady = true; }, () => { fontsReady = true; });
 requestAnimationFrame(frame);
 </script>
