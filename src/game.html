@@ -477,7 +477,7 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 
 // ---------- the script ----------
 let jt = 0, PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null, ENDT = 1e9, ENDED = 0;
-let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 88;
+let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 100;
 const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'nice one, beanpole.', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 455, w: 116, h: 36, s: 'beanpole!', tip: [36, 505], m: 'more', at: .2, vo: 'k1' }, { x: 252, y: 449, w: 130, h: 38, s: 'BEANPOLE', tip: [388, 505], m: 'more', at: 1.0, vo: 'k2' }];
 const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
 const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
@@ -575,11 +575,11 @@ function buildAfter(lx, ly) {
   const missed = BUB.filter(b => !b.hit);
   W(.5); GRAB(lx, ly); W(.5); N3.after = TEND;
   // what she says next goes down the side of the page, next to her, a short line at a time
-  let y = 530; const X = 296, nx = () => { const v = y; y += 32; return v; };
+  let y = 530; const nx = () => { const v = y; y += 32; return v; }, X = 296, X2 = 286; // beside her head it keeps its distance; lower down there's more room
   if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', [['fine.', X, nx()], ["i'll do it.", X + 2, nx() - 1]], X, 0, 23); }
   else SAY('p3h', ['thanks.'], X, nx(), 23);
   N3.calm = TEND; FADES.otis3 = TEND + 1.1; W(.9); // he goes, and his bit of floor goes with him
-  SAY('p3i', [["it's Bea,", X, nx()], ['by the way.', X - 4, nx() - 2]], X, 0, 23); W(.3); SAY('p3j', ['Bea Poole.'], X - 2, nx(), 23); W(.8); SAY('p3k', [['i know.', X, nx()], ['i KNOW.', X + 4, nx() + 1, -.03]], X, 0, 23);
+  { const a = nx(), b = nx(); SAY('p3i', [["it's Bea,", a < 560 ? X : X2, a], ['by the way.', X2 - 3, b - 2]], X, 0, 23); } W(.3); SAY('p3j', ['Bea Poole.'], X2 - 1, nx(), 23); W(.8); SAY('p3k', [['i know.', X2, nx()], ['i KNOW.', X2 + 4, nx() + 1, -.03]], X, 0, 23);
   W(.8);
   TXT('- B.', 330, 753, 32);
   DONE_T = TEND; W(2.7);
@@ -587,7 +587,7 @@ function buildAfter(lx, ly) {
 }
 function buildTuesday() {
   TURN(); TUE = PAGE;
-  SHADOW(222, 50, 5); SHADOW(316, 44, 6);
+  SHADOW(234, 50, 5); SHADOW(316, 44, 6);
   SAY('p4a', ['tuesday.'], 60, 114, 38); N4.enter = TEND - 1; W(.5);
   SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.7);
   N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', ['"yeah. beanpole. that\'s me."', 64, 241]], 62, 210, 23);
@@ -610,9 +610,9 @@ function buildAfter2(lx, ly) {
   SAY('p4l', ["i'm not crossing that out."], 64, 754, 24); W(.9);
   TXT('- B.', 330, 753, 32);
   DONE2 = TEND; W(1.9);
-  TXT('p.s. the lizard', 262, 498, 22, { mute: 1 }); W(.1); TXT('is called gary.', 268, 530, 22, { mute: 1, tilt: .015 }); // that was the question. up in the corner, out of everybody's way
+  TXT('p.s. the lizard', 238, 82, 22, { mute: 1, tilt: -.02 }); W(.1); TXT('is called gary.', 250, 113, 22, { mute: 1, tilt: -.01 }); // that was the question. squeezed in at the top of the page, where there's room
   N4.ps = TEND; W(.4); LEAVE(); W(1.4);                                                                                  // she takes the pen with her. a last look.
-  CALL(() => { ENDT = T; musicFadeOut(2.6); }); W(4);                                                                   // and then she closes it
+  CALL(() => { ENDT = T; musicFadeOut(2.6); }); W(5);                                                                   // and then she closes it
 }
 // the same diary, from the top. she picks the pen up from wherever she left it.
 function restart() { TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9; LY = [150, 452];
@@ -1010,7 +1010,7 @@ function keyPath(kind) { if (kind === 'bub') return [2, 0, 1].flatMap(i => { con
 function keyPenStart() { const g = GATE.kp || (GATE.kp = { S: keyPath(GATE.kind), s: 0, i: 0 }); if (g.s >= g.S.length) return; KEYPEN = true; PRESS = true; const P = g.S[g.s]; plStart([P[g.i * 2], P[g.i * 2 + 1]]); }
 function keyPenStep(dt) { const g = GATE.kp; if (!g) return; let left = dt * (GATE.kind === 'bub' ? 760 : 300) / 2.4;
   while (left-- > 0 && g.s < g.S.length) { const P = g.S[g.s]; g.i++; if (g.i * 2 >= P.length) { g.s++; g.i = 0; if (g.s < g.S.length) plStart([g.S[g.s][0], g.S[g.s][1]], true); continue; } plMove([P[g.i * 2], P[g.i * 2 + 1]]); }
-  if (g.s >= g.S.length) { KEYPEN = false; PRESS = false; LASTUP = performance.now() - (GATE.kind === 'blank' ? 2800 : 0); } } // done: as if the finger lifted
+  if (g.s >= g.S.length) { KEYPEN = false; PRESS = false; LASTUP = performance.now() - (GATE.kind === 'blank' ? 600 : 0); } } // done: as if the finger lifted
 function openGate() {
   GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
 }
@@ -1018,7 +1018,7 @@ function openGate() {
 function draw(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started && now - OPENAT > 900) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
   let waiting = false; REST[0] = SEDGE() + 20; OFF[0] = SEDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
-  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (INKLEN > 40 && !PRESS && (GATE.kind === 'blank' ? now - LASTUP > 4000 : now - LASTUP > 700 && (scoreBub() || now - LASTUP > 7000))) { openGate(); waiting = false; } } // she is waiting for you. with some of them still there she waits longer, and says so in pencil
+  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (INKLEN > 40 && !PRESS && (GATE.kind === 'blank' ? now - LASTUP > clamp(1.6 * (GATE.gap || 0), 2000, 3600) + (INKLEN < 150 ? 700 : 0) : now - LASTUP > 700 && (scoreBub() || now - LASTUP > 7000))) { openGate(); waiting = false; } } // she is waiting for you. with some of them still there she waits longer, and says so in pencil
   if (waiting) BOFF += dt;
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
@@ -1120,7 +1120,8 @@ function draw(now) {
   if (turn) drawCrumple(turn, (T - turn.t0) / turn.dur);
   if (now - OPENAT < 900) drawCover(1 - ease(clamp((now - OPENAT) / 900, 0, 1))); // it opens
   if (T > ENDT) { const k = clamp((T - ENDT) / 1.5, 0, 1); drawCover(k * k * (2.2 - 1.2 * k)); cue('shut', ENDT + 1.28, () => SFX.close()); // closing time: she shuts it
-    if (T > ENDT + 2.8) { started = false; fast = false; ENDED = now; sndPen(0); } }
+    const g = (T - ENDT - 2.3) / 1.3; if (g > 0 && !GARY) { ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); ctx.translate(PW * .5 + 8, PH * .37); ctx.rotate(-.035); drawGary(clamp(g, 0, 1)); if (g >= 1) GARY = 1; } // and something's on the cover that wasn't there before
+    if (T > ENDT + 4.6) { started = false; fast = false; ENDED = now; sndPen(0); } }
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
 }
 // one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
@@ -1141,9 +1142,16 @@ function frame(now) {
 // a picture of the page as it was, cut into triangles. each corner of each triangle has somewhere to be in the ball,
 // and on the way there it buckles. the bits that fold over show their back. then the ball gets thrown away.
 // the diary, shut: a plain card cover, a bit worn, with the label she wrote on. it opens at the start and she closes it at the end
-let coverCv = null, coverKey = '', OPENAT = 0;
+let coverCv = null, coverKey = '', OPENAT = 0, GARY = 0; // GARY: once you've been all the way through, he's on the label. he stays (until the page is reloaded)
+// a very small lizard, walking along the label's line towards her name. in label space: the label is about 210 wide, its middle at 0,0
+const LIZ = (() => { let id = 9700; const L = (P, w) => ({ pts: resample(wob(P, .35, id, true), 1.6), p: PENS.ink, pen: 'ink', w: w || .8, id: id++ });
+  return [L(join(bez(-68, 21, -62, 15, -52, 14.5, -45, 17.5), bez(-45, 17.5, -42, 13.5, -35.5, 14.5, -32, 20), bez(-32, 20, -36, 23.5, -42, 23, -46, 23), bez(-46, 23, -54, 24, -62, 24, -68, 22)), .9), // body and head
+    L(bez(-68, 21.5, -78, 25, -86, 25, -90, 20)), L(bez(-90, 20, -92, 15, -87, 13.5, -86, 17), .7), // the tail, curled up at the end
+    L(poly(-47, 23, -45, 27.4, -42, 27.6)), L(poly(-50, 23.4, -53, 27.4, -55.5, 27.6)), L(poly(-61, 23.6, -59, 27.6, -56.5, 27.8)), L(poly(-65, 23, -69, 27, -71.5, 27.4)), // four feet on the line
+    L(poly(-37.6, 18, -37, 18.4), 1.3)]; })(); // and an eye
+function drawGary(k) { let tot = 0; for (const it of LIZ) tot += it.pts.length; let left = k * tot; for (const it of LIZ) { const f = clamp(left / it.pts.length, 0, 1); if (f > 0) drawStroke(it, f, it.id); left -= it.pts.length; } }
 const coverRect = () => { const f = DPR * LAY.s, X0 = Math.max(0, Math.round(DPR * LAY.x + SHEET.x0 * f)), Y0 = Math.max(0, Math.round(DPR * LAY.y + SHEET.y0 * f)); return [X0, Y0, Math.min(cvs.width, Math.round(DPR * LAY.x + SHEET.x1 * f)) - X0, Math.min(cvs.height, Math.round(DPR * LAY.y + SHEET.y1 * f)) - Y0]; }; // the sheet, in pixels: the cover is the same size
-function makeCover() { const R = coverRect(), key = R.join('x') + (fontsReady ? 'f' : ''); if (coverCv && coverKey === key) return coverCv; coverKey = key;
+function makeCover() { const R = coverRect(), key = R.join('x') + (fontsReady ? 'f' : '') + GARY; if (coverCv && coverKey === key) return coverCv; coverKey = key;
   const c = coverCv = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; c.R = R; const x = c.getContext('2d'), r = rng(91), k = DPR;
   x.fillStyle = '#4b5e70'; x.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 140; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (30 + r() * 110) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(235,240,245,.035)' : 'rgba(10,18,30,.05)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
@@ -1154,7 +1162,8 @@ function makeCover() { const R = coverRect(), key = R.join('x') + (fontsReady ? 
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x - R[0], DPR * LAY.y - R[1]); x.save(); x.translate(PW * .5 + 8, PH * .37); x.rotate(-.035); // the label, not quite straight
   x.shadowColor = 'rgba(5,10,20,.35)'; x.shadowBlur = 5 * k * LAY.s; x.shadowOffsetY = 2 * k * LAY.s; x.fillStyle = '#efe4cf'; x.beginPath(); x.moveTo(-104, -46); x.lineTo(106, -48); x.lineTo(104, 50); x.lineTo(-106, 48); x.closePath(); x.fill(); x.shadowColor = 'transparent';
   x.strokeStyle = RULE; x.globalAlpha = .7; x.lineWidth = 1; x.beginPath(); for (const y of [-6, 28]) { x.moveTo(-92, y + .5); x.lineTo(92, y + .5); } x.stroke(); x.strokeStyle = RED; x.globalAlpha = .45; x.strokeRect(-98.5, -40.5, 197, 85); x.globalAlpha = 1;
-  if (fontsReady) { x.font = '36px ' + FONT; x.fillStyle = INK; x.fillText('dear nobody', -78, -10); x.font = '30px ' + FONT; x.rotate(.03); x.fillText('- B.', 34, 25); }
+  if (fontsReady) { x.font = '36px ' + FONT; x.fillStyle = INK; x.fillText('dear nobody', -78, -10); x.font = '30px ' + FONT; x.save(); x.rotate(.03); x.fillText('- B.', 34, 25); x.restore(); }
+  if (GARY) { const c0 = ctx; ctx = x; drawGary(1); ctx = c0; }
   x.restore(); return c; }
 // f: how shut it is, 0 open .. 1 shut. it swings over from the spine, and its edge throws a shadow on the page as it comes
 function drawCover(f) { if (f <= 0) return; const img = makeCover(), w = img.width, h = img.height, R = img.R; ctx.setTransform(1, 0, 0, 1, R[0], R[1]);
@@ -1200,7 +1209,7 @@ const soundHit = e => { const s = LAY.s, r = LAY.x + PW * s; return e.clientX > 
 function setSound(on) { Snd.on = on; if (!on) voCut(); if (Snd.out) { const t = Snd.a.currentTime; Snd.out.gain.cancelScheduledValues(t); Snd.out.gain.setTargetAtTime(on ? 1 : 0, t, .02); } }
 cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; // one finger, the main button
   if (!started) { begin(); return; } sndStart(); if (soundHit(e)) { setSound(!Snd.on); return; }
-  if (DRAWMODE) { PRESS = true; PID = e.pointerId; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = pagePt(e); } });
+  if (DRAWMODE) { if (GATE && INKLEN > 5 && LASTUP) GATE.gap = Math.max(GATE.gap || 0, Math.min(2200, performance.now() - LASTUP)); PRESS = true; PID = e.pointerId; /* how long you stop between words: she waits a bit longer than that */ plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = pagePt(e); } });
 cvs.addEventListener('pointermove', e => { if (HOLDAT && !PRESS && e.pointerId === PID) HOLDPT = pagePt(e); if (!PRESS || !DRAWMODE || e.pointerId !== PID) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
 const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; PID = null; HOLDAT = 0; HOLDPT = null; HOLDKEY = false; fast = false; KEYPEN = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
