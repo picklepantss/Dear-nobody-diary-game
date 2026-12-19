@@ -1,5 +1,5 @@
 // Records what the game actually plays (every Web Audio node that reaches the speakers), plus a log of voice lines and babble.
-//   node tools/record-audio.js --secs 90 --out /tmp/rec [--from "M.cloud - 2"] [--html path]
+//   node tools/record-audio.js --secs 90 --out /tmp/rec [--from "M.cloud - 2"] [--open-gates] [--html path]
 // Writes <out>.pcm (16-bit mono, sample rate in the json) and <out>.json, which includes tmap: [seconds into the recording, game T] for every
 // audio block, so game time stays right even while T stands still at a gate. Then: python3 tools/audio-report.py /tmp/rec
 const { open } = require('./lib'); const fs = require('fs');
@@ -10,6 +10,7 @@ const TAP = () => { window.__rec = []; window.__ev = []; window.__tmap = []; win
     oc.call(tap, sp); oc.call(sp, dst); oc.call(tap, dst); } return oc.call(this, tap, ...r); } return oc.call(this, dst, ...r); }; };
 (async () => { const out = arg('out', '/tmp/rec'), g = await open({ html: arg('html'), init: TAP }); const { page } = g;
   await page.evaluate(`(() => { const _p = playVo; playVo = function (k, v) { const r = _p(k, v); __ev.push([+T.toFixed(2), 'vo', k, r]); return r; }; const _s = say; let n = 0; say = function (c, w, a) { if (n++ % 6 === 0) __ev.push([+T.toFixed(2), 'babble', w]); return _s(c, w, a); }; })()`);
+  if (process.argv.includes('--open-gates')) for (let i = 0; i < 8 && !(await page.evaluate("!!(GATE && GATE.open && GATE.kind === 'blank')")); i++) { await page.evaluate('T = Math.max(T, TEND - .05)'); await page.waitForTimeout(150); if (await page.evaluate('!!(GATE && !GATE.open)')) { await page.evaluate('INKLEN = 100; openGate()'); await page.waitForTimeout(150); } } // through both gates as if each was scribbled on (and no further), so --from can name the ending (N4.ps)
   if (arg('from')) await page.evaluate(`T = ${arg('from')}`); const T0 = await page.evaluate('T');
   await page.waitForTimeout(+arg('secs', 60) * 1000);
   const info = await page.evaluate(`({ sr: __sr, peak: __pk, ev: __ev, T: T, M, N, N3, N4, turns: TL.filter(i => i.k === 'turn').map(i => i.t0), vob: Object.keys(VOB).length, tmap: __tmap })`); info.T0 = T0;

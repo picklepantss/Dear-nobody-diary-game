@@ -704,7 +704,7 @@ const SFX = {
   jeer: at => [196, 165, 196, 147].forEach((f, i) => tone(f, f * .96, .11, .045, 'square', (at || 0) + i * .1, 700)),
   sigh: () => { swell(0, .8, 1300, 480, 2.2, .07); swell(.02, .7, 600, 320, 1.4, .05); }, // out through the nose
   lift: () => swell(0, .7, 260, 1500, .9, .09), // her feet leave the page
-  close: () => { swell(0, .3, 500, 220, .7, .05); nz(.22, .16, 'lowpass', 320, .7, .2); tone(95, 58, .2, .1, 'sine', .22); nz(.22, .02, 'bandpass', 1800, 1.5, .025); }, // the cover: a little air, then cardboard meets paper (the thump lands .22 s after the call)
+  close: () => { swell(0, .3, 500, 220, .7, .05); nz(.22, .16, 'lowpass', 320, .7, .2); tone(95, 58, .2, .1, 'sine', .22); nz(.22, .02, 'bandpass', 1800, 1.5, .04); nz(.22, .07, 'bandpass', 650, 1.1, .11); }, // (the 650 is the card itself: a phone speaker can't play the thump under it.) the cover: a little air, then cardboard meets paper (the thump lands .22 s after the call)
 };
 // ---------- the score: a ukulele, a toy glockenspiel and a soft bass, played by someone in the next room ----------
 // every note is a plucked string (karplus-strong) worked out the first time it's needed. a little out of time, a little out of tune, never the same twice
