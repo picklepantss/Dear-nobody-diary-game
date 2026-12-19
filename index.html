@@ -88,7 +88,7 @@ function S(pen, P, o) { // a stroke
   TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
 function W(t) { TEND += t; }
-function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null }; pin(it); TEND += it.dur; return it; }
+function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null, mute: o.mute || 0 }; pin(it); TEND += it.dur; return it; }
 function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: 1.0 }); TEND += it.dur; PAGE++; return it; }                 // the page turns
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function GRAB(x, y) { const it = pin({ k: 'grab', t0: TEND, dur: .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
@@ -122,6 +122,12 @@ function reach(tx, ty, far) { const sg = far ? -1 : 1, u = sg * (tx - SHX[far ? 
 const lerpA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 const PUSH = reach(22, -181), CHIN = reach(13, -168), SELF = reach(8, -138), FACE = reach(17, -184), TOP = reach(13, -199); // glasses, chin, chest, face, the top of her head
 const PERCH = [-4.5, -15.3, -.3]; // where her glasses end up when they're not on her nose
+// her wings, as she draws them: a top edge, three fat feathers, and a line down the middle. the far one is the same wing, smaller, peeking out behind.
+const WINGS = (() => { const edge = join(bez(0, 0, -8, -30, -42, -50, -68, -30, 16), bez(-68, -30, -67, -15, -57, -10, -50, -15, 8), bez(-50, -15, -50, -1, -40, 3, -34, -3, 8), bez(-34, -3, -34, 9, -24, 12, -18, 6, 8), bez(-18, 6, -11, 9, -4, 7, 0, 0, 6)), bone = bez(-10, -7, -26, -24, -44, -30, -58, -25, 10);
+  return [{ P: edge, pen: 'ink', fill: 1, t0: 0, t1: .4 }, { P: bone, pen: 'fine', t0: .41, t1: .5 }, { P: edge, pen: 'ink', fill: 1, t0: .57, t1: .9 }, { P: bone, pen: 'fine', t0: .91, t1: 1 }]; })();
+function wingP(k, fl) { const far = k > 1, ax = far ? -5 : -9, ay = far ? -150 : -146, sc = far ? .86 : 1, sq = 1 - .25 * Math.max(0, -fl); return rot(WINGS[k].P.map((v, i) => i % 2 ? v * sc * sq + ay : v * sc + ax), (far ? .34 : 0) + fl * (far ? .6 : .7), ax, ay); } // fl: 1 is up, -1 is down
+function wingTip(wn) { let tip = null; WINGS.forEach((w, k) => { const f = clamp((wn - w.t0) / (w.t1 - w.t0), 0, 1); if (f > 0 || !tip) { const P = wingP(k, 0), n = Math.max(1, Math.round(P.length / 2 * f)) * 2; tip = [P[n - 2], P[n - 1]]; } }); return tip; }
+const penArm = (tip, front) => { const sx = SHX[1], dx = sx - tip[0], dy = SHY - tip[1], d = Math.hypot(dx, dy) || 1, k = Math.min(34, d - 3) / d, a = reach(tip[0] + dx * k, tip[1] + dy * k); if (front && a[0] < 0) a[0] += TAU; return a; }; // where her arm goes to put the pen's tip on a point
 function rig(q, withHatch) {
   const out = [];
   let sink = q.hip; // when her knees bend, everything above them comes down too
@@ -143,8 +149,8 @@ function rig(q, withHatch) {
     B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), 2.3), { z, gap, under: true }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
   arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
   // wings. she doesn't have any until she draws them on herself.
-  { const wn = q.wing || 0, fl = (q.flap || 0) * .45; [0, 1].forEach(i => { const ax = -9 + i * 5, ay = -147, P = rot(smooth(poly(0, 0, -12, -20, -32, -30, -46, -20, -37, -13, -44, -5, -33, 0, -37, 8, -20, 6), true).map((v, k) => k % 2 ? v + ay : v + ax), (i ? .5 : .05) + fl * (i ? 1.3 : 1), ax, ay), f = clamp(wn * 2 - i, 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
-    B('ink', P.slice(0, n), { gap: .02, z: -3.1 - i * .1, hide: f <= 0, under: f >= 1 }); if (f > 0 && f < 1) out.wtip = place(P.slice(n - 2, n)); }); }
+  { const wn = q.wing || 0; WINGS.forEach((w, k) => { const P = wingP(k, q.flap || 0), f = clamp((wn - w.t0) / (w.t1 - w.t0), 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
+    B(w.pen, P.slice(0, n), { gap: .02, z: (k > 1 ? -3.3 : -3.1) + (k % 2) * .01, hide: f <= 0, under: !!w.fill && f >= 1 }); if (f > 0 && f < 1) out.wtip = place(P.slice(n - 2, n)); }); }
   // black jeans, all leg, and big trainers pointing the way she's facing
   sink = 0;
   [[-5.3, q.fL, -1.2], [5.3, q.fR, -1]].forEach(([hx, f, z], i) => { const hy = HIP + q.hip, dx = f[0], dy = -8 - f[1] - hy, d0 = Math.hypot(dx, dy), d = Math.min(LEG - .05, d0), ux = dx / d0, uy = dy / d0, ex = hx + ux * d, ey = hy + uy * d, h = Math.sqrt(LEG * LEG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25; // hip, knee, ankle: the knee goes wherever it has to
@@ -162,10 +168,31 @@ function rig(q, withHatch) {
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
 const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 };
-// the way out: up off the bottom of the page, twice round through everything she just wrote, and gone. these are where the middle of her is.
-const FLYP = [[292, 598], [292, 598], [298, 470], [246, 352], [150, 322], [116, 400], [124, 520], [176, 604], [254, 556], [290, 430], [246, 290], [160, 214], [122, 172], [180, 118], [320, 84], [520, -60], [520, -60]], FLYD = 5.4, VS0 = 1.22;
-const flyAt = v => { const n = FLYP.length - 3, f = clamp(v, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
-let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let v = 0; v <= 1; v += 1 / 240) { const a = flyAt(v), b = flyAt(v + .01), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d; for (const o of [-44, 0, 44]) FLYS.push([M.fly + v * FLYD, a[0] + ux * o, a[1] + uy * o]); } } for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < 27) return q[0]; return 1e9; }; // when (if ever) she clips a letter on her way past
+// the way out: straight up off the ground, a turn, a dive, once right round everything she just wrote, and away. these are where the middle of her is.
+const FLYP = [[294, 490], [294, 490], [240, 560], [150, 604], [84, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
+const LIFT = 1.1, L0 = 1.45, FLYD = 7.0, VS0 = 1.22, GF = 5.9, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
+const flyU = u => { const n = FLYP.length - 3, f = clamp(u, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
+const flyS = tau => tau <= 0 ? VS0 : VS0 * (1 - .4 * sm(tau, .9, 2.5)) * (1 - .5 * sm(tau, FLYD - 1.2, FLYD)); // off the ground she's further away. and then a lot further.
+// the curve again, but in time: she is slow over the top and quick along the bottom, and which way is "up" for her never jumps.
+let FT = null; function flyTab() { if (FT) return FT; const N = 600, pts = [flyU(0)], cost = [0]; let acc = 0;
+  for (let i = 1; i <= N; i++) { const u = i / N, p = flyU(u), q = pts[i - 1], sp = (.62 + .95 * clamp((p[1] - 250) / 350, 0, 1)) * (.3 + .7 * sm(u, 0, .06)) * (1 + 1.5 * sm(u, .76, .97)); acc += Math.hypot(p[0] - q[0], p[1] - q[1]) / sp; cost.push(acc); pts.push(p); }
+  const n = 420, out = []; let j = 0; for (let i = 0; i <= n; i++) { const c = acc * i / n; while (j < N - 1 && cost[j + 1] < c) j++; const f = (c - cost[j]) / Math.max(1e-6, cost[j + 1] - cost[j]); out.push([lerp(pts[j][0], pts[j + 1][0], f), lerp(pts[j][1], pts[j + 1][1], f), 0]); }
+  for (let i = 0; i <= n; i++) { const a = out[Math.max(0, i - 2)], b = out[Math.min(n, i + 2)]; let an = Math.atan2(b[0] - a[0], a[1] - b[1]); if (i) { const pv = out[i - 1][2]; while (an - pv > Math.PI) an -= TAU; while (an - pv < -Math.PI) an += TAU; } else if (an > 0) an -= TAU; out[i][2] = an; }
+  return FT = out; }
+// where she is, tau seconds after her feet leave the page: the middle of her, the way her head points, which way she faces, how big.
+function flyState(tau) { const s = flyS(tau);
+  if (tau < L0) { const e = 1 - Math.pow(1 - clamp(tau / LIFT, 0, 1), 2.2), k = sm(tau, LIFT, L0), c = Math.cos(k * Math.PI); return { c: [lerp(292, FLYP[0][0], e), lerp(598, FLYP[0][1] + 8, e) - 8 * k + Math.sin(tau * 23.5) * 3.5 * (1 - k)], a: .16 * sm(tau, LIFT + .08, L0), flip: Math.abs(c) < .1 ? (c < 0 ? -.1 : .1) : c, s }; }
+  const F = flyTab(), n = F.length - 1, f = clamp((tau - L0) / (FLYD - L0), 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
+  return { c: [lerp(F[i][0], F[i + 1][0], t), lerp(F[i][1], F[i + 1][1], t)], a: lerp(.16, lerp(F[i][2], F[i + 1][2], t), sm(tau, L0, L0 + .42)), flip: -1, s }; }
+const dragPt = F => [F.c[0] - Math.sin(F.a) * 17 * F.s, F.c[1] + Math.cos(F.a) * 17 * F.s]; // the pen is in her hand, down by her side, and its tip is on the paper
+// the line she leaves behind her
+let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; let L = 0; for (let i = 0; i <= FLYD * 90; i++) { const p = dragPt(flyState(i / 90)); if (i) L += Math.hypot(p[0] - P[P.length - 2], p[1] - P[P.length - 1]); P.push(p[0], p[1]); cum.push(L); }
+  return TRL = { cum, L, it: { pts: resample(wob(P, .5, 4321, true), 2.4), p: PENS.ink, pen: 'ink', w: .8, id: 31007 } }; }
+const trailFrac = tau => { const R = trail(), f = clamp(tau, 0, FLYD) * 90, i = Math.min(R.cum.length - 2, Math.floor(f)); return lerp(R.cum[i], R.cum[i + 1], f - i) / R.L; };
+// when (if ever) she clips a letter on her way past, and which way she was going
+let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let tau = .1; tau <= FLYD; tau += .01) { const F = flyState(tau), F2 = flyState(tau + .02), ux = Math.sin(F.a), uy = -Math.cos(F.a), bx = -F.flip * Math.cos(F.a), by = -F.flip * Math.sin(F.a); let vx = F2.c[0] - F.c[0], vy = F2.c[1] - F.c[1]; const vd = Math.hypot(vx, vy) || 1;
+    for (const [o, b] of [[-80, 0], [-45, 0], [-10, 0], [25, 0], [60, 0], [100, 0], [55, 28], [60, 55]]) FLYS.push([M.fly + tau, F.c[0] + (ux * o + bx * b) * F.s, F.c[1] + (uy * o + by * b) * F.s, vx / vd, vy / vd, 17 * F.s + 4]); } }
+  for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < q[5]) return [q[0], q[3], q[4]]; return [1e9, 0, 0]; };
 // standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
 const base = x => ({ x, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [-.14, -.1], armR: [-.03, .13], fL: [0, 0, 0], fR: [0, 0, 0], hip: 0, tail: 0, br: 0, flip: 1, spin: 0, gl: null });
 // walking. d is how far she has come and D how far she is going, so her feet land where they should and stay there: no sliding.
@@ -181,10 +208,10 @@ const bounce = (t, hz, amt) => Math.abs(Math.sin(t * hz)) * amt; // a little bob
 // and her ponytail, on a much lazier spring, trails behind whatever her head just did.
 const SPR = { s: {}, t: 0, pg: -1, x: 0 }, SPK = { lean: [150, 15], head: [190, 17], hip: [600, 40], al0: [320, 26], al1: [320, 26], ar0: [320, 26], ar1: [320, 26], lx: [420, 30], ly: [420, 30], tail: [55, 5.5] };
 function settle(q, cur) { const dt = T - SPR.t, snap = RM || SPR.pg !== cur || dt <= 0 || dt > .25, vx = snap ? 0 : (q.x - SPR.x) / dt;
-  const tg = { lean: q.lean, head: q.head, hip: q.hip, al0: q.armL[0], al1: q.armL[1], ar0: q.armR[0], ar1: q.armR[1], lx: q.look[0], ly: q.look[1], tail: q.spin ? 0 : clamp(vx * .0035 - (q.lean + q.head) * .6, -.6, .6) };
+  const tg = { lean: q.lean, head: q.head, hip: q.hip, al0: q.armL[0], al1: q.armL[1], ar0: q.armR[0], ar1: q.armR[1], lx: q.look[0], ly: q.look[1], tail: q.spin ? (q.tailT || 0) : clamp(vx * .0035 - (q.lean + q.head) * .6, -.6, .6) };
   for (const k in SPK) { const s = SPR.s[k] || (SPR.s[k] = { x: tg[k], v: 0 }); if (snap) { s.x = tg[k]; s.v = 0; } else for (let n = Math.ceil(dt / .008), h = dt / n, i = 0; i < n; i++) { s.v += (SPK[k][0] * (tg[k] - s.x) - SPK[k][1] * s.v) * h; s.x += s.v * h; } }
   const S = SPR.s; q.lean = S.lean.x; q.head = S.head.x; q.hip = Math.max(0, S.hip.x); q.armL = [S.al0.x, S.al1.x]; q.armR = [S.ar0.x, S.ar1.x]; q.look = [S.lx.x, S.ly.x]; q.tail = S.tail.x;
-  q.br = q.spin > .3 ? 0 : Math.sin(T * 1.9) * .9; SPR.t = T; SPR.pg = cur; SPR.x = q.x; return q; }
+  q.br = Math.abs(q.spin) > .3 ? 0 : Math.sin(T * 1.9) * .9; SPR.t = T; SPR.pg = cur; SPR.x = q.x; return q; }
 function pose(t) {
   const q = base(0);
   if (t < M.alive) return q;
@@ -196,14 +223,20 @@ function pose(t) {
   const dn = sm(t, M.cool + .2, M.cool + .6) - sm(t, M.cool + 2.6, M.cool + 3.0); if (dn > 0) { q.look = [0, dn]; q.head += .16 * dn; q.lean += .04 * dn; if (dn > .6) q.fR = [5, 0, -.3 * Math.max(0, Math.sin((t - M.cool) * 9))]; } // she looks down at her own legs. wiggles a foot. yep.
   const up = sm(t, M.cloud + .5, M.cloud + .9) - sm(t, M.rain + 1.3, M.rain + 1.7); if (up > 0) { q.look = [.35 * up, -up]; q.head -= .13 * up; } // ...what is that
   const wet = sm(t, M.rain + .5, M.rain + 1.3); q.lean += .04 * wet; q.head += .12 * wet; q.hip += 3 * wet; if (wet > .5) q.mouth = 1; q.armL = lerpA(q.armL, [0, 0], wet); q.armR = lerpA(q.armR, [.03, .05], wet);
-  const g = t - M.grab; if (g > 0) { q.lean = sway(t) * (g < 4.1 ? 1 : 0); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
+  const g = t - M.grab; if (g > 0) { q.lean = sway(t); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
+    const rg = p => [(p[0] - VI.x) / VS0, (p[1] - VI.y) / VS0], FLP = [.9, .25, -.8, -.35];
     if (g < .55) { q.look = [.3, -1]; q.head = -.14; q.mouth = 1; }                                                             // she looks up. the pen is right there.
     else if (g < 1.3) { const j = clamp((g - .8) / .45, 0, 1); q.hip = g < .8 ? 9 * sm(g, .55, .78) : 7 * sm(g, 1.2, 1.3); q.y = -40 * Math.sin(j * Math.PI); q.armR = [2.9, .1]; q.look = [.3, -1]; q.mouth = 3; } // and takes it
-    else if (g < 1.8) { q.hip = 7 * (1 - sm(g, 1.3, 1.6)); q.armR = [1.5, 1.3]; q.blink = g > 1.5 && g < 1.62 ? 1 : 0; }           // looks at it. looks at you.
-    else if (g < 3.3) { q.wing = clamp((g - 1.85) / 1.3, 0, 1); q.armR = [-.9 + .25 * Math.sin(g * 9), -1.4]; q.look = [-1, -.3]; q.head = -.06; } // she draws on herself, behind her back
-    else if (g < 4.1) { q.wing = 1; q.flap = Math.sin((g - 3.3) * 19); q.y = -7 * Math.abs(Math.sin((g - 3.3) * 9.5)) * sm(g, 3.4, 3.7); q.armR = [1.5, 1.3]; q.mouth = 2; if (g > 3.7) q.hip = 8 * sm(g, 3.7, 4.05); } // tries them. oh.
-    else { const v = (g - 4.1) / FLYD, a = flyAt(v), b = flyAt(v + .01), f = b[0] >= a[0] ? 1 : -1, pitch = Math.atan2(b[1] - a[1], Math.abs(b[0] - a[0])), sp = clamp((Math.PI / 2 + pitch) * .72, 0, 1.75), off = 87 * VI.s; // and she's off
-      q.x = (a[0] - f * Math.sin(sp) * off - VI.x) / VI.s; q.y = (a[1] + Math.cos(sp) * off - VI.y) / VI.s; q.flip = f; q.spin = f * sp; q.lean = 0; q.wing = 1; q.flap = Math.sin(g * 21); q.mouth = 2; q.armR = [2.7, .15]; q.armL = [-.8, -.5]; q.fL = [-5, 5, .6]; q.fR = [-13, 10, .7]; } }
+    else if (g < 1.9) { q.hip = 7 * (1 - sm(g, 1.3, 1.6)); q.armR = HOLD; q.blink = g > 1.55 && g < 1.67 ? 1 : 0; }               // looks at it. looks at you.
+    else if (g < 2.95) { q.look = [.25, -1]; q.head = -.17; q.lean -= .02; q.armR = g < 2.2 ? lerpA(HOLD, penArm(rg(CSCR), 1), sm(g, 1.9, 2.2)) : penArm(rg(strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1))), 1); if (g > 2.2) { q.mouth = 1; q.hip = bounce(g, 14, 1.2); } } // first things first: the cloud
+    else if (g < 3.3) { q.armR = HOLD; q.look = g < 3.1 ? [.25, -1] : [0, 0]; q.head = g < 3.1 ? -.12 : 0; q.mouth = 2; q.blink = g > 3.12 && g < 3.22 ? 1 : 0; } // better.
+    else if (g < 5.15) { q.wing = clamp((g - 3.38) / 1.7, 0, 1); q.armR = penArm(wingTip(q.wing)); q.look = [-1, -.35]; q.head = -.07; q.lean -= .015; q.hip = 1.5; }  // and then she draws on herself, over her shoulder
+    else if (g < GF) { const h = g - 5.15; q.wing = 1; q.flap = h < .12 ? 0 : FLP[Math.floor((h - .12) * 11) % 4]; q.y = -6 * Math.abs(Math.sin((h - .12) * 8.6)) * sm(h, .12, .3) * (1 - sm(g, GF - .3, GF - .22)); q.armR = SIDE; q.mouth = 2; q.look = h < .42 ? [-1, -.5] : [0, 0]; q.head = h < .42 ? -.08 : 0; if (g > GF - .3) { q.hip = 11 * sm(g, GF - .3, GF - .08); q.flap = .9; q.armL = [-.5, -.4]; } } // tries them. oh. (and then, knees bent, wings right up:)
+    else { const tau = g - GF, F = flyState(tau), om = (flyState(tau + .04).a - flyState(tau - .04).a) / .08, off = 87 * F.s, up = tau < L0; // and she's off
+      q.x = (F.c[0] - Math.sin(F.a) * off - VI.x) / F.s; q.y = (F.c[1] + Math.cos(F.a) * off - VI.y) / F.s; q.flip = F.flip; q.spin = F.a; q.lean = 0; q.wing = 1; q.mouth = up && tau < .55 ? 3 : 2;
+      q.flap = FLP[Math.floor(tau * (up ? 17 : 14)) % 4]; q.tailT = clamp(om * .1, -.45, .45) + .09 * Math.sin(tau * 12); q.armR = SIDE; q.blink = (tau + .4) % 2.3 < .1 ? 1 : 0;
+      if (up) { const d = Math.sin(tau * 9); q.fL = [2 + 3 * d, 3, .75]; q.fR = [-4 - 3 * d, 6, .85]; q.look = tau > .15 && tau < .7 ? [0, 1] : [0, 0]; q.head = tau > .15 && tau < .7 ? .14 : 0; q.armL = [-.9, -.7]; } // straight up, legs dangling. she looks down. there is no ground.
+      else { const kk = Math.sin(tau * 10) * 4, lag = clamp(om * 5, -12, 12) * F.flip; q.fL = [-5 + kk + lag, 6, .6]; q.fR = [-12 - kk + lag, 10, .7]; q.armL = [-2.75, -.1]; q.look = [1, 0]; } } }
   return q;
 }
 // entry two. she has decided to be someone else. then a frog shows up.
@@ -350,7 +383,7 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 
 // ---------- the script ----------
 let jt = 0, PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null;
-let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 88;
+let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 88;
 const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'nice one, beanpole.', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 442, w: 116, h: 36, s: 'beanpole!', tip: [36, 494], m: 'more', at: .2, vo: 'k1' }, { x: 246, y: 436, w: 130, h: 38, s: 'BEANPOLE', tip: [388, 492], m: 'more', at: 1.0, vo: 'k2' }];
 const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
 const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
@@ -378,7 +411,7 @@ function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || size +
   TEND = base + VO[key].d; }
 function build() {
   W(INTRO_T + .7); // first, the hand and the pen sketch themselves onto the page
-  TXT('dear diary,', 64, 104, 30); W(.6); S('red', poly(60, 97, 176, 92, 64, 101, 178, 96), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.4); // no.
+  TXT('dear diary,', 64, 104, 30, { mute: 1 }); W(.6); S('red', poly(60, 97, 176, 92, 64, 101, 178, 96), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.4); // no.
   SAY('p1a', ['dear nobody,'], 62, 146, 40);
   W(.5);
   SAY('p1b', ['mom says i should keep a diary', 'because i "hold things in."'], 62, 182, 24); W(.4);
@@ -399,7 +432,7 @@ function build() {
   W(.3);
   SAY('p1h', ['mom keeps saying', '"fresh start"', "like it's a prize."], 62, 446, 24); W(.6);
   SAY('p1i', ["i don't need a", 'fresh start.'], 62, 536, 24); W(.3);
-  TXT("i'll miss", 62, 596, 24); W(.7); S('red', poly(58, 590, 128, 586, 61, 594, 131, 589, 60, 598, 126, 593), pg({ speed: 2.8, gap: .1, wob: .8 })); W(.5); // she is not writing that down
+  TXT("i'll miss", 62, 596, 24, { mute: 1 }); W(.7); S('red', poly(58, 590, 128, 586, 61, 594, 131, 589, 60, 598, 126, 593), pg({ speed: 2.8, gap: .1, wob: .8 })); W(.5); // she is not writing that down
   SAY('p1j', ['i was fine.'], 142, 596, 24);
   W(.8);
   // the pen has other ideas
@@ -408,7 +441,8 @@ function build() {
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 }));
   M.rain = TEND; W(2.4);
   SAY('p1k', ['i WAS fine.'], 62, 634, 30);
-  M.kend = TEND + .3; W(1.2); M.grab = M.walk = TEND; M.fly = TEND + 4.1; FADES.cloud = M.fly + .15; W(4.1 + FLYD + .6);
+  M.kend = TEND + .3; W(1.2); M.grab = M.walk = TEND; M.fly = TEND + GF; W(GF + FLYD + 1.0);
+  TXT('i did NOT draw that.', 192, 668, 24, { col: RED, mute: 1 }); W(1.7); // in the red pen. it's the only one she has left.
   TURN(); PLAN = PAGE;
   // entry two
   S('ink', line(40, GY + 3, 384, GY + 1), pg({ gap: .3, wob: 2, w: .8, speed: 1.6 }));
@@ -551,7 +585,7 @@ function voLoad() { if (voLoading || !Snd.a) return; voLoading = true; for (cons
 function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VOB[k]) return false; const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = vol || 1; src.connect(g); g.connect(Snd.a.destination); src.start(); if (Snd.mu) { const t = Snd.a.currentTime; Snd.mu.gain.cancelScheduledValues(t); Snd.mu.gain.setTargetAtTime(.2, t, .08); Snd.mu.gain.setTargetAtTime(.55, t + VOB[k].duration, .35); } return true; }
 function soundScript(cur, waiting) {
   voLoad();
-  if (cur === 0) { TUNE.mood = T > M.alive + .3 ? (T > M.cloud && T < M.grab + 3.3 ? 2 : 1) : 0; cue('hop', M.alive, () => SFX.pop()); cue('sigh', M.rain + 1.0, SFX.sigh); cue('got', M.grab + 1.02, () => SFX.pop()); cue('up', M.fly, () => { tone(260, 760, .55, .06, 'sine'); SFX.joy(); }); }
+  if (cur === 0) { TUNE.mood = T > M.alive + .3 ? (T > M.cloud && T < M.grab + 2.8 ? 2 : 1) : 0; cue('hop', M.alive, () => SFX.pop()); cue('sigh', M.rain + 1.0, SFX.sigh); cue('got', M.grab + 1.02, () => SFX.pop()); cue('up', M.fly, () => { tone(260, 760, .55, .06, 'sine'); SFX.joy(); }); }
   if (cur === PLAN) { TUNE.mood = 1; cue('rib1', N.frog + 1.5, () => SFX.ribbit()); cue('rib2', N.frog + 3.4, () => SFX.ribbit()); cue('rib3', N.facts + 5.5, () => SFX.ribbit()); }
   if (cur === DAY) { TUNE.mood = T > N3.kid + 1.5 && T < N3.calm ? 2 : 1;
     cue('trip', N3.enter + 2.05, SFX.thud);
@@ -656,13 +690,15 @@ function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her ha
 function drawText(it, t) {
   const k = t - it.t0; if (k <= 0) return null; const n = Math.min(it.s.length, Math.floor(it.km ? kAt(it.km, k) + .001 : k / it.dur * it.s.length + .001));
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
-  if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
+  if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.mute && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
-  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly; if (kn && !it.hit) it.hit = [];
+  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */ if (kn && !it.hit) it.hit = [];
   ctx.save(); ctx.translate(it.x, it.y); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle, or starting in quite the same place
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
-    let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? 1e9 : flyHit(x + w / 2, it.y - it.size * .3); const dt = T - it.hit[i]; if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400); const fl = 760 - hash(it.seed + i * 5) * 18 - it.y, h = hash(it.seed + i * 11) - .5; fy = Math.min(fl, -120 * dt + 520 * dt * dt); const td = fy >= fl ? (120 + Math.sqrt(14400 + 2080 * fl)) / 1040 : dt; fx = h * 90 * td; fr = h * 9 * td; } } // knocked off its line: up a bit, then down to the bottom of the page with the others
+    let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? [1e9, 0, 0] : flyHit(x + w / 2, it.y - it.size * .3); const H = it.hit[i], dt = T - H[0]; if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
+      const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < .16, fl = (st ? 770 - h2 * 22 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
+      fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 14, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
     const sz = 1 + (hash(it.seed + i * 17) - .5) * .12; ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 3.2 + jy * .5); ctx.rotate(rot * 1.5 + fr); ctx.scale(sz, sz); ctx.globalAlpha = it.al * a; ctx.fillText(ch, 0, 0); ctx.restore(); x += w; }
   ctx.restore(); ctx.globalAlpha = 1; return n < it.s.length ? [x + 2, it.y - it.size * .22] : null;
 }
@@ -697,13 +733,16 @@ function frame(now) {
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
   let cloudX = 0;
-  VI.s = VS0 * (1 - .4 * sm(T, M.fly, M.fly + 1)); // off the ground she's further away
+  VI.s = flyS(T - M.fly); // off the ground she's further away
   const ACT = cur === 0 ? VI : BEA2; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === 0 ? pose(T - .28).x * VI.s : 0; }
+  if (cur === 0 || STAGE) { const drawing = cur === 0 && T < M.alive, Q = cur === 0 ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : settle(Q, cur), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = 0; }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   const drawYou = () => { for (const s of PL) if (s.page === cur) drawStroke(s, 1, boil, 1); };
+  // what she drew herself, once she had the pen: a scribble through her cloud, and the line she leaves behind her
+  let beaDraws = 0; if (cur === 0 && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1;
+    if (T > M.fly) { drawStroke(trail().it, trailFrac(T - M.fly), 31007); if (T < M.fly + FLYD) beaDraws = .55; } }
   if (cur === DAY) drawDayProps(boil);
   // what she drew
   for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && STAGE)) && T >= it.t0).sort((a, b) => a.z - b.z)) {
@@ -719,7 +758,7 @@ function frame(now) {
   if (cur === PLAN) drawPlanProps(boil);
   if (cur === TUE) drawTueProps(boil);
   drawYou(); // your scribbles go on top of everything
-  if (cur === 0 && T > M.rain && T < M.fly) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
+  if (cur === 0 && T > M.rain && T < M.grab + 2.9) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4) * (1 - sm(T, M.grab + 2.3, M.grab + 2.85)); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
     for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
@@ -745,15 +784,20 @@ function frame(now) {
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  if (cur === 0 && T > M.kend && !turn) { const g = T - M.grab, k = sm(T, M.kend, M.kend + .8); if (!RIGP.hv) { const h = rig(pose(M.grab + 1.02)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; } const hv = RIGP.hv; pen = [lerp(190, hv[0], k), lerp(628, hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
+  if (cur === 0 && T > M.kend && T < M.fly + FLYD + .25 && !turn) { const g = T - M.grab, k = sm(T, M.kend, M.kend + .8); if (!RIGP.hv) { const h = rig(pose(M.grab + 1.02)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; } const hv = RIGP.hv; pen = [lerp(190, hv[0], k), lerp(628, hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
     if (g > 1.02) { const o = offFrom(hv), e = sm(g, 1.6, 2.6); pen = [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1]; mode = 'empty';   // an empty hand, for a second, and then no hand
       const toP = P => { const x = VI.x + P[0] * VI.s, y = VI.y + P[1] * VI.s, cx = VI.x + SPIN.x * VI.s, cy = VI.y + SPIN.y * VI.s, c = Math.cos(SPIN.a), n = Math.sin(SPIN.a); return [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]; };
-      const dw = RIGP.wtip && g > 1.8 && g < 3.3, tip = toP(dw ? RIGP.wtip : RIGP.hand || [0, -100]), fl = g > 4.1, ps = .72 * VI.s / VS0; if (!jt) { jt = 1; tick(.05, 1200); }
-      ctx.save(); ctx.translate(tip[0], tip[1]); ctx.scale(ps, ps); ctx.translate(-tip[0], -tip[1]); drawPen(tip[0], tip[1], true, 0, INK, 'pen', dw ? -2.3 : fl ? SPIN.a - 1.2 * (SPIN.a < 0 ? -1 : 1) + (SPIN.a < 0 ? Math.PI : 0) : -1.25); ctx.restore(); } }
+      // the pen is hers now. held up like a torch; or its tip is wherever she is drawing; or it is down by her side, dragging on the paper.
+      const hp = toP(RIGP.hand || [0, -100]), ps = .72 * VI.s / VS0, md = g > 2.2 && g < 2.84 ? 1 : g > 3.3 && g < 5.15 ? 2 : g >= 5.15 ? 3 : 0; if (!jt) { jt = 1; tick(.05, 1200); }
+      let tg = null, ang = -1.25, d = 30 * VI.s; if (md === 1) tg = strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1)); if (md === 2) tg = RIGP.wtip ? toP(RIGP.wtip) : PENB.tg; if (md === 3) tg = toP([SPIN.x, SPIN.y - 70]);
+      if (tg) { ang = Math.atan2(hp[1] - tg[1], hp[0] - tg[0]); d = Math.hypot(hp[0] - tg[0], hp[1] - tg[1]); } PENB.tg = tg; if (md !== PENB.md) { PENB.md = md; PENB.t = T; PENB.from = PENB.last; }
+      if (PENB.from && T >= PENB.t && T < PENB.t + .22) { const e = sm(T, PENB.t, PENB.t + .22); let da = ang - PENB.from[0]; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; ang = PENB.from[0] + da * e; d = lerp(PENB.from[1], d, e); } // she changes her grip. it never leaves her hand.
+      PENB.last = [ang, d]; const tip = [hp[0] - Math.cos(ang) * d, hp[1] - Math.sin(ang) * d]; if (md === 2 && RIGP.wtip) beaDraws = 1;
+      ctx.save(); ctx.translate(tip[0], tip[1]); ctx.scale(ps, ps); ctx.translate(-tip[0], -tip[1]); drawPen(tip[0], tip[1], true, 0, INK, 'pen', ang); ctx.restore(); } }
   if (pen) drawPen(pen[0], pen[1], true, pen[2], penCol, mode); // her hand, writing and drawing
   if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG + rock); } // the pen, on its own: lying there, or in your hand
   // sound
-  PSPD *= .86; if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; }
+  PSPD *= .86; if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; }
   if (turn) { const k = (T - turn.t0) / turn.dur; level = .2 * Math.sin(k * Math.PI); hz = 500 + 1300 * k; }
   if (RUBT != null && T - RUBT < 1.1) level = -1; // the rub has its own sound envelope
   if (T < INTRO_T) { level = .07 + .08 * hash(Math.floor(T * 14)); hz = 3000; }
