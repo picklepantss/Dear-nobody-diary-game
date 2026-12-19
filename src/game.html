@@ -211,7 +211,7 @@ const bounce = (t, hz, amt) => Math.abs(Math.sin(t * hz)) * amt; // a little bob
 // and her ponytail, on a much lazier spring, trails behind whatever her head just did.
 const SPR = { s: {}, t: 0, pg: -1, x: 0 }, SPK = { lean: [150, 15], head: [190, 17], hip: [600, 40], al0: [320, 26], al1: [320, 26], ar0: [320, 26], ar1: [320, 26], lx: [420, 30], ly: [420, 30], tail: [55, 5.5] };
 function settle(q, cur) { const dt = T - SPR.t, snap = RM || SPR.pg !== cur || dt <= 0 || dt > .25, vx = snap ? 0 : (q.x - SPR.x) / dt;
-  const tg = { lean: q.lean, head: q.head, hip: q.hip, al0: q.armL[0], al1: q.armL[1], ar0: q.armR[0], ar1: q.armR[1], lx: q.look[0], ly: q.look[1], tail: q.spin ? (q.tailT || 0) : clamp(vx * .0035 - (q.lean + q.head) * .6, -.6, .6) };
+  const tg = { lean: q.lean, head: q.head, hip: q.hip, al0: q.armL[0], al1: q.armL[1], ar0: q.armR[0], ar1: q.armR[1], lx: q.look[0], ly: q.look[1], tail: q.spin ? (q.tailT || 0) : clamp(vx * .0035 - (q.lean + q.head) * .6 + (q.tailT || 0), -.9, .9) };
   for (const k in SPK) { const s = SPR.s[k] || (SPR.s[k] = { x: tg[k], v: 0 }); if (snap) { s.x = tg[k]; s.v = 0; } else for (let n = Math.ceil(dt / .008), h = dt / n, i = 0; i < n; i++) { s.v += (SPK[k][0] * (tg[k] - s.x) - SPK[k][1] * s.v) * h; s.x += s.v * h; } }
   const S = SPR.s; q.lean = S.lean.x; q.head = S.head.x; q.hip = Math.max(0, S.hip.x); q.armL = [S.al0.x, S.al1.x]; q.armR = [S.ar0.x, S.ar1.x]; q.look = [S.lx.x, S.ly.x]; q.tail = S.tail.x;
   q.br = Math.abs(q.spin) > .3 ? 0 : Math.sin(T * 1.9) * .9; SPR.t = T; SPR.pg = cur; SPR.x = q.x; return q; }
@@ -281,11 +281,15 @@ function pose2(t) {
   if (w > 2.8 && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; const fw = sm(w, 2.8, 3.1) * (1 - sm(t, N.old - .3, N.old)); q.fR = [6 * fw, 3 * Math.sin(Math.PI * fw), -.32 * fw * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
   const an = t - LN('so i could be'); if (an > .5 && t < N.old) { q.armR = base(0).armR; q.look = [.5, -.7]; q.head = -.1; q.mouth = 2; q.hip = bounce(an, 5, 1.5) * (1 - sm(an, 1.2, 2.2)); } // ...anyone. oh.
   if (t > N.old && t < N.newme) { q.mouth = 1; q.look = [0, .7]; q.lean += .04; q.head = .12; q.hip = 3; }    // the old her
-  const rn = t - LN('who ran for the bus'); if (rn > .1 && rn < 2.3 && t < N.newme) { const e = sm(rn, .1, .3) * (1 - sm(rn, 2.0, 2.3)), ph = rn * 15; q.fL = [4 * Math.max(0, Math.sin(ph)) * e, 9 * Math.max(0, Math.sin(ph)) * e, .3 * e]; q.fR = [4 * Math.max(0, -Math.sin(ph)) * e, 9 * Math.max(0, -Math.sin(ph)) * e, .3 * e]; q.armR = [.9 * Math.sin(ph) * e, 1.3 * e]; q.armL = [.9 * Math.sin(ph) * e, -1.3 * e]; q.lean = .03 + .08 * e; q.head = .02; q.mouth = 3; q.look = [1, 0]; q.hip = 3 * e; } // every morning. every single morning.
+  const rn = t - LN('who ran for the bus'); if (rn > .1 && rn < 2.5 && t < N.newme) { const e = sm(rn, .1, .35) * (1 - sm(rn, 2.1, 2.5)), ph = rn * 16, s1 = Math.sin(ph), p = 1.15 * s1 * e; // every morning. every single morning. flat out, going nowhere
+    q.fL = [14 * s1 * e, 26 * Math.max(0, s1) * e, .5 * e]; q.fR = [-14 * s1 * e, 26 * Math.max(0, -s1) * e, .5 * e]; q.armR = lerpA(q.armR, [.15 + p, 1.8], e); q.armL = lerpA(q.armL, [p - .15, -1.8], e);
+    q.lean = .16 * e; q.head = -.1 * e; q.mouth = 3; q.look = [1, -.3]; q.hip = (3 + 4 * Math.abs(Math.cos(ph))) * e; q.y = -5 * Math.abs(Math.cos(ph)) * e; q.tailT = (.55 + .25 * Math.sin(ph * 2)) * e; }
   const fr = t - LN('and talked about frogs'); if (fr > .1 && fr < 2.2 && t < N.newme) { const e = sm(fr, .1, .35) * (1 - sm(fr, 1.9, 2.2)); q.mouth = Math.floor(fr * 7) % 2 ? 3 : 2; q.look = [1, -.2]; q.head = .04 - .08 * e; q.hip = 3 * (1 - e); q.armR = lerpA(base(0).armR, [.9 + Math.sin(fr * 6) * .25, 1.4 + Math.sin(fr * 6 + 1) * .3], e); q.armL = lerpA(base(0).armL, [-.4 - Math.sin(fr * 6 + 2) * .2, -1.1], e); } // and talked, and talked
-  const ag = t - LN("i'm not doing that"); if (ag > .2 && ag < 1.5) { q.head += .09 * Math.sin(ag * 17) * (1 - sm(ag, .9, 1.5)); q.blink = 1; q.mouth = 1; } // no.
+  const ag = t - LN("i'm not doing that"); if (ag > .2 && ag < 1.7) { const e = sm(ag, .2, .4) * (1 - sm(ag, 1.2, 1.7)), sw = Math.sin(ag * 15); q.head += .15 * sw * e; q.lean += .02 * sw * e; q.blink = 1; q.mouth = 1; q.armR = lerpA(q.armR, [1.2 + .1 * sw, 1.4 + .35 * sw], e); q.armL = lerpA(q.armL, [-1.05 + .1 * sw, -1.4 + .35 * sw], e); } // no. no no no. (hands up: not doing it)
   const n = t - N.newme; if (n > 0) { q.lean -= .05; q.head = -.08; q.mouth = 2; if (n > .6 && n < 2.6) q.armR = PUSH; } // the new her: taller already
-  const zp = t - LN("new me doesn't talk"); if (zp > 0 && zp < 1.6 && t < N.frog) { q.armR = zp < 1.2 ? reach(lerp(2, 20, sm(zp, .3, .65)), -174) : zp < 1.45 ? SELF : base(0).armR; q.mouth = 0; } // zip.
+  const zp = t - LN("new me doesn't talk"); if (zp > 0 && zp < 2.3 && t < N.frog) { const z = sm(zp, .35, .7), Z0 = reach(-4, -176), Z1 = reach(28, -178), TH = [3.95, .5]; q.mouth = 0; q.head = -.05 - .07 * z; // zi-i-ip.
+    q.armR = zp < .35 ? lerpA(q.armR, Z0, sm(zp, 0, .3)) : zp < .8 ? reach(lerp(-4, 28, z), -176 - 2 * z) : zp < 1.15 ? [Z1[0], Z1[1] + .4 * Math.sin((zp - .8) / .35 * Math.PI * 2)] : zp < 1.6 ? lerpA(Z1, TH, sm(zp, 1.15, 1.3)) : lerpA(TH, base(0).armR, sm(zp, 1.6, 2.1)); // lock it. and the key goes over her shoulder
+    if (zp > .8) { q.blink = zp < 2.1 ? 1 : 0; q.head = -.12 - .06 * sm(zp, 1.15, 1.35); q.lean = -.03; } }
   if (t > LN('new me has never') + .3 && t < N.frog + .6) { q.head = -.13; q.lean -= .03; q.blink = 1; q.mouth = 0; } // never. heard. of them.
   const f = t - N.frog; if (f > 0) { q.mouth = 0; q.head = 0; q.lean = -.03; if (f > .6 && f < 1.0) q.blink = 0; if (f > 1.0) q.look = [1, .8]; if (f > 2.0 && f < 3.0) { q.look = [-.6, -.7]; q.head = -.1; q.armR = [-.3, -.3]; q.armL = [.25, .3]; } // hands behind her back. she is not looking at the frog.
     if (f >= 3.0) { q.look = [1, .8]; q.mouth = 1; const qv = Math.sin(t * 40) * .5; q.x += qv; q.fL[0] -= qv; q.fR[0] -= qv; q.hip = bounce(t, 11, 1.6); } } // she is trying very hard. she quivers. her feet don't.
@@ -295,28 +299,49 @@ function pose2(t) {
 }
 // entry three. the entrance, the shoe, and then the name.
 const X3 = [-10, 110]; // where she goes down, and where she ends up
+// the trip, joint by joint, on the page: when, how far over she is, where her hips are, where her ankles are (and which way her shoes point: + is toe down), her arms, her head.
+// x is from where she tripped. she catches her toe, windmills, goes over, lands in a heap, lies there a moment, and gets up the way people do: hands, knees, feet.
+const TRIPX = 44, TRIPK = [
+  [1.8, -.07, [-7.3, -103.7], [0, -8, 0], [0, -8, 0], [-.6, -.1], [.6, .2], -.12],  // mid-stride, chin up, eyes shut
+  [1.95, .1, [10, -103], [24, -16, .6], [-6, -8, 0], [-1.3, -.4], [1.5, .4], -.1],   // the toe catches
+  [2.25, .42, [16, -97], [32, -9, .3], [-9, -10, -.6], [-1.3, -.4], [1.5, .4], -.05], // she pitches over. arms everywhere
+  [2.55, .62, [27, -88], [42, -8, 0], [-2, -14, -.7], [-1.3, -.4], [1.5, .4], 0],    // a step, to save it. it doesn't
+  [2.78, 1.15, [32, -64], [46, -10, .9], [6, -12, 1.1], [-2.5, -.3], [2.5, .3], -.1],  // knees go
+  [2.95, 1.95, [27, -40], [-3, -7, 1.3], [2, -6, 1.3], [-.5, -.3], [3.35, .35], .25, 1],  // and down. in a heap (gravity: faster and faster, then stop)
+  [3.95, 1.95, [27, -40], [-3, -7, 1.3], [2, -6, 1.3], [-.5, -.3], [3.35, .35], .25],
+  [4.35, 1.5, [24, -47], [-5, -7, 1.3], [0, -6, 1.3], [-1.6, -.05], [1.6, .05], -.35],  // hands
+  [4.8, .12, [36, -52], [-6, -7, 1.3], [-1, -6, 1.3], [-.3, -.3], [.3, .4], 0],       // knees
+  [5.2, .1, [40, -72], [-2, -7, 1.3], [58, -8, 0], [-.4, -.3], reach(30, -106), .05],  // one foot
+  [5.6, 0, [TRIPX, -104], [TRIPX - 5.3, -8, 0], [TRIPX + 5.3, -8, 0], [-.14, -.1], [-.03, .13], 0]]; // and up
+function tripPose(q, w) { const K = TRIPK; let i = 0; while (i < K.length - 2 && w >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], u = clamp((w - A[0]) / (B[0] - A[0]), 0, 1), e = B[8] ? u * u : u * u * (3 - 2 * u), L = (a, b) => a.map((v, j) => lerp(v, b[j], e));
+  const th = lerp(A[1], B[1], e), h = L(A[2], B[2]), c = Math.cos(th), s = Math.sin(th), bn = w > 2.95 && w < 3.4 ? 4 * Math.sin((w - 2.95) / .45 * Math.PI) * (1 - (w - 2.95) / .45) : 0; h[1] -= bn; // a bounce where she lands
+  q.spin = th; q.lean = 0; q.hip = 0; q.x = X3[0] + h[0] + HIP * s; q.y = h[1] - HIP * c;
+  const ft = (P, hx) => { const dx = X3[0] + P[0] - q.x, dy = P[1] - q.y; return [dx * c + dy * s - hx, -8 - (-dx * s + dy * c), P[2] - th]; }; q.fL = ft(L(A[3], B[3]), -5.3); q.fR = ft(L(A[4], B[4]), 5.3);
+  q.armL = L(A[5], B[5]); q.armR = L(A[6], B[6]); q.head = lerp(A[7], B[7], e) + bn * .03; q.tailT = -.75 * th; } // her hair falls the way hair falls
+const dust = (w, far) => { const b = Math.abs(Math.sin((w - 5.6) * 14 + far * 1.6)); return reach(far ? 2 + 6 * b : 15 + 6 * b, -128 + 40 * b, far); }; // brush brush
 function pose3(t) {
   const q = base(-170); q.mouth = 2;
   const w = t - N3.enter; q.blink = blinks(t);
   const x0 = parkX(), wo = walkGo(X3[0] - x0, 1.8, 89, 0, pgT(DAY) - N3.enter, { S: 54, lift: 14 }); q.x = X3[0]; if (w < 1.8) { q.lean = -.07; q.head = -.12; q.blink = 1; walkIn(q, w, X3[0], 1.8, 89, 0, pgT(DAY) - N3.enter, { S: 54, lift: 14, arms: .5, lean: 0, D: 1e6 }); if (w < 0) return q; }                // the walk she practised: chin up, eyes shut, legs for days
-  else if (w < 4.5) { const f = Math.min(1, (w - 1.8) / .3), bnc = w > 2.1 ? Math.max(0, Math.sin((w - 2.1) * 16)) * .12 * Math.max(0, 1 - (w - 2.1) * 2.4) : 0; // the shoe she didn't practise
-    q.spin = f * f * 1.5 - bnc; q.armL = [-2.6, -.2]; q.armR = [2.5, .25]; q.mouth = w < 2.7 ? 3 : 1; q.fL = [21, 2.3 + 10 * Math.max(0, Math.sin((w - 2.1) * 5)) * Math.max(0, 1 - (w - 2.1)), .7]; q.fR = [-8, .3, 0]; if (w < 1.95) { const p = base(0), k = sm(w, 1.8, 1.95); stride(p, q.x - x0, 1e6, wo); q.fL = q.fL.map((v, i) => lerp(p.fL[i], v, k)); q.fR = q.fR.map((v, i) => lerp(p.fR[i], v, k)); } q.blink = w > 2.1 && w < 3.6 ? 1 : 0; q.look = [1, 0]; // the feet go out from under her, not teleport
-    if (w > 3.6) q.head = -.3 * sm(w, 3.6, 3.9); }                                                           // ...ow
-  else { const up = sm(w, 4.5, 5.0); q.spin = 1.5 * (1 - up) - .1 * Math.sin(Math.PI * sm(w, 4.85, 5.3)); q.hip = 11 * Math.sin(Math.PI * sm(w, 4.55, 5.35)); q.mouth = 0; const fb = 1 - sm(w, 4.5, 4.85); q.fL = [21 * fb, 2.3 * fb, .7 * fb]; q.fR = [-8 * fb, .3 * fb, 0]; q.lean = sway(t); if (w < 5.2) { q.armL = [.6, .5]; q.armR = [-.5, .3]; } } // up again, in one go: knees bend to catch her, a wobble back past straight
+  else if (w < 5.6) { tripPose(q, w); if (w < 1.95) { const p = base(0), k = sm(w, 1.8, 1.95); stride(p, X3[0] - x0, 1e6, wo); q.fL = q.fL.map((v, i) => lerp(p.fL[i], v, k)); q.fR = q.fR.map((v, i) => lerp(p.fR[i], v, k)); } // the shoe she didn't practise. the feet go out from under her, not teleport
+    q.mouth = w < 2.95 ? 3 : 1; q.blink = w > 2.95 && w < 3.4 ? 1 : 0; q.look = w < 2.95 ? [1, -.4] : w < 4.3 ? [.1, .2] : [1, 0];
+    if (w < 2.8) { const a = (w - 1.95) * 15, k = 1 - sm(w, 2.55, 2.8); q.armR = lerpA(q.armR, [2.2 + a, .35], k); q.armL = lerpA(q.armL, [-2.2 - a - 2.4, -.35], k); } // arms going like windmills
+    if (w > 3.4 && w < 4.3) q.head -= .22 * sm(w, 3.4, 3.7); }                                                  // ...ow
   if (w > 2.1 && w < 7.2) { const u = clamp((w - 2.1) / .32, 0, 1), e = 1 - (1 - u) * (1 - u), hop = Math.sin(u * Math.PI), on = 1 - sm(w, 6.75, 7.1); // her glasses jump off her nose and land in her hair
     q.gl = [(PERCH[0] * e - hop * 16) * on, PERCH[1] * e * on, (PERCH[2] * e - hop * .9) * on]; }
-  if (w >= 5.0 && w < 7.5) {                                                                                  // she can't see a thing. they're on her head.
-    q.look = w < 5.45 ? [-1, 0] : w < 5.9 ? [1, 0] : w < 6.4 ? [0, .3] : [.2, -1]; q.head = w < 5.45 ? -.06 : w < 5.9 ? .08 : 0; q.lean += w < 5.9 ? .04 : 0; if (w > 5.9 && w < 6.75) q.mouth = 3;
-    q.armR = w < 5.9 ? [.5, .9] : w < 6.4 ? FACE : w < 6.75 ? TOP : w < 7.2 ? PUSH : base(0).armR; if (w < 5.9) q.armL = [-.6, -.9]; }  // hands out in front, feeling for the world
-  if (w >= 7.5) { q.x = lerp(X3[0], X3[1], sm(w, 7.5, 9.3)); q.look = [1, 0]; q.head = -.05; stride(q, q.x - X3[0], X3[1] - X3[0], { S: 17, lift: 3, arms: 0, lean: 0 }); } // and walks on in tiny stiff steps, like nothing happened
+  if (w >= 5.6 && w < 7.5) {                                                                                  // she can't see a thing. they're on her head.
+    q.look = w < 5.95 ? [.3, 1] : w < 6.4 ? [0, .3] : [.2, -1]; q.head = w < 5.95 ? .14 : 0; q.lean += w < 5.95 ? .03 : 0; if (w > 5.9 && w < 6.75) q.mouth = 3;
+    q.armR = w < 5.6 ? q.armR : w < 5.95 ? dust(w, 0) : w < 6.4 ? FACE : w < 6.75 ? TOP : w < 7.2 ? PUSH : base(0).armR; if (w >= 5.6 && w < 5.95) q.armL = dust(w, 1); }  // hands out in front, feeling for the world
+  if (w >= 5.6) q.x = X3[0] + TRIPX; if (w >= 7.5) { q.x = lerp(X3[0] + TRIPX, X3[1], sm(w, 7.5, 9.3)); q.look = [1, 0]; q.head = -.05; stride(q, q.x - X3[0] - TRIPX, X3[1] - X3[0] - TRIPX, { S: 17, lift: 3, arms: 0, lean: 0 }); } // and walks on in tiny stiff steps, like nothing happened
   const k = t - N3.kid; if (k > .3) { q.look = [-1, .2]; q.head = -.05; q.armL = [-.05, 0]; q.armR = [0, .04]; } if (k > 1.7) { q.mouth = 1; q.lean = .03; q.head = .08; q.hip = 2; q.look = [1, .5]; } // she goes rigid. she doesn't turn round.
   const nt = t - LN("i didn't even tell"); if (nt > .2 && nt < 1.4) { q.head += .07 * Math.sin(nt * 15) * (1 - sm(nt, .8, 1.4)); q.blink = 1; } // not one person
   if (t > LN("it's like it's written") + .3 && t < N3.more) { q.look = [.4, 1]; q.head = .2; q.lean = .05; q.armR = reach(12, -142); q.mouth = 1; } // she checks. is it?
   const m = t - N3.more; if (m > 0) { const sh = sm(m, .8, 2); q.look = m < .8 ? [-1, -.8] : m < 1.6 ? [1, -.8] : [0, .9]; q.head = m < .8 ? -.1 : m < 1.6 ? -.04 : .06 + .16 * sh; q.lean = .03 + .03 * sh; q.hip = 2 + 8 * sh; q.mouth = 1; q.armL = lerpA(q.armL, [.1, .5], sh); q.armR = lerpA(q.armR, [.25, .5], sh); } // and then she tries to be shorter
+  const cl = t - LN("i can't look"); if (cl > .15 && cl < 2.1) { const e = sm(cl, .15, .4) * (1 - sm(cl, 1.6, 2.1)); q.armR = lerpA(q.armR, reach(28, -185), e); q.armL = lerpA(q.armL, reach(24, -183, 1), e); q.head += .1 * e; if (e > .5) q.blink = 1; } // she can't. hands over her eyes
   const ty = t - LN('thanks.'); if (ty > .1 && ty < 1.1) { q.look = [.15, .1]; q.head += .1 * Math.sin(Math.PI * sm(ty, .1, .6)); } // a nod, to you
   const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, 0, c); q.head = lerp(q.head, 0, c); q.hip = lerp(q.hip, 0, c); q.armL = lerpA(q.armL, base(0).armL, c); q.armR = lerpA(q.armR, base(0).armR, c); q.look = [0, 0]; q.mouth = 0;
     if (a > 4) { q.mouth = 2; q.hip = bounce(a - 4, 8, 2.5) * Math.max(0, 1 - (a - 4) * .8); }
-    const ik = t - LN('i know.'); if (ik > .1 && ik < 2.6) { q.blink = 1; q.mouth = 0; q.head = .08 * Math.sin(Math.PI * sm(ik, .1, .5)) + .1 * Math.sin(Math.PI * sm(ik, 1.1, 1.6)); q.hip = 0; } // i know. i KNOW.
+    const ik = t - LN('i know.'); if (ik > .1 && ik < 3) { const fp = sm(ik, .55, .8) * (1 - sm(ik, 2.4, 2.9)); q.blink = 1; q.mouth = 0; q.head = .08 * Math.sin(Math.PI * sm(ik, .1, .5)) + .32 * fp + .05 * fp * Math.sin((ik - .8) * 7); q.hip = 7 * fp; q.lean = .07 * fp; q.armR = lerpA(q.armR, reach(28, -184), fp); q.armL = lerpA(q.armL, [-.05, .1], fp); } // i know. i KNOW. (into her hand)
     const hi = t - LN("it's Bea"); if (hi > .2 && hi < 1.9) { const e = sm(hi, .2, .45) * (1 - sm(hi, 1.5, 1.9)); q.armR = lerpA(q.armR, [1.2, 1.5 + .45 * Math.sin(hi * 13)], e); q.look = [.2, 0]; q.mouth = 2; q.head = -.04 * e; } } // hi.
   return q;
 }
@@ -365,7 +390,7 @@ function lizParts() { const out = [], T = P => P.map((v, i) => (i % 2 ? -98 : -2
   A(6, line(11, -4.4, 7.4, -3.5), { w: .7, clean: true });
   const e = T([7.2, -5.6]); out.push({ dot: [e[0], e[1], 1] });
   return out; }
-const OARMS = { idle: [[-.15, -.1], [-.08, .2]], point: [[-.15, -.1], [1.85, 0]], shrug: [[-.75, -1.35], [-.75, -1.35]], talk: [[-1.0, -.8], [-.08, .2]] }, OTS = { t: -1, x: 0, d: 0, v: 0, a: null };
+const OARMS = { idle: [[-.15, -.1], [-.08, .2]], point: [[-.15, -.1], [1.85, 0]], shrug: [[-1.3, -1.5], [-1.3, -1.5]], talk: [[-1.0, -.8], [-.08, .2]] }, OTS = { t: -1, x: 0, d: 0, v: 0, a: null };
 function drawOtis(x, hop, o, boil, liz) { const s = BEA2.s, f = o.flip || 1, ie = IDL.on, iw = IDL.w; o.blink = (ie > .5 ? ((iw + 1.9) % 3.3) < .12 : ((T + 1.3) % 3.1) < .11) ? 1 : 0;
   if (ie > .5 && IDL.k > .5) { const lx = clamp(Math.round((LY[0] - x) * f / 40) / 2, -1, 1), ly = clamp(Math.round((LY[1] - GY + 110 * s) / 40) / 2, -1, 1); o.look = [lx, ly]; } // he watches you scribble too
   // he doesn't snap between poses either: his arms ease over, and when he goes somewhere he walks there, one foot and then the other
@@ -373,7 +398,9 @@ function drawOtis(x, hop, o, boil, liz) { const s = BEA2.s, f = o.flip || 1, ie 
   OTS.t = T; OTS.x = x; const walk = clamp(OTS.v / 30, 0, 1), still = walk < .02 && OTS.a.every((a, i) => Math.abs(a[0] - tg[i][0]) + Math.abs(a[1] - tg[i][1]) < .01); o.ph = OTS.d / s / 12 * Math.PI; o.step = walk; o.arms = OTS.a; if (walk > .02) hop = Math.abs(Math.cos(o.ph)) * 2.6 * walk;
   const br = ie ? 1 + .007 * ie * Math.sin(iw * 2.1) : 1; if (br !== 1) { ctx.save(); ctx.translate(x, GY); ctx.scale(1, br); ctx.translate(-x, -GY); } // and breathes
   drawParts(still ? parts('otis' + o.arm + o.mouth + o.brow + o.blink + o.look, () => otisParts(Object.assign({}, o, { arms: null, step: 0 }))) : partsNow(otisParts(o)), x, GY - hop, s, f, boil);
-  if (liz > 0) { ctx.save(); ctx.translate(x, GY - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-70, -150, 90, 52.6); ctx.clip(); drawParts(parts('liz', lizParts), 0, (1 - liz) * 10, 1, 1, boil); ctx.restore(); } if (br !== 1) ctx.restore(); }
+  if (liz > 0) { const li = Math.min(1, liz), pk = Math.max(0, liz - 1); ctx.save(); ctx.translate(x, GY - hop); ctx.scale(s * f, s); ctx.beginPath(); ctx.rect(-80, -170, 100, 72.6); ctx.clip(); // liz: 0..1 how far out of the bag, 1..2 how far up he has his head
+    ctx.translate(-40, -98 + (1 - li) * 26 - pk * 3); ctx.rotate(-.45 * pk); ctx.translate(28, -2 * pk); ctx.scale(1.45, 1.45); ctx.translate(12, 98); drawParts(parts('liz', lizParts), 0, 0, 1, 1, boil); ctx.restore(); } // bigger than life, growing back from his chin on Otis's shoulder
+  if (br !== 1) ctx.restore(); }
 // the frog: a wood frog, sideways on, looking at her. the dark mask behind the eye is how you know.
 function frogParts(bl, air, th) { const out = [], A = (id, P, e) => out.push(Object.assign({ id: 30010 + id, P }, e));
   A(1, arc(-5.5, -22.5, 4.6, 4.6, 170, 370, 10), PAP);                                                                                                         // the other eye, round the back
@@ -399,25 +426,31 @@ function pose4(t) {
   const w = t - N4.enter; q.blink = blinks(t); q.lean = sway(t);
   walkIn(q, w, 0, 2.2, 100, 1.3, pgT(TUE) - N4.enter); if (w < 0) return q; if (w >= 2.2 && t < N4.walk) { q.mouth = 2; q.look = [.3, -1]; q.armR = CHIN; q.hip = bounce(t, 2.6, 2); if (t > LN("it's not an insult") + 1.2) { q.armR = [-.38, 1.04]; q.armL = [.44, -.74]; q.head = -.1; q.lean = -.04; q.look = [.3, -.2]; q.hip = 0; } }   // scheming. she bobs when she schemes. and then, hands on hips: a brand. she bobs when she schemes.
   const k = t - N4.walk; if (k > 0) { q.x = X4 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x, X4, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } // she marches right up to him. hand on heart.
+  const ye = t - LN('"yeah'); if (ye > .1 && t < N4.ok + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. (chest out, chin up, pat pat)
   const o = t - N4.ok; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech.
   if (t > LN("that's it. just") + .2 && t < N4.liz + .5) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
   const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
   const l = t - N4.liz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; }                                                     // she is not interested in the lizard
-  if (t > LN('i did not ask') + .2 && t < N4.ask) { q.head = -.12; q.lean = -.02; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; } // she did not.
+  if (t > LN('i did not ask') + .2 && t < N4.ask) { const e = sm(t, LN('i did not ask') + .2, LN('i did not ask') + .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up.
   const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
   const b = t - N4.blank; if (b > 0) { q.lean = .09 * (1 - sm(b, 0, .6)); q.hip = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [-.2, -1]; q.head = -.07; }                              // she doesn't know either
   const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > 1.6) { q.mouth = 2; q.hip = bounce(f - 1.6, 8, 2.5) * Math.max(0, 1 - (f - 1.6) * .8); } if (f > 4.5) { q.look = [0, 0]; q.head = 0; } }
+  const gz = t - endG(); if (gz > .2) { const e = sm(gz, .2, .6), wv = sm(gz, .9, 1.2) * (1 - sm(gz, 2.3, 2.7)); q.look = [lerp(q.look[0], .15, e), lerp(q.look[1], .1, e)]; q.head = lerp(q.head, -.03, e); q.hip = lerp(q.hip, 0, e); if (e > .5) q.mouth = 2; if (wv > 0) { q.armR = lerpA(q.armR, [1.2, 1.3 + .4 * Math.sin((gz - .9) * 10)], wv); q.lean -= .02 * wv; } } // that's all. bye. (that's to you.)
   return q;
 }
+const LNI = s => TL.find(i => i.k === 'text' && i.s.startsWith(s)), endG = () => { const it = LNI('is called gary'); return it ? it.t0 + it.dur : 1e9; }; // the very end of the p.s.
+const peekG = () => { const g = T - endG(); return sm(g, 1.3, 1.6) * (1 - sm(g, 3.0, 3.4)); }; // gary, hearing his name
 function drawTueProps(boil) {
   const w = T - N4.enter, xe = EDGE() + 10, g = walkGo(xe - OT4, .4, 122, .7, pgT(TUE) - N4.enter, null, N4.walk - N4.enter - 1), x = Math.min(xe, OT4 + glide(g.te - w, g.v, .7)); if (x >= xe) return; // from off the other side
-  const hop = 0, k = T - N4.walk, o = T - N4.ok, l = T - N4.liz, a = T - N4.ask, b = T - N4.blank;
+  const o = T - N4.ok, hop = o > .6 && o < 1.2 ? 4 * Math.sin((o - .6) / .6 * Math.PI) : 0, k = T - N4.walk, l = T - N4.liz, a = T - N4.ask, b = T - N4.blank;
   const st = { flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0] };
   if (k > .8) { st.look = [1, -1]; st.brow = 'up'; st.mouth = 'flat'; }                                         // he has to look a long way up
-  if (o > .6) { st.brow = 'none'; if (o < 2.6) st.arm = 'shrug'; else st.mouth = 'smile'; }                     // ok.
+  if (o > .6) { st.brow = 'none'; if (o < 2.6) { st.arm = 'shrug'; st.mouth = 'flat'; st.brow = 'up'; } else st.mouth = 'smile'; }                     // ok.
   if (a > .6 && b < 0) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally.
   if (b > 0) { st.mouth = 'grin'; st.look = [1, -1]; }
-  drawOtis(x, hop, st, boil, l > 0 ? Math.min(1, l / .3) : 0);
+  const pe = sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) + (T > DONE2 ? peekG() : 0); // he comes up out of the bag for a look round, then lies back down along the top of it
+  if (pe > .3) st.look = [-1, -.6]; // and Otis looks round at him
+  drawOtis(x, hop, st, boil, l > 0 ? Math.min(1, l / .35) + pe : 0);
   if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
 }
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
@@ -874,12 +907,13 @@ const HAND = (() => {
     thumbL: [L(thumb), L(bez(20, 1.5, 22, 3, 22, 5, 20.5, 6.5), 1, 'fine')]
   };
 })();
+let BOFF = 0; const BT = () => T + BOFF; // the clock the lines boil on: hers, plus however long she's been waiting for you, so the ink never goes dead
 const INTRO_T = 0, HOME = [PW * .5, PH * .56], SKIN = '#f4e4c8';
 function drawPen(x, y, down, lift, col, mode, ang) { // mode: undefined = her hand holding the pen, 'empty' = her hand alone, 'pen' = the pen alone
-  const h = lift * 8, rv = INTRO_T ? clamp(T / INTRO_T, 0, 1) : 1, boil = RM ? 0 : Math.floor(T * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
+  const h = lift * 8, rv = INTRO_T ? clamp(T / INTRO_T, 0, 1) : 1, boil = RM ? 0 : Math.floor(BT() * 6), all = [...HAND.body, ...HAND.pen, ...HAND.idx, ...HAND.thumbL];
   let n = 0; const lines = arr => { for (const it of arr) { const f = clamp(rv * all.length * 1.02 - all.indexOf(it), 0, 1); if (f > 0) drawStroke(it, f, f < 1 ? it.id : boil + it.id); } };
   const fill = (P, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
-  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(T * 2.1) * .025 + lift * .05); ctx.scale(.95, .95);
+  ctx.save(); ctx.translate(x + h * .35, y - h); ctx.rotate(mode === 'pen' ? ang : -.9 + Math.sin(BT() * 2.1) * .025 + lift * .05); ctx.scale(.95, .95);
   const k = DPR * LAY.s; ctx.shadowColor = 'rgba(70,45,15,' + (.32 * rv) + ')'; ctx.shadowBlur = (9 + h) * k; ctx.shadowOffsetX = (3 + h * .8) * k; ctx.shadowOffsetY = (4 + h) * k;
   if (mode !== 'pen') { fill(HAND.bodyFill, SKIN, rv * rv); ctx.shadowColor = 'transparent'; lines(HAND.body); }
   if (mode !== 'empty') {
@@ -893,7 +927,7 @@ function drawText(it, t) {
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.mute && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
-  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(T * 5), kn = it.page === 0 && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */ if (kn && !it.hit) it.hit = [];
+  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = it.page === 0 && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */ if (kn && !it.hit) it.hit = [];
   ctx.save(); ctx.translate(it.x, it.y); ctx.rotate((hash(it.seed * 1.37 + 5) - .5) * .05); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle, or starting in quite the same place
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
@@ -948,10 +982,11 @@ function draw(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
   if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (INKLEN > 40 && !PRESS && (now - LASTUP > (GATE.kind === 'blank' ? 4000 : 2600) || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
+  if (waiting) BOFF += dt;
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-  const boil = RM ? 0 : Math.floor(T * 6);
+  const boil = RM ? 0 : Math.floor(BT() * 6);
   if (!started) { // the closed page: a pen lying on it, and an invitation, in pencil
     drawPen(LY[0], LY[1], false, 0, INK, 'pen', LYANG);
     ctx.font = '26px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText(fontsReady ? 'tap to open' : '...', PW / 2, PH * .5); ctx.globalAlpha = 1; ctx.textAlign = 'left';
