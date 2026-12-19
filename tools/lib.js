@@ -7,13 +7,14 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const ROOT = path.resolve(__dirname, '..');
 // serve a folder over http (audio decoding and fetch behave as on the website)
 function serve(dir) { return new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(dir, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream' }); r.end(d); } }); }).listen(0, () => res(s)); }); }
-// open the game and tap it open. o: { html, w, h, dpr, audio, init }
+// open the game and tap it open. o: { html, w, h, dpr, touch, mobile, init, wait, start (false: don't tap), args (extra chromium flags), rm (prefers-reduced-motion), adapt (let it lower its resolution if frames are slow) }
 async function open(o = {}) { const html = path.resolve(o.html || path.join(ROOT, 'index.html')), srv = await serve(path.dirname(html));
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage({ viewport: { width: o.w || 390, height: o.h || 780 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.touch, isMobile: !!o.mobile });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', ...(o.args || [])] });
+  const page = await browser.newPage({ viewport: { width: o.w || 390, height: o.h || 780 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.touch, isMobile: !!o.mobile, reducedMotion: o.rm ? 'reduce' : 'no-preference' });
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   if (o.init) await page.addInitScript(o.init);
   await page.goto(`http://localhost:${srv.address().port}/${path.basename(html)}`); await page.waitForTimeout(o.wait || 1200);
+  if (!o.adapt) await page.evaluate("if (typeof PACE !== 'undefined') PACE.drops = 99"); // the game draws less finely on a slow machine; screenshots stay full quality unless asked
   if (o.start !== false) { await page.mouse.click((o.w || 390) / 2, (o.h || 780) * .4); await page.waitForTimeout(300); }
   return { browser, page, errors, close: async () => { await browser.close(); srv.close(); } }; }
 // everything the script has scheduled, for pacing work
@@ -24,8 +25,15 @@ const timeline = page => page.evaluate(`(() => { const r = v => v > 1e8 ? null :
 // scribble over a box like a player would (for the gates)
 async function scribble(page, x0 = 60, y0 = 340, w = 270, h = 120) { await page.mouse.move(x0, y0); await page.mouse.down();
   for (let k = 0; k < 44; k++) await page.mouse.move(x0 + (k % 11) * w / 10, y0 + Math.floor(k / 11) * h / 4 + (k % 2) * h / 3, { steps: 2 }); await page.mouse.up(); }
+// the same with a finger (real touch events, through the devtools protocol). needs open({ touch: true })
+async function touchScribble(page, x0 = 60, y0 = 340, w = 270, h = 120) { const cdp = page.__cdp || (page.__cdp = await page.context().newCDPSession(page)), pt = k => ({ x: x0 + (k % 11) * w / 10, y: y0 + Math.floor(k / 11) * h / 4 + (k % 2) * h / 3 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0)] });
+  for (let k = 1; k < 44; k++) for (let s = 1; s <= 3; s++) { const a = pt(k - 1), b = pt(k); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (b.x - a.x) * s / 3, y: a.y + (b.y - a.y) * s / 3 }] }); await page.waitForTimeout(8); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+// put a finger down (on = true) or lift it
+async function touchHold(page, x, y, on) { const cdp = page.__cdp || (page.__cdp = await page.context().newCDPSession(page)); await cdp.send('Input.dispatchTouchEvent', on ? { type: 'touchStart', touchPoints: [{ x, y }] } : { type: 'touchEnd', touchPoints: [] }); }
 // lay images out in a grid and save one png
 async function sheet(browser, files, out, cols = 6, width = 260) { const html = path.join(path.dirname(out), '.sheet.html');
   fs.writeFileSync(html, `<body style="margin:0;background:#444;display:grid;grid-template-columns:repeat(${cols},${width}px);gap:3px">${files.map(f => `<figure style="margin:0;color:#eee;font:11px sans-serif"><img src="file://${f}" width="${width}"><figcaption>${path.basename(f)}</figcaption></figure>`).join('')}</body>`);
   const q = await browser.newPage({ viewport: { width: cols * (width + 3), height: 200 } }); await q.goto('file://' + html); await q.waitForTimeout(500); await q.screenshot({ path: out, fullPage: true }); await q.close(); fs.unlinkSync(html); }
-module.exports = { ROOT, open, timeline, scribble, sheet, serve };
+module.exports = { ROOT, open, timeline, scribble, touchScribble, touchHold, sheet, serve };
