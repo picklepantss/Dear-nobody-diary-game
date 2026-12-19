@@ -171,7 +171,7 @@ const LNC = {}, LN = s => LNC[s] || ((LNC[s] = (TL.find(i => i.k === 'text' && i
 const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 };
 // the way out: straight up off the ground, a turn, a dive, once right round everything she just wrote, and away. these are where the middle of her is.
 const FLYP = [[294, 490], [294, 490], [240, 560], [150, 604], [84, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
-const LIFT = 1.1, L0 = 1.45, FLYD = 7.0, VS0 = 1.22, GF = 5.9, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
+const LIFT = 1.1, L0 = 1.45, FLYD = 7.0, VS0 = 1.22, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
 const flyU = u => { const n = FLYP.length - 3, f = clamp(u, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
 const flyS = tau => tau <= 0 ? VS0 : VS0 * (1 - .4 * sm(tau, .9, 2.5)) * (1 - .5 * sm(tau, FLYD - 1.2, FLYD)); // off the ground she's further away. and then a lot further.
 // the curve again, but in time: she is slow over the top and quick along the bottom, and which way is "up" for her never jumps.
@@ -445,7 +445,7 @@ function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || size +
     const it = { k: 'text', s: ln, x: lx, y: ly, size, col: o.col || INK, al: 1, t0: base + ta, dur: tb - ta, km, seed: SID++ * 13, grp: o.grp || null, g }; if (!i) it.vo = key; pin(it); });
   TEND = base + VO[key].d; }
 // no stage: just a scuff of shadow where somebody is going to stand, the way you ground a doodle
-function SHADOW(cx, w, seed) { const r = rng(seed * 7 + 3), o = []; let f = 0; for (let x = -w / 2; x <= w / 2; x += 2.4 + r() * 1.6, f ^= 1) { const h = Math.sqrt(Math.max(0, 1 - (2 * x / w) ** 2)); o.push(cx + x, GY + 2 + (f ? 3 : -1.4) * h + (r() - .5) * .8); } S('fine', o, pg({ speed: 2.4, gap: .1, wob: .3, w: .8 })); }
+function SHADOW(cx, w, seed, grp) { const r = rng(seed * 7 + 3), o = []; let f = 0; for (let x = -w / 2; x <= w / 2; x += 2.4 + r() * 1.6, f ^= 1) { const h = Math.sqrt(Math.max(0, 1 - (2 * x / w) ** 2)); o.push(cx + x, GY + 2 + (f ? 3 : -1.4) * h + (r() - .5) * .8); } S('fine', o, pg({ speed: 2.4, gap: .1, wob: .3, w: .8, grp })); }
 function build() {
   GRAB(LY[0], LY[1]); W(.25); // the pen is lying on the page. her hand comes and picks it up
   TXT('dear diary,', 64, 104, 30, { mute: 1 }); W(.6); S('red', poly(60, 97, 176, 92, 64, 101, 178, 96), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.4); // no.
@@ -497,7 +497,7 @@ function build() {
   W(2.5);
   TURN(); DAY = PAGE;
   // entry three
-  SHADOW(102, 46, 3); SHADOW(247, 50, 4);
+  SHADOW(102, 46, 3, 'otis3'); SHADOW(247, 50, 4);
   SAY('p3a', ['monday.'], 62, 146, 38); W(.5);
   SAY('p3b', ["i didn't run. i walked in slow,", "like i'd been there for years."], 62, 178, 23);
   N3.enter = TEND - .6; W(2.6);
@@ -517,7 +517,7 @@ function buildAfter(lx, ly) {
   W(.5); GRAB(lx, ly); W(.5); N3.after = TEND;
   if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', ["fine. i'll do it."], 62, 746, 23); }
   else SAY('p3h', ['thanks.'], 62, 746, 23);
-  N3.calm = TEND; W(.9);
+  N3.calm = TEND; FADES.otis3 = TEND + 1.1; W(.9); // he goes, and his bit of floor goes with him
   SAY('p3i', ["it's Bea, by the way."], 190, 746, 23); W(.3); SAY('p3j', ['Bea Poole.'], 62, 771, 23); W(.8); SAY('p3k', ['i know. i KNOW.'], 150, 771, 23);
   W(.8);
   TXT('- B.', 326, 772, 32);
@@ -907,6 +907,15 @@ function gateNote(now) { const N_ = NOTE[GATE.kind], w = (now - GATE.since) / 10
   ctx.globalAlpha = 1; }
 const nudge = () => { if (RM || !GATE || GATE.open || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GATE.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
   if (ph < .03 && GATE.nk !== Math.floor(w / 3.2)) { GATE.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
+// no finger, only keys: hold space and your pen does it on its own. a scribble through each bubble; a scrawl of a word on her line.
+let KEYPEN = false;
+function keyPath(kind) { if (kind === 'bub') return [2, 0, 1].flatMap(i => { const b = BUB[i], R = poly(b.x - 2, b.y - 3, b.x + b.w + 2, b.y - 3, b.x + b.w + 2, b.y + b.h + 3, b.x - 2, b.y + b.h + 3); return [resample(hatch(R, 7, 1.15 + i * .2, 91 + i, 2.6), 2.4), resample(hatch(R, 11, -.35 + i * .25, 95 + i, 3), 2.4)]; }); // back and forth, then back across it the other way
+  const r = rng(57), o = []; let x = 214; while (x < 352) { const h = 7 + r() * 7 + (r() < .25 ? 9 : 0), n = 10; for (let j = 0; j <= n; j++) { const a = j / n * TAU; o.push(x + 5 * Math.sin(a) + j * .9, 441 - h * .5 * (1 - Math.cos(a))); } x += 9 + r() * 4; if (r() < .15) x += 8; } // loops of different heights, the way a word looks from across the room
+  return [resample(o, 2.4)]; }
+function keyPenStart() { const g = GATE.kp || (GATE.kp = { S: keyPath(GATE.kind), s: 0, i: 0 }); if (g.s >= g.S.length) return; KEYPEN = true; PRESS = true; const P = g.S[g.s]; plStart([P[g.i * 2], P[g.i * 2 + 1]]); }
+function keyPenStep(dt) { const g = GATE.kp; if (!g) return; let left = dt * (GATE.kind === 'bub' ? 760 : 300) / 2.4;
+  while (left-- > 0 && g.s < g.S.length) { const P = g.S[g.s]; g.i++; if (g.i * 2 >= P.length) { g.s++; g.i = 0; if (g.s < g.S.length) plStart([g.S[g.s][0], g.S[g.s][1]], true); continue; } plMove([P[g.i * 2], P[g.i * 2 + 1]]); }
+  if (g.s >= g.S.length) { KEYPEN = false; PRESS = false; LASTUP = performance.now() - (GATE.kind === 'blank' ? 2800 : 0); } } // done: as if the finger lifted
 function openGate() {
   GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
 }
@@ -914,7 +923,7 @@ function openGate() {
 function draw(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
   let waiting = false; REST[0] = EDGE() + 20; OFF[0] = EDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
-  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (INKLEN > 40 && !PRESS && (now - LASTUP > 2600 || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
+  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (INKLEN > 40 && !PRESS && (now - LASTUP > (GATE.kind === 'blank' ? 4000 : 2600) || (GATE.kind === 'bub' && now - LASTUP > 700 && scoreBub()))) { openGate(); waiting = false; } } // she is waiting for you
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
@@ -1063,11 +1072,11 @@ cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!e.isPrimary 
   if (!started) { begin(); return; } sndStart(); if (soundHit(e)) { setSound(!Snd.on); return; }
   if (DRAWMODE) { PRESS = true; PID = e.pointerId; plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT) HOLDAT = performance.now(); });
 cvs.addEventListener('pointermove', e => { if (!PRESS || !DRAWMODE || e.pointerId !== PID) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
-const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; PID = null; HOLDAT = 0; fast = false; };
+const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; PID = null; HOLDAT = 0; fast = false; KEYPEN = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
 addEventListener('touchend', () => { if (started) sndStart(); }, { passive: true }); addEventListener('click', () => { if (started) sndStart(); }); // some phones only let sound start when the finger lifts
 cvs.addEventListener('contextmenu', e => e.preventDefault()); // a long press is a skip, not a menu
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!started) begin(); else if (!HOLDAT) { sndStart(); HOLDAT = performance.now(); } } });
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!started) begin(); else if (DRAWMODE) { if (!KEYPEN && !PRESS && !e.repeat) { sndStart(); keyPenStart(); } } else if (!HOLDAT) { sndStart(); HOLDAT = performance.now(); } } }); // at a gate, holding the key holds your pen
 addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') up(); });
 document.addEventListener('visibilitychange', () => { up(); if (!Snd.a) return; // put away: everything stops where it is, her voice too, and picks up from there when you come back
   if (document.hidden) { try { const p = Snd.a.suspend(); if (p && p.catch) p.catch(() => {}); } catch (_) {} if (Snd.el) Snd.el.pause(); } else if (started) sndStart(); });
