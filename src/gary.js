@@ -51,7 +51,7 @@ const LIZARD = (() => {
   const lift = e => { if (e && e.isPrimary === false) return; F.down = false; F.gary = false; }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   cvs.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') F.hover = false; });
   function holdOff() { if (F.gary && F.down && HOLDAT && !DRAWMODE) { HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; } }
-  const finger = () => F.p && (F.down || (F.hover && performance.now() - F.mt < 5000)) ? F.p : null;
+  const finger = () => F.p && !(DRAWMODE && PRESS) && (F.down || (F.hover && performance.now() - F.mt < 5000)) ? F.p : null; // (not while you're drawing with the pen: he waits till you lift it)
   // ---- moving: a lizard goes in little bursts, stops, looks, goes again ----
   const angd = (a, b) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
   const turnTo = (want, dt, rate) => { const d = angd(G.a, want); G.a += clamp(d, -rate * dt, rate * dt); return Math.abs(d); };
