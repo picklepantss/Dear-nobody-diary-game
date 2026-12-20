@@ -1603,7 +1603,7 @@ const LIZARD = (() => {
   function live(dt, now, cur) { const tr = trust(), f = finger(), c = center(); G.lastF = f ? now : G.lastF;
     if (F.down && F.gary) holdOff();
     if (G.act === 'path') return runPath();
-    if (G.act === 'enter') { const E = G.enter; if (T < E.t) return false; if (!E.heard) { E.heard = 1; if (Snd.a && Snd.on && !fast) try { swell(0, .5, 2400, 3400, 1.1, .03); nz(.18, .05, 'bandpass', 2600, 1.4, .02); nz(.42, .04, 'bandpass', 2900, 1.4, .016); } catch (_) {} } // scritch, scritch
+    if (G.act === 'enter') { const E = G.enter; if (T < E.t && !DRAWMODE) return false; /* (her clock stopped at a gate: he comes in anyway) */ if (!E.heard) { E.heard = 1; if (Snd.a && Snd.on && !fast) try { swell(0, .5, 2400, 3400, 1.1, .03); nz(.18, .05, 'bandpass', 2600, 1.4, .02); nz(.42, .04, 'bandpass', 2900, 1.4, .016); } catch (_) {} } // scritch, scritch
       const h = homeAt(cur); if (moveTo(h, E.slow ? 32 : 52, true, dt) < 1.5 && Math.abs(angd(G.a, h.a)) < .05) { G.act = 'rest'; G.enter = null; if (E.slow) { G.blinkAt = now + .5; G.slowBl = 1; } } return true; }
     if (G.act === 'leave') { const L = G.leaveTo || (G.leaveTo = { x: -44, y: G.y + 30 }); if (moveTo(L, 90, false, dt) < 3 || G.x < -34) { G.mode = 'gone'; G.leaveTo = null; return false; } return true; } // off the side, and gone
     if (G.pin && G.pin.stay) { G.touchT = 0; moveTo(G.pin, 46, false, dt); return true; } // told to stay: he sits where he is put, and doesn't come to anyone
@@ -1639,7 +1639,7 @@ const LIZARD = (() => {
     if (u >= 1) { G.act = 'rest'; G.pin = { x, y, a: G.a, my: G.myT, stay: R.stay }; Object.assign(G, CALM()); } return true; }
   // the save keeps what he thinks of you at the start of each chapter (you can win him over between the chapter's start and its save)
   function savePatch() { if (SAVE.ch !== G.savedCh) { G.savedCh = SAVE.ch; if (SAVE.ch && FLAGS.garyTrust != null) { SAVE.flags.garyTrust = FLAGS.garyTrust; if (FLAGS.garyMet) SAVE.flags.garyMet = FLAGS.garyMet; writeSave(); } } }
-  const visible = () => G.mode === 'live' && G.page === CURPAGE && !(G.act === 'enter' && T < G.enter.t);
+  const visible = () => G.mode === 'live' && G.page === CURPAGE && !(G.act === 'enter' && T < G.enter.t && !DRAWMODE);
   function render(boil, now) { const id = G.idle; if (now > G.blinkAt) { G.blinkTo = now + (G.slowBl ? .42 : .13); G.slowBl = 0; G.blinkAt = now + 2.4 + Math.random() * 3.6 + (G.touchT > .3 ? -1.5 : 0); } // (a slow one, when he's meant to be seen doing it)
     const f = finger(), lk = f && G.act === 'approach' ? clamp(angd(G.a, Math.atan2(f[1] - G.y, f[0] - G.x)), -.55, .55) : Math.sin(now * .31) * Math.sin(now * .17 + 1) * .3 * id; G.look = lerp(G.look || 0, lk, 1 - Math.exp(-(G.dt || .016) * 7)); // he looks at things
     const ps = parts({ ph: G.ph, step: G.step, bl: now < G.blinkTo || (G.touchT > .5 && G.touchT < .85), tw: (Math.sin(now * 1.15) * .35 + (G.touchT > .3 ? Math.sin(now * 9) * .5 : 0)) * id, look: G.look, br: Math.sin(now * 2.1) * id });
