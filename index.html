@@ -2041,8 +2041,8 @@ const CANALC = [[46, 358], [130, 355], [210, 359], [280, 356], [320, 360], [344,
 const BUS = [276, 606, 88, 34], PERCH = [320, 597];                  // the bus (x, y, w, h), and where gary sits on its roof
 const STOP = [266, 530];                                              // where he stops, and looks back at her pen
 const PLACES = [ // what your route can pass. their order is also the order the keyboard pen and the test tools draw them in
-  { id: 'house', box: [52, 264, 130, 314] }, { id: 'canal', box: [50, 348, 304, 366] }, { id: 'deans', box: [282, 400, 330, 468] },
-  { id: 'canal', box: [328, 360, 392, 474] }, { id: 'wing', box: [52, 456, 104, 526] }, { id: 'pond', box: [174, 544, 236, 616] }, { id: 'bus', box: [272, 598, 368, 664] }];
+  { id: 'house', box: [52, 264, 130, 314] }, { id: 'canal', box: [50, 357, 304, 358] }, { id: 'deans', box: [282, 400, 330, 468] },
+  { id: 'wing', box: [52, 456, 104, 526] }, { id: 'pond', box: [174, 544, 236, 616] }, { id: 'bus', box: [272, 598, 368, 664] }];
 const VW = 40, VG = 70, LAG = 24;                                     // her walking speed after the gate, her top speed behind your finger, how far behind it she stays
 const GSC = 1.1, TAIL = 40;                                           // gary's size on the map (1 is the margin's); how far his tail reaches behind his middle there
 // the routes the test tools can draw (tools/play.js --route name), and the keyboard pen's (hold space at the gate)
@@ -2073,6 +2073,13 @@ function mono(X, Y) { const n = X.length, d = [], m = []; for (let i = 0; i < n 
   return x => { if (x <= X[0]) return Y[0]; if (x >= X[n - 1]) return Y[n - 1]; let i = 0; while (x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t;
     return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * Y[i + 1] + (t3 - t2) * h * m[i + 1]; }; }
 const CANAL = mkPath(cat(CANALC, 4));
+// round the bend the water is on a slant, so it's a chain of small boxes along it (a route has to come within a few px of the banks to count)
+for (let u = nearD(CANAL, 312, 359), k = 3; u < CANAL.L; u += 12) { const q = pAt(CANAL, u); PLACES.splice(k++, 0, { id: 'canal', box: [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2] }); }
+// her feet never on a building: on a roof or inside one, she's put beside it, or in front of it on the street
+const BUILDINGS = [[53, 270, 93, 302], [287, 406, 327, 438], [55, 462, 95, 494], [276, 606, 364, 646]];
+const offRoof = p => { for (const [x0, y0, x1, y1] of BUILDINGS) if (p[0] > x0 - 9 && p[0] < x1 + 9 && p[1] > y0 - 6 && p[1] < y1 + 6) {
+    const o = [[x0 - 9, p[1], p[0] - x0 + 9], [x1 + 9, p[1], x1 + 9 - p[0]], [p[0], y1 + 6, y1 + 6 - p[1]]].sort((a, b) => a[2] - b[2])[0]; return [o[0], o[1], p[2], p[3]]; }
+  return p; };
 const UD = nearD(CANAL, 362, 420);                                    // the bit of canal that runs past dean's
 
 // ---------- what happens on the map page: filled in as it's written (C is reset whenever the chapter starts) ----------
@@ -2192,7 +2199,7 @@ function mapOver(T) { const h = handPage(); if (h && T >= C.glassOff) { const up
 }
 
 // how she acts on the map: walks the route, holds the glass, sees him, watches him go
-function mapAct(q, t) { const b = beaWalk(t), p = pAt(b.pa, b.d), a = pAt(b.pa, b.d - 9), c = pAt(b.pa, b.d + 9), A = DRAWN[PAGES_MAP].A;
+function mapAct(q, t) { const b = beaWalk(t), p = offRoof(pAt(b.pa, b.d)), a = pAt(b.pa, b.d - 9), c = pAt(b.pa, b.d + 9), A = DRAWN[PAGES_MAP].A;
   if (Math.abs(c[0] - a[0]) > 5 && b.m > .3) WK.flip = c[0] > a[0] ? 1 : -1;
   q.x = (p[0] - A.x) / A.s; q.y = (p[1] - A.y) / A.s; q.flip = WK.flip; q.armR = LOWARM; q.look = [.7, .45];
   if (b.d > 0 || b.m > .01) { stride(q, b.dd / A.s, b.D / A.s, { S: 40, lift: 9, arms: 0 }); if (b.m < 1) { q.fL = q.fL.map(v => v * b.m); q.fR = q.fR.map(v => v * b.m); }
@@ -2279,7 +2286,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   segs.push({ t0: tt, t1: tt + Math.max(.01, dG - dd) / VW, d0: dd, d1: dG });
   C.walk = { t0: tw, t1: segs[segs.length - 1].t1, d0, d1: dG, segs }; W(Math.max(0, C.walk.t1 + .5 - TEND));
   // where she stops, and where her glass will be when she holds it up
-  const B = pAt(path, dG), a = pAt(path, dG - 9), c = pAt(path, dG + 9), flip = Math.abs(c[0] - a[0]) > 5 ? (c[0] > a[0] ? 1 : -1) : (path.L > 12 ? WK.flip : 1); C.flip = flip;
+  const B = offRoof(pAt(path, dG)), a = pAt(path, dG - 9), c = pAt(path, dG + 9), flip = Math.abs(c[0] - a[0]) > 5 ? (c[0] > a[0] ? 1 : -1) : (path.L > 12 ? WK.flip : 1); C.flip = flip;
   { const q = Object.assign(base(0), { x: (B[0] - A.x) / A.s, y: (B[1] - A.y) / A.s, flip, armR: UPARM }), R = rig(q); C.gl = glassAt([A.x + R.hand[0] * A.s, A.y + R.hand[1] * A.s], flip, true); }
   { const ch = makeChase([C.gl.c[0], B[1] - 8]); C.tr = ch.tr; C.m = ch.m; }
   NOSKIP(() => {
@@ -2293,7 +2300,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   W(1.9); SAY('c207', ["...he's on the bus."], 56, 664, 30); W(1.5);           // she writes it, big, by the bus
   SAY('c208', ['the drawing is on the bus.'], 56, 712, 28); W(1.3);              // slower, as it sinks in
   SAY('c209', ['this means nothing. i drew a bus.'], 60, 738, 16); W(1.1);      // small, underneath
-  WRITE('(bus station — check?)', 270, 680, 14); W(4.6);                         // and the page, as it is
+  WRITE('(bus station — check?)', 256, 680, 14); W(3.3);                         // and the page, as it is
   TURN();
 
   // ---- afternoon, the real search: a list along your route ----
