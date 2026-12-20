@@ -196,8 +196,11 @@ ch7), `tap` (the lid set down but not shut: dull, no snap), `buzz` (phone on the
 `moving`, `plan` (chopped, thinking), `old` (the old her, sparse), `newme`, `wood` (the theme, can't help it),
 `monday` (walking blues), `more3` (bare loop: still here), `relief`, `calm` (theme, second half), `tues` (brave),
 `walk` (building), `otis` (...ok.), `blank` (over to you), `after`, `fin` / `fin2` (the signing-off chord), and
-`rise` / `fly` (the flight sets these itself). New sections go in `SEC` in `src/game.html` (bars of chords and a
-melody line; see the comments there). Her voice ducks the music and the pen.
+`rise` / `fly` (the flight sets these itself), `close` (a chapter's last pages: one soft held chord, Am7 then
+Fmaj7, a note now and then; it keeps playing through a page turn and goes when the book shuts or on `MUSIC(null)`,
+slowly, with no last strum). New sections go in `SEC` in `src/game.html` (bars of chords and a
+melody line; see the comments there). A section with `thru: 1` keeps playing through page turns (a turn normally
+stops the music until the next `MUSIC()`; for a `thru` section the turn's quiet is skipped and it carries on). Her voice ducks the music and the pen.
 
 ## Bea and friends (drawing helpers)
 
