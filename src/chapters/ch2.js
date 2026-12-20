@@ -15,7 +15,7 @@ const PLACES = [ // what your route can pass. their order is also the order the 
   { id: 'house', box: [52, 296, 130, 346] }, { id: 'canal', box: [50, 380, 304, 398] }, { id: 'deans', box: [282, 432, 330, 500] },
   { id: 'canal', box: [328, 392, 392, 506] }, { id: 'wing', box: [52, 488, 104, 558] }, { id: 'pond', box: [174, 576, 236, 648] }, { id: 'bus', box: [278, 660, 358, 730] }];
 const VW = 58, VG = 70, LAG = 24;                                     // her walking speed after the gate, her top speed behind your finger, how far behind it she stays
-const LEAP = .42, GSC = .62, TAIL = 23;                                 // and how big he is on the map; how far his tail reaches behind his feet                                                     // gary's jump off the glass, seconds
+const LEAP = .42, TAIL = 38;                                          // gary's jump off the glass (seconds); how far his tail reaches behind his middle
 // the routes the test tools can draw (tools/play.js --route name), and the keyboard pen's (hold space at the gate)
 const TRIES = {
   deans: [[118, 340], [190, 352], [262, 410], [296, 462], [300, 500], [240, 560], [196, 600]],
@@ -46,25 +46,7 @@ function mono(X, Y) { const n = X.length, d = [], m = []; for (let i = 0; i < n 
 const CANAL = mkPath(cat(CANALC, 4));
 const UD = nearD(CANAL, 362, 452);                                    // the bit of canal that runs past dean's
 
-// ---------- doodle gary (a stand-in until src/gary.js arrives: this is the only function that draws him) ----------
-// x, y: where his feet are (page units). ang: which way he's heading. o: { flip, run (how far his legs have gone), sit, blink, al, sc }
-const GB = {}; let GID = 33100;
-const gL = (P, w, fill) => ({ pts: resample(wob(P, .45, GID, true), 1.4), p: PENS.ink, pen: 'ink', w: w || 1, id: GID++, fill });
-function garyBody() { if (GB.out) return GB;
-  GB.out = gL(join(bez(-15, -2, -11, -8.5, -1, -9.5, 8, -8, 10), bez(8, -8, 12, -11.5, 20, -12, 25.5, -6.5, 8), bez(25.5, -6.5, 27.5, -4.5, 26.5, -2, 23, -1.6, 5), bez(23, -1.6, 14, -.4, 2, -.2, -15, -2, 10)), 1, PAPER);
-  GB.tail = gL(join(bez(-15, -2, -24, -1, -32, -3, -35, -9, 10), bez(-35, -9, -37, -14.5, -30.5, -16, -30.5, -11.5, 6)), .95);
-  GB.mouth = gL(bez(18, -3.6, 21, -3.4, 23, -3.2, 25, -3.8, 4), .7); return GB; }
-function drawGary(x, y, ang, o) { const B = garyBody(), sc = o.sc || GSC, fl = o.flip || 1, bl = RM ? 0 : Math.floor(BT() * 6);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc * fl, sc); if (o.al != null) ctx.globalAlpha = o.al;
-  const up = o.up || 0; if (up) { ctx.translate(-9, 1); ctx.rotate(-.3 * up); ctx.translate(9, -1); } // sitting up: chin up, front legs straight
-  const leg = (sx, sy, ph, k) => { const run = o.sit ? 0 : 1, fx = sx + (o.sit ? (k ? 3 : -3) : 5.5 * Math.sin(ph)), fy = (o.sit ? 1.2 + (sx > 0 ? 6.5 * up : 0) : 3.2) - (o.sit ? 0 : 2.4 * Math.max(0, Math.cos(ph))) * run;
-    drawStroke({ pts: resample(poly(sx, sy, (sx + fx) / 2 + (k ? 1.5 : -1.5), sy + 2.2, fx, fy, fx + (k ? 3 : -3), fy + .3), 1.2), p: PENS.ink, pen: 'ink', w: 1.3, id: 33190 + (k ? 1 : 0) + Math.round(sx) }, 1, bl); };
-  const ph = o.run || 0; leg(-9, -2, ph + Math.PI, 0); leg(10, -1.5, ph, 1);                                   // the far legs
-  drawStroke(B.tail, 1, bl); ctx.fillStyle = PAPER; ctx.beginPath(); for (let i = 0; i < B.out.pts.length; i += 2) ctx.lineTo(B.out.pts[i], B.out.pts[i + 1]); ctx.fill();
-  drawStroke(Object.assign({}, B.out, { w: 1.55 }), 1, bl); drawStroke(Object.assign({}, B.tail, { w: 1.5 }), 1, bl); drawStroke(Object.assign({}, B.mouth, { w: 1.1 }), 1, bl);
-  leg(-6, -2, ph, 1); leg(13, -1.5, ph + Math.PI, 0);                                                           // the near ones
-  ctx.fillStyle = INK; if (o.blink) { ctx.fillRect(17.6, -7.2, 4, 1.2); } else { ctx.beginPath(); ctx.arc(19.6, -6.8, 1.45, 0, TAU); ctx.fill(); }
-  ctx.restore(); ctx.globalAlpha = 1; }
+// ---------- doodle gary is src/gary.js (LIZARD): the margin's lizard, the same one. this chapter only says where he runs ----------
 
 // ---------- what happens on the map page: filled in as it's written (C is reset whenever the chapter starts) ----------
 let C = {}, L_ = {};
@@ -87,19 +69,28 @@ function drawGlass(G) { const bl = RM ? 0 : Math.floor(BT() * 6);
   ctx.globalAlpha = .55; drawStroke({ pts: resample(arc(G.c[0], G.c[1], G.r * .55, G.r * .55, 200, 250, 4), 1), p: PENS.fine, pen: 'fine', w: .6, id: 33303 }, 1, bl); ctx.globalAlpha = 1; } // a glint
 const handPage = () => RIGP.hand && CURA ? [CURA.x + RIGP.hand[0] * CURA.s, CURA.y + RIGP.hand[1] * CURA.s] : null;
 
-// where gary is at time t (null: not there)
+// where gary is at time t, on the timeline's schedule (null: not there). LIZARD runs this schedule; this is for what reacts to him
 function garyAt(t) { if (!C.tApp || t < C.tApp) return null;
-  if (t < C.tLeap) { const k = clamp((t - C.tApp) / .25, 0, 1); return { x: C.gl.c[0], y: C.gl.c[1] - C.gl.r + .6, ang: 0, flip: C.flip, al: k, sit: 1, blink: blinks(t * 1.3 + .4), glass: 1 }; }
-  if (t < C.rib.t0) { const k = clamp((t - C.tLeap) / LEAP, 0, 1), a = [C.gl.c[0], C.gl.c[1] - C.gl.r], b = pAt(C.tr, 0); // the jump
-    const fl = b[0] < a[0] ? -1 : 1; return { x: lerp(a[0], b[0], k), y: lerp(a[1], b[1], k) - 26 * Math.sin(k * Math.PI), ang: heading(b[0] - a[0], b[1] - a[1]) * .5 + (k - .5) * .7 * fl, flip: fl, al: 1, run: k * 3 }; }
-  const u = clamp((t - C.rib.t0) / C.rib.dur, 0, 1), s = gS(u);
-  if (s >= C.tr.L - .5) { const w = t - (C.rib.t0 + C.uSit * C.rib.dur); return { x: PERCH[0], y: PERCH[1], ang: 0, flip: w > .35 ? -1 : 1, sit: 1, up: sm(w, .5, .8), sc: GSC * 1.12, blink: blinks(t + .9), al: 1 }; } // on the bus. after a moment he turns round
-  const p = pAt(C.tr, s), q = pAt(C.tr, s + 6), dx = q[0] - p[0], dy = q[1] - p[1], fl = dx < 0 ? -1 : 1;
-  let hop = 0; for (const h of C.hops) { const k = (u - h) / .035; if (k > -1 && k < 1) hop = Math.max(hop, 7 * Math.cos(k * Math.PI / 2)); } // the nib nearly has him: he jumps
-  return { x: p[0], y: p[1] - hop, ang: heading(dx, dy), flip: fl, al: 1, run: s / 4.2, s }; }
+  if (t < C.tLeap) return { x: C.gl.c[0], y: C.gl.c[1], glass: 1 };
+  if (t < C.rib.t0) { const k = clamp((t - C.tLeap) / (C.rib.t0 - C.tLeap), 0, 1), b = pAt(C.tr, gS(0)); return { x: lerp(C.gl.c[0], b[0], k), y: lerp(C.gl.c[1], b[1], k), leap: 1 }; }
+  const u = clamp((t - C.rib.t0) / C.rib.dur, 0, 1), s = gS(u); if (s >= C.tr.L - .5) return { x: C.sit[0], y: C.sit[1], sit: 1 };
+  const p = pAt(C.tr, s); return { x: p[0], y: p[1], s }; }
 const gS = u => { const g = C.gs, f = clamp(u, 0, 1) * (g.length - 1), i = Math.min(g.length - 2, Math.floor(f)); return lerp(g[i], g[i + 1], f - i); };
-// the angle to draw him at, heading along (dx, dy): he's drawn facing right, and mirrored (not upside down) to go left
-const heading = (dx, dy) => dx < 0 ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx);
+
+// gary (LIZARD) on the schedule: on the glass, the leap, the run in short pieces (so his pace is the chase's, near misses and all), onto the bus
+// and round. while he's running a path nothing else moves him (not her pen, not your finger), so he's never left standing between pieces.
+function garyRun(rib) { const keep = TEND, gc = C.gl.c, a0 = C.flip > 0 ? -.7 : Math.PI + .7;
+  const hold = (x, y, a, t0, t1) => { TEND = t0; LIZARD.path([x, y, x + Math.cos(a) * .6, y + Math.sin(a) * .6], Math.max(.05, t1 - t0)); };
+  TEND = C.tApp; LIZARD.at(gc[0], gc[1], a0, { ink: 1, inkd: .45, stay: 1 }); hold(gc[0], gc[1], a0, C.tApp, C.tLeap); // ...and he's on it
+  const b = pAt(C.tr, gS(0)), lp = []; for (let i = 0; i <= 14; i++) { const k = i / 14; lp.push(lerp(gc[0], b[0], k), lerp(gc[1], b[1], k) - 20 * Math.sin(k * Math.PI)); }
+  TEND = C.tLeap; LIZARD.path(lp, rib.t0 - C.tLeap);                         // off
+  const N = 28; let u0 = 0;
+  for (let i = 1; i <= N; i++) { const u1 = C.uSit * i / N, s0 = gS(u0), s1 = Math.min(C.tr.L, gS(u1)); if (s1 - s0 < 2 && i < N) continue;
+    const P = []; for (let s = s0; s < s1 - .5; s += 2) { const p = pAt(C.tr, s); P.push(p[0], p[1]); } const e = pAt(C.tr, Math.max(s1, s0 + 1)); P.push(e[0], e[1]); if (P.length < 4) P.unshift(e[0] - e[2], e[1] - e[3]);
+    TEND = rib.t0 + u0 * rib.dur; LIZARD.path(P, (u1 - u0) * rib.dur); u0 = u1; }
+  const tS = rib.t0 + C.uSit * rib.dur, E = pAt(C.tr, C.tr.L), ae = Math.atan2(E[3], E[2]); hold(E[0], E[1], ae, tS, tS + .4); // on the bus. a moment, and he turns round
+  const tp = [], r = 2.5; for (let i = 0; i <= 16; i++) { const th = i / 16 * Math.PI; tp.push(E[0] + r * Math.sin(th), E[1] - r * (1 - Math.cos(th))); }
+  TEND = tS + .4; LIZARD.path(tp, .9); C.sit = [tp[tp.length - 2], tp[tp.length - 1]]; C.tSat = tS + 1.3; TEND = keep; }
 
 // gary's way off the map: from where he leaves your line, onto the canal (wherever it's nearest, but always a good run along it), along it to dean's,
 // past dean's door, down past the pond, and up onto the bus
@@ -118,13 +109,13 @@ function makeRibbon(tr) { const r = rng(808), ph = [r() * 6, r() * 6], s0 = pAt(
 const ROUTEPEN = PENS.route = { col: '#786a59', w: 1.45, al: 1, jit: .7, speed: 300, hz: 1500, vol: .5 }; // her pencil, for planning
 function mapUnder(T) { if (C.gate) for (const s of PL) if (s.gate === C.gate && !s.c2) { s.c2 = 1; s.p = ROUTEPEN; } // the pen is yours, but what you plan a route with is her pencil
   const G = garyAt(T); if (C.canal && C.rib) for (const it of C.canal) { if (!it.base) it.base = it.pts.slice(); // the blue wobbles where he runs
-    const on = G && !G.sit && T < C.rib.t0 + C.rib.dur; if (!on) { if (it.wob) { it.pts = it.base.slice(); it.wob = 0; } continue; } it.wob = 1; const P = it.base, Q = P.slice();
+    const on = G && !G.sit && !G.glass && T < C.rib.t0 + C.rib.dur; if (!on) { if (it.wob) { it.pts = it.base.slice(); it.wob = 0; } continue; } it.wob = 1; const P = it.base, Q = P.slice();
     for (let i = 2; i < P.length - 2; i += 2) { const d = Math.hypot(P[i] - G.x, P[i + 1] - G.y); if (d > 60) continue; const a = 2.6 * Math.exp(-d * d / 700) * Math.sin(i * .3 - T * 22), dx = P[i + 2] - P[i - 2], dy = P[i + 3] - P[i - 1], l = Math.hypot(dx, dy) || 1; Q[i] -= dy / l * a; Q[i + 1] += dx / l * a; }
     it.pts = Q; }
   for (const k of C.knocks || []) { const it = k.it, w = T - k.t; if (k.x0 == null) { k.x0 = it.x; k.y0 = it.y; k.a0 = it.tilt || 0; } // knocked crooked, and it stays that way
     if (w <= 0) { it.x = k.x0; it.y = k.y0; it.tilt = k.a0; continue; } const e = 1 - Math.exp(-w * 9) * Math.cos(w * 26); it.tilt = k.a0 + k.a * e; it.x = k.x0 + k.dx * e; it.y = k.y0 + k.dy * e; } }
 function mapOver(T) { const h = handPage(); if (h && T >= C.glassOff) { const up = C.tUp && T > C.tUp ? sm(T, C.tUp, C.tUp + .35) * (1 - sm(T, C.tLeap + .6, C.tLeap + 1.2)) : 0; drawGlass(glassAt(h, WK.flip, up > .5)); }
-  const G = garyAt(T); if (G) drawGary(G.x, G.y, G.ang, G); }
+}
 
 // how she acts on the map: walks the route, holds the glass, sees him, watches him go
 function mapAct(q, t) { const b = beaWalk(t), p = pAt(b.pa, b.d), a = pAt(b.pa, b.d - 9), c = pAt(b.pa, b.d + 9), A = DRAWN[PAGES_MAP].A;
@@ -143,6 +134,7 @@ const MAPMUS = () => (SEC.map ? 'map' : 'walk');
 // ---------- the chapter ----------
 CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   C = {}; Object.assign(WK, { path: null, d: 0, m: 0, now: 0, n: -1, flip: 1 }); window.CH2 = C;
+  LIZARD.show(); // he's in the book: on each page he walks in to the margin
 
   // ---- 8am. the second lie ----
   W(.3); WRITE("8am. mom's home from nights.", 60, 114, 26); W(.7);
@@ -175,7 +167,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
     S('fine', line(342, 673, 342, 697), pg({ speed: 1.4, gap: .04, wob: .2 })); for (const x of [301, 339]) { const w = S('ink', arc(x, 698, 5, 5, -90, 270, 14), pg({ speed: 1.3, gap: .05, wob: .25 })); w.under = w.pts; } }
   L.bus = label('BUS STATION', 284, 726); W(.3);
   { const cx = 374 - measure(cornerText(7), 17) - 17, cy = 761; S('ink', arc(cx, cy, 9, 9, -90, 275, 18), pg({ speed: 1.2, gap: .2, wob: .4 })); S('fine', poly(cx, cy - 6.5, cx, cy, cx + .4, cy + 6), pg({ speed: .8, gap: .05, wob: .1, clean: true })); } // the clock goes in the corner: 6:00
-  W(.6);
+  W(.3); LIZARD.gone({ walk: 1 }); W(.3); // he's off the page. (he'll be back)
 
   // ---- doodle bea, at our house, with a magnifying glass ----
   const q0 = { armR: LOWARM, look: [.7, .45] }, dw = DRAW_BEA(BEA0[0], BEA0[1], BEAS, q0, { sp: 4.6, gp: .22, wob: 1 }); PAGES_MAP = PAGE;
@@ -217,14 +209,17 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
     { const want = clamp(C.tr.L / 155, 4.8, 6.4); rib.dur = want; TEND = rib.t0 + rib.dur; } // one long stroke, as fast as she can
     { const n = rib.pts.length / 2, pw = []; for (let i = 0; i < n; i++) { const a = 2 * Math.max(0, i - 3), b = 2 * Math.min(n - 1, i + 3), m = 2 * i, x1 = rib.pts[m] - rib.pts[a], y1 = rib.pts[m + 1] - rib.pts[a + 1], x2 = rib.pts[b] - rib.pts[m], y2 = rib.pts[b + 1] - rib.pts[m + 1], tn = Math.abs(Math.atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2)); pw.push(.72 + 1.1 * Math.min(1, tn * 1.6) + .12 * Math.sin(i * .11)); } rib.pw = pw; } // she bears down on the turns
     // gary against her pen: a head start, a near miss at the canal's bend, away, a nearer one past dean's, and a dash for the bus
-    C.G = mono([0, .1, .25, .37, .45, .53, .6, .68, .76, .82, .9], [.035, .11, .24, .33, .40, .56, .70, .79, .93, 1, 1]); C.hops = [.45, .68];
-    { const N = 200, gs = []; let mx = 0, prev = 0; for (let i = 0; i <= N; i++) { const u = i / N, np = strokePoint(rib, ease(u)), nd = nearD(C.tr, np[0], np[1], prev - 15, prev + 90); prev = nd; mx = Math.max(mx, C.G(u) * C.tr.L, Math.min(C.tr.L, nd + TAIL + 4)); gs.push(mx); } C.gs = gs; C.uSit = gs.findIndex(v => v >= C.tr.L - .5) / N; } // never closer than his tail
+    C.G = mono([0, .1, .25, .37, .45, .53, .6, .68, .76, .82, .9], [.035, .11, .24, .33, .40, .56, .70, .79, .93, 1, 1]);
+    // never closer than his tail; and running right, out from under her hand (it's to the right of the nib), till the bend
+    { const N = 200, gs = []; let mx = 0, prev = 0, ld = TAIL + 4; for (let i = 0; i <= N; i++) { const u = i / N, np = strokePoint(rib, ease(u)), nd = nearD(C.tr, np[0], np[1], prev - 15, prev + 90); prev = nd;
+        const tx = pAt(C.tr, nd + 30)[2], want = TAIL + 4 + 85 * clamp((tx - .35) / .45, 0, 1); ld += (want - ld) * (want > ld ? .25 : .15);
+        mx = Math.max(mx, C.G(u) * C.tr.L, Math.min(C.tr.L, nd + ld)); gs.push(mx); } C.gs = gs; C.uSit = gs.findIndex(v => v >= C.tr.L - .5) / N; }
     // what gets knocked crooked: whatever label he (or the nib) goes right through
     C.knocks = []; for (const k in L_) { const it = L_[k], w = measure(it.s, it.size), bx = [it.x - 2, it.y - it.size * .75, it.x + w + 2, it.y + it.size * .25];
       for (let u = 0; u <= 1; u += .004) { const gp = pAt(C.tr, gS(u)), np = strokePoint(rib, ease(u)), hitG = inBox(bx, gp[0], gp[1], 5), hitN = inBox(bx, np[0], np[1], 1);
         if (hitG || hitN) { const p0 = hitG ? pAt(C.tr, Math.max(0, gS(u) - 6)) : strokePoint(rib, ease(Math.max(0, u - .01))), p1 = hitG ? gp : np, dl = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
           C.knocks.push({ it, t: rib.t0 + u * rib.dur, a: (hash(it.seed * 7) < .5 ? -1 : 1) * (.09 + .05 * hash(it.seed)), dx: (p1[0] - p0[0]) / dl * 3, dy: 1 + (p1[1] - p0[1]) / dl * 2 }); break; } } }
-    W(.05);
+    garyRun(rib); W(.05);
   });
   MUSIC('cut');                                                                  // he's sitting there. a hand on the strings
   KEPT.garyRibbon = [C.rib.pts.filter((v, i) => (i >> 1) % 2 === 0 || i >= C.rib.pts.length - 2).map(v => Math.round(v))];
@@ -232,6 +227,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   SPEAK('c208'); W(1.1);                                                         // the drawing is on the bus.
   SPEAK('c209'); W(.8);                                                          // this means nothing. i drew a bus.
   WRITE('(bus station — check?)', 172, 743, 15); W(2.6);
+  { const t = TEND; TEND = C.tSat; LIZARD.path([C.sit[0], C.sit[1], C.sit[0] - .5, C.sit[1]], Math.max(.1, t - .1 - C.tSat)); TEND = t; } // and he sits there (on a path, so nothing moves him) till the page goes
   TURN();
 
   // ---- afternoon, the real search: a list along your route ----
