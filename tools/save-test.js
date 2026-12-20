@@ -24,8 +24,8 @@ const tapOpen = async page => { await page.mouse.click(195, 300); await page.wai
   // 4. ?ch=ch2&flags=... jumps straight there, with those flags; the tally is on the page
   const h = await open({ query: 'ch=ch2&flags=lies:2,routePlaces:chip|pond&nosave' }); await until(h.page, 'T > 1.5');
   const j = await h.page.evaluate('({ ch: DBG.chapter(), lies: FLAGS.lies, places: FLAGS.routePlaces, tally: PAGES[0] && PAGES[0].lies0, corner: PAGES[0] && PAGES[0].corner })');
-  ok('?ch=ch2&flags= jumps to ch2 with the flags (and the tally shows 2 marks)', j.ch === 'ch2' && j.lies === 2 && j.places.join() === 'chip,pond' && j.tally === 2 && /7 days/.test(j.corner), j);
-  ok('VAR and tpl read them', await h.page.evaluate("VAR('lies', { '0': 'none', '1-2': 'few', '3+': 'lots' }) === 'few' && VAR('routePlaces', { 2: 'two', _: 'x' }) === 'two' && tpl('{routePlaces}') === 'chip, pond'"));
+  ok('?ch=ch2&flags= jumps to ch2 with the flags (and the tally shows 2 marks)', j.ch === 'ch2' && j.lies >= 2 /* ch2 tells mom its own lie when it's built */ && j.places.join() === 'chip,pond' && j.tally === 2 && /7 days/.test(j.corner), j);
+  ok('VAR and tpl read them', await h.page.evaluate("VAR('lies', { '0': 'none', '1': 'one', '2+': 'some' }) === 'some' && VAR('routePlaces', { 2: 'two', _: 'x' }) === 'two' && tpl('{routePlaces}') === 'chip, pond'"));
   // 5. voice for a later chapter: fetched and decoded over http (a placeholder is marked real for the test)
   await h.page.evaluate("VO.c201.ph = 0; voWant(['c201'])"); ok('over http a later chapter\'s line is fetched and decoded', await until(h.page, '!!VOB.c201', 8000));
   ok('no errors (jump)', !h.errors.length, h.errors.slice(0, 3)); await h.close();
