@@ -293,13 +293,13 @@ function pose2(t) {
   const w = t - N.enter; q.blink = blinks(t); q.lean = sway(t);
   walkIn(q, w, X, 2.4, 90, 1.2, pgT(PLAN) - N.enter); if (w < 0) return q;
   if (w > 2.8 && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; const fw = sm(w, 2.8, 3.1) * (1 - sm(t, N.old - .3, N.old)); q.fR = [6 * fw, 3 * Math.sin(Math.PI * fw), -.32 * fw * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
-  const an = t - LN('so i could be'); if (an > .5 && t < N.old) { q.armR = base(0).armR; q.look = [.5, -.7]; q.head = -.1; q.mouth = 2; q.hip = bounce(an, 5, 1.5) * (1 - sm(an, 1.2, 2.2)); } // ...anyone. oh.
+  const an = t - N.any + .5; if (an > .5 && t < N.old) { q.armR = base(0).armR; q.look = [.5, -.7]; q.head = -.1; q.mouth = 2; q.hip = bounce(an, 5, 1.5) * (1 - sm(an, 1.2, 2.2)); } // ...anyone. oh.
   if (t > N.old && t < N.newme) { q.mouth = 1; q.look = [0, .7]; q.lean += .04; q.head = .12; q.hip = 3; }    // the old her
   const rn = t - LN('who ran for the bus'); if (rn > .1 && rn < 2.5 && t < N.newme) { const e = sm(rn, .1, .35) * (1 - sm(rn, 2.1, 2.5)), ph = rn * 16, s1 = Math.sin(ph), p = 1.15 * s1 * e; // every morning. every single morning. flat out, going nowhere
     q.fL = [14 * s1 * e, 26 * Math.max(0, s1) * e, .5 * e]; q.fR = [-14 * s1 * e, 26 * Math.max(0, -s1) * e, .5 * e]; q.armR = lerpA(q.armR, [.15 + p, 1.8], e); q.armL = lerpA(q.armL, [p - .15, -1.8], e);
     q.lean = .16 * e; q.head = -.1 * e; q.mouth = 3; q.look = [1, -.3]; q.hip = (3 + 4 * Math.abs(Math.cos(ph))) * e; q.y = -5 * Math.abs(Math.cos(ph)) * e; q.tailT = (.55 + .25 * Math.sin(ph * 2)) * e; }
   const fr = t - LN('and talked about frogs'); if (fr > .1 && fr < 2.2 && t < N.newme) { const e = sm(fr, .1, .35) * (1 - sm(fr, 1.9, 2.2)); q.mouth = Math.floor(fr * 7) % 2 ? 3 : 2; q.look = [1, -.2]; q.head = .04 - .08 * e; q.hip = 3 * (1 - e); q.armR = lerpA(base(0).armR, [.9 + Math.sin(fr * 6) * .25, 1.4 + Math.sin(fr * 6 + 1) * .3], e); q.armL = lerpA(base(0).armL, [-.4 - Math.sin(fr * 6 + 2) * .2, -1.1], e); } // and talked, and talked
-  const ag = t - LN("i'm not doing that"); if (ag > .2 && ag < 1.7) { const e = sm(ag, .2, .4) * (1 - sm(ag, 1.2, 1.7)), sw = Math.sin(ag * 15); q.head += .15 * sw * e; q.lean += .02 * sw * e; q.blink = 1; q.mouth = 1; q.armR = lerpA(q.armR, [1.2 + .1 * sw, 1.4 + .35 * sw], e); q.armL = lerpA(q.armL, [-1.05 + .1 * sw, -1.4 + .35 * sw], e); } // no. no no no. (hands up: not doing it)
+  const ag = t - N.no; if (ag > .2 && ag < 1.7) { const e = sm(ag, .2, .4) * (1 - sm(ag, 1.2, 1.7)), sw = Math.sin(ag * 15); q.head += .15 * sw * e; q.lean += .02 * sw * e; q.blink = 1; q.mouth = 1; q.armR = lerpA(q.armR, [1.2 + .1 * sw, 1.4 + .35 * sw], e); q.armL = lerpA(q.armL, [-1.05 + .1 * sw, -1.4 + .35 * sw], e); } // no. no no no. (hands up: not doing it)
   const n = t - N.newme; if (n > 0) { q.lean -= .05; q.head = -.08; q.mouth = 2; if (n > .6 && n < 2.6) q.armR = PUSH; } // the new her: taller already
   const zp = t - LN("new me doesn't talk"); if (zp > 0 && zp < 2.3 && t < N.frog) { const z = sm(zp, .35, .7), Z0 = reach(-4, -176), Z1 = reach(28, -178), TH = [3.95, .5]; q.mouth = 0; q.head = -.05 - .07 * z; // zi-i-ip.
     q.armR = zp < .35 ? lerpA(q.armR, Z0, sm(zp, 0, .3)) : zp < .8 ? reach(lerp(-4, 28, z), -176 - 2 * z) : zp < 1.15 ? [Z1[0], Z1[1] + .4 * Math.sin((zp - .8) / .35 * Math.PI * 2)] : zp < 1.6 ? lerpA(Z1, TH, sm(zp, 1.15, 1.3)) : lerpA(TH, base(0).armR, sm(zp, 1.6, 2.1)); // lock it. and the key goes over her shoulder
@@ -434,7 +434,7 @@ function drawBub(b, i, boil, ta) { if (T < ta) return; const u = T - ta, sc = u 
   ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
 // entry four. she says it first. he says ok.
-const N4 = { enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9, ps: 1e9 }, OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] }; let TUE = -1, DONE2 = 1e9;
+const N4 = { just: 1e9, enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9, ps: 1e9 }, OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] }; let TUE = -1, DONE2 = 1e9;
 function pose4(t) {
   const q = base(-170);
   const w = t - N4.enter; q.blink = blinks(t); q.lean = sway(t);
@@ -442,8 +442,8 @@ function pose4(t) {
   const k = t - N4.walk; if (k > 0) { q.x = X4 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x, X4, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } // she marches right up to him. hand on heart.
   const ye = t - LN('"yeah'); if (ye > .1 && t < N4.ok + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. (chest out, chin up, pat pat)
   const o = t - N4.ok; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech.
-  if (t > LN("that's it. just") + .2 && t < N4.liz + .5) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
-  const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
+  if (t > N4.just + .2 && t < N4.just + 1.0) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
+  const bd = t - N4.just - .5; if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
   const l = t - N4.liz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; }                                                     // she is not interested in the lizard
   if (t > LN('i did not ask') + .2 && t < N4.ask) { const e = sm(t, LN('i did not ask') + .2, LN('i did not ask') + .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up.
   const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
@@ -494,7 +494,7 @@ function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: 
 
 // ---------- the script ----------
 let jt = 0, PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null, ENDT = 1e9, ENDED = 0;
-let PLAN = -1, DAY = -1; const N = { enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 100;
+let PLAN = -1, DAY = -1; const N = { any: 1e9, no: 1e9, enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 100;
 const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'nice one, beanpole.', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 455, w: 116, h: 36, s: 'beanpole!', tip: [36, 505], m: 'more', at: .2, vo: 'k1' }, { x: 252, y: 449, w: 130, h: 38, s: 'BEANPOLE', tip: [388, 505], m: 'more', at: 1.0, vo: 'k2' }];
 const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
 const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
@@ -561,11 +561,9 @@ function build() {
   SHADOW(112, 54, 1); SHADOW(253, 58, 2);
   SAY('p2a', ['ok. i thought about it.'], 60, 114, 32);
   N.enter = TEND - 1; W(.4);
-  SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 146, 24); W(.3); SAY('p2c', ['so i could be anyone.'], 62, 208, 24);
-  W(.9);
-  N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 274, .012], 'and talked about frogs.'], 62, 242, 24); W(.5);
-  SAY('p2e', ["i'm not doing that again."], 62, 337, 24); W(.7);
-  N.newme = TEND; SAY('p2f', ["new me doesn't run.", "new me doesn't talk much.", 'new me has never heard of frogs.'], 62, 370, 24);
+  SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 146, 24); N.any = TEND; W(1.5); // (cut: "so i could be anyone." her face says it)
+  N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 242, .012], 'and talked about frogs.'], 62, 210, 24); N.no = TEND; W(1.7); // (cut: "i'm not doing that again." her hands say it)
+  N.newme = TEND; SAY('p2f', ["new me doesn't run.", "new me doesn't talk much.", 'new me has never heard of frogs.'], 62, 306, 24);
   W(.5); const fr = drawIn(parts('frogfalsefalsefalse', () => frogParts(false, false, false)), (x, y) => [FROGX + x * 1.35, GY + y * 1.35], { speed: 1.25, sc: 1.35 }); W(.3); N.frog = TEND; fr.forEach(it => { it.off = N.frog; }); W(4.2); // she draws a frog. it blinks.
   N.wood = TEND; SAY('p2g', ["...that's a wood frog."], 190, 466, 24); W(.3);
   N.facts = TEND; SAY('p2h', ['they can freeze solid', ['all winter and just', 194, 529], 'wake up in spring.'], 196, 498, 23); W(1.6);
@@ -609,13 +607,12 @@ function buildTuesday() {
   SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.7);
   N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', ['"yeah. beanpole. that\'s me."', 64, 241]], 62, 210, 23);
   W(.3); N4.ok = TEND; W(2.4);
-  SAY('p4d', ['he said "ok."'], 62, 274, 23); W(.5);
-  SAY('p4e', [["that's it. just ok.", 172, 273], ['like it was never even a big deal.', 62, 306, .02]], 62, 274, 23); W(.8);
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
-  SAY('p4g', ['i did not ask about the lizard.'], 62, 402, 23); N4.ask = TEND - .3; W(2.8);
-  SAY('p4h', ['...i asked one question.'], 64, 432, 23); W(1.2);
-  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 466, 23); S('ink', line(202, 467, 372, 465), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
-  const hu = TEND; SAY('p4j', ['you were there.', 'you write it.'], 62, 498, 23);
+  SAY('p4d', ['he said "ok."'], 62, 274, 23); N4.just = TEND; W(2.6); // (cut: "that's it. just ok. like it was never even a big deal." a look at you, and a shrug: the relief gets room instead of words)
+  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 306, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
+  SAY('p4g', ['i did not ask about the lizard.'], 62, 370, 23); N4.ask = TEND - .3; W(2.8);
+  SAY('p4h', ['...i asked one question.'], 64, 400, 23); W(1.2);
+  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 434, 23); S('ink', line(202, 435, 372, 433), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
+  const hu = TEND; SAY('p4j', ['you were there.', 'you write it.'], 62, 466, 23);
   W(.3);
   DROP(66, 652);
   HUSH.push([hu, TEND]); CALL(() => { INKLEN = 0; LY = [66, 652]; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
@@ -836,7 +833,7 @@ function musAt(cur) { // which bit of the score goes with this moment
     return T < Snd.ds + 1 ? null : T < M.alive ? 'draw' : T < vt('p1g', M.cool + 4) ? 'alive' : T < M.cloud ? 'moving' : T < M.grab ? 'rain' : g < 3.3 ? 'cut' : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : null; } // and then nothing at all for the red pen
   if (cur === PLAN) return T < te(cur) + .3 ? null : T < N.old ? 'plan' : T < N.newme ? 'old' : T < N.frog ? 'newme' : T < N.wood ? 'cut' : 'wood'; // the frog gets silence
   if (cur === DAY) return T < te(cur) + .3 ? null : T < N3.enter + 2.05 ? 'monday' : T < N3.kid + 1.5 ? 'cut' : T < N3.more ? 'hurt' : T < N3.after ? (w => w < 20 ? 'more' : w < 45 ? 'more2' : 'more3')(GATE && GATE.kind === 'bub' && GATE.since ? (performance.now() - GATE.since) / 1000 : 0) : T < N3.calm ? 'relief' : T < DONE_T - .4 ? 'calm' : T < DONE_T + 4 ? 'fin' : null;
-  if (cur === TUE) return T < te(cur) + .3 ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < vt('p4e', N4.ok + 4) ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : T < DONE2 - .4 ? 'after' : T < DONE2 + 5 ? 'fin2' : null;
+  if (cur === TUE) return T < te(cur) + .3 ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < N4.just + .3 ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : T < DONE2 - .4 ? 'after' : T < DONE2 + 5 ? 'fin2' : null;
   return null; }
 function soundScript(cur, waiting) {
   if (!Snd.a) return; voLoad(); const now = Snd.a.currentTime; Snd.m.gain.setTargetAtTime(Snd.on ? 1 : 0, now, .05);
