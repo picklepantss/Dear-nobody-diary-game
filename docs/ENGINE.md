@@ -229,10 +229,10 @@ timeline like `SAY` (they happen when `T` gets there):
 | --- | --- |
 | `LIZARD.draw(o)` | She draws him with her pen on the margin line (`o.y`: 214, 310, 406 (default), 502, 598, 694: the gaps between the holes; or `o.x, o.y, o.a` anywhere, and he stays there) and he comes alive and blinks. Moves `TEND` on by the drawing (about 2 s at `o.speed` 1). Returns `{ t, strokes }`. From now on he's in the book. |
 | `LIZARD.show(o)` | He's in the book from now on (a chapter that starts with him): he walks in on this page. `o.now`: he's simply there. |
-| `LIZARD.gone(o)` | He's gone: no page has him from now on (the empty margin). `o.walk`: he walks off this page first. |
-| `LIZARD.home(y or {x, y, a, stay})` | Where he sits from now on: a gap on the margin line, or a spot on this page (`a` his heading, `-Math.PI/2` is head up; `stay`: he doesn't come to your finger). |
-| `LIZARD.at(x, y, a, o)` | He's just there now, at (x, y) heading `a` (radians, 0 = facing right), and sits there. `o.ink`: he draws himself in (no hand), with the scratch of a pen. `o.stay`. |
-| `LIZARD.path(pts, dur, o)` | He runs along a line (`[x, y, ...]` or `[[x, y], ...]`, e.g. the player's route stroke) over `dur` seconds of game time, then sits where it ends. `o.ease`, `o.stay` (sits still there after), `o.wait` (the timeline waits for him). |
+| `LIZARD.gone(o)` | He's gone: no page has him from now on (the empty margin). `o.walk`: he walks off the left edge of this page first (about 90 units a second), then he's gone. |
+| `LIZARD.home(y or {x, y, a, stay})` | Where he sits from now on: a gap on the margin line, or a spot on this page (`a` his heading, `-Math.PI/2` is head up; `stay`: he sits exactly there and comes to nobody: no finger, no fleeing her pen, no sulking). Ends a path. |
+| `LIZARD.at(x, y, a, o)` | He's just there now, at (x, y) heading `a` (radians, 0 = facing right), and sits there (and comes back there after your finger). `o.ink`: he draws himself in (no hand), with the scratch of a pen. `o.stay`: as in `home`. `o.scale`: his size (1, the margin's, about 58 long; e.g. .6 on the map). |
+| `LIZARD.path(pts, dur, o)` | He runs along a line (`[x, y, ...]` or `[[x, y], ...]`, e.g. the player's route stroke) over `dur` seconds of game time, then sits where it ends. `o.ease`, `o.stay` (sits still there after, as in `home`), `o.wait` (the timeline waits for him), `o.scale` (his size from now on; left out, it stays what it was). |
 | `LIZARD.trust(n)` | `garyTrust` + n (default 1) at this moment. |
 
 To look (any time, e.g. inside a `PROP`, `CALL` or a gate's `then`): `LIZARD.state()` gives `{ mode: 'off'|'live'|'gone',
@@ -242,6 +242,9 @@ whether he's within `r` (30) of a point; `LIZARD.parts(o)` is his drawing as a p
 
 Engine hooks he uses (`src/game.html`): `LAYERS`, a list of `fn(boil, T, now, cur, turn)` drawn on every page every
 frame under her strokes.
+
+Every call above clears what he was in the middle of (a scurry from her pen, a sulk, a walk off). A new page always puts
+him back to scale 1, on the margin. `LIZARD.state().scale` is his size now.
 
 ## Adding a page
 
