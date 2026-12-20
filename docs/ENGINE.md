@@ -1,0 +1,231 @@
+# The engine: how to write a chapter
+
+Dear Nobody is one page (`index.html`), built from:
+
+| file | what it is |
+| --- | --- |
+| `src/game.html` | the engine: paper, pens, her hand, Bea's rig, the flight, gates, sound, save. Edit it for anything that isn't a chapter. |
+| `src/chapters/*.js` | one file per chapter, in story order: `prologue.js`, `ch1.js`, `ch2.js` ... `build.py` puts them in that order. |
+| `src/vo-table.gen.js` | the voice table. **Generated** by `tools/vo-measure.py`. Never edit it. |
+| `vo/<chapter>/<id>.mp3` | her lines, named by the bible's line ids in lower case: `vo/prologue/p01.mp3`, `vo/ch1/c116y.mp3`, `vo/ch2/c201.mp3`. |
+| `vo/lines.tsv` | id, chapter, words, direction: made from the bible's D4 table by `tools/vo-placeholders.py`. |
+| `src/legacy/bea-prototype.html` | the old four-entry prototype, kept for reference (`python3 tools/build.py --legacy out.html`). |
+
+```sh
+python3 tools/vo-placeholders.py   # a silent placeholder mp3 for every line in the bible that has no recording yet
+python3 tools/vo-measure.py        # time every mp3 (length, pauses) into src/vo-table.gen.js
+python3 tools/build.py             # index.html
+```
+
+Run `vo-measure.py` whenever an mp3 is added or replaced, then `build.py`. Placeholders are marked `ph` in the
+table: she writes those lines at the placeholder's pace (about 0.45 s a word) and babbles them. Drop a real
+recording over the placeholder file, measure, build: the pen then follows the real voice, pauses and all.
+
+## Coordinates
+
+Everything is in **page units**: the page is `PW = 390` wide and `PH = 780` tall, scaled to fit the screen.
+On a phone the paper runs off the sides; nothing you place matters outside `0..390`.
+
+- Ruled lines at `y = 82 + 32 k` (82, 114, 146 ... 754). Writing sits **on** a line: give text the line's `y`.
+  The first line under the top margin is 114; `SAY` puts a sentence's later lines 32 below each other.
+- The red margin is at `x = 46`. Writing starts at about `x = 60..64`.
+- Keep clear: top right (`sound: on`, about x 298..390, y 20..48), the tally (x 60..300, y 58..82, from ch1 on)
+  and the countdown (bottom right, ending at x 374, y 768).
+- The ground for a standing Bea is `GY = 716` (or 704, nearer the bottom, at size 1.22).
+- Her strokes are in her own space: feet at (0, 0), up is negative, about 156 tall plus head; `DRAW_BEA(x, y, s)`
+  places that at page (x, y) at scale s.
+
+## A chapter file
+
+```js
+// src/chapters/ch3.js
+CHAPTER('ch3', { title: 'monday', days: 6, build() {
+  SAY('c301', null, 60, 114, 30);                     // she writes and says it (wrapped to fit)
+  MUSIC('plan');
+  DRAW_BEA(300, 716, 1.12, { look: [-1, -.3] }, { wake: true });
+  const word = TXT('fake gary', 90, 400, 34, { mute: 1 });
+  GATE({ id: 'fake', kind: 'cross', targets: [{ id: 'word', text: word }],
+    react: { cross: ['c305', null, 62, 466, 23], tick: ['c306', null, 62, 466, 23], _: ['c305', null, 62, 466, 23] },
+    then(res) {
+      SET('fakeMark', res.kind);
+      TURN();                                         // a new page (the old one is screwed up and thrown away)
+      SAY(...VAR('lies', { 0: ['c310', null, 60, 114, 24], _: ['c311', null, 60, 114, 24] }));
+      TALLY();
+      END_CHAPTER();                                  // turns the page to the next chapter (or closes the book)
+    } });
+} });
+```
+
+- `CHAPTER(id, { title, days, tally, build })`. `days`: the countdown she writes in the corner of every page
+  of the chapter (`OTIS BACK: SUN 6PM · 8 days`); leave it out for none. `tally`: show the lie tally on this
+  chapter's pages (default: every chapter after the first). `build()` writes the chapter onto the timeline.
+- `build()` runs when the chapter starts (so `FLAGS` hold everything earlier chapters did). It writes up to the
+  first `GATE`; whatever follows a gate goes in that gate's `then(res)`, because it can depend on what you did.
+  Writing anything after a `GATE()` in the same build throws: *nothing can follow GATE(...) ... put it in the gate's then()*.
+- The chapter ends with `END_CHAPTER()`, at the end of the last `then()` (or of `build()` if it has no gate).
+  The page turns over (a leaf turn, not a crumple), she writes the next chapter's countdown, and the next
+  chapter's `build()` runs. After the last chapter `END_CHAPTER()` closes the book instead.
+- Every chapter starts on a fresh page (the first page of the diary, or the page the leaf turn left).
+- Errors in a `build()` are caught and logged (`console.error`); `tools/play.js` fails on them.
+
+### The save
+
+`localStorage['dearnobody.v1'] = { ch, flags, kept, seen, finished }`, written when each chapter **starts**
+(with the flags as they were then). Quitting mid-chapter and coming back opens at that chapter's start, with
+those flags. The cover shows a red ribbon when there's a chapter to go back to. Chapters are added to `seen` when
+they end. After the last chapter the save is cleared and the next open starts again from the prologue.
+
+URL parameters, for testing: `?ch=ch2` (start there), `?flags=lies:3,routePlaces:chip|pond,foundFrog`
+(numbers, `true`/`false`, `a|b` lists), `?fresh` (forget the save), `?nosave`, `?seen=all` (hold-to-skip as on a replay).
+
+## Timeline helpers
+
+Everything is placed on one clock. Each helper adds at the end (`TEND`) and moves it on.
+
+| helper | what |
+| --- | --- |
+| `SAY(key, lines, x, y, size, o)` | She writes and says voice line `key`. `lines`: strings, one per ruled line from `y` (32 apart, `o.lh`), or `[text, x, y, tilt]` items to place each; `null` uses the line's own words (`vo/lines.tsv`) wrapped to `o.maxw` (default to the page edge). The pen follows the voice: it writes while she talks and stops in her pauses, which land on the punctuation. `o.col` (e.g. `RED`). A key with no recording is written and babbled. `size` default 23. |
+| `SPEAK(key)` | She says it, writes nothing. |
+| `WRITE(text, x, y, size, o)` | Silent writing (`{flag}` filled in from `FLAGS`). `o.col`, `o.tilt`, `o.cps` (letters a second, 15). |
+| `TXT(s, x, y, size, o)` | Writing, no template; `o.mute: 1` for silent, otherwise she babbles it. Returns the item (use it as a gate target). |
+| `S(pen, P, o)` | One stroke through points `P` (`[x, y, x, y ...]`). Pens: `pencil`, `ink` (her black gel pen), `fine`, `fill`, `red` (crossing out), `blue` (water only), `green`. Page strokes need `pg(o)`: `S('ink', P, pg({ speed: 1.4, gap: .2, wob: 1 }))`. `o.speed` (x), `o.gap` (pause before, s), `o.wob` (shakiness), `o.w` (width x), `o.clean` (no wobble), `o.min` (shortest duration). |
+| `W(t)` | Wait `t` seconds. |
+| `DRAW_BEA(x, y, s, q, o)` | The pen draws her, feet at page (x, y), size `s` (1.12 usual, 1.22 big). `q`: the pose she's drawn in (fields of `base()`: `look [x, y]`, `head`, `lean`, `armL`/`armR` [shoulder, elbow], `hip`, `mouth` 0..3, `blink`, `fL`/`fR`). `o.sp` speed, `o.gp` pause between lines, `o.wob`, `o.stop: { strokeIndex: seconds }`, `o.wake: 1` (the ink wakes up: crouch, jump, arms out, reads). Once drawn she breathes and blinks; at a gate she watches you. |
+| `ACT(fn)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. |
+| `FLY(o)` | On a page she's drawn on: her drawing takes the pen, (scribbles over `o.scribble` first,) draws herself wings, tries them, and flies. `o.path` (points her middle passes through, page units; default up, round the page and away), `o.dur` (seconds in the air, 7), `o.land: 1` (comes back down where she started), `o.from` (where the pen is). Music `rise` then `fly` and the wing noises come with it; letters she passes get knocked loose. Takes about 6 + dur seconds. |
+| `TURN()` | She screws the page up and throws it away; the next page is underneath. Music stops (let it ring) until the next `MUSIC()`. |
+| `DROP(x, y)` / `GRAB(x, y, d)` / `LEAVE()` | Her hand puts the pen down / comes back for it / goes, keeping it. (`GATE` does the drop and the grab for you.) |
+| `CALL(fn)` | Run `fn(T)` at this moment (for anything the helpers don't cover). |
+| `NOSKIP(seconds or fn)` | What `fn` writes (or the next `seconds`) can't be skipped on a first read. For Gary's moments. |
+| `PROP(fn, o)` | Draw something on this page every frame: `fn(boil, T, now)`, `o.z: 'under'` (default) or `'over'` her strokes. `ctx` is set to page units. |
+| `drawIn(parts, map, o)` | The pen draws a parts-list drawing (Otis, Gary, the frog...) stroke by stroke, where `map(x, y)` puts it on the page. Returns the strokes; set `it.off = t` on them to hide them when a `PROP` takes over and makes it move. |
+| `TAPED(o)` | Somebody else's paper taped onto the page (the care sheet). `o: { x, y, w, h, rot, size, lines: [[text, x, y, size]], boxes: [{ id, x, y, label }], fold, tape: 2 or 4 }` (lines and boxes in the sheet's own units). The tape is pencil-hatched. Returns `{ boxes: [{ id, box, cx, cy }] }`: ready-made gate targets. |
+| `TALLY()` | One more lie: a black-pen mark in the top margin (she writes `lies:` the first time). Silent. Five-bar gates. Never a number. Every later page shows the marks so far. `FLAGS.lies` is the count. |
+| `CORNER(text)` | She writes the countdown in the corner now (`cornerText(days)` makes the words; `cornerText()` is just `OTIS BACK: SUN 6PM`). Chapters with `days` do this themselves on their first page. |
+| `MUSIC(name)` | The score from now on: a section name (below), `null` (let it ring out at the end of the bar), `'cut'` (a hand on the strings, at once) or `'hush'` (about a second). |
+| `SOUND(name, ...args)` | One noise, now (not if you skipped past it). Names below. |
+| `BED(name, level)` | A sound that stays on until changed: `hum` (the lamp), `rain`, `crickets` (chirps now and then), `room` (on at 1 by default). `level` 0..1. Every chapter starts with them off (room on). |
+
+## Gates
+
+```js
+GATE({ id, kind, targets, places, need, penAt, aside, aside2, asideAt, timeout, react, then, save, settle, music, waitMusic, auto, draw, onMark })
+```
+
+At a gate she puts the pen down and the page waits; the pen is yours. Her clock stops (she still breathes,
+blinks, watches you). Grammar: the pen rolls a little now and then; at ~7 s she pencils `aside` next to an arrow
+to the target; at ~22 s the smaller `aside2`; at `timeout` (45 s) she does it herself, a little worse. **There are no
+fail states: any mark that lands on a target counts**, whatever kind it is.
+
+| option | |
+| --- | --- |
+| `kind` | what she's asking for: `cross`, `tick`, `route`, `circle`, `scribble`, `write`, `mark` (anything). It picks what she draws herself, what the key-pen draws, and how the arrow and settle behave. |
+| `targets` | `[{ id, box: [x0, y0, x1, y1] }]`, or `{ id, text: item }` (a `TXT`/`WRITE` item: its words' box), or `{ id, at: [x, y, r] }`, or `TAPED(...).boxes`. Default: the whole page. |
+| `places` | for a `route`: places it can pass through, same forms. `res.places` lists them in the order the route reached them. |
+| `need` | how many targets must get a mark (1; `'all'`). |
+| `penAt` | where she puts the pen down (`[288, 652]`). |
+| `aside`, `aside2`, `asideAt` | her pencilled notes (`'go on.'`, `'(anything. really.)'`; `null` for none) and where (`[x, y]`; default: the first free ruled line under the targets). `arrow: false` for no arrow. |
+| `timeout` | seconds of nothing (from the start or your last lift) before she does it herself (45). |
+| `react` | what she says to the mark, by its **kind** (not the gate's): `{ tick: [SAY args], cross: [...], _: [...anything else], timeout: [...] }`, or a function `res => ...` for any entry (use `VAR` in it for variants). |
+| `then(res)` | build what follows. |
+| `save` | keep the mark's strokes under this name: `KEPT[name]` (saved). |
+| `settle` | seconds of stillness after your last lift before she takes the pen back (0.9; route 1.2). |
+| `music`, `waitMusic` | the section while waiting (default: whatever was playing), and after 14 s of nothing (`'more3'`; `null` for none). |
+| `auto(g, res)` | build what she does on a timeout, instead of her drawing the mark herself. |
+| `draw(g, now)`, `onMark(mark, g)` | hooks: every frame while waiting; every finished mark. |
+| `read` | she reads along what you write (on for `write`). |
+
+`res = { id, kind, target, hits, places, marks, strays, timedOut, path, ms }`: `kind` is the kind of the last
+mark that counted (`timedOut`: the gate's kind), `hits` the target ids marked, `strays` how many marks missed,
+`path` the strokes (page units), `ms` how long you took.
+
+**Marks.** Strokes that start within 0.8 s of the last one lifting are one mark. The classifier is geometry only:
+`dot`, `scribble` (back and forth 4+ times, or dense), `circle` (closed, goes round), `tick` (down a little, a corner,
+a longer leg going up), `cross` (one straight line through it, two lines across each other, or a zigzag through it),
+`route` (long and open; at a route gate a shorter line counts), `drawing` (3+ strokes), `other`.
+`node tools/classify-test.js` checks it.
+
+**Off target.** A mark that hits no target is a stray: it stays, it doesn't count, and on the next page it shows
+through faintly. After two strays she pencils a line under the target. A pencil doodle made while she's writing is
+yours and stays too.
+
+**Input.** Any finger or mouse. Already holding when the gate opens: the pen starts from your finger. Holding Space
+(or Enter) at a gate draws the gate's own mark with your pen, a mark at a time.
+
+## Memory: flags and variants
+
+| | |
+| --- | --- |
+| `FLAGS` | everything you did, saved with the chapter. Plain values: numbers, strings, booleans, lists. |
+| `FLAG(k, default)` | read one (0 if unset). |
+| `SET(k, v)` / `ADD(k, n)` / `ADDTO(k, v)` | set; add to a number; append to a list. |
+| `VAR(flagOrValue, table)` | pick from `table` by value. A string names a flag; lists count as their length. Keys: an exact value (`0`, `'chip'`), a range (`'1-2'`), at least (`'3+'`), `yes`/`no`, `_` for anything else. Return a whole `SAY` argument list and spread it: `SAY(...VAR('lies', { 0: ['c401', ...], _: ['c402', ...] }))`. |
+| `tpl(s)` / `WRITE` | `'lies: {lies}'` with flags filled in (lists joined with commas). |
+| `ONCE(id)` | true the first time in this chapter (e.g. "you're worse than gary.", once per chapter). |
+| `KEPT[name]` | a gate's saved strokes (`save:`), as lists of points: draw them again later with `S('you', P, pg())`. |
+
+Bible flags so far: `lies`, `truthTicks`, `heldPage`, `foundFrog`, `garyTrust`, `routePlaces`, `routeStroke`,
+`posterInk`, `posterStroke`, `prologueStroke` (the stubs set `prologueMark`, `careTicks`, `routePlaces`).
+
+## Hold to skip
+
+A held finger (or Space) runs her clock at x3.2; a tap doesn't; a moving finger draws in pencil instead.
+The first time through a chapter it **never cuts a voiced line** (it waits out each line, then carries on), never
+skips a gate or her asking you, and never skips a `NOSKIP`. In a chapter in `seen` it skips anything but a gate.
+
+## Voice loading
+
+The prologue's mp3s are inside `index.html`. Every other chapter's are fetched from `vo/<chapter>/` when a chapter
+starts: that chapter's first, then the next one's, three at a time. Opened from disk (`file://`) the browser
+refuses `fetch`, so those lines load into `<audio>` elements instead (checked in Chromium from disk); if that
+fails too, or a line isn't loaded yet, or it's a placeholder, or the sound is off, she babbles it. For one file that
+works anywhere with every line: `python3 tools/build.py --inline-all`.
+
+## Sound
+
+**SFX** (`SOUND(name)`): `click` (Gary's lid, **the** click: rendered from fixed numbers, identical every time, for
+ch7), `tap` (the lid set down but not shut: dull, no snap), `buzz` (phone on the desk, twice), `car` (pulling away,
+~3.6 s), `rustle` (crickets in their tub), `chirp` (one cricket), `paper` (a sheet put down), `page` (a page turned),
+`pop` (something appears), `thud`, `ribbit`, `jeer`, `sigh`, `lift` (feet leave the page), `open`, `close`, `last`
+(the book's last chord).
+
+**Music** (`MUSIC(name)`), a uke, glockenspiel and bass in the next room: `draw` (idle picking), `alive` (her theme),
+`moving`, `plan` (chopped, thinking), `old` (the old her, sparse), `newme`, `wood` (the theme, can't help it),
+`monday` (walking blues), `more3` (bare loop: still here), `relief`, `calm` (theme, second half), `tues` (brave),
+`walk` (building), `otis` (...ok.), `blank` (over to you), `after`, `fin` / `fin2` (the signing-off chord), and
+`rise` / `fly` (the flight sets these itself). New sections go in `SEC` in `src/game.html` (bars of chords and a
+melody line; see the comments there). Her voice ducks the music and the pen.
+
+## Bea and friends (drawing helpers)
+
+- Poses: `base(x)` gives a standing pose; useful arm angles `CHIN`, `SELF`, `FACE`, `TOP`, `PUSH` (`reach(x, y)` makes
+  more), `HOLD` (holding the pen up), `SIDE`. `blinks(t)`, `sway(t)`, `bounce(t, hz, amt)`, `takePen(q, g)`,
+  `wakeUp(q, a)`, `stride(q, d, D)`, `walkIn(q, w, X, te, v, td, w0, o)` (from off the left edge to X by time te).
+- Others (parts lists in the same pen): `otisParts(o)` and `drawOtis(x, hop, o, boil, liz)` (o: `arm` idle|point|
+  shrug|talk, `mouth` grin|laugh|smile|flat|o, `brow` none|smug|up, `look`, `flip`), `lizParts()` (Gary),
+  `frogParts(blink, air, throat)`, `parts(key, make)` (cache), `drawParts(ps, x, y, s, flip, boil)`,
+  `drawBub(b, i, boil, t)` (a speech bubble `{x, y, w, h, s, tip}`).
+- Geometry (all return flat point lists): `line`, `poly`, `bez`, `arc(cx, cy, rx, ry, deg0, deg1)`, `join`, `smooth`,
+  `hatch(P, gap, ang, seed, mess)` (colouring in), `wob`, `loops`, `rr` (rounded box), `resample`.
+- Colours: `INK`, `RED`, `BLUE`, `GREEN`, `GRAPHITE`, `PAPER`; `FONT` (her handwriting).
+
+## Adding a page
+
+`TURN()` mid-chapter. The new page is blank (the ruled paper, the tally, the countdown). Draw her again with
+`DRAW_BEA` if she's on it (each page's drawing is its own). `PROP`, `ACT` and `FLY` belong to the page they're
+called on.
+
+## Testing
+
+| | |
+| --- | --- |
+| `node tools/play.js --out /tmp/play` | plays the whole game, drawing each gate's own mark with the mouse; lists chapters, gates and results; fails on any error. `--ch ch2`, `--flags lies:2`, `--miss` (a stray first), `--speed real`. |
+| `node tools/devices.js --out /tmp/devices` | phones, tablet, desktop: fit, tap to open, hold to skip and let go, pencil doodle, sound switch, the first gate by touch, the flight. |
+| `node tools/save-test.js` | save at each chapter, resume after reload, `?ch=`/`?flags=`, the hold-to-skip rule, voice fetched over http and from disk. |
+| `node tools/classify-test.js` | the mark classifier, 40 hand-made marks of each kind. |
+| `node tools/record-audio.js --ch ch1 --open-gates 1 --from "..." --secs 20 --out /tmp/rec` then `python3 tools/audio-report.py /tmp/rec` | what you'd hear. |
+| `node tools/filmstrip.js --from "FLIGHTS[CURPAGE].fly" ...` | frames of a moment. |
+
+In the page (tools, or the browser console): `T` (game seconds; set it to jump), `TL`, `TEND`, `GA` (the gate it's
+waiting at, or the next), `GATES`, `CURPAGE`, `FLAGS`, `KEPT`, `SAVE`, and `DBG.chapter()`, `DBG.classify(strokes)`,
+`DBG.gatePath(GA)`, `DBG.solveGate()` (answers the gate as if you had).

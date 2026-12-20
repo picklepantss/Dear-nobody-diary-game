@@ -1,17 +1,29 @@
-// Plays the whole game through, scribbling at each gate like a player, and reports errors and where the time goes.
-//   node tools/play.js [--html path] [--speed fast|real] [--out dir]
-// fast: holds Space (the game's own fast-forward, x3.2) except at gates. real: plays in real time (about 4-5 minutes).
-const { open, timeline, scribble } = require('./lib'); const fs = require('fs'), path = require('path');
-const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-// where a player would scribble, in screen pixels: all over the bubbles, or along the blank line
-const GATEBOX = `(() => { const L = LAY, ln = TL.find(i => i.k === 'text' && /tuesday was/.test(i.s)), b = GATE.kind === 'bub' ? [Math.min(...BUB.map(b => b.x)) + 4, Math.min(...BUB.map(b => b.y)) + 4, Math.max(...BUB.map(b => b.x + b.w)) - 4, Math.max(...BUB.map(b => b.y + b.h)) - 4] : [206, (ln ? ln.y : 466) - 22, 366, (ln ? ln.y : 466) - 4];
-  return [b[0] * L.s + L.x, b[1] * L.s + L.y, (b[2] - b[0]) * L.s, (b[3] - b[1]) * L.s]; })()`;
-(async () => { const out = arg('out', '/tmp/play'); fs.mkdirSync(out, { recursive: true }); const g = await open({ html: arg('html') }); const { page } = g, fast = arg('speed', 'fast') === 'fast';
-  const before = await timeline(page); console.log('scheduled before any gate:', JSON.stringify({ M: before.M, turns: before.turns, TEND: before.TEND }));
-  if (fast) await page.keyboard.down('Space'); let lastPage = -1, gates = 0, stuck = 0, lastT = -1; const t0 = Date.now();
-  for (let i = 0; i < 400; i++) { await page.waitForTimeout(1000); const s = await page.evaluate(`({ T: +T.toFixed(1), p: CURPAGE, d: DRAWMODE, end: +Math.min(TEND, 1e6).toFixed(1), done: typeof DONE2 !== 'undefined' && T > DONE2 + 2 })`);
-    if (s.p !== lastPage) { console.log(`page ${s.p} at T=${s.T} (wall ${((Date.now() - t0) / 1000).toFixed(0)}s)`); await page.screenshot({ path: `${out}/page${s.p}-start.png` }); lastPage = s.p; }
-    if (s.d) { gates++; console.log(`gate at T=${s.T}: scribbling`); await page.screenshot({ path: `${out}/gate${gates}.png` }); if (fast) await page.keyboard.up('Space'); await scribble(page, ...(await page.evaluate(GATEBOX))); await page.waitForTimeout(3500); if (fast) await page.keyboard.down('Space'); }
-    if (s.done) { console.log(`finished at T=${s.T} (wall ${((Date.now() - t0) / 1000).toFixed(0)}s)`); break; }
-    stuck = s.T === lastT && !s.d ? stuck + 1 : 0; lastT = s.T; if (stuck > 8) { console.log('STUCK: time is not moving at T=' + s.T); break; } }
-  await page.screenshot({ path: `${out}/end.png` }); console.log('errors:', g.errors.length ? g.errors.slice(0, 10) : 'none'); console.log('screens in', out); await g.close(); })();
+// Plays the whole game through like a player: at every gate it draws the mark the gate asks for (a tick, a strike, a route...) with the mouse,
+// one mark at a time, and reports errors, chapters, gates and where the time goes.
+//   node tools/play.js [--html path] [--speed fast|real] [--out dir] [--ch ch2] [--flags lies:2] [--miss]
+// fast: holds Space (hold-to-skip, x3.2, which on a first read waits out her lines) except at gates. real: real time.
+// --miss: draws one mark off target first at every gate (it should be kept as a stray, and not count).
+const { open, timeline } = require('./lib'); const fs = require('fs');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes('--' + k);
+// the gate's own mark (DBG.gatePath), in screen pixels
+const PATHS = `(() => { const L = LAY; return DBG.gatePath(GA).map(P => { const o = []; for (let i = 0; i < P.length; i += 2) o.push([P[i] * L.s + L.x, P[i + 1] * L.s + L.y]); return o; }); })()`;
+async function drawPath(page, P) { await page.mouse.move(P[0][0], P[0][1]); await page.mouse.down(); for (let i = 1; i < P.length; i += 2) await page.mouse.move(P[i][0], P[i][1], { steps: 1 }); await page.mouse.move(P[P.length - 1][0], P[P.length - 1][1]); await page.mouse.up(); }
+(async () => { const out = arg('out', '/tmp/play'); fs.mkdirSync(out, { recursive: true }); const q = [arg('ch') && 'ch=' + arg('ch'), arg('flags') && 'flags=' + arg('flags')].filter(Boolean).join('&');
+  const g = await open({ html: arg('html'), query: q }); const { page } = g, fast = arg('speed', 'fast') === 'fast';
+  const before = await timeline(page); console.log('scheduled up to the first gate:', JSON.stringify({ TEND: before.TEND, gate: before.gate, chapters: before.chapters }));
+  let held = false; const hold = async on => { if (on !== held && fast) { held = on; await (on ? page.keyboard.down('Space') : page.keyboard.up('Space')); } };
+  await hold(true); let lastPage = -1, lastCh = null, gates = 0, stuck = 0, lastT = -1; const t0 = Date.now(), wall = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
+  for (let i = 0; i < 4000; i++) { await page.waitForTimeout(250); const s = await page.evaluate(`({ T: +T.toFixed(1), p: CURPAGE, d: DRAWMODE, ch: DBG.chapter(), soon: !!GA && T > GA.t0 - 1.2, started, ended: ENDT < 1e8 })`);
+    if (s.ch !== lastCh) { console.log(`chapter ${s.ch} at T=${s.T} (wall ${wall()})`); lastCh = s.ch; }
+    if (s.p !== lastPage) { await page.screenshot({ path: `${out}/page${s.p}-start.png` }); lastPage = s.p; }
+    await hold(!s.soon && !s.d && !s.ended); // let go before a gate: Space held into a gate is your pen
+    if (s.d) { gates++; const gi = await page.evaluate('({ id: GA.id, kind: GA.kind, targets: GA.targets.length, need: GA.need })'); await page.screenshot({ path: `${out}/gate${gates}-${gi.id}.png` });
+      if (has('miss')) { await drawPath(page, [[60 * 1, 745], [90, 748], [120, 744]]); await page.waitForTimeout(1100); }
+      const paths = await page.evaluate(PATHS); for (const P of paths) { await drawPath(page, P); await page.waitForTimeout(1000); } // a second between marks: each is its own mark
+      for (let k = 0; k < 40 && await page.evaluate('DRAWMODE'); k++) await page.waitForTimeout(250);
+      const res = await page.evaluate('(() => { const g = GATES.find(g => g.done && g.res && !g.logged); if (!g) return null; g.logged = 1; const r = g.res; return { kind: r.kind, hits: r.hits, places: r.places, strays: r.strays, timedOut: r.timedOut }; })()');
+      console.log(`gate ${gi.id} (${gi.kind}, ${gi.targets} targets, need ${gi.need}) at T=${s.T}: drew ${paths.length} mark(s) -> ${JSON.stringify(res)}`); await page.screenshot({ path: `${out}/gate${gates}-${gi.id}-after.png` }); }
+    if (!s.started || (s.ended && i > 0 && await page.evaluate('T > ENDT + 4'))) { console.log(`the end at T=${s.T} (wall ${wall()})`); break; }
+    stuck = s.T === lastT && !s.d ? stuck + 1 : 0; lastT = s.T; if (stuck > 40) { console.log('STUCK: time is not moving at T=' + s.T); break; } }
+  await hold(false); await page.screenshot({ path: `${out}/end.png` }); console.log('flags:', JSON.stringify(await page.evaluate('FLAGS')));
+  console.log('errors:', g.errors.length ? g.errors.slice(0, 10) : 'none'); console.log('screens in', out); await g.close(); process.exit(g.errors.length ? 1 : 0); })();
