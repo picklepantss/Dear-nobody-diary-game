@@ -69,32 +69,48 @@ function resample(P, step) {
 }
 
 // ---------- pens ----------
+const BLUE = '#2b4a94', GREEN = '#2f8a4f';
 const PENS = {
   pencil: { col: GRAPHITE, w: 1.1, al: .42, jit: .9, speed: 300, hz: 1500, vol: .5 }, // light construction lines. they get rubbed out.
-  ink: { col: INK, w: 2.3, al: 1, jit: .4, speed: 215, hz: 3100, vol: 1 },          // the white gel pen
+  ink: { col: INK, w: 2.3, al: 1, jit: .4, speed: 215, hz: 3100, vol: 1 },          // her black gel pen
   fine: { col: INK, w: 1.5, al: 1, jit: .32, speed: 200, hz: 3600, vol: .75 },     // the same pen, held lightly
   fill: { col: INK, w: 2.2, al: 1, jit: .4, speed: 1000, hz: 2600, vol: 1.1 },       // colouring in, fast
   you: { col: INK, w: 2.3, al: 1, jit: .6, speed: 200, hz: 2900, vol: 1 },         // the same pen, in your hand. a bit shakier.
-  red: { col: RED, w: 2.2, al: 1, jit: .4, speed: 170, hz: 3300, vol: 1 }            // the one she crosses things out with
+  red: { col: RED, w: 2.2, al: 1, jit: .4, speed: 170, hz: 3300, vol: 1 },           // the one she crosses things out with
+  blue: { col: BLUE, w: 2.2, al: 1, jit: .4, speed: 205, hz: 3200, vol: 1 },         // water only
+  green: { col: GREEN, w: 2.2, al: 1, jit: .4, speed: 205, hz: 3150, vol: 1 }        // (kept for later: gary, happy)
 };
-
 // ---------- the timeline ----------
-// items: {stroke}, {wait}, {text}, {erase}, {call}. each gets a start time when it is added.
-const TL = []; let TEND = 0, SID = 0, PAGE = 0, LASTPEN = null;
-const pin = it => { it.page = PAGE; it.prev = LASTPEN; LASTPEN = it; TL.push(it); return it; }; // every item remembers its page and what the pen did before it
+// items: stroke, text, turn, drop, grab, call, voice, sheet (things you see or hear the pen do), and mus, snd, bed (the sound track).
+// each gets a start time when it is added: TEND is the end of the timeline so far, and every helper moves it on.
+const TL = []; let TEND = 0, SID = 0, PAGE = 0, PAGE0 = 0, LASTPEN = null, LOCK = null;
+// what follows a gate is written when the gate opens (in its then()), because it depends on what you did
+const lockCheck = () => { if (LOCK) throw new Error('nothing can follow GATE(' + (LOCK.id || LOCK.kind) + ') in the same build: put it in the gate\'s then()'); };
+const pin = it => { lockCheck(); it.page = PAGE; it.prev = LASTPEN; LASTPEN = it; TL.push(it); return it; }; // every item remembers its page and what the pen did before it
 function S(pen, P, o) { // a stroke
   o = o || {}; const p = PENS[pen]; const wamt = pen === 'fill' || o.clean ? 0 : (o.wob == null ? (pen === 'fine' ? 1.3 : 2.1) : o.wob) * .55, wseed = 500 + SID * 37; if (wamt) P = wob(P, wamt, wseed, o.rig != null); const pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const dur = Math.max(o.min == null ? .12 : o.min, len / (p.speed * 1.65 * (o.speed || 1))) + .04, lift = o.gap == null ? .07 + hash(SID * 7) * .06 : o.gap * .8;
-  TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
+  lockCheck(); TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
 }
-function W(t) { TEND += t; }
-function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null, mute: o.mute || 0, tilt: o.tilt || 0 }; pin(it); TEND += it.dur; return it; }
-function TURN() { const it = pin({ k: 'turn', t0: TEND, dur: RM ? .6 : 1.3 }); TEND += it.dur; PAGE++; return it; }         // she screws the page up and throws it away. the next one is underneath
+function W(t) { lockCheck(); TEND += t; }
+function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; lockCheck(); TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null, mute: o.mute || 0, tilt: o.tilt || 0 }; pin(it); TEND += it.dur; return it; }
+function TURN(o) { o = o || {}; const it = pin({ k: 'turn', t0: TEND, dur: RM ? .6 : o.leaf ? 1.5 : 1.3, leaf: !!o.leaf }); TEND += it.dur; PAGE++; newPage(); MUSIC(null); return it; } // she screws the page up and throws it away (leaf: the page turns over, between chapters). the next one is underneath
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function LEAVE() { const it = pin({ k: 'drop', keep: 1, t0: TEND, dur: 1.2, x: 0, y: 0 }); TEND += it.dur; return it; } // or she keeps hold of it, and her hand just goes
 function GRAB(x, y, d) { const it = pin({ k: 'grab', t0: TEND, dur: d || .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
 const HUSH = []; // from when she asks you until the pen is yours: a held finger is you getting ready, not you skipping
-function CALL(fn) { TL.push({ k: 'call', t0: TEND, fn }); }
+const NOSK = []; // moments nobody skips on a first read (gary's)
+function CALL(fn) { lockCheck(); TL.push({ k: 'call', t0: TEND, fn, page: PAGE }); }
+// the sound track, on the same clock. none of these move TEND on
+function MUSIC(name) { lockCheck(); TL.push({ k: 'mus', t0: TEND, name: name == null ? null : name, page: PAGE }); } // a section of the score (SEC), or null (let it ring out), 'cut' or 'hush' (a hand on the strings)
+function SOUND(name, ...args) { lockCheck(); if (!SFX[name]) throw new Error('SOUND: no such noise ' + name); TL.push({ k: 'snd', t0: TEND, name, args, page: PAGE }); } // one noise, once, now (not if you skipped past it)
+function BED(name, level) { lockCheck(); if (!(name in BEDS)) throw new Error('BED: no such bed ' + name); TL.push({ k: 'bed', t0: TEND, name, level: level == null ? 1 : level, page: PAGE }); } // a sound that stays: hum, rain, crickets, room. 0 is off
+function NOSKIP(x) { const t0 = TEND; if (typeof x === 'function') x(); else W(x); NOSK.push([t0, TEND]); } // whatever x writes (or x seconds) can't be skipped the first time through
+// pages: what is on each one besides strokes and words
+const PAGES = {}; const PI_ = p => PAGES[p] || (PAGES[p] = { props: [], act: null, ch: CURCH, lies0: +FLAGS.lies || 0, corner: null, cornerIt: null, tally: false });
+function newPage() { const P = PI_(PAGE), C = CHAP[CURCH]; P.corner = C ? C.corner : null; P.tally = C ? C.tally !== false : false; }
+function PROP(fn, o) { PI_(PAGE).props.push(Object.assign({ fn, z: 'under' }, o)); } // fn(boil, T, now) draws something on this page, every frame (z: 'under' her strokes, or 'over')
+function ACT(fn) { PI_(PAGE).act = fn; } // how she acts on this page once she's drawn: fn(q, t, w) changes her pose q at time t (w: seconds since she was finished)
 
 // ---------- bea ----------
 // drawn in her own space: feet at (0,0), up is negative. about 213 units tall, and half of that is leg.
@@ -168,9 +184,9 @@ function rig(q, withHatch) {
   return out;
 }
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
-// when she starts saying (and writing) a line. her acting hangs off the words, so it keeps time when the waits change.
+// LN(s): when she starts saying (and writing) the line that begins with s. her acting hangs off the words, so it keeps time when the waits change.
 const LNC = {}, LN = s => LNC[s] || ((LNC[s] = (TL.find(i => i.k === 'text' && i.s.startsWith(s)) || {}).t0) || 1e9); let PENXY = null;
-const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, wk: 1e9, wg: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 }, WG = { ws: 2.05, we: 3.15, stop: 3.15, red: 3.95, wm: .2 }; // wk, wg: entry one, where her drawing takes the pen and doesn't get far. WG: when it starts the wing, stops, and the red pen comes
+const M = { kend: 1e9, grab: 1e9, fly: 1e9 }; // the flight on this page (see FLY): when the pen leaves her hand, when her drawing takes it, when her feet leave the page
 // the way out: straight up off the ground, a turn, a dive, once right round everything she just wrote, and away. these are where the middle of her is.
 let FPG = 0; const FLYP0 = [[294, 490], [294, 490], [240, 560], [150, 604], [84, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
 let FLYP = FLYP0, VS0 = 1.22, FLYD = 7.0, LAND = 0; const LIFT = 1.1, L0 = 1.45, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR0 = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); let CSCR = CSCR0; // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
@@ -239,7 +255,7 @@ function idleLife(q, now, waiting, A) { const dt = IDL.t ? clamp((now - IDL.t) /
   const e = IDL.on * IDL.on * (3 - 2 * IDL.on), w = IDL.w; if (!e || Math.abs(q.spin) > .3) return q;
   q.hip += e * ((1 - Math.cos(w * 1.7)) * .5 + (1 - Math.cos(w * .43)) * .9); q.lean += e * .008 * Math.sin(w * .43); q.br = lerp(q.br, Math.sin((T + w) * 1.9) * 1.1, e); // in, out, and every so often onto the other foot
   if (e > .5) q.blink = ((w + 1.1) % 3.6) < .12 || ((w + 2.9) % 8.3) < .1 ? 1 : 0;
-  const rd = GATE && GATE.kind === 'blank' && INKLEN >= 5 && !PRESS ? readAt(w) : null; // at the blank line she reads what you've written
+  const rd = GA && GA.read && INKLEN >= 5 && !PRESS ? readAt(w) : null; // when you write, she reads what you've written
   const ink = PRESS || rd || (INKLEN >= 5 && now - LASTUP < 1500), still = INKLEN < 5 ? w : (now - LASTUP) / 1000, hx = A.x + (q.x + 12) * A.s, hy = A.y + (q.y - 188 + q.hip) * A.s, k = 1 - Math.exp(-dt * (rd ? 12 : 8)), tp = rd || LY;
   IDL.g = lerp(IDL.g, !ink && still > 5 && (still - 5) % 6.5 < 1.7 ? 1 : 0, k); IDL.k = lerp(IDL.k, ink ? 1 : 0, k); if (ink) IDL.lk = IDL.lk.map((v, i) => lerp(v, clamp((tp[i] - (i ? hy : hx)) / (rd && !i ? 100 : 70) * (i ? 1 : q.flip < 0 ? -1 : 1), -1, 1), k));
   const g = IDL.g * e, c = IDL.k * e; q.look = [lerp(lerp(q.look[0], .15, g), IDL.lk[0], c), lerp(lerp(q.look[1], .1, g), IDL.lk[1], c)]; q.head = lerp(q.head, 0, g) + .08 * c * clamp(IDL.lk[1], 0, 1); // ...well? / oh, what's that
@@ -248,42 +264,26 @@ function takePen(q, g) { if (g < .55) { q.look = [.3, -1]; q.head = -.14; q.mout
     else if (g < 1.3) { const j = clamp((g - .8) / .45, 0, 1); q.hip = g < .8 ? 9 * sm(g, .55, .78) : 7 * sm(g, 1.2, 1.3); q.y = -40 * Math.sin(j * Math.PI); q.look = [.3, -1];
       if (g < .72) { q.armR = [-.5, .4]; q.armL = [.35, .25]; q.lean = .04; q.mouth = 1; } else { q.armR = [2.9, .1]; q.armL = [-.5, -.45]; q.lean = -.03; q.mouth = 3; if (j > 0 && j < 1) { const air = Math.sin(j * Math.PI); q.fL = [-3 * air, 4 * air, .55 * air]; q.fR = [4 * air, 7 * air, .5 * air]; } } } // arm back, knees bent... and up, all of her, and takes it
     else { q.hip = 7 * (1 - sm(g, 1.3, 1.6)); q.armR = HOLD; q.blink = g > 1.55 && g < 1.67 ? 1 : 0; } }                         // looks at it. looks at you.
-// entry one: she gets as far as one line of a wing. it stops there. she looks up at the rain, and the red pen comes for it
-function wingTry(q, t) { const s = t - M.wg; if (t > M.wk + .3 && s < 0) { q.look = [.3, -1]; q.head = -.12; q.mouth = 1; } if (s <= 0) return;
-  q.lean = sway(t); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
-  if (s < 1.9) return takePen(q, s);
-  const u = clamp((s - WG.ws) / (WG.we - WG.ws), 0, 1); q.wing = WG.wm * (1 - (1 - u) * (1 - u)) * sm(s, WG.ws - .05, WG.ws); const tip = penArm(wingTip(Math.max(.01, q.wing)));
-  if (s < WG.ws) { q.armR = lerpA(HOLD, tip, sm(s, 1.9, WG.ws)); q.look = [-1, -.35]; q.head = -.07; }                         // over her shoulder
-  else if (s < WG.red) { q.armR = tip; q.look = s < WG.stop + .35 ? [-1, -.35] : [.35, -1]; q.head = s < WG.stop + .35 ? -.07 : -.12; q.lean -= .015; q.hip = 1.5; if (s > WG.stop + .3 && s < WG.stop + .4) q.blink = 1; } // and then the pen stops. she looks up at the rain
-  else { const d = sm(s, WG.red, WG.red + .45); q.armR = lerpA(tip, SIDE, d); q.look = [lerp(.35, -.15, d), lerp(-1, .8, d)]; q.head = lerp(-.12, .12, d); q.hip = 3 * d; q.lean += .03 * d; q.mouth = 1; } } // red. she lets her arm down
-// that's all. bye. (that's to you.) with the pen in her hand, she waves with the other one
-function endWave(q, t, far) { const gz = t - endG(); if (gz > .2) { const e = sm(gz, .2, .6), wv = sm(gz, .9, 1.2) * (1 - sm(gz, 2.3, 2.7)), sw = .4 * Math.sin((gz - .9) * 10); q.look = [lerp(q.look[0], .15, e), lerp(q.look[1], .1, e)]; q.head = lerp(q.head, -.03, e); q.hip = lerp(q.hip, 0, e); if (e > .5) q.mouth = 2; if (wv > 0) { if (far) q.armL = lerpA(q.armL, [-1.25, -1.3 - sw], wv); else q.armR = lerpA(q.armR, [1.2, 1.3 + sw], wv); q.lean -= .02 * wv; } } }
-function pose(t) {
-  const q = base(0);
-  if (t < M.alive) return q;
-  const a = t - M.alive; q.lean = sway(a);
-  if (FPG) { if (t < M.grab) { q.look = [.3, -1]; q.head = -.12; q.mouth = 1; q.blink = blinks(t); } } else {
-  q.y = -11 * Math.sin(clamp((a - .18) / .34, 0, 1) * Math.PI); if (q.y < -1) { q.fL = [-1, 0, .35]; q.fR = [1.5, 0, .4]; } q.hip = 7 * sm(a, 0, .15) * (1 - sm(a, .17, .24)) + 5 * sm(a, .5, .54) * (1 - sm(a, .56, .85)); // the ink wakes up: she crouches, jumps, lands
-  if (a > .15 && a < .55) { q.armL = [-.55, -.25]; q.armR = [-.6, -.3]; q.mouth = 3; } // arms flung out either side
-  q.blink = (a > .75 && a < .87) || (a > 1.0 && a < 1.1) || ((a + 1) % 3.7) < .11 ? 1 : 0;
-  const lk = sm(a, 1.2, 1.5) - sm(a, 2.6, 2.9); q.look = [-lk * .9, -lk]; q.head = -lk * .1;                                   // she reads what it says about her
-  const tall = sm(t - LN("i'm taller"), .15, .55) * (1 - sm(t, M.cool, M.cool + .35)); if (tall > 0) { q.y -= 5 * tall; q.fL = [0, 0, .5 * tall]; q.fR = [0, 0, .5 * tall]; q.head -= .1 * tall; q.lean -= .03 * tall; q.look = [.25 * tall, -.4 * tall]; if (tall > .5) q.mouth = 2; } // up on her toes. taller. see?
-  if (t > M.cool + 3.2 && t < M.cloud && PENXY) { const dx = PENXY[0] - (VI.x + 12 * VI.s), dy = PENXY[1] - (VI.y - 188 * VI.s), k = sm(200 - Math.hypot(dx, dy), 0, 70); if (k > 0) { q.look = [lerp(q.look[0], clamp(dx / 50, -1, 1), k), lerp(q.look[1], clamp(dy / 50, -1, 1), k)]; q.head += .05 * k * clamp(dy / 80, -1, 1); } } // the pen goes past her. she watches it go.
-  const mv = t - LN("we're moving"), sg = sm(mv, .3, .8) * (1 - sm(mv, 1.9, 2.9)); if (sg > 0) { q.hip += 3 * sg; q.head += .09 * sg; q.lean += .03 * sg; q.look = [q.look[0] * (1 - sg), lerp(q.look[1], .6, sg)]; } // a sigh. all of her drops an inch.
-  const pz = t - LN("like it's a prize"); if (pz > .15 && pz < 1.6) { const a = Math.PI * (1 - sm(pz, .15, .95)); q.look = [Math.cos(a) * .9, -Math.sin(a) * .9 - .1]; q.head -= .07 * Math.sin(Math.PI * sm(pz, .15, 1.6)); } // the eyes go all the way round
-  if (t > LN("i don't need a") + .25 && t < LN("i'll miss")) { q.head -= .12; q.lean -= .02; q.look = [-.5, -.3]; q.blink = 1; q.mouth = 0; } // nose up. not listening.
-  if (t > LN("i'll miss") + .2 && t < LN('i was fine')) { q.look = [0, 1]; q.head += .14; q.hip += 2.5; q.mouth = 1; } // ...
-  const wf = t - LN('i was fine'); if (wf > 0 && t < M.cloud + .5) { const nod = Math.sin(Math.PI * sm(wf, .15, .55)); q.head += .1 * nod; q.look = [.1, .1 + .5 * nod]; q.mouth = 0; } // and a nod. fine. she is fine.
-  const dn = sm(t, M.cool + .2, M.cool + .6) - sm(t, M.cool + 2.6, M.cool + 3.0); if (dn > 0) { q.look = [0, dn]; q.head += .16 * dn; q.lean += .04 * dn; const fw = sm(dn, .55, .95); if (fw > 0) q.fR = [5 * fw, 2.5 * Math.sin(Math.PI * fw), -.3 * fw * Math.max(0, Math.sin((t - M.cool) * 9))]; } // she looks down at her own legs. wiggles a foot. yep.
-  const up = sm(t, M.cloud + .5, M.cloud + .9) - sm(t, M.rain + 1.3, M.rain + 1.7); if (up > 0) { q.look = [.35 * up, -up]; q.head -= .13 * up; } // ...what is that
-  const wet = sm(t, M.rain + .5, M.rain + 1.3); q.lean += .04 * wet; q.head += .12 * wet; q.hip += 3 * wet; if (wet > .5) q.mouth = 1; q.armL = lerpA(q.armL, [0, 0], wet); q.armR = lerpA(q.armR, [.03, .05], wet);
-  wingTry(q, t);
-  const no = t - LN('i WAS fine'); if (no > .1) { const st = sm(no, .15, .32) - sm(no, .4, .47); q.look = [.3, -1]; q.head = -.06; q.lean = .01; q.mouth = 1; q.fR = [3 * st, 8 * st, -.25 * st]; if (no > .44) q.hip = 3 * (1 - sm(no, .47, .9)); } // she glares up at it. and stamps.
-  }
+// the moment the ink wakes up: she crouches, jumps, lands with her arms flung out, and reads what it says about her. a: seconds since
+function wakeUp(q, a) { if (a < 0 || a > 3) return; q.y = -11 * Math.sin(clamp((a - .18) / .34, 0, 1) * Math.PI); if (q.y < -1) { q.fL = [-1, 0, .35]; q.fR = [1.5, 0, .4]; }
+  q.hip = 7 * sm(a, 0, .15) * (1 - sm(a, .17, .24)) + 5 * sm(a, .5, .54) * (1 - sm(a, .56, .85));
+  if (a > .15 && a < .55) { q.armL = [-.55, -.25]; q.armR = [-.6, -.3]; q.mouth = 3; }
+  if ((a > .75 && a < .87) || (a > 1.0 && a < 1.1)) q.blink = 1;
+  const lk = sm(a, 1.2, 1.5) - sm(a, 2.6, 2.9); if (lk > 0) { q.look = [-lk * .9, -lk]; q.head = -lk * .1; } }
+// her pose on page cur at time t, once she's drawn: how she was drawn, breathing and blinking, plus whatever the page's ACT says, plus any flight
+const cloneQ = q => { const o = {}; for (const k in q) o[k] = Array.isArray(q[k]) ? q[k].slice() : q[k]; return o; };
+function livePose(t, cur) { const dw = DRAWN[cur], q = Object.assign(base(0), cloneQ(dw.q)); q.lean += sway(t); q.blink = blinks(t);
+  if (dw.wake) wakeUp(q, t - dw.t1 - .2);
+  const P = PAGES[cur]; if (P && P.act) P.act(q, t, t - dw.t1);
+  if (FLIGHTS[cur]) flyPose(q, t);
+  return q; }
+// the flight: her drawing takes the pen, (scribbles something out,) draws herself wings over her shoulder, tries them, and goes
+function flyPose(q, t) {
+  if (t > M.kend - .2 && t < M.grab) { q.look = [.3, -1]; q.head = -.12; q.mouth = 1; } // the pen is coming. she looks up at it
   const g = t - M.grab; if (g > 0) { q.lean = sway(t); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
     const rg = p => [(p[0] - VI.x) / VS0, (p[1] - VI.y) / VS0], FLP = [.9, .25, -.8, -.35];
     if (g < 1.9) takePen(q, g);
-    else if (g < 2.95) { q.look = [1, -.25]; q.head = -.05; q.lean -= .02; q.armR = g < 2.2 ? lerpA(HOLD, penArm(rg(CSCR), 1), sm(g, 1.9, 2.2)) : penArm(rg(strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1))), 1); if (g > 2.2) { q.mouth = 1; q.hip = bounce(g, 14, 1.2); } } // first things first: the cloud
+    else if (g < 2.95) { if (CSCR) { q.look = [1, -.25]; q.head = -.05; q.lean -= .02; q.armR = g < 2.2 ? lerpA(HOLD, penArm(rg(CSCR), 1), sm(g, 1.9, 2.2)) : penArm(rg(strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1))), 1); if (g > 2.2) { q.mouth = 1; q.hip = bounce(g, 14, 1.2); } } else { q.armR = HOLD; q.look = [.15, .1]; q.mouth = 2; } } // first things first (if there's something to scribble out)
     else if (g < 3.3) { q.armR = HOLD; q.look = g < 3.1 ? [1, -.25] : [0, 0]; q.head = g < 3.1 ? -.05 : 0; q.mouth = 2; q.blink = g > 3.12 && g < 3.22 ? 1 : 0; } // better.
     else if (g < 5.15) { q.wing = clamp((g - 3.38) / 1.7, 0, 1); q.armR = penArm(wingTip(q.wing)); q.look = [-1, -.35]; q.head = -.07; q.lean -= .015; q.hip = 1.5; }  // and then she draws on herself, over her shoulder
     else if (g < GF) { const h = g - 5.15; q.wing = 1; q.flap = h < .12 ? 0 : FLP[Math.floor((h - .12) * 11) % 4]; q.y = -6 * Math.abs(Math.sin((h - .12) * 8.6)) * sm(h, .12, .3) * (1 - sm(g, GF - .3, GF - .22)); q.armR = SIDE; q.mouth = 2; q.look = h < .42 ? [-1, -.5] : [0, 0]; q.head = h < .42 ? -.08 : 0; if (g > GF - .3) { q.hip = 11 * sm(g, GF - .3, GF - .08); q.flap = .9; q.armL = [-.5, -.4]; } } // tries them. oh. (and then, knees bent, wings right up:)
@@ -295,93 +295,28 @@ function pose(t) {
   if (LAND && t > M.fly + FLYD - .8) { const tau = t - M.fly, k = sm(tau, FLYD - .75, FLYD), d = tau - FLYD; // in to land: legs down, arms in
     q.fL = q.fL.map(v => lerp(v, 0, k)); q.fR = q.fR.map(v => lerp(v, 0, k)); q.armL = lerpA(q.armL, base(0).armL, k); q.flap = lerp(q.flap, -.3, k); q.look = lerpA(q.look, [1, .3], k);
     if (d >= 0) { q.x = 0; q.y = 0; q.spin = 0; q.tailT = 0; q.lean = sway(t); q.head = 0; q.wing = 1; q.armL = base(0).armL; q.armR = SIDE; q.blink = blinks(t); q.fL = [0, 0, 0]; q.fR = [0, 0, 0];
-      q.flap = -.3 + .3 * Math.max(0, 1 - d * 1.6) * Math.sin(d * 26); q.hip = 8 * sm(d, 0, .12) * (1 - sm(d, .16, .55)); q.mouth = 2; q.look = d < 1.4 ? [1, .35] : [.15, .1]; // down. she looks at him. and then at you
-      const nd = t - LN('i did NOT'); if (nd > .2 && nd < 2.2) { q.look = [-.6, 1]; q.head = .1; q.mouth = 0; } if (nd > 2.2) q.mouth = 2; // she reads that. hm.
-      endWave(q, t, 1); } }
-  return q;
+      q.flap = -.3 + .3 * Math.max(0, 1 - d * 1.6) * Math.sin(d * 26); q.hip = 8 * sm(d, 0, .12) * (1 - sm(d, .16, .55)); q.mouth = 2; q.look = d < 1.4 ? [1, .35] : [.15, .1]; } } // down. she looks round. and then at you
 }
+// FLY(o): on this page (she must be drawn on it), the pen goes to her and she flies. o: path (points the middle of her passes through, page units; default: up, a turn, a dive, once round the page and away),
+// dur (seconds in the air), land (come back down where she took off, instead of flying off the page), scribble (a line she scribbles over something first, page units), from (where the pen is when she takes it).
+// the music (rise, then fly) and the noises come with it. letters she passes close to get knocked loose.
+const FLIGHTS = {}; let FLCUR = null;
+function FLY(o) { o = o || {}; const dw = DRAWN[PAGE]; if (!dw) throw new Error('FLY(): draw her on this page first (DRAW_BEA)'); const A = dw.A, dx = A.x - 292, dy = A.y - 704;
+  const F = { page: PAGE, path: o.path || FLYP0.map(p => [p[0] + dx, p[1] + dy]), dur: o.dur || (o.land ? 8.6 : 7), land: o.land ? 1 : 0, A, scribble: o.scribble ? resample(o.scribble, 2.4) : null, from: o.from || null, prev: LASTPEN, kend: TEND + .3 };
+  W(1.6); F.grab = TEND; F.fly = TEND + GF; W(GF + F.dur + (o.land ? 1 : .4)); FLIGHTS[PAGE] = F; return F; }
+function useFlight(cur) { const F = FLIGHTS[cur] || null; if (F === FLCUR) return F; FLCUR = F; FT = TRL = FLYS = null; RIGP.hv = null; for (const k in PENB) delete PENB[k];
+  if (!F) { FPG = -1; M.kend = M.grab = M.fly = 1e9; return F; }
+  FPG = F.page; FLYP = F.path; FLYD = F.dur; LAND = F.land; VS0 = F.A.s; VI.x = F.A.x; VI.y = F.A.y; CSCR = F.scribble; KEND0 = F.from || (F.prev ? penEnd(F.prev) : [190, 628]); M.kend = F.kend; M.grab = F.grab; M.fly = F.fly; return F; }
 // coming on from off the side of the screen, however wide it is. glide(tau) is how far there still is to go tau seconds before arriving:
 // at walking speed v, slowing to a stop over the last td seconds. before she sets off she waits just out of sight, and isn't drawn at all.
 const glide = (tau, v, td) => tau <= 0 ? 0 : tau < td ? v * tau * tau / (2 * td) : v * (tau - td / 2), LEDGE = () => SHEET.x0 - 30; // just past the left-hand edge of the sheet of paper (on a phone, of the screen)
 const parkX = () => (LEDGE() - BEA2.x) / BEA2.s - 10; // where she waits, in her own units
-const pgT = p => { let n = 0; for (const it of TL) if (it.k === 'turn' && ++n === p) return it.t0 + .2; return -1e9; }; // when page p is there, underneath the one going in the bin
+const pgT = p => { for (const it of TL) if (it.k === 'turn' && it.page === p - 1) return it.t0 + .2; return -1e9; }; // when page p is there, underneath the one going in the bin
 // nobody sets off before their page is there: if it's a long way (a wide screen) they walk quicker, with longer steps, so they still arrive on the word (or, given leeway, a bit later)
 function walkGo(D, te, v, td, w0, o, late) { o = Object.assign({ S: 46, lift: 7 }, o); const go = Math.max(w0, te - D / v - td / 2); o.te = Math.max(te, Math.min(late || te, go + D / v + td / 2)); const v2 = D / Math.max(.5, o.te - go - td / 2);
   if (v2 > v) { const k = Math.min(1.4, Math.sqrt(v2 / v)); v = v2; o.S *= k; o.lift *= k; } o.v = v; return o; }
 function walkIn(q, w, X, te, v, td, w0, o) { const x0 = parkX(); o = walkGo(X - x0, te, v, td, w0, o); const r = glide(o.te - w, o.v, td); q.x = Math.max(x0, X - r); if (X - r <= x0) q.park = 1; stride(q, q.x - x0, o.D || X - x0, o); return o; }
-// entry two. she has decided to be someone else. then a frog shows up.
 const GY = 716;
-function pose2(t) {
-  const q = base(-170), X = -22;
-  const w = t - N.enter; q.blink = blinks(t); q.lean = sway(t);
-  if (DRAWN[PLAN]) q.x = X; else { walkIn(q, w, X, 2.4, 90, 1.2, pgT(PLAN) - N.enter); if (w < 0) return q; }
-  if ((w > 2.8 || (DRAWN[PLAN] && t > DRAWN[PLAN].t1 - .1)) && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; const fw = sm(w, 2.8, 3.1) * (1 - sm(t, N.old - .3, N.old)); q.fR = [6 * fw, 3 * Math.sin(Math.PI * fw), -.32 * fw * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
-  const an = t - N.any + .5; if (an > .5 && t < N.old) { q.armR = base(0).armR; q.look = [.5, -.7]; q.head = -.1; q.mouth = 2; q.hip = bounce(an, 5, 1.5) * (1 - sm(an, 1.2, 2.2)); } // ...anyone. oh.
-  if (t > N.old && t < N.newme) { q.mouth = 1; q.look = [0, .7]; q.lean += .04; q.head = .12; q.hip = 3; }    // the old her
-  const rn = t - LN('who ran for the bus'); if (rn > .1 && rn < 2.5 && t < N.newme) { const e = sm(rn, .1, .35) * (1 - sm(rn, 2.1, 2.5)), ph = rn * 16, s1 = Math.sin(ph), p = 1.15 * s1 * e; // every morning. every single morning. flat out, going nowhere
-    q.fL = [14 * s1 * e, 26 * Math.max(0, s1) * e, .5 * e]; q.fR = [-14 * s1 * e, 26 * Math.max(0, -s1) * e, .5 * e]; q.armR = lerpA(q.armR, [.15 + p, 1.8], e); q.armL = lerpA(q.armL, [p - .15, -1.8], e);
-    q.lean = .16 * e; q.head = -.1 * e; q.mouth = 3; q.look = [1, -.3]; q.hip = (3 + 4 * Math.abs(Math.cos(ph))) * e; q.y = -5 * Math.abs(Math.cos(ph)) * e; q.tailT = (.55 + .25 * Math.sin(ph * 2)) * e; }
-  const fr = t - LN('and talked about frogs'); if (fr > .1 && fr < 2.2 && t < N.newme) { const e = sm(fr, .1, .35) * (1 - sm(fr, 1.9, 2.2)); q.mouth = Math.floor(fr * 7) % 2 ? 3 : 2; q.look = [1, -.2]; q.head = .04 - .08 * e; q.hip = 3 * (1 - e); q.armR = lerpA(base(0).armR, [.9 + Math.sin(fr * 6) * .25, 1.4 + Math.sin(fr * 6 + 1) * .3], e); q.armL = lerpA(base(0).armL, [-.4 - Math.sin(fr * 6 + 2) * .2, -1.1], e); } // and talked, and talked
-  const ag = t - N.no; if (ag > .2 && ag < 1.7) { const e = sm(ag, .2, .4) * (1 - sm(ag, 1.2, 1.7)), sw = Math.sin(ag * 15); q.head += .15 * sw * e; q.lean += .02 * sw * e; q.blink = 1; q.mouth = 1; q.armR = lerpA(q.armR, [1.2 + .1 * sw, 1.4 + .35 * sw], e); q.armL = lerpA(q.armL, [-1.05 + .1 * sw, -1.4 + .35 * sw], e); } // no. no no no. (hands up: not doing it)
-  const n = t - N.newme; if (n > 0) { q.lean -= .05; q.head = -.08; q.mouth = 2; if (n > .6 && n < 2.6) q.armR = PUSH; } // the new her: taller already
-  const zp = t - LN("new me doesn't talk"); if (zp > 0 && zp < 2.3 && t < N.frog) { const z = sm(zp, .35, .7), Z0 = reach(-4, -176), Z1 = reach(28, -178), TH = [3.95, .5]; q.mouth = 0; q.head = -.05 - .07 * z; // zi-i-ip.
-    q.armR = zp < .35 ? lerpA(q.armR, Z0, sm(zp, 0, .3)) : zp < .8 ? reach(lerp(-4, 28, z), -176 - 2 * z) : zp < 1.15 ? [Z1[0], Z1[1] + .4 * Math.sin((zp - .8) / .35 * Math.PI * 2)] : zp < 1.6 ? lerpA(Z1, TH, sm(zp, 1.15, 1.3)) : lerpA(TH, base(0).armR, sm(zp, 1.6, 2.1)); // lock it. and the key goes over her shoulder
-    if (zp > .8) { q.blink = zp < 2.1 ? 1 : 0; q.head = -.12 - .06 * sm(zp, 1.15, 1.35); q.lean = -.03; } }
-  if (t > LN('new me has never') + .3 && t < N.frog + .6) { q.head = -.13; q.lean -= .03; q.blink = 1; q.mouth = 0; } // never. heard. of them.
-  const f = t - N.frog; if (f > 0) { q.mouth = 0; q.head = 0; q.lean = -.03; if (f > .6 && f < 1.0) q.blink = 0; if (f > 1.0) q.look = [1, .8]; if (f > 2.0 && f < 3.0) { q.look = [-.6, -.7]; q.head = -.1; q.armR = [-.3, -.3]; q.armL = [.25, .3]; } // hands behind her back. she is not looking at the frog.
-    if (f >= 3.0) { q.look = [1, .8]; q.mouth = 1; const qv = Math.sin(t * 40) * .5; q.x += qv; q.fL[0] -= qv; q.fR[0] -= qv; q.hip = bounce(t, 11, 1.6); } } // she is trying very hard. she quivers. her feet don't.
-  if (t > N.wood) { q.look = [1, .9]; q.mouth = 0; q.hip = 0; }
-  const d = t - N.facts; if (d > 0) { const go = sm(d, 0, 1.0), dn = sm(d, .8, 1.5); q.x = X + 14 * go; stride(q, 14 * go, 14, { S: 14, lift: 4, arms: 0 }); q.lean = .1 * dn; q.hip = 13 * dn + bounce(d, 6, 2) * dn; q.head = .12; q.look = [1, 1]; q.mouth = Math.floor(d * 7) % 2 ? 3 : 0; if (d > 1.2) q.armR = [.85 + Math.sin(d * 4) * .15, .25]; } // and there she goes: down on her knees, nearly, telling it everything
-  return q;
-}
-// entry three. the entrance, the shoe, and then the name.
-const X3 = [-10, 110]; // where she goes down, and where she ends up
-// the trip, joint by joint, on the page: when, how far over she is, where her hips are, where her ankles are (and which way her shoes point: + is toe down), her arms, her head.
-// x is from where she tripped. she catches her toe, windmills, goes over, lands in a heap, lies there a moment, and gets up the way people do: hands, knees, feet.
-const TRIPX = 44, TRIPK = [
-  [1.8, -.07, [-7.3, -103.7], [0, -8, 0], [0, -8, 0], [-.6, -.1], [.6, .2], -.12],  // mid-stride, chin up, eyes shut
-  [1.95, .1, [10, -103], [24, -16, .6], [-6, -8, 0], [-1.3, -.4], [1.5, .4], -.1],   // the toe catches
-  [2.25, .42, [16, -97], [32, -9, .3], [-9, -10, -.6], [-1.3, -.4], [1.5, .4], -.05], // she pitches over. arms everywhere
-  [2.55, .62, [27, -88], [42, -8, 0], [-2, -14, -.7], [-1.3, -.4], [1.5, .4], 0],    // a step, to save it. it doesn't
-  [2.78, 1.15, [32, -64], [46, -10, .9], [6, -12, 1.1], [-2.5, -.3], [2.5, .3], -.1],  // knees go
-  [2.95, 1.95, [27, -40], [-3, -7, 1.3], [2, -6, 1.3], [-.5, -.3], [3.35, .35], .25, 1],  // and down. in a heap (gravity: faster and faster, then stop)
-  [3.95, 1.95, [27, -40], [-3, -7, 1.3], [2, -6, 1.3], [-.5, -.3], [3.35, .35], .25],
-  [4.35, 1.5, [24, -47], [-5, -7, 1.3], [0, -6, 1.3], [-1.6, -.05], [1.6, .05], -.35],  // hands
-  [4.8, .12, [36, -52], [-6, -7, 1.3], [-1, -6, 1.3], [-.3, -.3], [.3, .4], 0],       // knees
-  [5.2, .1, [40, -72], [-2, -7, 1.3], [58, -8, 0], [-.4, -.3], reach(30, -106), .05],  // one foot
-  [5.6, 0, [TRIPX, -104], [TRIPX - 5.3, -8, 0], [TRIPX + 5.3, -8, 0], [-.14, -.1], [-.03, .13], 0]]; // and up
-function tripPose(q, w) { const K = TRIPK; let i = 0; while (i < K.length - 2 && w >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], u = clamp((w - A[0]) / (B[0] - A[0]), 0, 1), e = B[8] ? u * u : u * u * (3 - 2 * u), L = (a, b) => a.map((v, j) => lerp(v, b[j], e));
-  const th = lerp(A[1], B[1], e), h = L(A[2], B[2]), c = Math.cos(th), s = Math.sin(th), bn = w > 2.95 && w < 3.4 ? 4 * Math.sin((w - 2.95) / .45 * Math.PI) * (1 - (w - 2.95) / .45) : 0; h[1] -= bn; // a bounce where she lands
-  q.spin = th; q.lean = 0; q.hip = 0; q.x = X3[0] + h[0] + HIP * s; q.y = h[1] - HIP * c;
-  const ft = (P, hx) => { const dx = X3[0] + P[0] - q.x, dy = P[1] - q.y; return [dx * c + dy * s - hx, -8 - (-dx * s + dy * c), P[2] - th]; }; q.fL = ft(L(A[3], B[3]), -5.3); q.fR = ft(L(A[4], B[4]), 5.3);
-  q.armL = L(A[5], B[5]); q.armR = L(A[6], B[6]); q.head = lerp(A[7], B[7], e) + bn * .03; q.tailT = -.75 * th; } // her hair falls the way hair falls
-const dust = (w, far) => { const b = Math.abs(Math.sin((w - 5.6) * 14 + far * 1.6)); return reach(far ? 2 + 6 * b : 15 + 6 * b, -128 + 40 * b, far); }; // brush brush
-function pose3(t) {
-  const q = base(-170); q.mouth = 2;
-  const w = t - N3.enter; q.blink = blinks(t);
-  const dr = DRAWN[DAY], x0 = dr ? dr.x : parkX(), wo = walkGo(X3[0] - x0, 1.8, 89, 0, pgT(DAY) - N3.enter, { S: 54, lift: 14 }); q.x = X3[0]; if (w < 1.8) { if (dr && w < 0) { q.x = x0; q.mouth = 0; return q; } q.lean = -.07; q.head = -.12; q.blink = 1; if (dr) { q.x = lerp(x0, X3[0], clamp(w / 1.8, 0, 1)); stride(q, q.x - x0, 1e6, { S: 54, lift: 14, arms: .5, lean: 0 }); } else walkIn(q, w, X3[0], 1.8, 89, 0, pgT(DAY) - N3.enter, { S: 54, lift: 14, arms: .5, lean: 0, D: 1e6 }); if (w < 0) return q; }                // the walk she practised: chin up, eyes shut, legs for days
-  else if (w < 5.6) { tripPose(q, w); if (w < 1.95) { const p = base(0), k = sm(w, 1.8, 1.95); stride(p, X3[0] - x0, 1e6, wo); q.fL = q.fL.map((v, i) => lerp(p.fL[i], v, k)); q.fR = q.fR.map((v, i) => lerp(p.fR[i], v, k)); } // the shoe she didn't practise. the feet go out from under her, not teleport
-    q.mouth = w < 2.95 ? 3 : 1; q.blink = w > 2.95 && w < 3.4 ? 1 : 0; q.look = w < 2.95 ? [1, -.4] : w < 4.3 ? [.1, .2] : [1, 0];
-    if (w < 2.8) { const a = (w - 1.95) * 15, k = 1 - sm(w, 2.55, 2.8); q.armR = lerpA(q.armR, [2.2 + a, .35], k); q.armL = lerpA(q.armL, [-2.2 - a - 2.4, -.35], k); } // arms going like windmills
-    if (w > 3.4 && w < 4.3) q.head -= .22 * sm(w, 3.4, 3.7); }                                                  // ...ow
-  if (w > 2.1 && w < 7.2) { const u = clamp((w - 2.1) / .32, 0, 1), e = 1 - (1 - u) * (1 - u), hop = Math.sin(u * Math.PI), on = 1 - sm(w, 6.75, 7.1); // her glasses jump off her nose and land in her hair
-    q.gl = [(PERCH[0] * e - hop * 16) * on, PERCH[1] * e * on, (PERCH[2] * e - hop * .9) * on]; }
-  if (w >= 5.6 && w < 7.5) {                                                                                  // she can't see a thing. they're on her head.
-    q.look = w < 5.95 ? [.3, 1] : w < 6.4 ? [0, .3] : [.2, -1]; q.head = w < 5.95 ? .14 : 0; q.lean += w < 5.95 ? .03 : 0; if (w > 5.9 && w < 6.75) q.mouth = 3;
-    q.armR = w < 5.6 ? q.armR : w < 5.95 ? dust(w, 0) : w < 6.4 ? FACE : w < 6.75 ? TOP : w < 7.2 ? PUSH : base(0).armR; if (w >= 5.6 && w < 5.95) q.armL = dust(w, 1); }  // hands out in front, feeling for the world
-  if (w >= 5.6) q.x = X3[0] + TRIPX; if (w >= 7.5) { q.x = lerp(X3[0] + TRIPX, X3[1], sm(w, 7.5, 9.3)); q.look = [1, 0]; q.head = -.05; stride(q, q.x - X3[0] - TRIPX, X3[1] - X3[0] - TRIPX, { S: 17, lift: 3, arms: 0, lean: 0 }); } // and walks on in tiny stiff steps, like nothing happened
-  const k = t - N3.kid; if (k > .3) { q.look = [-1, .2]; q.head = -.05; q.armL = [-.05, 0]; q.armR = [0, .04]; } if (k > 1.7) { q.mouth = 1; q.lean = .03; q.head = .08; q.hip = 2; q.look = [1, .5]; } // she goes rigid. she doesn't turn round.
-  const nt = t - LN("i didn't even tell"); if (nt > .2 && nt < 1.4) { q.head += .07 * Math.sin(nt * 15) * (1 - sm(nt, .8, 1.4)); q.blink = 1; } // not one person
-  if (t > LN("it's like it's written") + .3 && t < N3.more) { q.look = [.4, 1]; q.head = .2; q.lean = .05; q.armR = reach(12, -142); q.mouth = 1; } // she checks. is it?
-  const m = t - N3.more; if (m > 0) { const sh = sm(m, .8, 2); q.look = m < .8 ? [-1, -.8] : m < 1.6 ? [1, -.8] : [0, .9]; q.head = m < .8 ? -.1 : m < 1.6 ? -.04 : .06 + .16 * sh; q.lean = .03 + .03 * sh; q.hip = 2 + 8 * sh; q.mouth = 1; q.armL = lerpA(q.armL, [.1, .5], sh); q.armR = lerpA(q.armR, [.25, .5], sh); } // and then she tries to be shorter
-  const cl = t - LN("i can't look"); if (cl > .15 && cl < 2.1) { const e = sm(cl, .15, .4) * (1 - sm(cl, 1.6, 2.1)); q.armR = lerpA(q.armR, reach(28, -185), e); q.armL = lerpA(q.armL, reach(24, -183, 1), e); q.head += .1 * e; if (e > .5) q.blink = 1; } // she can't. hands over her eyes
-  const ty = t - LN('thanks.'); if (ty > .1 && ty < 1.1) { q.look = [.15, .1]; q.head += .1 * Math.sin(Math.PI * sm(ty, .1, .6)); } // a nod, to you
-  const a = t - N3.calm; if (a > 0) { const c = sm(a, 0, .6); q.lean = lerp(q.lean, 0, c); q.head = lerp(q.head, 0, c); q.hip = lerp(q.hip, 0, c); q.armL = lerpA(q.armL, base(0).armL, c); q.armR = lerpA(q.armR, base(0).armR, c); q.look = [0, 0]; q.mouth = 0;
-    if (a > 4) { q.mouth = 2; q.hip = bounce(a - 4, 8, 2.5) * Math.max(0, 1 - (a - 4) * .8); }
-    const ik = t - LN('i know.'); if (ik > .1 && ik < 3) { const fp = sm(ik, .55, .8) * (1 - sm(ik, 2.4, 2.9)); q.blink = 1; q.mouth = 0; q.head = .08 * Math.sin(Math.PI * sm(ik, .1, .5)) + .32 * fp + .05 * fp * Math.sin((ik - .8) * 7); q.hip = 7 * fp; q.lean = .07 * fp; q.armR = lerpA(q.armR, reach(28, -184), fp); q.armL = lerpA(q.armL, [-.05, .1], fp); } // i know. i KNOW. (into her hand)
-    const hi = t - LN("it's Bea"); if (hi > .2 && hi < 1.9) { const e = sm(hi, .2, .45) * (1 - sm(hi, 1.5, 1.9)); q.armR = lerpA(q.armR, [1.2, 1.5 + .45 * Math.sin(hi * 13)], e); q.look = [.2, 0]; q.mouth = 2; q.head = -.04 * e; } } // hi.
-  return q;
-}
 // ---------- everyone else: otis, his lizard, the frog ----------
 // same pen and the same rules as her: an outline, paper inside, solid black where it's black. each is a list of parts, made once per expression.
 const PARTS = {};
@@ -456,76 +391,27 @@ function drawBub(b, i, boil, ta) { if (T < ta) return; const u = T - ta, sc = u 
   ctx.fillStyle = PAPER; ctx.beginPath(); for (let j = 0; j < P.length; j += 2) ctx.lineTo(P[j], P[j + 1]); ctx.fill(); drawStroke({ pts: resample(P, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30200 + i }, 1, boil);
   ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tail[0] + 1, tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4] - 1, tail[5]); ctx.fill(); drawStroke({ pts: resample(tail, 3), p: PENS.ink, pen: 'ink', w: .9, id: 30210 + i }, 1, boil);
   ctx.font = '23px ' + FONT; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.s, cx, cy + 7); ctx.textAlign = 'left'; ctx.restore(); }
-// entry four. she says it first. he says ok.
-const N4 = { just: 1e9, enter: 1e9, walk: 1e9, ok: 1e9, liz: 1e9, ask: 1e9, one: 1e9, blank: 1e9, after: 1e9, ps: 1e9 }, OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] }; let TUE = -1, DONE2 = 1e9;
-function pose4(t) {
-  const q = base(-170);
-  const w = t - N4.enter; q.blink = blinks(t); q.lean = sway(t);
-  if (DRAWN[TUE]) q.x = 0; else { walkIn(q, w, 0, 2.2, 100, 1.3, pgT(TUE) - N4.enter); if (w < 0) return q; } if (w >= 2.2 && t < N4.walk) { q.mouth = 2; q.look = [.3, -1]; q.armR = CHIN; q.hip = bounce(t, 2.6, 2); if (t > LN("it's not an insult") + 1.2) { q.armR = [-.38, 1.04]; q.armL = [.44, -.74]; q.head = -.1; q.lean = -.04; q.look = [.3, -.2]; q.hip = 0; } }   // scheming. she bobs when she schemes. and then, hands on hips: a brand. she bobs when she schemes.
-  const k = t - N4.walk; if (k > 0) { q.x = X4 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x, X4, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } // she marches right up to him. hand on heart.
-  const ye = t - LN('"yeah'); if (ye > .1 && t < N4.ok + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. (chest out, chin up, pat pat)
-  const o = t - N4.ok; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech.
-  if (t > LN("that's it. just") + .2 && t < N4.liz + .5) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
-  const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
-  const l = t - N4.liz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; }                                                     // she is not interested in the lizard
-  if (t > LN('i did not ask') + .2 && t < N4.ask) { const e = sm(t, LN('i did not ask') + .2, LN('i did not ask') + .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up.
-  const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
-  const b = t - N4.blank; if (b > 0) { q.lean = .09 * (1 - sm(b, 0, .6)); q.hip = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [-.2, -1]; q.head = -.07; }                              // she doesn't know either
-  const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > .15) { q.mouth = 2; q.hip = bounce(f - .15, 8, 2.5) * Math.max(0, 1 - (f - .15) * .8); } if (f > 2.9) { q.look = [0, 0]; q.head = 0; } } // the smile comes with the 'huh.'
-  const rp = t > N4.blank && t < LN("i'm not crossing") ? readAt(t - N4.blank) : null; if (rp) { const hx = BEA2.x + (q.x + 12) * BEA2.s, hy = GY + (q.y - 188 + q.hip) * BEA2.s; q.look = [clamp((rp[0] - hx) / 100, -1, 1), clamp((rp[1] - hy) / 70, -1, 1)]; q.head = clamp((rp[1] - hy) / 500, -.12, .12); if (t < LN('huh.')) q.mouth = 0; } // reading what you wrote. all of it.
-  endWave(q, t);
-  return q;
-}
-const LNI = s => TL.find(i => i.k === 'text' && i.s.startsWith(s)), endG = () => { const it = LNI('is called gary'); return it ? it.t0 + it.dur : 1e9; }; // the very end of the p.s.
-const peekG = () => { const g = T - endG(); return sm(g, 1.3, 1.6) * (1 - sm(g, 3.0, 3.4)); }; // gary, hearing his name
-function drawTueProps(boil) {
-  const w = T - N4.enter, xe = EDGE() + 10, g = walkGo(xe - OT4, .4, 122, .7, pgT(TUE) - N4.enter, null, N4.walk - N4.enter - 1), x = OTDRAWN < 1e8 ? OT4 : Math.min(xe, OT4 + glide(g.te - w, g.v, .7)); if (x >= xe || T < OTDRAWN) return; // from off the other side
-  const o = T - N4.ok, hop = o > .6 && o < 1.2 ? 4 * Math.sin((o - .6) / .6 * Math.PI) : 0, k = T - N4.walk, l = T - N4.liz, a = T - N4.ask, b = T - N4.blank;
-  const st = { flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0] };
-  if (k > .8) { st.look = [1, -1]; st.brow = 'up'; st.mouth = 'flat'; }                                         // he has to look a long way up
-  if (o > .6) { st.brow = 'none'; if (o < 2.6) { st.arm = 'shrug'; st.mouth = 'flat'; st.brow = 'up'; } else st.mouth = 'smile'; }                     // ok.
-  if (a > .6 && b < 0) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally.
-  if (b > 0) { st.mouth = 'grin'; st.look = [1, -1]; }
-  const pe = sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) + (T > DONE2 ? peekG() : 0); // he comes up out of the bag for a look round, then lies back down along the top of it
-  if (pe > .3) st.look = [-1, -.6]; // and Otis looks round at him
-  const fz = T - M.grab; if (fz > 1.9 && T < M.fly + FLYD + 1.5) { const F = T > M.fly ? flyState(Math.min(T - M.fly, FLYD)).c : [VI.x + 20, VI.y - 150 * BEA2.s], ex = x - 6 * BEA2.s, ey = GY - 128 * BEA2.s; st.look = [clamp(-(F[0] - ex) / 60, -1, 1), clamp((F[1] - ey) / 60, -1, 1)]; st.brow = 'up'; st.mouth = T > M.fly + .4 ? 'grin' : 'flat'; } // and Otis watches her go. all the way round
-  drawOtis(x, hop, st, boil, l >= 0 ? 1 + pe : 0);
-  if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
-}
 const rr = (x, y, w, h, c) => join(arc(x + c, y + c, c, c, 180, 270), arc(x + w - c, y + c, c, c, 270, 360), arc(x + w - c, y + h - c, c, c, 0, 90), arc(x + c, y + h - c, c, c, 90, 180), [x, y + c]);
-const bubT = b => (b.m === 'kid' ? N3.kid : N3.more) + b.at;
-function drawDayProps(boil) {
-  // the boy behind her
-  const k = T - N3.kid, a = T - N3.calm, x0 = LEDGE() - 10; let x = Math.max(x0, OT3 - glide(1.2 - k, 220, .8)); if (a > .4) x = OT3 - glide(a - .4, 120, .5); if (x > x0) { let hop = 0; // he walks on from off the screen, and off it again
-    const st = { flip: 1, arm: k > 1.0 ? 'point' : 'idle', mouth: k > 1.5 && k < 3.4 ? 'laugh' : 'grin', brow: 'smug', look: [1, -.8] };
-    if (a > .4) { st.flip = -1; st.arm = 'idle'; st.mouth = 'smile'; st.brow = 'none'; st.look = [0, 0]; } // and off he goes
-    drawOtis(x, hop, st, boil, 0); }
-  // what he says. and then what everyone says.
-  BUB.forEach((b, i) => drawBub(b, i, boil, bubT(b)));
-}
 // drawing something in, stroke by stroke, with her pen, exactly where (and as wobbly as) it will be when it comes to life: map takes its own space to the page
 function drawIn(ps, map, o) { return ps.map(e => { const P = e.dot ? arc(e.dot[0], e.dot[1], e.dot[2] * .8, e.dot[2] * .8, 0, 360, 8) : e.pts, Q = []; for (let i = 0; i < P.length; i += 2) Q.push(...map(P[i], P[i + 1]));
   const it = S(e.dot ? 'fill' : e.pen || 'ink', Q, Object.assign({ layer: 'page', clean: 1, w: (e.w || 1) * (o.sc || 1), gap: .06, min: .06 }, o)); if (e.fill === PAPER) it.under = it.pts; if (e.fill === INK || e.dot) it.poly = it.pts; return it; }); }
-const FROGX = Math.min(430, PW - 62); // where she draws him: over on the right, by the edge of the page
-function drawPlanProps(boil) { // the frog. she draws him; he blinks; and then he's off
-  const f = T - N.frog; if (f <= 0) return; const x0 = FROGX, H = 3, c = clamp((f - .45) / .5, 0, H), n = Math.min(H - 1, Math.floor(c)), h = c - n, u = Math.min(1, h / .74), air = c > 0 && c < H && h < .74, bl = f < .45 ? f > .12 && f < .24 : ((T + .4) % 2.9) < .12;
-  // three hops, each a bit smaller: up nose first, out flat, down nose first, and a squash where he lands
-  const fx = lerp(x0, 222, (n + u) / H), fy = air ? -Math.sin(u * Math.PI) * [28, 22, 15][n] : 0, rot = air ? .32 * Math.cos(u * Math.PI) : 0, gq = c < H ? (h >= .74 ? Math.sin((h - .74) / .26 * Math.PI) : 0) : Math.max(0, Math.sin(clamp((f - 1.95) / .28, 0, 1) * Math.PI)), th = !air && c >= H && f > 2.45 && (T * 1.7) % 1 < .35;
-  ctx.save(); ctx.translate(fx, GY + fy); ctx.rotate(rot); ctx.scale(1 + .1 * gq, 1 - .14 * gq + (air ? .04 : 0));
-  drawParts(parts('frog' + bl + air + th, () => frogParts(bl, air, th)), 0, 0, 1.35, 1, boil); ctx.restore();
-}
+// DRAW_BEA(x, y, s, q, o): a new page needs her on it. the pen draws her, standing at (x, y) (her feet, page units) at size s (1.12 is usual; 1.22 is big),
+// and how it draws her is how she is today. q: the pose she's drawn in (any of base()'s fields). o: sp how quick, gp how long it stops between lines, wob how shaky,
+// stop: { stroke index: seconds } to stop and think, wake: 1 to have the ink wake up when she's done (the jump)
 const DRAWN = {}; // page -> where she drew herself on it, and when she finished
-// a new page: the pen draws her on it, and how it draws her is how she is today. q: the pose she's drawn in. o: sp how quick, gp how long it stops between lines, wob how shaky
-function buildViAt(X, q, o) { o = Object.assign({ sp: 2.4, gp: .45, wob: 1.2, min: .05 }, o); q = Object.assign(base(X), q); const t0 = TEND; rig(q, true).forEach((e, i) => { if (o.stop && o.stop[i]) W(o.stop[i]); S(e.pen, e.P, { rig: i, gap: (e.gap == null ? .12 : e.gap) * o.gp, speed: (e.speed || 1) * o.sp, min: o.min, w: e.w, wob: o.wob, z: e.z }); }); DRAWN[PAGE] = { x: X, q, t0, t1: TEND }; }
-let OTDRAWN = 1e9; // when she has finished drawing otis on tuesday
-function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap == null ? null : e.gap * .6, speed: (e.speed || 1) * 1.3, min: .07, w: e.w, wob: 1.2, z: e.z })); } // quick and sure: she has drawn herself a hundred times
+function DRAW_BEA(x, y, s, q, o) { o = Object.assign({ sp: 2.4, gp: .45, wob: 1.2, min: .05 }, o); q = Object.assign(base(0), q); const t0 = TEND;
+  rig(q, true).forEach((e, i) => { if (o.stop && o.stop[i]) W(o.stop[i]); S(e.pen, e.P, { rig: i, gap: (e.gap == null ? .12 : e.gap) * o.gp, speed: (e.speed || 1) * o.sp, min: o.min, w: e.w, wob: o.wob, z: e.z }); });
+  return DRAWN[PAGE] = { A: { x, y, s: s || 1.12 }, q, t0, t1: TEND, wake: !!o.wake }; }
 
 // ---------- the script ----------
-let jt = 0, PLAYER_RUB = null, RUBT = null, DONE_T = 1e9, GATE = null, FREE = false, PLAYER_DIM = null, ENDT = 1e9, ENDED = 0;
-let PLAN = -1, DAY = -1; const N = { any: 1e9, no: 1e9, enter: 1e9, old: 1e9, newme: 1e9, frog: 1e9, wood: 1e9, facts: 1e9 }, N3 = { enter: 1e9, kid: 1e9, more: 1e9, after: 1e9, calm: 1e9 }, SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 }, OT3 = 95, OT4 = 322, X4 = 100;
-const BUB = [{ x: 30, y: 508, w: 176, h: 38, s: 'nice one, beanpole.', tip: [108, 562], m: 'kid', at: 1.5, vo: 'k0' }, { x: 62, y: 455, w: 116, h: 36, s: 'beanpole!', tip: [36, 505], m: 'more', at: .2, vo: 'k1' }, { x: 252, y: 449, w: 130, h: 38, s: 'BEANPOLE', tip: [388, 505], m: 'more', at: 1.0, vo: 'k2' }];
-const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o);
-const VO = {"p1a":{"d":1.27,"p":[[0.0,0.3]]},"p1b":{"d":4.3,"p":[]},"p1c":{"d":4.56,"p":[[0.96,1.42],[2.63,2.98],[4.13,4.37]]},"p1d":{"d":0.86,"p":[]},"p1e":{"d":1.9,"p":[]},"p1f":{"d":1.54,"p":[[0.97,1.11],[1.25,1.48]]},"p1g":{"d":5.09,"p":[[1.32,2.39],[3.31,4.22]]},"p1h":{"d":4.49,"p":[[2.24,2.4],[2.43,2.91],[3.44,3.61]]},"p1i":{"d":2.06,"p":[]},"p1j":{"d":1.39,"p":[[0.0,0.28]]},"p1k":{"d":1.92,"p":[[0.11,0.26]]},"p2a":{"d":2.28,"p":[[0.0,0.31],[0.66,0.96],[1.58,2.23]]},"p2b":{"d":4.18,"p":[[2.37,2.91]]},"p2c":{"d":3.12,"p":[[0.0,0.14],[0.57,1.16],[1.88,2.52]]},"p2d":{"d":8.38,"p":[[0.0,0.23],[0.63,0.78],[1.67,1.87],[5.04,5.99]]},"p2e":{"d":2.38,"p":[[0.0,0.29],[1.04,1.17],[1.28,1.47]]},"p2f":{"d":6.91,"p":[[1.2,2.26],[3.77,4.86]]},"p2g":{"d":2.11,"p":[[0.61,1.05]]},"p2h":{"d":4.54,"p":[[1.45,1.7],[2.32,2.92]]},"p2i":{"d":2.09,"p":[[0.79,1.46]]},"p3a":{"d":1.2,"p":[[0.12,0.27]]},"p3b":{"d":6.55,"p":[[0.88,1.67],[2.78,2.96],[3.77,4.2],[4.63,4.88],[4.88,5.16]]},"p3c":{"d":2.06,"p":[[0.0,0.26]]},"p3d":{"d":5.11,"p":[[1.88,2.86],[3.87,4.19]]},"p3e":{"d":7.08,"p":[[1.73,2.7],[4.18,4.7],[5.24,5.99]]},"p3f":{"d":1.82,"p":[[0.0,0.27]]},"p3g":{"d":1.99,"p":[[0.66,1.15]]},"p3h":{"d":0.7,"p":[]},"p3h2":{"d":2.14,"p":[[0.81,1.03]]},"p3i":{"d":1.68,"p":[[0.29,0.62]]},"p3j":{"d":1.3,"p":[[0.44,0.61]]},"p3k":{"d":2.16,"p":[[0.82,0.97]]},"p4a":{"d":0.98,"p":[]},"p4b":{"d":7.03,"p":[[0.7,1.31],[2.22,2.36],[2.92,3.77],[4.91,5.66]]},"p4c":{"d":5.66,"p":[[0.47,0.63],[2.42,3.22],[3.5,4.11],[4.6,5.18]]},"p4d":{"d":2.18,"p":[[0.66,1.36]]},"p4e":{"d":5.5,"p":[[0.62,1.02],[1.54,1.89],[2.57,3.31],[5.08,5.43]]},"p4f":{"d":4.7,"p":[[1.3,2.07],[2.73,2.9],[3.71,3.9]]},"p4g":{"d":2.93,"p":[[0.53,0.66]]},"p4h":{"d":2.02,"p":[[0.64,0.82]]},"p4i":{"d":2.98,"p":[[0.88,1.37]]},"p4j":{"d":2.54,"p":[[1.13,1.8]]},"p4k":{"d":0.48,"p":[]},"p4l":{"d":1.68,"p":[[1.43,1.56]]}};
+// a chapter is a file in src/chapters/ that calls CHAPTER(id, { days, build() {...} }). build() writes its pages onto the timeline with the helpers
+// here; the engine plays them, saves at the start of every chapter, and turns the page to the next one. docs/ENGINE.md has the whole of it.
+let jt = 0, ENDT = 1e9, ENDED = 0, ENDGARY = false, CURCH = null, CURA = null;
+const FADES = {}, pg = o => Object.assign({ layer: 'page' }, o), SPIN = { x: 0, y: 0, a: 0 }, RIGP = {}, PENB = {}, BEA2 = { x: 118, y: GY, s: 1.12 };
+const VI = { x: 292, y: 704, s: 1.22 }; // where she is when she flies (set from the page she's drawn on)
+let KEND0 = [190, 628]; // where the pen is when her drawing takes it
+// her recorded lines and how long each one is: generated by tools/vo-measure.py from vo/<chapter>/*.mp3
+/*__VO_TABLE__*/
 // she writes a sentence (maybe over a few lines) and says it as she goes.
 // the pen follows her voice: it writes while she talks and stops where she pauses, and the pauses land on the punctuation.
 function voKeys(key, text) {
@@ -539,136 +425,223 @@ function voKeys(key, text) {
 const kAt = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i]; return b[0] > a[0] ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) : b[1]; } return K[K.length - 1][1]; };
 const tAt = (K, c, late) => { if (late) { for (let i = K.length - 1; i > 0; i--) if (K[i - 1][1] <= c && c <= K[i][1]) { const a = K[i - 1], b = K[i]; return b[1] > a[1] ? a[0] + (b[0] - a[0]) * (c - a[1]) / (b[1] - a[1]) : b[0]; } }
   for (let i = 1; i < K.length; i++) if (K[i][1] >= c) { const a = K[i - 1], b = K[i]; return b[1] > a[1] ? a[0] + (b[0] - a[0]) * (c - a[1]) / (b[1] - a[1]) : a[0]; } return K[K.length - 1][0]; };
-function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || 32, g = { key, voiced: false }; // one line of hers per ruled line, like anybody's
+// SAY(key, lines, x, y, size, o): she writes a sentence (maybe over a few lines) and says it as she goes. key: the voice line (VO).
+// lines: strings, one per ruled line (y, y + 32, ...), or [text, x, y, tilt] to place one; null: the line's own words, wrapped to fit.
+// o: col, lh (line height), maxw (for wrapping), grp. a key with no recording: she writes it and babbles it.
+function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || 32, g = { key, voiced: false }; size = size || 23;
+  if (lines == null) lines = wrapText(o.text || (VO[key] ? VO[key].t : key), size, o.maxw || PW - 18 - x);
   lines = lines.map((l, i) => Array.isArray(l) ? l : [l, x, y + i * lh]);
-  if (!VO[key]) { lines.forEach(([ln, lx, ly], i) => { const it = TXT(ln, lx, ly, size, o); it.g = g; }); return; }
-  const text = lines.map(l => l[0]).join('|'), K = voKeys(key, text); TEND += .25; const base = TEND; let c = 0;
+  if (!VO[key]) { lines.forEach(([ln, lx, ly, tl]) => { const it = TXT(ln, lx, ly, size, Object.assign({}, o, { tilt: tl || 0 })); it.g = g; }); return; }
+  const text = lines.map(l => l[0]).join('|'), K = voKeys(key, text); lockCheck(); TEND += .25; const base = TEND; let c = 0;
   lines.forEach(([ln, lx, ly], i) => { const c0 = c, c1 = c + ln.length; c = c1 + 1;
     const ta = i ? tAt(K, c0, true) : 0, tb = Math.max(ta + .05, tAt(K, c1, false)), km = [];
     for (let t = ta; t < tb; t += .04) km.push([t - ta, clamp(kAt(K, t) - c0, 0, ln.length)]); km.push([tb - ta, ln.length]);
     const it = { k: 'text', s: ln, x: lx, y: ly, size, col: o.col || INK, al: 1, t0: base + ta, dur: tb - ta, km, seed: SID++ * 13, grp: o.grp || null, g, tilt: lines[i][3] || 0 }; if (!i) it.vo = key; pin(it); });
   TEND = base + VO[key].d; }
-function drawCloud(cx, cy) { S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
-  S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 })); }
-const CLOUD4 = [128, 470], CDR = [52, 26], FLYP4 = [[222, 600], [222, 600], [186, 616], [134, 640], [80, 616], [50, 536], [44, 420], [58, 300], [104, 200], [190, 156], [282, 166], [342, 232], [356, 318], [330, 382], [262, 408], [176, 412], [120, 448], [118, 530], [140, 596], [180, 622], [214, 622], [230, 618], [230, 618]] // on tuesday: hardly up at all (your words are just over her head), down into the space she was standing in, up the margin, over the top, down the far side above what you wrote, back along under it all, down the near side, and in to land, right where she was
-let KEND0 = [190, 628]; // where the pen is when she takes it
-function build() {
-  GRAB(LY[0], LY[1]); W(.25); // the pen is lying on the page. her hand comes and picks it up
-  TXT('dear diary,', 64, 113, 30, { mute: 1 }); W(.6); S('red', poly(60, 106, 176, 101, 64, 110, 178, 105), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.4); // no.
-  SAY('p1a', ['dear nobody,'], 60, 147, 40);
-  W(.5);
-  SAY('p1b', ['mom says i should keep a diary', ['because i "hold things in."', 63, 208]], 62, 178, 24); W(.4);
-  SAY('p1c', ['so. this is me holding things out.'], 62, 242, 24);
-  W(.6);
-  buildVi();
-  W(.4);
-  SAY('p1d', ["that's me."], 64, 273, 24);
-  M.alive = TEND + .2; W(2.6);                                   // and then the drawing blinks
-  SAY('p1e', ["i'm taller in real life."], 62, 306, 24); W(.85); M.cool = TEND; SAY('p1f', ["it doesn't help."], 62, 338, 24);
-  W(.7);
-  // the pen wanders off into the corner while she thinks
-  { const st = (cx, cy, r, a0) => { const o = []; for (let i = 0; i <= 10; i++) { const a = a0 + (-90 + i * 36) * Math.PI / 180, k = i % 2 ? r * .42 : r; o.push(cx + Math.cos(a) * k, cy + Math.sin(a) * k); } return o; };
-    S('fine', st(340, 282, 15, .2), pg({ speed: 1.5, gap: .1, wob: 1.6 })); S('fine', st(340, 282, 15, .28).map((v, i) => v + (i % 2 ? 1.2 : -1)), pg({ speed: 1.9, gap: .04, wob: 1.6 })); S('fine', st(366, 306, 7, -.3), pg({ speed: 1.5, gap: .1, wob: 1.2 })); S('fine', st(316, 312, 5, .5), pg({ speed: 1.5, gap: .08, wob: 1 })); }
-  W(.5);
-  SAY('p1g', ["we're moving on friday.", 'new town, new school.'], 62, 369, 24); W(.3);
-  { const sp = []; for (let i = 0; i <= 78; i++) { const a = i / 13 * Math.PI * 2, k = 2 + i * .2; sp.push(352 + Math.cos(a) * k * 1.1, 356 + Math.sin(a) * k); } S('fine', sp, pg({ speed: 1.8, gap: .12, wob: 1.5 })); } // round and round
-  W(.3);
-  SAY('p1h', ['mom keeps saying', ['"fresh start"', 64, 466], ["like it's a prize.", 62, 497, .035]], 62, 434, 24); W(.6);
-  SAY('p1i', ["i don't need a", ['fresh start.', 62, 560]], 62, 530, 24); W(.3);
-  TXT("i'll miss", 62, 594, 24, { mute: 1 }); W(.7); S('red', poly(58, 588, 128, 584, 61, 592, 131, 587, 60, 596, 126, 591), pg({ speed: 2.8, gap: .1, wob: .8 })); W(.5); // she is not writing that down
-  SAY('p1j', ['i was fine.'], 142, 593, 24);
-  W(.8);
-  // the pen has other ideas
-  const cx = VI.x + 10, cy = VI.y - 240 * VI.s; M.cloud = TEND; drawCloud(cx, cy);
-  M.rain = TEND; W(2.2);
-  M.wk = TEND; W(.9); M.wg = TEND; W(WG.red); // her drawing takes the pen, and starts on a wing. one line of it
-  { const r = rig(pose(M.wg + WG.stop + .2)).filter(e => e.z > -3.35 && e.z < -3.05 && !e.hide), P = []; r.forEach(e => P.push(...e.P)); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { const x = VI.x + P[i] * VS0, y = VI.y + P[i + 1] * VS0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const zz = [], n = 5; for (let i = 0; i <= n; i++) { const v = i / n; zz.push(i % 2 ? x1 - 3 : x0 - 3, lerp(y0 - 2, y1 + 3, v) + (i % 2 ? -4 : 4)); } zz.push(x0 + 4, y0 + 3, x1 - 6, y1 - 2); S('red', zz, pg({ speed: 2.4, gap: .08, wob: .9 })); } // no.
-  W(.35); SAY('p1k', ['i WAS fine.'], 62, 626, 30, { col: RED });
-  W(2.6); // and that's where it stays. it rains on her till the page goes
-  TURN(); PLAN = PAGE;
-  // entry two
-  SAY('p2a', ['ok. i thought about it.'], 60, 114, 32); W(.4);
-  buildViAt(-22, { armR: CHIN, look: [.3, -1], head: -.06 }, { sp: 4.2, gp: .16, min: .03, stop: { 9: .3, 24: .2 } }); W(.25); // thinking about it: she stops, and starts again. quicker than the first time: she knows the shape of herself now
-  N.enter = TEND - 2.4; W(.4);
-  SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 146, 24); N.any = TEND; W(1.5); // (cut: "so i could be anyone." her face says it)
-  N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 242, .012], 'and talked about frogs.'], 62, 210, 24); N.no = TEND; W(1.7); // (cut: "i'm not doing that again." her hands say it)
-  N.newme = TEND; SAY('p2f', ["new me doesn't run.", "new me doesn't talk much.", 'new me has never heard of frogs.'], 62, 306, 24);
-  W(.5); const fr = drawIn(parts('frogfalsefalsefalse', () => frogParts(false, false, false)), (x, y) => [FROGX + x * 1.35, GY + y * 1.35], { speed: 1.25, sc: 1.35 }); W(.3); N.frog = TEND; fr.forEach(it => { it.off = N.frog; }); W(4.2); // she draws a frog. it blinks.
-  N.wood = TEND; SAY('p2g', ["...that's a wood frog."], 190, 466, 24); W(.3);
-  N.facts = TEND; SAY('p2h', ['they can freeze solid', ['all winter and just', 194, 529], 'wake up in spring.'], 196, 498, 23); W(1.6);
-  SAY('p2i', ['starting monday.'], 218, 625, 27);
-  W(2.5);
-  TURN(); DAY = PAGE;
-  // entry three
-  SAY('p3a', ['monday.'], 60, 114, 38); W(.4);
-  buildViAt(-55, { lean: .06, head: .13, hip: 4, look: [.2, .9], armR: [.12, .2], armL: [-.03, -.05], mouth: 1 }, { sp: 5, gp: .07, wob: 1.7, min: .02 }); W(.35); // monday: quick, small, hunched. get it over with
-  SAY('p3b', ["i didn't run. i walked in slow,", "like i'd been there for years."], 62, 146, 23);
-  N3.enter = TEND - .6; W(2.6);
-  SAY('p3c', ['my shoe disagreed.'], 64, 209, 23); W(1.8);
-  SAY('p3d', ['and then a boy behind me said it.', 'first hour. first day.'], 62, 242, 23);
-  N3.kid = TEND - 1.2; W(2.6);
-  SAY('p3e', ['same name as the old school.', ["i didn't even tell anyone.", 62, 337], ["it's like it's written on me.", 62, 370, .025]], 62, 306, 23);
-  N3.more = TEND - .4; W(2.4);
-  SAY('p3f', ["i can't look at that."], 62, 402, 23); W(.3); const hu = TEND; SAY('p3g', ['you do it. cross it out.'], 62, 433, 23);
-  W(.3);
-  DROP(288, 652);
-  HUSH.push([hu, TEND]); CALL(() => { INKLEN = 0; LY = [288, 652]; GATE = { t0: TEND, open: false, since: 0, kind: 'bub' }; });
-}
-// she comes back. this part of the script is written when you stop, because it depends on what you crossed out.
-function buildAfter(lx, ly) {
-  const missed = BUB.filter(b => !b.hit);
-  W(.5); GRAB(lx, ly); W(.5); N3.after = TEND;
-  // what she says next goes down the side of the page, next to her, a short line at a time
-  let y = 530; const nx = () => { const v = y; y += 32; return v; }, X = 296, X2 = 286; // beside her head it keeps its distance; lower down there's more room
-  if (missed.length) { missed.forEach((b, i) => S('red', hatch(poly(b.x - 4, b.y - 4, b.x + b.w + 4, b.y - 4, b.x + b.w + 4, b.y + b.h + 4, b.x - 4, b.y + b.h + 4), 9, .3, 81 + i), pg({ speed: 3.4, gap: .15, w: 1.1 }))); W(.4); SAY('p3h2', [['fine.', X, nx()], ["i'll do it.", X + 2, nx() - 1]], X, 0, 23); }
-  else SAY('p3h', ['thanks.'], X, nx(), 23);
-  N3.calm = TEND; FADES.otis3 = TEND + 1.1; W(.9); // he goes, and his bit of floor goes with him
-  { const a = nx(), b = nx(); SAY('p3i', [["it's Bea,", a < 560 ? X : X2, a], ['by the way.', X2 - 3, b - 2]], X, 0, 23); } W(.3); SAY('p3j', ['Bea Poole.'], X2 - 1, nx(), 23); W(.8); SAY('p3k', [['i know.', X2, nx()], ['i KNOW.', X2 + 4, nx() + 1, -.03]], X, 0, 23);
-  W(.8);
-  TXT('- B.', 330, 753, 32);
-  DONE_T = TEND; W(2.7);
-  buildTuesday();
-}
-function buildTuesday() {
-  TURN(); TUE = PAGE;
-  SAY('p4a', ['tuesday.'], 60, 114, 38); W(.4);
-  buildViAt(0, { lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 4.6, gp: .08, wob: .9, min: .02 }); W(.1); drawCloud(CLOUD4[0], CLOUD4[1]); N4.enter = TEND - 2.2; W(.3); // tuesday: sure, hardly a lift of the pen. and the cloud: still there. it isn't raining. it just comes with her
-  SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.3);
-  { const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT4 - BEA2.s * x, GY + BEA2.s * y], { speed: 3.4, gap: .035, min: .03, sc: BEA2.s }); OTDRAWN = TEND; ot.forEach(it => { it.off = OTDRAWN; }); } W(.35); // and then him, the minute he comes into it: she's already telling it
-  N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', ['"yeah. beanpole. that\'s me."', 64, 241]], 62, 210, 23);
-  W(.3); N4.ok = TEND; W(2.4);
-  SAY('p4d', ['he said "ok."'], 62, 274, 23); W(.5); N4.just = TEND;
-  SAY('p4e', [["that's it. just ok.", 172, 273], ['like it was never even a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
-  SAY('p4g', ['i did not ask about the lizard.'], 62, 402, 23); N4.ask = TEND - .3; W(2.8);
-  SAY('p4h', ['...i asked one question.'], 64, 433, 23); W(1.2);
-  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 256, 433, 23); S('ink', line(150, 467, 372, 464), pg({ gap: .25, wob: 1.4, speed: .75 })); W(1.3); // and a line of its own for it, as long as she can make it (the flight comes down the left of the page, past its start)
-  const hu = TEND; SAY('p4j', ['you were there.', 'you write it.'], 62, 498, 23);
-  W(.3);
-  DROP(66, 652);
-  HUSH.push([hu, TEND]); CALL(() => { INKLEN = 0; LY = [66, 652]; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
-}
-// she reads what you wrote. she keeps it.
-function buildAfter2(lx, ly) {
-  W(.1); GRAB(lx, ly, .55); N4.after = TEND; W(.2); // she's been reading it since you lifted the pen. she doesn't need long
-  SAY('p4k', ['huh.'], 62, 722, 24); W(.7);
-  SAY('p4l', ["i'm not crossing that out."], 64, 754, 24); W(.9);
-  // and now she has something to fly from. the drawing takes the pen, scribbles out her cloud, draws herself wings, and goes round everything on the page
-  FPG = PAGE; FLYP = FLYP4; FLYD = 8.6; LAND = 1; VS0 = BEA2.s; FT = TRL = FLYS = null; KEND0 = [290, 748]; { const dx = CLOUD4[0] + X4 * BEA2.s + CDR[0] - 302, dy = CLOUD4[1] + CDR[1] - 411; CSCR = CSCR0.map((v, i) => v + (i % 2 ? dy : dx)); } RIGP.hv = null;
-  M.kend = TEND + .3; W(1.6); M.grab = M.walk = TEND; M.fly = TEND + GF; W(GF + FLYD + 1.0);
-  TXT('i did NOT draw that.', 40, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.7);
-  TXT('- B.', 330, 753, 32);
-  DONE2 = TEND; W(1.9);
-  TXT('p.s. the lizard', 238, 82, 22, { mute: 1, tilt: -.02 }); W(.1); TXT('is called gary.', 250, 113, 22, { mute: 1, tilt: -.01 }); // that was the question. squeezed in at the top of the page, where there's room
-  N4.ps = TEND; W(.4); LEAVE(); W(6.4);                                                                                  // she takes the pen with her. and leaves the page open a while, so you can look at it
-  CALL(() => { ENDT = T; musicFadeOut(2.6); }); W(5);                                                                   // and then she closes it
-}
-// the same diary, from the top. she picks the pen up from wherever she left it.
-function restart() { FPG = 0; FLYP = FLYP0; FLYD = 7.0; LAND = 0; CSCR = CSCR0; VS0 = 1.22; FT = TRL = null; KEND0 = [190, 628]; VI.x = 292; VI.y = 704; for (const k in DRAWN) delete DRAWN[k]; OTDRAWN = 1e9; TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9; LY = [150, 452];
-  HUSH.length = 0; PLAN = DAY = TUE = -1; DONE_T = DONE2 = ENDT = 1e9; ENDED = 0; GATE = null; jt = 0; FLYS = null; INKLEN = 0; PL.length = 0; BUB.forEach(b => { b.hit = false; });
-  for (const o of [CUES, FADES, RIGP, PENB, LNC]) for (const k in o) delete o[k]; SPR.pg = -1; soundReset(); build(); }
-const VI = { x: 292, y: 704, s: 1.22 }; // where she stands on the page
+// SPEAK(key): she says it and writes nothing
+function SPEAK(key) { const d = VO[key] ? VO[key].d : .8; lockCheck(); TEND += .2; TL.push({ k: 'voice', t0: TEND, vo: VO[key] ? key : null, s: VO[key] ? VO[key].t : key, dur: d, page: PAGE, g: { key, voiced: false } }); TEND += d; }
+// WRITE(text, x, y, size, o): silent writing (a note to herself, a label), with {flag} filled in from FLAGS
+function WRITE(text, x, y, size, o) { return TXT(tpl(text), x, y, size || 23, Object.assign({ mute: 1 }, o)); }
+function measure(s, size) { mainCtx.font = size + 'px ' + FONT; return mainCtx.measureText(s).width; }
+function wrapText(s, size, maxw) { const out = []; let ln = ''; for (const w of s.split(' ')) { const t = ln ? ln + ' ' + w : w; if (ln && measure(t, size) > maxw) { out.push(ln); ln = w; } else ln = t; } if (ln) out.push(ln); return out; }
+
+// ---------- memory: what you did. saved with the chapter ----------
+let FLAGS = {}, KEPT = {};
+const FLAG = (k, d) => FLAGS[k] == null ? (d === undefined ? 0 : d) : FLAGS[k];
+const SET = (k, v) => (FLAGS[k] = v === undefined ? true : v);
+const ADD = (k, n) => (FLAGS[k] = (+FLAGS[k] || 0) + (n == null ? 1 : n));
+const ADDTO = (k, v) => { const a = Array.isArray(FLAGS[k]) ? FLAGS[k] : (FLAGS[k] = []); a.push(v); return a; };
+// VAR(flag or value, table): pick by value. a string names a flag. keys: an exact value ('0', 'chip'), a range ('1-2'), at least ('3+'), yes/no, and _ for anything else.
+// an array counts as its length. use it for anything: VAR('lies', { 0: ['c210', ...], _: [...] }) is a whole SAY's arguments
+function VAR(v, table) { const val = typeof v === 'string' ? FLAG(v) : v, n = Array.isArray(val) ? val.length : +val, s = String(Array.isArray(val) ? val.length : val);
+  if (Object.prototype.hasOwnProperty.call(table, s)) return table[s];
+  if (val === true && 'yes' in table) return table.yes; if ((!val || (Array.isArray(val) && !val.length)) && 'no' in table) return table.no;
+  if (!isNaN(n)) for (const k in table) { let m = /^(-?\d+)-(-?\d+)$/.exec(k); if (m && n >= +m[1] && n <= +m[2]) return table[k]; m = /^(-?\d+)\+$/.exec(k); if (m && n >= +m[1]) return table[k]; }
+  return table._; }
+const tpl = s => s.replace(/\{(\w+)\}/g, (_, k) => { const v = FLAG(k, ''); return Array.isArray(v) ? v.join(', ') : String(v); }); // 'routePlaces: {routePlaces}'
+const ONCE = id => { const k = 'once:' + CURCH + ':' + id; if (FLAGS[k]) return false; FLAGS[k] = 1; return true; }; // true the first time in this chapter
+
+// ---------- the lie tally: her black pen, the top margin, every page from the first one on. adding one is silent. no number, ever ----------
+const TALLYX = 100, TALLYY = [63, 78], TALLYP = {};
+function tallyMark(i) { if (TALLYP[i]) return TALLYP[i]; const g = Math.floor(i / 5), j = i % 5, x = TALLYX + g * 38 + j * 6.5, r = rng(300 + i);
+  return TALLYP[i] = j < 4 ? poly(x + (r() - .5) * 1.5, TALLYY[0] + r() * 2, x + (r() - .5) * 2.2, TALLYY[1] + r() * 1.5) : poly(x - 28, TALLYY[1] - 2, x + 3, TALLYY[0] + 4); }
+function TALLY() { const n = +FLAGS.lies || 0, P = PI_(PAGE); if (!P.lies0 && !P.label) { P.label = TXT('lies:', 60, 77, 18, { mute: 1, cps: 12 }); W(.2); } ADD('lies'); S('fine', tallyMark(n), pg({ gap: .25, speed: .6, wob: .25, min: .1 })); }
+const TALLYS = {}; // the marks as strokes, for drawing them on later pages
+function drawTally(n, boil) { ctx.font = '18px ' + FONT; ctx.fillStyle = INK; ctx.save(); ctx.translate(60, 77); ctx.rotate(tAng({ seed: 777 })); ctx.fillText('lies:', 0, 0); ctx.restore();
+  for (let i = 0; i < n; i++) drawStroke(TALLYS[i] || (TALLYS[i] = { pts: resample(wob(tallyMark(i), .3, 900 + i, true), 2.4), p: PENS.fine, pen: 'fine', w: 1, id: 32000 + i }), 1, boil); }
+
+// ---------- the countdown in the corner ----------
+const cornerText = d => 'OTIS BACK: SUN 6PM' + (d != null ? ' · ' + d + (d === 1 ? ' day' : ' days') : '');
+function CORNER(text) { const P = PI_(PAGE); P.corner = text; P.cornerIt = TXT(text, 374 - measure(text, 17), 768, 17, { mute: 1, cps: 24 }); W(.2); } // she writes it in the bottom corner. later pages of the chapter just have it
+function drawCorner(s) { ctx.font = '17px ' + FONT; ctx.fillStyle = INK; ctx.fillText(s, 374 - ctx.measureText(s).width, 768); }
+
+// ---------- somebody else's paper, taped onto the page (otis's care sheet) ----------
+// TAPED(o): x, y (its top left, page units), w, h, rot, size, lines: [[text, x, y, size?], ...] (in the sheet's own units: careful capitals),
+// boxes: [{ id, x, y, label }] (a box to tick, 15 square, its label after it), fold: 1 for a folded corner, tape: 2 or 4 strips.
+// returns { boxes: [{ id, box: [x0, y0, x1, y1], cx, cy }] } in page units: gate targets
+function TAPED(o) { o = Object.assign({ x: 64, y: 150, w: 262, h: 300, rot: -.025, lines: [], boxes: [], size: 18, fold: 1, tape: 2 }, o);
+  const c = Math.cos(o.rot), s = Math.sin(o.rot), P = (x, y) => [o.x + x * c - y * s, o.y + x * s + y * c];
+  lockCheck(); TEND += .2; const it = pin({ k: 'sheet', t0: TEND, dur: .45, o }); TEND += .45; SOUND('paper');
+  const strips = o.tape >= 4 ? [[0, 0, -.7], [o.w, 0, .7], [0, o.h, .7], [o.w, o.h, -.7]] : [[0, 0, -.7], [o.w, 0, .7]];
+  strips.forEach(([cx, cy, a], i) => { const R = []; for (const [u, v] of [[-25, -7], [25, -7], [25, 7], [-25, 7], [-25, -7]]) R.push(...P(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a)));
+    S('pencil', R, pg({ gap: .15, speed: 1.4, wob: .5 })); S('pencil', hatch(R, 2.4, o.rot + a + 1.25, 70 + i, 1), pg({ gap: .05, speed: 2.4, wob: .3, min: .2 })); }); // tape: pencil-hatched, so you can see it's tape
+  return { it, boxes: o.boxes.map(b => { const q = [P(b.x, b.y), P(b.x + 15, b.y), P(b.x, b.y + 15), P(b.x + 15, b.y + 15)], xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+    return { id: b.id, box: [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5], cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 }; }) }; }
+function drawSheet(it) { const o = it.o, k = clamp((T - it.t0) / it.dur, 0, 1); if (k <= 0) return; const e = ease(k), f = o.fold ? 26 : 0, sh = DPR * LAY.s;
+  ctx.save(); ctx.translate(o.x, o.y - (1 - e) * 10); ctx.rotate(o.rot + (1 - e) * .05); ctx.globalAlpha = e;
+  ctx.shadowColor = 'rgba(60,40,15,.3)'; ctx.shadowBlur = 6 * sh; ctx.shadowOffsetX = 1.5 * sh; ctx.shadowOffsetY = 2.5 * sh; ctx.fillStyle = '#f4e9d2';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(o.w, 0); ctx.lineTo(o.w, o.h - f); ctx.lineTo(o.w - f, o.h); ctx.lineTo(0, o.h); ctx.closePath(); ctx.fill(); ctx.shadowColor = 'transparent';
+  if (f) { ctx.fillStyle = '#d9c7a4'; ctx.beginPath(); ctx.moveTo(o.w - f, o.h); ctx.lineTo(o.w, o.h - f); ctx.lineTo(o.w - f + 3, o.h - f + 3); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#2a2521'; for (const [s, x, y, sz] of o.lines) { ctx.font = (sz || o.size) + 'px ' + FONT; ctx.fillText(s, x, y); }
+  ctx.strokeStyle = '#2a2521'; ctx.lineWidth = 1.3; ctx.font = o.size + 'px ' + FONT; for (const b of o.boxes) { const r = rng(b.x * 7 + b.y); ctx.beginPath(); ctx.moveTo(b.x + r(), b.y); ctx.lineTo(b.x + 15, b.y + r()); ctx.lineTo(b.x + 15 - r(), b.y + 15); ctx.lineTo(b.x, b.y + 15 - r()); ctx.closePath(); ctx.stroke(); if (b.label) ctx.fillText(b.label, b.x + 22, b.y + 13); }
+  ctx.restore(); ctx.globalAlpha = 1; }
+
+// ---------- gates: the page stops, and the pen is yours ----------
+// GATE(o) at the end of a build (or of a then()): she puts the pen down and waits. what happens next is written when you're done, by then(res).
+//  kind: 'cross' | 'tick' | 'route' | 'circle' | 'scribble' | 'write' | 'mark' (what she's asking for: it decides the asides, what she does herself, and the classifier's hint)
+//  targets: [{ id, box: [x0, y0, x1, y1] } | { id, text: a TXT/SAY item } | { id, at: [x, y, r] }] (default: the whole page). places: the same, for a route to pass through.
+//  need: how many targets must get a mark (default 1; 'all'). any mark that lands on a target counts, whatever it is: there is no wrong answer.
+//  penAt: where she puts the pen down. aside / aside2: her pencilled notes at ~7 s and ~22 s (strings, or null). asideAt: [x, y].
+//  timeout: seconds (45) after which she does it herself, a little worse. auto(g, res): do that yourself instead (build calls).
+//  react: { tick: [SAY args] | fn(res), cross: ..., _: anything else, timeout: when she did it herself }. the kind is the mark's, not the gate's.
+//  then(res): build what follows. res: { id, kind, target, hits, places, marks, strays, timedOut, path, ms }
+//  save: a name to keep the mark's strokes under (KEPT[name], saved). settle: seconds of stillness before she takes the pen back.
+//  music: section while waiting (default: whatever was playing). waitMusic: after 14 s of nothing ('more3'; null for none). read: she reads what you write.
+//  draw(g, now) / onMark(mark, g): hooks, every frame while waiting / for every finished mark.
+const GATES = []; let GA = null; // GA: the gate the page is waiting at (or will wait at next)
+const GDEF = { kind: 'mark', need: 1, penAt: [288, 652], aside: 'go on.', aside2: '(anything. really.)', timeout: 45, waitMusic: 'more3' };
+function GATE(o) { o = Object.assign({}, GDEF, { settle: o && o.kind === 'route' ? 1.2 : .9, read: !!(o && o.kind === 'write') }, o); lockCheck();
+  const ask = [...TL].reverse().find(i => (i.k === 'text' || i.k === 'voice') && i.page === PAGE); // the line asking you: from there on, a held finger is getting ready, not skipping
+  W(.3); DROP(o.penAt[0], o.penAt[1]);
+  o.targets = (o.targets || [{ id: 'page', box: [50, 92, 380, 770] }]).map(tgBox); o.places = (o.places || []).map(tgBox);
+  o.t0 = TEND; o.page = PAGE; o.ch = CURCH; o.done = false; GATES.push(o); HUSH.push([ask ? ask.t0 : o.t0 - 2.5, o.t0]); LOCK = o; return o; }
+function tgBox(tg) { if (tg.box) return tg; if (tg.text) { const it = tg.text, w = measure(it.s, it.size); return Object.assign({}, tg, { box: [it.x - 4, it.y - it.size * .8, it.x + w + 4, it.y + it.size * .3] }); }
+  if (tg.at) { const [x, y, r] = tg.at; return Object.assign({}, tg, { box: [x - r, y - r, x + r, y + r] }); } throw new Error('a gate target needs box, text or at'); }
+function gateStart(g, now) { g.since = now; g.marks = []; g.misses = 0; INKLEN = 0; LY = g.penAt.slice(); }
+// a finished mark: what kind, and what it landed on
+function makeMark(ss, g) { const pts = [].concat(...ss.map(s => s.pts)), n = pts.length / 2; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+  const inside = (b, i) => pts[i] > b[0] - 8 && pts[i] < b[2] + 8 && pts[i + 1] > b[1] - 8 && pts[i + 1] < b[3] + 8, frac = b => { let k = 0; for (let i = 0; i < pts.length; i += 2) if (inside(b, i)) k++; return k / n; };
+  const kind = classify(ss.map(s => s.pts), g.kind), route = kind === 'route' || g.kind === 'route';
+  const hit = g.targets.filter(t => frac(t.box) >= (route ? .02 : .3) || (kind === 'tick' || kind === 'dot' ? inside(t.box.map((v, j) => v + (j < 2 ? -6 : 6)), 2 * Math.floor(n / 2)) : false)).map(t => t.id);
+  const places = []; for (let i = 0; i < pts.length; i += 2) for (const p of g.places) if (!places.includes(p.id) && inside(p.box, i)) places.push(p.id);
+  return { kind, strokes: ss, box: [x0, y0, x1, y1], hit, places, at: performance.now() }; }
+function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
+  // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
+  const mine = PL.filter(s => s.gate === g && !s.used);
+  if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= 800) { let grp = [];
+    const close = () => { if (!grp.length) return; const m = makeMark(grp, g); grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
+    for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
+  if (PRESS || KEYPEN) return;
+  if (g.kind === 'write') { // writing: done when there's something there and you've stopped for a bit longer than you stop between words
+    if (INKLEN > 40 && !g.rd && now - LASTUP > 550) { g.rd = 1; try { if (Snd.a) swell(0, .6, 1700, 1000, .8, .035); } catch (_) {} } // she pulls the page a little closer to read it: you hear the paper
+    if (INKLEN > 40 && now - LASTUP > clamp(1.6 * (g.gap || 0), INKLEN >= 400 ? 1500 : 1800, 3600) + (INKLEN < 150 ? 400 : 0) && g.marks.length) return openGate(g, gateResult(g, now));
+  } else { const hits = new Set(); for (const m of g.marks) m.hit.forEach(h => hits.add(h)); const need = g.need === 'all' ? g.targets.length : Math.min(g.need, g.targets.length);
+    if (hits.size >= need && now - LASTUP > g.settle * 1000 && !PL.some(s => s.gate === g && !s.used)) return openGate(g, gateResult(g, now)); }
+  if (now - Math.max(g.since, LASTUP) > g.timeout * 1000 && !g.marks.some(m => m.hit.length)) { const r = gateResult(g, now); r.timedOut = true; openGate(g, r); } }
+function gateResult(g, now) { const hm = g.marks.filter(m => m.hit.length), last = hm[hm.length - 1] || g.marks[g.marks.length - 1], hits = [];
+  hm.forEach(m => m.hit.forEach(h => { if (!hits.includes(h)) hits.push(h); })); const places = []; g.marks.forEach(m => m.places.forEach(p => { if (!places.includes(p)) places.push(p); }));
+  return { id: g.id || null, kind: last ? last.kind : g.kind, target: hits[0] || null, hits, places, marks: g.marks, strays: g.marks.filter(m => !m.hit.length).length, timedOut: false,
+    path: (hm.length ? hm : g.marks).flatMap(m => m.strokes.map(s => s.pts.map(v => Math.round(v)))), ms: Math.round(now - g.since) }; }
+// she takes the pen back and goes on. the timeline from here is written now
+function openGate(g, res) { g.done = true; g.res = res; GA = null; LOCK = null; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30);
+  try { W(.5); GRAB(lx, ly); W(.5);
+    if (res.timedOut) { res.kind = g.kind; (g.auto || autoMark)(g, res); W(.4); }
+    if (g.save) KEPT[g.save] = res.path;
+    const r = g.react ? (res.timedOut && g.react.timeout ? g.react.timeout : g.react[res.kind] || g.react._) : null;
+    if (typeof r === 'function') r(res); else if (r) SAY(...r);
+    if (g.then) g.then(res);
+  } catch (e) { console.error(e); } }
+// what she does herself, a little worse, if you leave it: the same mark she asked you for
+function autoMark(g, res) { const ps = gatePath(g, true); for (const P of ps) S(g.autoPen || (g.kind === 'cross' ? 'red' : 'ink'), P, pg({ wob: 2.4, speed: g.kind === 'route' ? 1.4 : 1.8, gap: .15 }));
+  const t = g.targets[0]; res.hits = [t.id]; res.target = t.id; res.places = g.places.map(p => p.id); res.path = ps.map(P => P.map(v => Math.round(v))); }
+// the mark for a gate, as paths of points: what she draws when she does it herself, what your pen draws when you hold a key, what the test tools draw
+function gatePath(g, auto) { const need = g.need === 'all' ? g.targets.length : Math.min(g.need || 1, g.targets.length), done = new Set(); (g.marks || []).forEach(m => m.hit.forEach(h => done.add(h)));
+  const tg = g.targets.filter(t => !done.has(t.id)).slice(0, Math.max(1, need - done.size)), r = rng(57 + (auto ? 1 : 0)), out = [], ctr = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  if (g.kind === 'route') { const pl = g.places.length ? g.places.map(p => ctr(p.box)) : null, b = tg[0] ? tg[0].box : [80, 200, 340, 600], P = pl || [[b[0] + 10, b[3] - 10], [ctr(b)[0], ctr(b)[1]], [b[2] - 10, b[1] + 10]];
+    if (pl && tg[0] && g.targets[0].id !== 'page') P.push(ctr(tg[0].box)); const Q = []; for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1], mx = (ax + bx) / 2 + (r() - .5) * 30, my = (ay + by) / 2 + (r() - .5) * 30; Q.push(...bez(ax, ay, mx, my, mx, my, bx, by, 14)); } if (Q.length < 4) Q.push(...P[0], P[0][0] + 240, P[0][1]); out.push(resample(Q, 2.4)); return out; }
+  for (const t of tg) { const b = t.box, [cx, cy] = ctr(b), w = b[2] - b[0], h = b[3] - b[1];
+    if (g.kind === 'tick' || g.kind === 'mark') { const s = clamp(Math.min(w, h) / 22, .7, 1.6); out.push(resample(poly(cx - 9 * s, cy - 1 * s, cx - 3 * s, cy + 7 * s, cx + 11 * s, cy - 12 * s), 2.4)); }
+    else if (g.kind === 'cross') out.push(resample(poly(b[0] - 4, cy - 2, b[2] + 4, cy - 5, b[0], cy + 3, b[2] + 6, cy), 2.4));
+    else if (g.kind === 'circle') out.push(resample(arc(cx, cy, w / 2 + 8, h / 2 + 8, -100, 280, 30), 2.4));
+    else if (g.kind === 'scribble') out.push(resample(hatch(poly(b[0] - 2, b[1] - 3, b[2] + 2, b[1] - 3, b[2] + 2, b[3] + 3, b[0] - 2, b[3] + 3), 6, 1.15, 91, 2.6), 2.4));
+    else { const o = []; let x = b[0] + 6; while (x < Math.min(b[2] - 10, b[0] + 140)) { const hh = 7 + r() * 7 + (r() < .25 ? 9 : 0); for (let j = 0; j <= 10; j++) { const a = j / 10 * TAU; o.push(x + 5 * Math.sin(a) + j * .9, cy + 6 - hh * .5 * (1 - Math.cos(a))); } x += 9 + r() * 4; } out.push(resample(o.length ? o : poly(b[0], cy, b[2], cy), 2.4)); } } // a word, the way it looks from across the room
+  return out; }
+
+// ---------- what kind of mark is that? geometry only ----------
+// classify(strokes, hint): strokes are point lists [x, y, x, y ...] in page units. 'dot', 'scribble', 'circle', 'tick', 'cross' (a strike-through or an X), 'route' (long and open), 'drawing' (3+ strokes), 'other'
+function classify(S, hint) { S = S.filter(P => P && P.length >= 4); if (!S.length) return 'dot';
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, L = 0; const info = S.map(P => { let l = 0; for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); if (i) l += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]); } L += l; const ch = Math.hypot(P[P.length - 2] - P[0], P[P.length - 1] - P[1]); return Object.assign({ P, l, ch, st: l > 0 ? ch / l : 1 }, turning(P)); });
+  const w = x1 - x0, h = y1 - y0, D = Math.hypot(w, h), ns = S.length, rev = info.reduce((a, i) => a + i.rev, 0);
+  if (D < 10 && L < 28) return 'dot';
+  if (rev >= 4 || (rev >= 2 && L > 160 && L / (w + h) > 4.5)) return 'scribble'; // back and forth, lots, or round and round in one place
+  if (ns === 1 && info[0].ch < Math.max(16, .3 * Math.max(w, h)) && Math.abs(info[0].wind) > 1.6 * Math.PI && L > 40 && rev < 3) return 'circle';
+  if (ns <= 2 && D < 170 && isTick(ns === 1 ? S[0] : S[0].concat(S[1]))) return 'tick';
+  const longR = hint === 'route' ? 110 : 220;
+  if (ns === 1 && info[0].st > .8 && info[0].ch >= 18) return (hint === 'route' && L >= longR) || L >= 300 ? 'route' : 'cross'; // one straight line: struck through (unless it's longer than any line of writing)
+  if (ns >= 2 && ns <= 3) for (let a = 0; a < ns; a++) for (let b = a + 1; b < ns; b++) { const A = info[a], B = info[b]; if (A.st > .7 && B.st > .7 && segX(A.P, B.P)) return 'cross'; } // two lines across each other
+  if (ns === 1 && rev >= 1 && rev <= 3 && w > 1.4 * h && L < 900) return 'cross'; // a zigzag through something
+  if (L >= longR && rev < 4 && info.some(i => i.l > .6 * L && i.ch > 40)) return 'route';
+  if (ns >= 3) return 'drawing';
+  return 'other'; }
+function turning(P) { const Q = resample(P, 5), d = []; for (let i = 2; i < Q.length; i += 2) { const dx = Q[i] - Q[i - 2], dy = Q[i + 1] - Q[i - 1]; if (Math.hypot(dx, dy) > .5) d.push(Math.atan2(dy, dx)); }
+  const da = (a, b) => { let x = b - a; while (x > Math.PI) x -= TAU; while (x < -Math.PI) x += TAU; return x; };
+  let wind = 0, rev = 0, skip = 0; for (let i = 1; i < d.length; i++) wind += da(d[i - 1], d[i]);
+  for (let i = 2; i < d.length; i++) { if (skip) { skip--; continue; } if (Math.abs(da(d[i - 2], d[i])) > 2.4) { rev++; skip = 2; } }
+  return { wind, rev }; }
+const segX = (A, B) => { const [ax, ay, bx, by] = [A[0], A[1], A[A.length - 2], A[A.length - 1]], [cx, cy, dx, dy] = [B[0], B[1], B[B.length - 2], B[B.length - 1]], cr = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  const d1 = cr(ax, ay, bx, by, cx, cy), d2 = cr(ax, ay, bx, by, dx, dy), d3 = cr(cx, cy, dx, dy, ax, ay), d4 = cr(cx, cy, dx, dy, bx, by), an = Math.abs(Math.atan2(by - ay, bx - ax) - Math.atan2(dy - cy, dx - cx)) % Math.PI;
+  return d1 * d2 < 0 && d3 * d4 < 0 && an > .45 && an < Math.PI - .45; };
+function isTick(P) { const n = P.length / 2; let m = 0; for (let i = 0; i < n; i++) if (P[2 * i + 1] > P[2 * m + 1]) m = i; if (m < 1 || m > n - 2) return false; // the bottom of it isn't at either end
+  const sx = P[0], sy = P[1], bx = P[2 * m], by = P[2 * m + 1], ex = P[2 * n - 2], ey = P[2 * n - 1], l1 = Math.hypot(bx - sx, by - sy), l2 = Math.hypot(ex - bx, ey - by), rise = by - ey;
+  const a1 = Math.atan2(by - sy, bx - sx), a2 = Math.atan2(ey - by, ex - bx); let turn = Math.abs(a2 - a1); if (turn > Math.PI) turn = TAU - turn;
+  return l1 > 3 && l2 > 9 && l2 >= .6 * l1 && rise > 6 && rise / l2 > .35 && by - sy > -3 && turn > .7 && l2 < 150; } // down a little, a corner, and a longer leg going up
+
+// ---------- chapters, and the save ----------
+// CHAPTER(id, { title, days, tally, build }): days, when given, is the countdown she writes in the corner of every page (OTIS BACK: SUN 6PM · 8 days).
+// tally (default: every chapter after the first) shows the lie tally on its pages. build() writes the chapter; END_CHAPTER() ends it, at the end of the last then().
+const CHAPTERS = [], CHAP = {}, CHSPAN = [];
+function CHAPTER(id, o) { if (CHAP[id]) throw new Error('chapter ' + id + ' registered twice'); o = Object.assign({ id, tally: CHAPTERS.length > 0 }, o); CHAPTERS.push(o); CHAP[id] = o; }
+const SAVEKEY = 'dearnobody.v1', QS = new URLSearchParams(location.search), NOSAVE = QS.has('nosave');
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVEKEY)); return s && typeof s === 'object' ? s : null; } catch (_) { return null; } }
+function writeSave() { if (NOSAVE) return; try { localStorage.setItem(SAVEKEY, JSON.stringify(SAVE)); } catch (_) {} }
+if (QS.has('fresh')) try { localStorage.removeItem(SAVEKEY); } catch (_) {}
+const SAVE = Object.assign({ ch: null, flags: {}, kept: {}, seen: [], finished: false }, loadSave() || {});
+const clone = o => JSON.parse(JSON.stringify(o || {}));
+function parseFlags(s) { const o = {}; for (const kv of (s || '').split(',')) { if (!kv) continue; const i = kv.indexOf(':'), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? 'true' : kv.slice(i + 1);
+  o[k] = v.includes('|') ? v.split('|').filter(Boolean) : v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(+v) ? +v : v; } return o; } // ?flags=lies:3,routePlaces:chip|pond,foundFrog
+const curChapter = () => { let c = null; for (const s of CHSPAN) if (T >= s.t0) c = s.id; return c; };
+const seenNow = () => SAVE.seen.includes(curChapter());
+function startChapter(id) { const C = CHAP[id]; CURCH = id; const snap = { flags: clone(FLAGS), kept: clone(KEPT) }; CHSPAN.push({ id, t0: TEND, page: PAGE });
+  C.corner = C.days != null ? cornerText(C.days) : null; const P = PI_(PAGE); P.ch = id; P.tally = C.tally !== false; P.corner = C.corner;
+  for (const b in BEDS) if (b !== 'room') BED(b, 0); BED('room', 1);
+  CALL(() => chapterBegins(id, snap));
+  if (C.corner) CORNER(C.corner); // first thing on a new day: the countdown
+  try { C.build(); } catch (e) { console.error('chapter ' + id + ':', e); } }
+function chapterBegins(id, snap) { Object.assign(SAVE, { ch: id, flags: snap.flags, kept: snap.kept, finished: false }); writeSave(); prune();
+  const i = CHAPTERS.findIndex(c => c.id === id); voChapter(id); if (CHAPTERS[i + 1]) voChapter(CHAPTERS[i + 1].id); } // this chapter's voice first, then the next one's while you play
+// END_CHAPTER(): the page turns over to the next chapter (or, after the last one, she closes the book)
+function END_CHAPTER(o) { o = o || {}; const id = CURCH, i = CHAPTERS.findIndex(c => c.id === id), next = CHAPTERS[i + 1];
+  W(o.wait == null ? 1.4 : o.wait); CALL(() => { if (!SAVE.seen.includes(id)) SAVE.seen.push(id); writeSave(); });
+  if (!next) return THE_END(o);
+  TURN({ leaf: true }); W(.4); startChapter(next.id); }
+// THE_END(o): she takes the pen, leaves the page open a while, and shuts the book. o.gary: and doodle gary walks along the label
+function THE_END(o) { o = o || {}; W(.4); LEAVE(); W(o.hold == null ? 4 : o.hold); CALL(() => { ENDT = T; ENDGARY = !!o.gary; musicFadeOut(2.6); Object.assign(SAVE, { ch: null, flags: {}, kept: {}, finished: true }); writeSave(); }); W(5); }
+function prune() { let cur = PAGE0; for (const it of TL) if (it.k === 'turn' && T >= it.t0 + it.dur) cur = it.page + 1; // the pages before this one are gone: forget them
+  const keep = TL.filter(it => it.page >= cur || (it.k === 'call' && !it.done)); TL.length = 0; TL.push(...keep);
+  for (let i = PL.length - 1; i >= 0; i--) if (PL[i].page < cur - 1) PL.splice(i, 1);
+  for (const o of [DRAWN, PAGES, FLIGHTS]) for (const p in o) if (+p < cur - 1) delete o[p];
+  for (let i = GATES.length - 1; i >= 0; i--) if (GATES[i].done) GATES.splice(i, 1); for (const k in LNC) delete LNC[k]; PAGE0 = cur; }
+// the whole diary from nothing: where to start (a ?ch= to jump, or the save), with what flags
+let BOOTN = 0;
+function resetAll() { TL.length = 0; TEND = 0; SID = 0; PAGE = 0; PAGE0 = 0; LASTPEN = null; LOCK = null; HUSH.length = 0; NOSK.length = 0; GATES.length = 0; GA = null; CHSPAN.length = 0; CURCH = null;
+  for (const o of [DRAWN, PAGES, FLIGHTS, CUES, FADES, RIGP, PENB, LNC]) for (const k in o) delete o[k]; FLCUR = undefined; useFlight(-1);
+  ENDT = 1e9; ENDED = 0; ENDGARY = false; jt = 0; INKLEN = 0; PL.length = 0; LY = [150, 452]; SPR.pg = -1; FLAGS = {}; KEPT = {}; soundReset(); }
+function boot() { resetAll(); const first = !BOOTN++; let id = CHAPTERS.length ? CHAPTERS[0].id : null;
+  if (first && QS.get('seen') === 'all') SAVE.seen = CHAPTERS.map(c => c.id);
+  if (first && CHAP[QS.get('ch')]) id = QS.get('ch');
+  else if (SAVE.ch && CHAP[SAVE.ch] && !SAVE.finished) { id = SAVE.ch; FLAGS = clone(SAVE.flags); KEPT = clone(SAVE.kept); }
+  if (first && QS.has('flags')) Object.assign(FLAGS, parseFlags(QS.get('flags')));
+  if (!id) return; CURCH = id; PI_(0); GRAB(LY[0], LY[1]); W(.25); startChapter(id); }
 
 // ---------- sound: the pen is paper noise through a filter. it scratches harder when the nib is really moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0, vu: 0 };
@@ -702,7 +675,9 @@ function sndStart() { // every touch calls this: the first one makes the sound, 
   const ws = a.createBufferSource(); ws.buffer = buf; ws.loop = true; const wf = Snd.wf = a.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 600; wf.Q.value = 1.1; Snd.wind = a.createGain(); Snd.wind.gain.value = 0; ws.connect(wf); wf.connect(Snd.wind); Snd.wind.connect(m); ws.start(0, .7); // air going past
   const room = mk(sr * 6, 1, d => { let b = 0, p = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; b = (b + w * .02) * .998; p = p * .9 + w * .1; d[i] = b * 2.2 + p * .5; } const L = d.length, e = d[L - 1] - d[0]; for (let i = 0; i < L; i++) d[i] -= e * i / L; }); // the room: a low hush with a little air in it, six seconds so it never seems to repeat
   const rms = a.createBufferSource(); rms.buffer = room; rms.loop = true; const rlo = a.createBiquadFilter(); rlo.type = 'lowpass'; rlo.frequency.value = 900; const rhi = a.createBiquadFilter(); rhi.type = 'highpass'; rhi.frequency.value = 110; Snd.room = a.createGain(); Snd.room.gain.value = 0; rms.connect(rhi); rhi.connect(rlo); rlo.connect(Snd.room); Snd.room.connect(m); rms.start();
-  unmute(); voLoad();
+  Snd.hum = a.createGain(); Snd.hum.gain.value = 0; const hl = a.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 700; hl.connect(Snd.hum); Snd.hum.connect(m); // a lamp, humming: 100 Hz and what it shakes loose
+  for (const [fq, v] of [[100, 1], [200, .4], [300, .22], [50, .3]]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fq * (1 + (Math.random() - .5) * .002); g.gain.value = v; o.connect(g); g.connect(hl); o.start(); }
+  unmute(); voPump();
 }
 function sndPen(level, hz, grit) { if (!Snd.a) return; const t = Snd.a.currentTime; Snd.g.gain.setTargetAtTime(level, t, .018); Snd.gg.gain.setTargetAtTime(level * (grit || 0), t, .02); if (hz) Snd.f.frequency.setTargetAtTime(hz, t, .03); }
 function penMotion(p, on) { // how fast the nib is really going, 0..1.5. handwriting comes letter by letter, so this pulses with her writing
@@ -749,17 +724,48 @@ function say(ch, who, at) { // one syllable of babble, for when her real voice c
   const v = VOX[who], vowel = 'aeiou'.includes(ch.toLowerCase()), loud = ch !== ch.toLowerCase() ? 1.4 : 1, f = v[0] * Math.pow(2, ((c * 5) % 9 - 4) / 12) * (loud > 1 ? 1.12 : 1);
   tone(f, f * (vowel ? 1.06 : .92), vowel ? .1 : .065, v[1] * loud * (fast ? .6 : 1), v[3], at, v[2] * (vowel ? 1.15 : .85));
 }
+// every noise a chapter can ask for by name: SOUND('click'). all made here; only her lines are recorded
 const SFX = {
   pop: (at, up) => { const k = up || 1; tone(480 * k, 1050 * k, .055, .05, 'sine', at); nz(at, .012, 'bandpass', 2200 * k, 1.2, .03); }, // a speech bubble, or anything that wasn't there a moment ago
-  thud: () => { nz(0, .14, 'bandpass', 2200, 1, .05, Snd.fx, 700); nz(.16, .2, 'lowpass', 380, .7, .26); tone(105, 48, .26, .14, 'sine', .16); tick(.04, 500); }, // the shoe catches; she lands
+  thud: () => { nz(0, .14, 'bandpass', 2200, 1, .05, Snd.fx, 700); nz(.16, .2, 'lowpass', 380, .7, .26); tone(105, 48, .26, .14, 'sine', .16); tick(.04, 500); }, // someone trips and lands
   ribbit: at => { croak(at || 0, 1); croak((at || 0) + .19, 1.1); },
   jeer: at => [196, 165, 196, 147].forEach((f, i) => tone(f, f * .96, .11, .045, 'square', (at || 0) + i * .1, 700)),
   sigh: () => { swell(0, .8, 1300, 480, 2.2, .07); swell(.02, .7, 600, 320, 1.4, .05); }, // out through the nose
   lift: () => swell(0, .7, 260, 1500, .9, .09), // her feet leave the page
   open: () => { swell(0, .7, 240, 700, .7, .035); nz(.82, .05, 'bandpass', 900, 1, .03); }, // the cover swings open: a breath of air, and it settles on the desk
   last: () => { [48, 55, 64, 67, 72].forEach((n, j) => pl(n, .5 - j * .04, j * .07, j ? 'u' : 'b', Snd.fx)); bell(84, .5, .4, Snd.fx, 2.6); }, // she closes the book on one last soft chord; the bell keeps ringing under the cover
-  close: () => { swell(0, .3, 500, 220, .7, .05); nz(.22, .16, 'lowpass', 320, .7, .2); tone(95, 58, .2, .1, 'sine', .22); nz(.22, .02, 'bandpass', 1800, 1.5, .04); nz(.22, .07, 'bandpass', 650, 1.1, .11); }, // (the 650 is the card itself: a phone speaker can't play the thump under it.) the cover: a little air, then cardboard meets paper (the thump lands .22 s after the call)
+  close: () => { swell(0, .3, 500, 220, .7, .05); nz(.22, .16, 'lowpass', 320, .7, .2); tone(95, 58, .2, .1, 'sine', .22); nz(.22, .02, 'bandpass', 1800, 1.5, .04); nz(.22, .07, 'bandpass', 650, 1.1, .11); }, // the cover: a little air, then cardboard meeting paper. (the 650 is the card itself: a phone speaker can't play the thump under it.)
+  // gary's tank. THE click: the lid going on properly. exactly the same every time you hear it, all game long, so you'd know it anywhere
+  click: () => { if (!Snd.a || !Snd.on) return; const s = Snd.a.createBufferSource(); s.buffer = Snd.clk || (Snd.clk = clickBuf(Snd.a)); s.connect(Snd.fx); s.start(); },
+  tap: at => { nz(at || 0, .04, 'bandpass', 480, 1.3, .13); nz(at || 0, .07, 'lowpass', 240, .7, .18); tone(140, 90, .08, .08, 'sine', at || 0); }, // the lid set down, not shut: a dull knock with no snap in it. never mistaken for the click
+  buzz: at => { buzzPulse((at || 0), .42); buzzPulse((at || 0) + .65, .42); }, // a phone on the desk, twice
+  car: () => carAway(), // a car pulling away, and gone
+  rustle: () => { for (let i = 0; i < 10; i++) nz(Math.random() * .8, .008 + Math.random() * .02, 'bandpass', 2200 + Math.random() * 3200, 1.6, .02 + Math.random() * .035); }, // crickets moving about in their tub
+  chirp: at => cricket(at || 0), // one cricket
+  paper: () => { swell(0, .35, 900, 1800, .8, .045); nz(.3, .03, 'bandpass', 1600, 1.2, .03); }, // a sheet of paper put down
+  page: () => { swell(0, .8, 600, 2600, .7, .06); nz(.62, .05, 'bandpass', 1300, 1, .03); }, // a page turned over
 };
+function clickBuf(a) { // rendered once, from the same numbers every time: the snap of the plastic, its ring, the latch catching 18 ms later, and the lid landing under it
+  const sr = a.sampleRate, n = Math.round(sr * .13), b = a.createBuffer(1, n, sr), d = b.getChannelData(0), r = rng(1234);
+  for (let i = 0; i < n; i++) { const t = i / sr, t2 = t - .018; let v = 0;
+    if (t < .0012) v += (r() * 2 - 1) * .9 * (1 - t / .0012);
+    v += Math.sin(TAU * 3500 * t) * Math.exp(-t / .004) * .55 + Math.sin(TAU * 2230 * t) * Math.exp(-t / .012) * .32;
+    if (t2 >= 0) { if (t2 < .0008) v += (r() * 2 - 1) * .55 * (1 - t2 / .0008); v += Math.sin(TAU * 4200 * t2) * Math.exp(-t2 / .003) * .3; }
+    v += Math.sin(TAU * 180 * t) * Math.exp(-t / .03) * .3 * Math.min(1, t / .002);
+    d[i] = v * .3; }
+  return b; }
+function buzzPulse(at, dur) { if (!Snd.a || !Snd.on) return; const a = Snd.a, t = a.currentTime + Math.max(0, at), o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o.frequency.value = 155; f.type = 'bandpass'; f.frequency.value = 330; f.Q.value = 1.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .03); g.gain.setValueAtTime(.12, t + dur - .05); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(f); f.connect(g); g.connect(Snd.fx); o.start(t); o.stop(t + dur + .05); nz(at, dur, 'bandpass', 900, 3, .025); } // and the desk rattling under it
+function carAway() { if (!Snd.a || !Snd.on) return; const a = Snd.a, t = a.currentTime, D = 3.6, o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o2.type = 'square'; for (const [x, k] of [[o, 1], [o2, .5]]) { x.frequency.setValueAtTime(48 * k, t); x.frequency.linearRampToValueAtTime(72 * k, t + 1.2); x.frequency.linearRampToValueAtTime(60 * k, t + 1.5); x.frequency.linearRampToValueAtTime(90 * k, t + D); } // first gear, a change, second
+  f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(150, t + D);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .5); g.gain.linearRampToValueAtTime(.11, t + 1.4); g.gain.exponentialRampToValueAtTime(.0005, t + D);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(Snd.fx); o.start(t); o2.start(t); o.stop(t + D + .1); o2.stop(t + D + .1); swell(0, D * .9, 520, 170, .6, .07); } // and the tyres on the road
+function cricket(at) { if (!Snd.a || !Snd.on) return; const a = Snd.a, t0 = a.currentTime + Math.max(0, at), f = 4300 + Math.random() * 500;
+  for (let i = 0, n = 3 + (Math.random() * 2 | 0); i < n; i++) { const t = t0 + i * .045, o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.018, t + .004); g.gain.exponentialRampToValueAtTime(.0003, t + .028); o.connect(g); g.connect(Snd.fx); o.start(t); o.stop(t + .035); } }
+// beds: sounds that stay on under everything till a chapter says otherwise. BED('hum', 1) ... BED('hum', 0)
+const BEDS = { hum: .014, rain: .018, crickets: .012, room: 1 }; // what level 1 means for each
 // ---------- the score: a ukulele, a toy glockenspiel and a soft bass, played by someone in the next room ----------
 // every note is a plucked string (karplus-strong) worked out the first time it's needed. a little out of time, a little out of tune, never the same twice
 const mf = n => 440 * Math.pow(2, (n - 69) / 12), KSP = { u: [2.3, .5, .17, .996, 1], m: [.32, .32, .2, .95, 1.2], b: [1.9, .22, .23, .986, 1] }, KS = {}; // u: the uke. m: the same, palm-muted. b: bass
@@ -848,60 +854,58 @@ function tuneTick(want) { // follows the story: a new section starts on the next
 function musicFadeOut(sec) { // the diary closes: no new notes, and whatever is still ringing (and any air or rain) dies away over sec seconds
   MZ.off = true; if (!Snd.a) return; const t = Snd.a.currentTime, d = Math.max(.05, sec || 2); for (const g of [Snd.mu, Snd.wind, Snd.rain, Snd.g, Snd.gg]) if (g) { const p = g.gain; if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); } p.linearRampToValueAtTime(0, t + d); } }
 function soundReset() { // a fresh play: every cue can fire again, the score starts from silence, the buses are back up
-  for (const k in CUES) delete CUES[k]; Object.assign(MZ, { want: null, sec: null, pend: null, i: 0, next: 0, off: false }); Object.assign(Snd, { ds: 0, rp: null, fk: null, ck: null, lb: null, pp: null, pv: 0, pt: null, sy: 0, vu: 0 }); VT = null; VTN = 0;
-  if (!Snd.a) return; const t = Snd.a.currentTime; choke(t); for (const [g, v] of [[Snd.mu, MUS], [Snd.ml, 1], [Snd.pd, 1], [Snd.m, 1]]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v, t); } for (const g of [Snd.wind, Snd.rain, Snd.g, Snd.gg, Snd.room]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); } }
+  for (const k in CUES) delete CUES[k]; Object.assign(MZ, { want: null, sec: null, pend: null, i: 0, next: 0, off: false }); Object.assign(Snd, { ds: 0, rp: null, fk: null, ck: null, lb: null, pp: null, pv: 0, pt: null, sy: 0, vu: 0 }); 
+  if (!Snd.a) return; const t = Snd.a.currentTime; choke(t); for (const [g, v] of [[Snd.mu, MUS], [Snd.ml, 1], [Snd.pd, 1], [Snd.m, 1]]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v, t); } for (const g of [Snd.wind, Snd.rain, Snd.g, Snd.gg, Snd.room, Snd.hum]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); } }
 const CUES = {}; function cue(id, t, fn) { if (CUES[id] || T < t) return; CUES[id] = 1; if (T < t + .6) fn(); } // each noise once, and not at all if you skipped past it
-// her recorded lines. while one is still being unpacked (or you're skipping ahead) she babbles it instead
-const VOD = __VOD_JSON__; // filled in by tools/build.py from vo/*.mp3
-const VOB = {}; let voLoading = false;
-function voLoad() { if (voLoading || !Snd.a) return; voLoading = true; // unpacked in the order she says them, three at a time, so the first lines are ready first and the tap that opens the diary isn't held up
-  const order = TL.filter(it => it.vo).sort((a, b) => a.t0 - b.t0).map(it => it.vo), q = [...new Set([...order, ...Object.keys(VOD)])].filter(k => VOD[k]);
-  const next = () => { const k = q.shift(); if (!k) return; let done = false; const fin = () => { if (!done) { done = true; setTimeout(next, 0); } };
-    try { const s = atob(VOD[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-      const p = Snd.a.decodeAudioData(u.buffer, buf => { VOB[k] = buf; fin(); }, fin); if (p && p.catch) p.catch(fin); } catch (_) { fin(); } };
-  setTimeout(() => { for (let i = 0; i < 3; i++) next(); }, 0); }
+// her recorded lines. the prologue's are inside the page; every other chapter's are fetched from vo/<chapter>/ while you play (the next one's
+// during the one before). opened from disk, fetch isn't allowed: those lines play through an <audio> element instead. a line that isn't ready
+// (or is a silent placeholder, or you're skipping) she babbles instead.
+const VOD = __VOD_JSON__; // filled in by tools/build.py
+const VOB = {}, VOEL = {}, VOQ = []; let VOBUSY = 0, VONET = null;
+function voChapter(ch) { const keys = Object.keys(VO).filter(k => VO[k].ch === ch), at = {}; for (const it of TL) if (it.vo && at[it.vo] == null) at[it.vo] = it.t0;
+  voWant(keys.sort((a, b) => (at[a] == null ? 1e9 : at[a]) - (at[b] == null ? 1e9 : at[b]))); } // in the order she says them
+function voWant(keys) { for (const k of keys) if (VO[k] && !VO[k].ph && !VOB[k] && !VOEL[k] && !VOQ.includes(k)) VOQ.push(k); voPump(); }
+function voEl(k) { if (VOEL[k]) return; try { const el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); el.src = 'vo/' + VO[k].ch + '/' + k + '.mp3'; el.load(); VOEL[k] = el; } catch (_) {} }
+function voPump() { if (!Snd.a) return; while (VOBUSY < 3 && VOQ.length) { const k = VOQ.shift(); if (VOB[k] || VOEL[k]) continue; VOBUSY++; let done = false; const fin = () => { if (!done) { done = true; VOBUSY--; setTimeout(voPump, 0); } }; // three at a time
+    const dec = ab => { try { const p = Snd.a.decodeAudioData(ab, b => { VOB[k] = b; fin(); }, () => { voEl(k); fin(); }); if (p && p.catch) p.catch(() => {}); } catch (_) { voEl(k); fin(); } };
+    if (VOD[k]) { try { const s = atob(VOD[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); dec(u.buffer); } catch (_) { fin(); } }
+    else if (VONET === false || !window.fetch) { voEl(k); fin(); }
+    else fetch('vo/' + VO[k].ch + '/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab => { VONET = true; dec(ab); }, () => { if (VONET !== true) VONET = false; voEl(k); fin(); }); } }
 const VOP = []; // the lines playing right now
 function voCut() { // she stops mid-line (you skipped ahead, or switched the sound off). what's left of the line she babbles, like any line she hasn't got a recording ready for
-  if (!Snd.a) return; const t = Snd.a.currentTime; for (const v of VOP.splice(0)) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + .06); v.src.stop(t + .07); } catch (_) {} for (const it of TL) if (it.g && it.g.key === v.k) it.g.voiced = false; }
+  if (!Snd.a) return; const t = Snd.a.currentTime; for (const v of VOP.splice(0)) { try { if (v.el) v.el.pause(); else { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + .06); v.src.stop(t + .07); } } catch (_) {} for (const it of TL) if (it.g && it.g.key === v.k) it.g.voiced = false; }
   Snd.vu = t; for (const [g, v] of [[Snd.mu, MUS], [Snd.ml, 1], [Snd.pd, 1]]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, .2); } } // and the music comes back up
 function duck(dur) { // while she talks: the accompaniment steps back, the tune steps back further, the pen lightens its touch
   const t = Snd.a.currentTime; Snd.vu = Math.max(Snd.vu, t + dur); for (const [g, lo, rel] of [[Snd.mu, .5 * MUS, .4], [Snd.ml, .5, .5], [Snd.pd, .6, .15]]) { if (!g) continue; const p = g.gain, up = g === Snd.mu ? MUS : 1; if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t); p.setTargetAtTime(lo, t, .08); p.setTargetAtTime(up, Snd.vu, rel); } }
-function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VOB[k]) return false; const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = (vol || 1) * .9; src.connect(g); g.connect(Snd.out || Snd.a.destination); src.start(); duck(VOB[k].duration);
-  const v = { src, g, k }; VOP.push(v); src.onended = () => { const i = VOP.indexOf(v); if (i >= 0) VOP.splice(i, 1); }; return true; }
-let VT = null, VTN = 0; const vt = (k, d) => { if (TL.length !== VTN) { VTN = TL.length; VT = {}; for (const it of TL) if (it.vo) VT[it.vo] = it.t0; } return VT[k] != null ? VT[k] : d; }; // when a line starts
-function musAt(cur) { // which bit of the score goes with this moment
-  const tn = TL.filter(i => i.k === 'turn'), te = p => p > 0 && tn[p - 1] ? tn[p - 1].t0 + tn[p - 1].dur : 0; if (tn.some(i => T >= i.t0 && T < i.t0 + i.dur)) return null; // the page is going: let it ring
-  if (cur === 0) { if (!Snd.ds) Snd.ds = (TL.find(i => i.k === 'stroke' && i.page === 0 && i.rig != null) || { t0: M.alive - 15 }).t0;
-    return T < Snd.ds + 1 ? null : T < M.alive ? 'draw' : T < vt('p1g', M.cool + 4) ? 'alive' : T < LN("i'll miss") ? 'moving' : null; } // and from 'i'll miss' to the end of the page: her pen, her voice, the rain
-  const quiet = p => T < Math.max(te(p) + .3, DRAWN[p] ? DRAWN[p].t1 + .2 : 0); // a new page: nothing but the pen till she's drawn herself on it
-  if (cur === PLAN) return quiet(cur) ? null : T < N.old ? 'plan' : T < N.newme ? 'old' : T < N.frog ? 'newme' : T < N.wood ? 'hush' : 'wood'; // the frog gets silence
-  if (cur === DAY) { if (GATE && GATE.kind === 'bub' && GATE.since && !GATE.mz && performance.now() - GATE.since > 14000 && !PRESS && INKLEN < 40) GATE.mz = 1; // 'go on.' came at 7 s. if you still haven't started by 14, a bare loop, so you know it hasn't stopped
-    return quiet(cur) ? null : T < N3.enter + 2.05 ? 'monday' : T < N3.after ? (GATE && GATE.kind === 'bub' && GATE.mz ? 'more3' : 'cut') : T < N3.calm ? 'relief' : T < DONE_T - .4 ? 'calm' : T < DONE_T + 4 ? 'fin' : null; } // she trips: the walk stops with her. from 'beanpole' to the gate, only the pens
-  if (cur === TUE && FPG === cur && T > M.kend) { const g = T - M.grab, tau = T - M.fly; return g < 3.3 ? null : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), SEC.fly.s = clamp((FLYD - .1) / 40, .19, .25), 'rise') : tau < FLYD + 1 ? 'fly' : T < DONE2 - .4 ? null : T < DONE2 + 5 ? 'fin2' : null; } // she scribbles the cloud out in silence. the wings bring the music back. then the red pen gets the quiet, and the signature its two chords
-  if (cur === TUE) return quiet(cur) ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < N4.just + .3 ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : null; // after what you wrote: nothing under 'huh.' and 'i'm not crossing that out.'
-  return null; }
-const TURN1 = () => (TL.find(i => i.k === 'turn') || { t0: 1e9 }).t0, ROOM = .007;
+function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VO[k] || VO[k].ph) return false;
+  if (VOB[k]) { const src = Snd.a.createBufferSource(), g = Snd.a.createGain(); src.buffer = VOB[k]; g.gain.value = (vol || 1) * .9; src.connect(g); g.connect(Snd.out || Snd.a.destination); src.start(); duck(VOB[k].duration);
+    const v = { src, g, k }; VOP.push(v); src.onended = () => { const i = VOP.indexOf(v); if (i >= 0) VOP.splice(i, 1); }; return true; }
+  const el = VOEL[k]; if (el && el.readyState >= 3) { try { el.currentTime = 0; el.volume = Math.min(1, (vol || 1) * .9); const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { return false; } duck(VO[k].d); const v = { el, k }; VOP.push(v); el.onended = () => { const i = VOP.indexOf(v); if (i >= 0) VOP.splice(i, 1); }; return true; }
+  return false; }
+// which bit of the score goes with this moment: the latest MUSIC() before now, except while a page goes (let it ring), during a flight, and at a gate
+function musAt(cur, waiting) { if (TL.some(i => i.k === 'turn' && T >= i.t0 && T < i.t0 + i.dur)) return null;
+  if (FLCUR && T > M.kend && T < M.fly + FLYD + 1) { const g = T - M.grab, tau = T - M.fly; return g < 3.3 ? null : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), SEC.fly.s = clamp((FLYD - .1) / 40, .19, .25), 'rise') : 'fly'; } // the wings bring the music in
+  if (waiting && GA) { if (GA.waitMusic && !GA.mz && performance.now() - GA.since > 14000 && !PRESS && INKLEN < 40) GA.mz = 1; if (GA.mz) return GA.waitMusic; if (GA.music !== undefined) return GA.music; } // you've been a while: a bare loop, so you know it hasn't stopped
+  let m = null; for (const it of TL) if (it.k === 'mus' && T >= it.t0) m = it.name; return m; }
+const ROOM = .007;
 function garyPen() { let tot = 0; for (const it of LIZ) tot += it.pts.length; let a = 0; for (const it of LIZ) { const f0 = a / tot, d = it.pts.length / tot * 1.3; a += it.pts.length; if (d > .03) swell(f0 * 1.3, d, 2900 + 300 * hash(it.id), 3300, .9, .05, Snd.pd); } } // drawGary(k) over 1.3 s: each stroke scratches for its share of it
 function soundScript(cur, waiting) {
-  if (!Snd.a) return; voLoad(); const now = Snd.a.currentTime; Snd.m.gain.setTargetAtTime(Snd.on ? 1 : 0, now, .05);
-  crumple(TL.find(i => i.k === 'turn' && T >= i.t0 && T < i.t0 + i.dur)); // every page that goes, goes as paper
-  if (cur === 0 || cur === FPG) { const g = T - M.grab, tau = T - M.fly, up = tau > 0 && tau < FLYD;
-    cue('hop', M.alive, () => { bell(79, .5, 0, Snd.fx); SFX.pop(.05, .9); }); cue('sigh', M.rain + 1.0, SFX.sigh); cue('got', M.grab + 1.02, () => SFX.pop(0, .8)); cue('got1', M.wg + 1.02, () => SFX.pop(0, .8)); cue('up', M.fly, SFX.lift);
+  if (!Snd.a) return; const now = Snd.a.currentTime; Snd.m.gain.setTargetAtTime(Snd.on ? 1 : 0, now, .05);
+  const tr = TL.find(i => i.k === 'turn' && T >= i.t0 && T < i.t0 + i.dur); crumple(tr && !tr.leaf ? tr : null); if (tr && tr.leaf) cue('leaf' + tr.page, tr.t0, SFX.page); // every page that goes, goes as paper
+  const dw = DRAWN[cur]; if (dw && dw.wake) cue('wake' + cur, dw.t1 + .2, () => { bell(79, .5, 0, Snd.fx); SFX.pop(.05, .9); }); // the ink wakes up
+  if (FLCUR) { const g = T - M.grab, tau = T - M.fly, up = tau > 0 && tau < FLYD; cue('got' + cur, M.grab + 1.02, () => SFX.pop(0, .8)); cue('up' + cur, M.fly, SFX.lift);
     const fk = g > 5.27 && g < GF ? 'a' + Math.floor(((g - 5.27) * 11 + 2) / 4) : up ? (tau < L0 ? 'b' + Math.floor((tau * 17 + 2) / 4) : 'c' + Math.floor((tau * 14 + 2) / 4)) : null; if (fk && Snd.fk && fk !== Snd.fk && !fast) puff(tau > L0 ? .045 : .1, 620, .12); Snd.fk = fk; // every time her wings come down
     let wv = 0, wh = 500; if (up && tau > L0 - .1 && Snd.on) { const A = flyState(tau), B = flyState(tau + .03), v = Math.hypot(B.c[0] - A.c[0], B.c[1] - A.c[1]) / .03; wv = Math.pow(Math.min(1, v / 520), 1.6) * .17 * (1 - sm(tau, FLYD - 1.3, FLYD)); wh = 380 + v * 1.9; }
-    if (Snd.wind) { Snd.wind.gain.setTargetAtTime(wv, now, .08); Snd.wf.frequency.setTargetAtTime(wh, now, .08); }
-    const on = cur === 0 && T > M.rain && T < TURN1() && !fast; if (on) { if (!Snd.rp) Snd.rp = []; for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1; if (Snd.rp[i] != null && ph < Snd.rp[i]) nz(0, .008 + hash(i) * .01, 'bandpass', 2600 + hash(i * 3) * 2600, 2, .012 + hash(i * 5) * .016); Snd.rp[i] = ph; } } else Snd.rp = null; } // each drop you can see lands on her, and you hear it
+    if (Snd.wind) { Snd.wind.gain.setTargetAtTime(wv, now, .08); Snd.wf.frequency.setTargetAtTime(wh, now, .08); } } // air going past
   else if (Snd.wind) Snd.wind.gain.setTargetAtTime(0, now, .05);
-  if (cur === PLAN) { cue('rib1', N.frog + 1.5, () => SFX.ribbit()); cue('rib2', N.frog + 3.4, () => SFX.ribbit()); cue('rib3', N.facts + 5.5, () => SFX.ribbit()); }
-  if (cur === DAY) { cue('trip', N3.enter + 2.05, SFX.thud); BUB.forEach((b, i) => cue('bub' + i, bubT(b), () => { SFX.pop(0, 1 + i * .12); if (!playVo(b.vo, .8)) SFX.jeer(.08); })); }
+  for (const it of TL) if (it.k === 'snd' && !it.done && T >= it.t0) { it.done = 1; if (T < it.t0 + .6) try { SFX[it.name](...it.args); } catch (e) { console.error(e); } } // SOUND()
+  const bed = { hum: 0, rain: 0, crickets: 0, room: 1 }; for (const it of TL) if (it.k === 'bed' && T >= it.t0) bed[it.name] = it.level; const on = Snd.on && T < ENDT + .3 ? 1 : 0; // BED()
+  if (Snd.hum) Snd.hum.gain.setTargetAtTime(on * bed.hum * BEDS.hum, now, .5); if (Snd.rain) Snd.rain.gain.setTargetAtTime(on * bed.rain * BEDS.rain, now, .35);
+  if (on && bed.crickets > 0 && !fast && !document.hidden && Math.random() < bed.crickets * BEDS.crickets) cricket(0);
+  if (Snd.room) Snd.room.gain.setTargetAtTime(Snd.on && started && T < ENDT + 1.3 ? ROOM * bed.room : 0, now, T > ENDT ? 1.1 : .6); // the room she's writing in. you only notice it when everything else stops
   if (T > ENDT) cue('last', ENDT + .2, SFX.last); if (performance.now() - OPENAT < 900 && T < .1) cue('open', 0, SFX.open); // the last chord, and the cover opening at the start (the timeline waits for it)
-  if (cur === TUE) { cue('ok', N4.ok + .6, () => { SFX.pop(0, .85); playVo('k3', .8); }); cue('liz', N4.liz, () => { SFX.pop(0, 1.1); bell(83, .35, .08, Snd.fx); bell(88, .3, .16, Snd.fx); });
-    if (T > DONE2) { const ps = TL.find(i => i.k === 'text' && i.page === cur && i.t0 > DONE2 && /gary/.test(i.s)); if (ps) cue('ps', ps.t0 + ps.dur + .25, () => { bell(79, .35, 0, Snd.fx); bell(84, .28, .2, Snd.fx); }); } } // the p.s.: two small notes, like a wink
-  if (Snd.rain) Snd.rain.gain.setTargetAtTime(Snd.on && cur === 0 && T > M.rain && T < TURN1() + .2 ? .018 : 0, now, .35); // and under the drops, a little hiss. the page takes it with it
-  if (cur === 0 && M.wg < 1e9) { const w0 = M.wg + WG.ws, d = (WG.stop - WG.ws) / 3; WINGN.forEach((n, j) => cue('wing' + j, w0 + d * j, () => wingNote(j, j === 3))); cue('wingx', M.wg + WG.red, () => choke(Snd.a.currentTime, .4)); } // the wing she doesn't finish: a note a stroke, C E G B, and the pen stops on the B. the C never comes. the red pen puts a hand on it
-  if (T > ENDT + 2.3 && !GARY) cue('gary', ENDT + 2.3, garyPen); // a lizard on the label, in pen
-  if (Snd.room) Snd.room.gain.setTargetAtTime(Snd.on && started && T < ENDT + 1.3 ? ROOM : 0, now, T > ENDT ? 1.1 : .6); // the room she's writing in. you only notice it when everything else stops
-  tuneTick(musAt(cur));
+  if (ENDGARY && T > ENDT + 2.3 && !GARY) cue('gary', ENDT + 2.3, garyPen); // a lizard on the label, in pen
+  tuneTick(musAt(cur, waiting));
 }
 
 // ---------- drawing ----------
@@ -981,7 +985,7 @@ function drawStroke(it, frac, boil, alMul) {
   if (open) ctx.stroke(); ctx.globalAlpha = 1; return [px, py];
 }
 function strokePoint(it, frac) { const P = it.pts, n = P.length / 2, f = clamp(frac, 0, 1) * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i; return [lerp(P[i * 2], P[i * 2 + 2], t), lerp(P[i * 2 + 1], P[i * 2 + 3], t)]; }
-function toPage(it, pt) { const A = it.page > 0 ? BEA2 : VI; return it.layer === 'page' ? pt : [A.x + pt[0] * A.s, A.y + pt[1] * A.s]; }
+function toPage(it, pt) { const A = CURA || VI; return it.layer === 'page' ? pt : [A.x + pt[0] * A.s, A.y + pt[1] * A.s]; }
 // her hand, holding the pen. it is drawn in the same white line as everything else: she sketched it, and it sketches her.
 // designed in "pen space": the tip is at (0,0), the pen runs along +x, the hand hangs off +y. the whole thing is then tilted.
 const HAND = (() => {
@@ -1023,7 +1027,7 @@ function drawText(it, t) {
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.mute && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
-  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = it.page === FPG && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */
+  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = !!FLCUR && it.page === FPG && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */
   if (kn && !it.hit) { it.hit = []; const c = []; let px = x; for (let i = 0; i < it.s.length; i++) { const w = ctx.measureText(it.s[i]).width, H = it.y < 395 && it.s[i] !== ' ' ? flyHit(px + w / 2, it.y - it.size * .3) : [1e9, 0, 0]; it.hit[i] = [1e9, 0, 0]; if (H[0] < 1e8) c.push([hash(it.seed + i * 13), i, H]); px += w; }
     c.sort((u, v) => u[0] - v[0]); let m = 1 + Math.floor(hash(it.seed * 3.1) * 2.4); for (const [, i, H] of c) { if (!m) break; if (it.hit.some((g, j) => g[0] < 1e8 && Math.abs(j - i) < 6)) continue; it.hit[i] = H.concat(hash(it.seed + i * 19) < .4 ? 1 : 0); m--; } } // a brush, not a blast: a letter or two a line, never two in one word, and nothing from the lizard down (that's the bit she needs you to read)
   ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(tAng(it)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle, or starting in quite the same place
@@ -1044,7 +1048,7 @@ const EDGE = () => SHEET.x1 + 30; // just past the right-hand edge of the sheet:
 const SEDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide: where her real hand goes, over the desk and away
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [SEDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
-function plStart(pt, quiet, dood) { if (PL.length > 400) PL.shift(); PL.push({ page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: dood ? DPEN : PENS.you, pen: dood ? 'doodle' : 'you', doodle: !!dood, w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); if (!dood) LY = pt; if (!quiet) tick(.02); }
+function plStart(pt, quiet, dood) { if (PL.length > 400) PL.shift(); const t = performance.now(), ls = PL[PL.length - 1]; if (ls && !ls.t1 && !ls.doodle) ls.t1 = t; PL.push({ t0: t, gate: !dood && DRAWMODE && GA ? GA : null, page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: dood ? DPEN : PENS.you, pen: dood ? 'doodle' : 'you', doodle: !!dood, w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); if (!dood) LY = pt; if (!quiet) tick(.02); }
 function plMove(pt) { let s = PL[PL.length - 1]; if (!s) return; let n = s.raw.length; const d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return;
   if (n > 4000) { plStart([s.raw[n - 2], s.raw[n - 1]], true, s.doodle); s = PL[PL.length - 1]; } // a long scribble carries on as a new line, rather than the ink running out under your finger
   s.raw.push(pt[0], pt[1]); const o = s.pts, r = s.rs; o.length -= 2; let px = r[0], py = r[1], need = r[2], dx = pt[0] - px, dy = pt[1] - py, dd = Math.hypot(dx, dy); // the same even spacing as resample(), worked out only for the new bit
@@ -1061,42 +1065,50 @@ function doodleCache(cur, live) {
   finally { if (add) x.restore(); ctx = o; }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(DC.cv, 0, 0); ctx.restore();
 }
-function scoreBub() { for (const b of BUB) { let n = 0; for (const s of PL) if (s.page === DAY && !s.doodle) for (let i = 0; i < s.pts.length; i += 2) if (s.pts[i] > b.x - 6 && s.pts[i] < b.x + b.w + 6 && s.pts[i + 1] > b.y - 6 && s.pts[i + 1] < b.y + b.h + 6) n++; b.hit = n * 2.4 > b.w * 1.1; } return BUB.every(b => b.hit); } // did you get this one?
-// she's waiting for you. the pen is lying right there. if nothing happens for a while she pencils a note next to it,
+// she's waiting for you. the pen is lying right there. if nothing happens for a while she pencils a note by what she means,
 // and only if you still don't move, a smaller one. never instructions: it's her diary, it's her handwriting.
-const NOTE = { bub: { at: [302, 562], s: 'go on.', s2: [290, 590, 'all of them.'], arrow: poly(334, 542, 344, 526, 339, 508, 327, 495), later: [279, 690, '(just scribble.)'] },
-  blank: { at: [294, 522], s: 'go on.', arrow: poly(338, 500, 346, 484, 342, 468, 332, 456), later: [300, 547, '(anything.)'] } }, LEAD = '#615549', PENCIL = Object.assign({}, PENS.pencil, { col: LEAD, al: .95, w: 1.9 }); // a soft pencil, pressed hard enough to read
-function gateNote(now) { const N_ = NOTE[GATE.kind], w = (now - GATE.since) / 1000; if (INKLEN >= 5 && !GATE.inked) GATE.inked = now;
-  const al = GATE.inked ? 1 - clamp((now - GATE.inked) / 700, 0, 1) : 1;
-  if (al <= 0) { const p = (now - LASTUP) / 1000 - 2.2, s2 = N_.s2; if (GATE.kind !== 'bub' || PRESS || KEYPEN || p <= 0 || BUB.every(b => b.hit)) return; // you stopped with some of them still there:
-    ctx.font = '23px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .95; ctx.save(); ctx.translate(s2[0], s2[1]); ctx.rotate(-.05); ctx.fillText(s2[2].slice(0, Math.ceil(s2[2].length * clamp(p / .8, 0, 1))), 0, 0); ctx.restore(); ctx.globalAlpha = 1; return; } // she pencils it in again
-  if (!N_.it) { const head = (P => { const n = P.length, x = P[n - 2], y = P[n - 1], a = Math.atan2(y - P[n - 3], x - P[n - 4]); return poly(x + Math.cos(a + 2.5) * 9, y + Math.sin(a + 2.5) * 9, x, y, x + Math.cos(a - 2.5) * 9, y + Math.sin(a - 2.5) * 9); })(N_.arrow);
-    N_.it = [N_.arrow, head].map((P, i) => ({ pts: resample(wob(P, .8, 77 + i, true), 2.4), p: PENCIL, pen: 'pencil', w: 1, id: 41000 + i * 7 })); }
-  const k = clamp((w - 7) / 1.4, 0, 1), k2 = clamp((w - 22) / 1.2, 0, 1); if (k <= 0) return; if (!GATE.ck) { GATE.ck = 1; tick(.02, 1300); }
-  ctx.font = '26px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .95 * al; ctx.save(); ctx.translate(N_.at[0], N_.at[1]); ctx.rotate(-.06); ctx.fillText(N_.s.slice(0, Math.ceil(N_.s.length * clamp(k / .55, 0, 1))), 0, 0); ctx.restore();
-  if (N_.s2) { const [sx, sy, ss] = N_.s2; ctx.font = '23px ' + FONT; ctx.save(); ctx.translate(sx, sy); ctx.rotate(-.04); ctx.fillText(ss.slice(0, Math.ceil(ss.length * clamp((k - .3) / .5, 0, 1))), 0, 0); ctx.restore(); }
-  drawStroke(N_.it[0], clamp((k - .55) / .3, 0, 1), N_.it[0].id, al); drawStroke(N_.it[1], clamp((k - .86) / .14, 0, 1), N_.it[1].id, al);
-  if (k2 > 0) { const [lx, ly, ls] = N_.later; ctx.font = '21px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .92 * al; ctx.fillText(ls.slice(0, Math.ceil(ls.length * k2)), lx, ly); }
+// two marks that missed, and she pencils a line under the place.
+const LEAD = '#615549', PENCIL = Object.assign({}, PENS.pencil, { col: LEAD, al: .95, w: 1.9 }); // a soft pencil, pressed hard enough to read
+function asidePlace(g) { const T0 = g.targets[0].box, U = g.targets.reduce((u, t) => [Math.min(u[0], t.box[0]), Math.min(u[1], t.box[1]), Math.max(u[2], t.box[2]), Math.max(u[3], t.box[3])], T0.slice()); // under (or over) all the targets, on a ruled line with nothing written on it
+  const busy = [...TL.filter(i => i.page === g.page && i.k === 'text').map(i => [i.x - 6, i.y - i.size * .8, i.x + measure(i.s, i.size) + 6, i.y + 8]), ...TL.filter(i => i.page === g.page && i.k === 'sheet').map(i => [i.o.x - 10, i.o.y - 10, i.o.x + i.o.w + 10, i.o.y + i.o.h + 14])];
+  const free = (x, y) => !busy.some(b => b[0] < x + 150 && b[2] > x - 8 && b[1] < y + 26 && b[3] > y - 26), x = clamp(U[0] + 14, 56, 260); let at = g.asideAt, below = true;
+  if (!at) { for (let y = 82 + 32 * Math.ceil((U[3] + 30 - 82) / 32); y < 740 && !at; y += 32) if (free(x, y)) at = [x, y]; if (!at) { below = false; for (let y = 82 + 32 * Math.floor((U[1] - 20 - 82) / 32); y > 100 && !at; y -= 32) if (free(x, y)) at = [x, y]; } if (!at) at = [x, Math.min(720, U[3] + 56)]; } else below = at[1] > T0[3];
+  const tip = [clamp((T0[0] + T0[2]) / 2, T0[0] + 6, T0[2] - 6), below ? T0[3] + 8 : T0[1] - 8], from = [at[0] + 72, below ? at[1] - 22 : at[1] + 10], mx = (from[0] + tip[0]) / 2 + 14;
+  return { at, arrow: bez(from[0], from[1], mx, from[1] + (tip[1] - from[1]) * .2, mx, tip[1] + (from[1] - tip[1]) * .2, tip[0], tip[1], 10) }; }
+function gateNote(now) { const g = GA, w = (now - g.since) / 1000; if (INKLEN >= 5 && !g.inked) g.inked = now;
+  if (g.misses >= 2) { const t = g.targets.find(t => !g.marks.some(m => m.hit.includes(t.id))) || g.targets[0], b = t.box; // here.
+    if (!g.ul || g.ul.t !== t) g.ul = { t, it: { pts: resample(wob(poly(b[0] - 2, b[3] + 5, b[2] + 2, b[3] + 3), .9, 61, true), 2.4), p: PENCIL, pen: 'pencil', w: 1, id: 41100 } }; drawStroke(g.ul.it, clamp((now - g.missAt) / 600, 0, 1), g.ul.it.id); }
+  if (g.draw) try { g.draw(g, now); } catch (e) { if (FERR++ < 5) console.error(e); }
+  const al = g.inked ? 1 - clamp((now - g.inked) / 700, 0, 1) : 1; if (al <= 0 || !g.aside) return;
+  if (!g.nt) { const A = asidePlace(g), P = A.arrow, n = P.length, x = P[n - 2], y = P[n - 1], a = Math.atan2(y - P[n - 3], x - P[n - 4]), head = poly(x + Math.cos(a + 2.5) * 9, y + Math.sin(a + 2.5) * 9, x, y, x + Math.cos(a - 2.5) * 9, y + Math.sin(a - 2.5) * 9);
+    g.nt = { at: A.at, it: [P, head].map((Q, i) => ({ pts: resample(wob(Q, .8, 77 + i, true), 2.4), p: PENCIL, pen: 'pencil', w: 1, id: 41000 + i * 7 })) }; }
+  const k = clamp((w - 7) / 1.4, 0, 1), k2 = clamp((w - 22) / 1.2, 0, 1); if (k <= 0) return; if (!g.ck) { g.ck = 1; tick(.02, 1300); }
+  const [ax, ay] = g.nt.at; ctx.font = '26px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .95 * al; ctx.save(); ctx.translate(ax, ay); ctx.rotate(-.06); ctx.fillText(g.aside.slice(0, Math.ceil(g.aside.length * clamp(k / .55, 0, 1))), 0, 0); ctx.restore();
+  if (g.arrow !== false) { drawStroke(g.nt.it[0], clamp((k - .55) / .3, 0, 1), g.nt.it[0].id, al); drawStroke(g.nt.it[1], clamp((k - .86) / .14, 0, 1), g.nt.it[1].id, al); }
+  if (k2 > 0 && g.aside2) { ctx.font = '21px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .92 * al; ctx.fillText(g.aside2.slice(0, Math.ceil(g.aside2.length * k2)), ax - 8, ay + 30); }
   ctx.globalAlpha = 1; }
-const nudge = () => { if (RM || !GATE || GATE.open || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GATE.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
-  if (ph < .03 && GATE.nk !== Math.floor(w / 3.2)) { GATE.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
-// no finger, only keys: hold space and your pen does it on its own. a scribble through each bubble; a scrawl of a word on her line.
+const nudge = () => { if (RM || !GA || GA.done || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GA.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
+  if (ph < .03 && GA.nk !== Math.floor(w / 3.2)) { GA.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
+// no finger, only keys: hold space and your pen does it on its own (the same mark she'd make)
 let KEYPEN = false;
-function keyPath(kind) { if (kind === 'bub') return [2, 0, 1].flatMap(i => { const b = BUB[i], R = poly(b.x - 2, b.y - 3, b.x + b.w + 2, b.y - 3, b.x + b.w + 2, b.y + b.h + 3, b.x - 2, b.y + b.h + 3); return [resample(hatch(R, 7, 1.15 + i * .2, 91 + i, 2.6), 2.4), resample(hatch(R, 11, -.35 + i * .25, 95 + i, 3), 2.4)]; }); // back and forth, then back across it the other way
-  const r = rng(57), o = []; let x = 214; while (x < 352) { const h = 7 + r() * 7 + (r() < .25 ? 9 : 0), n = 10; for (let j = 0; j <= n; j++) { const a = j / n * TAU; o.push(x + 5 * Math.sin(a) + j * .9, 441 - h * .5 * (1 - Math.cos(a))); } x += 9 + r() * 4; if (r() < .15) x += 8; } // loops of different heights, the way a word looks from across the room
-  return [resample(o, 2.4)]; }
-function keyPenStart() { const g = GATE.kp || (GATE.kp = { S: keyPath(GATE.kind), s: 0, i: 0 }); if (g.s >= g.S.length) return; KEYPEN = true; PRESS = true; const P = g.S[g.s]; plStart([P[g.i * 2], P[g.i * 2 + 1]]); }
-function keyPenStep(dt) { const g = GATE.kp; if (!g) return; let left = dt * (GATE.kind === 'bub' ? 760 : 300) / 2.4;
-  while (left-- > 0 && g.s < g.S.length) { const P = g.S[g.s]; g.i++; if (g.i * 2 >= P.length) { g.s++; g.i = 0; if (g.s < g.S.length) plStart([g.S[g.s][0], g.S[g.s][1]], true); continue; } plMove([P[g.i * 2], P[g.i * 2 + 1]]); }
-  if (g.s >= g.S.length) { KEYPEN = false; PRESS = false; LASTUP = performance.now() - (GATE.kind === 'blank' ? 600 : 0); } } // done: as if the finger lifted
-function openGate() {
-  GATE.open = true; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30); if (GATE.kind === 'bub') { scoreBub(); buildAfter(lx, ly); } else buildAfter2(lx, ly);
-}
+function keyPenStart() { const g = GA; if (!g) return; const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
+function keyPenStep(dt) { const g = GA, k = g && g.kp; if (!k) return; const now = performance.now(); if (k.rest) { if (now < k.rest) return; k.rest = 0; PRESS = true; plStart([k.S[k.s][0], k.S[k.s][1]], true); } // between marks your pen lifts for a second, so each is its own mark
+  let left = dt * (g.kind === 'scribble' || g.kind === 'cross' ? 560 : 300) / 2.4;
+  while (left-- > 0 && k.s < k.S.length) { const P = k.S[k.s]; k.i++; if (k.i * 2 >= P.length) { k.s++; k.i = 0; const s = PL[PL.length - 1]; LASTUP = now; if (s && !s.t1) s.t1 = now; if (k.s < k.S.length) { PRESS = false; k.rest = now + 950; return; } continue; } plMove([P[k.i * 2], P[k.i * 2 + 1]]); }
+  if (k.s >= k.S.length) { KEYPEN = false; PRESS = false; LASTUP = now - (g.kind === 'write' ? 600 : 0); for (const s of PL) if (s.gate === g && !s.t1) s.t1 = LASTUP; } } // done: as if the finger lifted
+// the test tools' way in: solveGate() draws the gate's own mark into it, as if your finger had (how: 'miss' draws one off target)
+function solveGate(how) { const g = GA; if (!g || !DRAWMODE) return false; const t = performance.now() - 1300, P0 = how === 'miss' ? [resample(poly(60, 740, 70, 742, 80, 739), 2.4)] : gatePath(g);
+  P0.forEach((P, j) => { plStart([P[0], P[1]], true); for (let i = 2; i < P.length; i += 2) plMove([P[i], P[i + 1]]); const s = PL[PL.length - 1], b = (P0.length - 1 - j) * 1000; s.t0 = t - 300 - b; s.t1 = t - b; }); // a second apart: one mark each
+  LASTUP = t; PRESS = false; return true; }
 
+const GHOST = { col: GRAPHITE, w: .95, al: .16, jit: 1, speed: 300, hz: 1500, vol: .5 }; // last page's strays, showing through
+const PENK = { stroke: 1, text: 1, turn: 1, drop: 1, grab: 1 }, isPen = it => PENK[it.k]; // the things her hand does
+const penEnd = it => it.k === 'text' ? tRot(it, it.x + textW(it), it.y - it.size * .22) : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
+const penStart = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 0)) : OFF;
 function draw(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (started && now - OPENAT > 900) T += dt * (fast && !DRAWMODE ? 3.2 : 1); // a slow phone still keeps time with her voice (down to ten frames a second); a long pause (the tab put away) doesn't jump ahead
   let waiting = false; REST[0] = SEDGE() + 20; OFF[0] = SEDGE() + 90; // when her hand isn't needed it is off the screen, not just off the page
-  if (GATE && !GATE.open && T >= GATE.t0) { T = GATE.t0; waiting = true; if (!GATE.since) GATE.since = now; if (KEYPEN) keyPenStep(dt); if (GATE.kind === 'blank' && INKLEN > 40 && !PRESS && !GATE.rd && now - LASTUP > 550) { GATE.rd = 1; try { if (Snd.a) swell(0, .6, 1700, 1000, .8, .035); } catch (_) {} } /* she pulls the page a little closer to read it: you hear the paper */ if (INKLEN > 40 && !PRESS && (GATE.kind === 'blank' ? now - LASTUP > clamp(1.6 * (GATE.gap || 0), INKLEN >= 400 ? 1500 : 1800, 3600) + (INKLEN < 150 ? 400 : 0) : now - LASTUP > 700 && (scoreBub() || now - LASTUP > 7000))) { openGate(); waiting = false; } } // she is waiting for you. with some of them still there she waits longer, and says so in pencil
+  if (started) { if (!GA) GA = GATES.find(g => !g.done) || null; if (GA && T >= GA.t0) { T = GA.t0; waiting = true; if (!GA.since) gateStart(GA, now); } }
   if (waiting) BOFF += dt;
   if (!paperCv) paperCv = makePaper();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(paperCv, 0, 0);
@@ -1104,87 +1116,88 @@ function draw(now) {
   const boil = RM ? 0 : Math.floor(BT() * 6);
   if (!started) { // the diary, shut, and an invitation, in pencil on the cover
     drawCover(1); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-    ctx.font = '26px ' + FONT; ctx.fillStyle = '#e6dac4'; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText(fontsReady ? 'tap to open' : '...', PW / 2, PH * .58); ctx.globalAlpha = 1;
-    if (fontsReady && W_ > H_ * 1.2 && H_ < 600 && COARSE) { ctx.font = '23px ' + FONT; ctx.globalAlpha = .5 * (ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1); ctx.fillText('(better the other way up.)', PW / 2 + 4, PH * .58 + 44); ctx.globalAlpha = 1; } // a phone on its side: a page this tall is small that way. she says so, quietly
+    if (SAVE.ch && !SAVE.finished && !ENDED) { ctx.fillStyle = '#8e2430'; ctx.beginPath(); ctx.moveTo(300, SHEET.y0); ctx.lineTo(316, SHEET.y0); ctx.lineTo(316, 168); ctx.lineTo(308, 160); ctx.lineTo(300, 168); ctx.closePath(); ctx.fill(); } // the ribbon: where you got to
+    const fa = ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1; ctx.font = '25px ' + FONT; ctx.fillStyle = '#e6dac4'; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * fa; ctx.fillText(fontsReady ? "(sound on. it's better.)" : '...', PW / 2, PH * .58); ctx.globalAlpha = 1;
+    if (fontsReady && W_ > H_ * 1.2 && H_ < 600 && COARSE) { ctx.font = '23px ' + FONT; ctx.globalAlpha = .5 * fa; ctx.fillText('(better the other way up.)', PW / 2 + 4, PH * .58 + 44); ctx.globalAlpha = 1; } // a phone on its side: a page this tall is small that way. she says so, quietly
     ctx.textAlign = 'left';
     return;
   }
-  let turn = null, cur = 0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; cur++; }
-  if (turn && !turn.snap) cur--; // the old page, one last time, to take a picture of it before it gets screwed up
+  let turn = null, cur = PAGE0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; cur = it.page + 1; }
+  if (turn && !turn.snap) cur = turn.page; // the old page, one last time, to take a picture of it before it goes
   CURPAGE = cur; DRAWMODE = waiting;
   if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) { HOLDKEY = false; keyPenStart(); } } // already holding on when the pen became yours: it starts from right there
+  if (waiting) gateTick(GA, now, dt);
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
-  let cloudX = 0, cloudY = 0;
-  const FLYING = FPG && cur === FPG && T > M.kend; if (FPG && cur === FPG) { VI.x = BEA2.x + X4 * BEA2.s; VI.y = BEA2.y; VS0 = BEA2.s; } else { VI.x = 292; VI.y = 704; VS0 = 1.22; }
-  VI.s = flyS(T - M.fly); // off the ground she's further away
-  const ACT = cur === 0 || FLYING ? VI : BEA2; SPIN.a = 0;
-  const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const dw = DRAWN[cur], drawing = cur === 0 ? T < M.alive : !!dw && T < dw.t1, Q = drawing && cur ? dw.q : cur === 0 || FLYING ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, ACT), drawing); if (drawing && cur) settle(Object.assign({}, Q), cur); /* so when she comes alive she starts from how she was drawn */ SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide || Q.park; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === TUE ? (FLYING ? X4 : Q.x) * BEA2.s : 0; }
-  if (cur === TUE) { const d = sm(T, N4.blank - .2, N4.blank + 1.1); cloudX += CDR[0] * d; cloudY = CDR[1] * d; } // it comes with her. when the line comes for the space over her head, it shifts over: that's where you'll write
+  useFlight(cur); const dw = DRAWN[cur], FLYING = !!FLCUR && T > M.kend; if (FLYING) VI.s = flyS(T - M.fly);
+  CURA = FLYING ? VI : dw ? dw.A : null; SPIN.a = 0;
+  if (dw) { const drawing = T < dw.t1, Q = drawing ? dw.q : livePose(T, cur), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, CURA), drawing); if (drawing) settle(Object.assign({}, Q), cur); /* so when she comes alive she starts from how she was drawn */
+    SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip;
+    for (const it of TL) if (it.rig != null && it.page === cur) { const e = R[it.rig]; it.hide = e.hide || Q.park; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } }
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
-  // what you drew
+  const PG = PAGES[cur] || null;
+  // what you drew (and last page's strays, faint, showing through)
   const drawYou = () => { const live = DOODLE ? PL[PL.length - 1] : null; // your pencil stays still on the paper; only her lines and your pen boil
+    for (const s of PL) if (s.page === cur - 1 && (s.doodle || s.stray)) drawStroke(s.gh || (s.gh = Object.assign({}, s, { p: GHOST, doodle: false, pen: 'ghost' })), 1, 0, 1);
     if (PL.some(s => s.doodle && s.page === cur && s !== live)) doodleCache(cur, live); else if (DC.cv) { DC.cv = null; DC.key = ''; DC.has.clear(); }
     for (const s of PL) if (s.page === cur && (!s.doodle || s === live)) drawStroke(s, 1, s.doodle ? 0 : boil, 1); };
-  // what she drew herself, once she had the pen: a scribble through her cloud, and the line she leaves behind her
-  let beaDraws = 0; if (cur === FPG && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1;
+  // the margins: the tally, the countdown
+  if (PG && PG.tally && PG.lies0 > 0) drawTally(PG.lies0, boil);
+  if (PG && PG.corner && !PG.cornerIt) drawCorner(PG.corner);
+  // what she drew herself, once she had the pen: a scribble, and the line she leaves behind her as she flies
+  let beaDraws = 0; if (FLCUR) { if (CSCR && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1; }
     if (T > M.fly) { const R = trail(), tf = trailFrac(T - M.fly); drawStroke(R.it, tf, 31007); if (tf > R.a2) drawStroke(R.dbl, (tf - R.a2) / (R.b2 - R.a2), 31008, .55); if (T < M.fly + TE()) beaDraws = .3; } }
-  if (cur === DAY) drawDayProps(boil);
-  if (cur === TUE) drawTueProps(boil); // under what she draws, so a lizard drawn on him sits on top
+  for (const it of TL) if (it.k === 'sheet' && it.page === cur) drawSheet(it);
+  if (PG) for (const p of PG.props) if (p.z !== 'over') try { p.fn(boil, T, now); } catch (e) { if (FERR++ < 5) console.error(e); } // under what she draws, so what she draws on it sits on top
   // what she drew
-  for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && STAGE && !DRAWN[cur])) && T >= it.t0).sort((a, b) => a.z - b.z)) {
+  for (const it of TL.filter(it => it.k === 'stroke' && it.page === cur && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
-    const al = fade(it); if (al <= 0 || it.hide || T >= (it.off || 1e9)) continue; // off: drawn in, and now it's alive and drawing itself
-    ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } } else if (it.follow) ctx.translate(cloudX, cloudY);
+    const al = fade(it); if (al <= 0 || it.hide || T >= (it.off || 1e9) || (vi && !CURA)) continue; // off: drawn in, and now it's alive and drawing itself
+    ctx.save(); if (vi) { ctx.translate(CURA.x, CURA.y); ctx.scale(CURA.s, CURA.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } }
     if (it.under && k >= 1) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
     else drawStroke(it, fr, k < 1 ? it.id : boil, al);
     ctx.restore();
     if (k < 1) { const p = toPage(it, strokePoint(it, fr)), v = Math.sin(k * Math.PI); pen = [p[0], p[1], 0]; penCol = it.p.col === GRAPHITE ? '#8a7c6a' : it.p.col; level = (.05 + .11 * v) * it.p.vol * (.8 + .4 * hash(Math.floor(T * 30))); hz = it.p.hz * (.85 + .3 * v); if (!it.tk) { it.tk = 1; tick(.018 * it.p.vol); } }
   }
-  if (cur === PLAN) drawPlanProps(boil);
+  if (PG) for (const p of PG.props) if (p.z === 'over') try { p.fn(boil, T, now); } catch (e) { if (FERR++ < 5) console.error(e); }
   drawYou(); // your scribbles go on top of everything
-  if (cur === 0 && T > M.rain && T < M.grab + 2.9) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4) * (1 - sm(T, M.grab + 2.3, M.grab + 2.85)); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
-    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 24 + i * 6.2 + hash(i) * 3, y = y0 + ph * 58, d = 13 + hash(i * 5) * 4; ctx.globalAlpha = on * Math.min(1, 1.7 * Math.sin(ph * Math.PI)); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2.6, y + d); ctx.stroke(); } ctx.globalAlpha = 1; } // proper pen dashes: still a doodle, but you can see it's raining on her
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
-  for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
-  if (waiting) gateNote(now);
+  for (const it of TL) if (it.k === 'voice' && T >= it.t0) { if (!it.vp) { it.vp = 1; if (T - it.t0 < .4 && it.vo) it.g.voiced = playVo(it.vo); } const n = Math.min(it.s.length, Math.floor((T - it.t0) / it.dur * it.s.length)); if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.g.voiced) say(it.s[n - 1], 'bea'); it.vn = n; } } // a line she only says
+  for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; try { it.fn(T); } catch (e) { console.error(e); } }
+  if (waiting && GA) gateNote(now);
   ctx.restore(); // off the paper again
   // where is the pen, and who has it
-  const isPen = it => it.k !== 'call', end = it => it.k === 'text' ? tRot(it, it.x + textW(it), it.y - it.size * .22) : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
-  const start = it => it.k === 'text' ? [it.x, it.y - it.size * .22] : it.k === 'stroke' ? toPage(it, strokePoint(it, 0)) : OFF;
   let act = null, lastDG = null, lying = false, rock = 0;
   for (const it of TL) { if ((it.k === 'drop' || it.k === 'grab') && T >= it.t0) { lastDG = it; if (T < it.t0 + it.dur) act = it; } }
   if (lastDG) { const k = (T - lastDG.t0) / lastDG.dur; if (lastDG.k === 'drop' && !lastDG.keep && k >= .3) { lying = true; if (k < 1) { const k2 = (k - .3) / .7; rock = Math.sin(k2 * 22) * .16 * (1 - k2) * (1 - k2) + (-.9 - LYANG) * Math.pow(1 - Math.min(1, k2 * 4), 2); } } if (lastDG.k === 'grab' && k < 1) lying = true; }
   if (!pen && !turn) {
     if (act && act.k === 'drop') { const k = (T - act.t0) / act.dur;
-      if (act.keep) { const a = act.prev ? end(act.prev) : HOME, o = offFrom(a), e = ease(k); pen = [lerp(a[0], o[0], e), lerp(a[1], o[1], e), Math.min(1, .18 + k * 2)]; }
-      else if (k < .3) { const a = act.prev ? end(act.prev) : HOME, e = ease(k / .3); pen = [lerp(a[0], act.x, e), lerp(a[1], act.y, e), Math.sin(e * Math.PI) * .9]; }
+      if (act.keep) { const a = act.prev ? penEnd(act.prev) : HOME, o = offFrom(a), e = ease(k); pen = [lerp(a[0], o[0], e), lerp(a[1], o[1], e), Math.min(1, .18 + k * 2)]; }
+      else if (k < .3) { const a = act.prev ? penEnd(act.prev) : HOME, e = ease(k / .3); pen = [lerp(a[0], act.x, e), lerp(a[1], act.y, e), Math.sin(e * Math.PI) * .9]; }
       else { if (!act.ck) { act.ck = 1; LY = [act.x, act.y]; tick(.05, 900); setTimeout(() => tick(.025, 700), 130); } const e = ease((k - .3) / .7), o = offFrom(LY); pen = [lerp(act.x + 30, o[0], e), lerp(act.y + 20, o[1], e), 1]; mode = 'empty'; } }
     else if (act && act.k === 'grab') { const e = ease((T - act.t0) / act.dur), o = offFrom([act.x, act.y]); pen = [lerp(o[0], act.x, e), lerp(o[1], act.y, e), 1 - e * .8]; mode = 'empty'; if (e > .9 && !act.ck) { act.ck = 1; tick(.04, 1200); } }
     else {
       let prev = null, next = null; for (const it of TL) { if (!isPen(it)) continue; if (it.t0 + it.dur <= T) prev = it; else if (it.t0 > T && !next) next = it; }
       if (prev && prev.k === 'drop') pen = null;                                                            // it's on the page. her hand is gone.
-      else if (!next || next.k === 'drop') { if (prev) { const a = end(prev); pen = [a[0], a[1], .18]; } }   // hovering
-      else if (next.k !== 'grab') { const a = prev ? end(prev) : OFF, b = start(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, gapT = next.t0 - t0, k = clamp((T - t0) / Math.max(.001, gapT), 0, 1), e = ease(k);
+      else if (!next || next.k === 'drop') { if (prev && prev.k !== 'turn') { const a = penEnd(prev); pen = [a[0], a[1], .18]; } }   // hovering
+      else if (next.k !== 'grab') { const a = prev ? penEnd(prev) : OFF, b = penStart(next), t0 = prev ? prev.t0 + prev.dur : INTRO_T, gapT = next.t0 - t0, k = clamp((T - t0) / Math.max(.001, gapT), 0, 1), e = ease(k);
         if (gapT > 1.6 && prev) { const out = sm(T, t0 + .15, t0 + .75) - sm(T, next.t0 - .6, next.t0), back = T > (t0 + next.t0) / 2, c = back ? b : a; pen = [lerp(c[0], REST[0], out), lerp(c[1], REST[1], out), Math.min(1, .2 + out)]; } // nothing to write for a bit: the hand gets out of the way
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  const W1 = cur === 0 && !FPG && T > M.wk, PK = W1 ? M.wk : M.kend, PG = W1 ? M.wg : M.grab; // entry one: the same hand-over, and then not much
-  if (W1 ? !(turn && turn.snap) : cur === FPG && T > M.kend && (LAND || T < M.fly + FLYD + .25) && !turn) { const g = T - PG, k = sm(T, PK, PK + .8); if (!RIGP.hv) { const h = rig(pose(PG + 1.02)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; RIGP.k0 = W1 && PENXY ? PENXY.slice(0, 2) : W1 ? REST.slice() : KEND0; } const hv = RIGP.hv; if (!W1 || g < 2.6) pen = [lerp(RIGP.k0[0], hv[0], k), lerp(RIGP.k0[1], hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
-    if (g > 1.02) { if (!W1 || g < 2.6) { const o = offFrom(hv), e = sm(g, 1.6, 2.6); pen = [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1]; mode = 'empty'; } // an empty hand, for a second, and then no hand (and on entry one, later, the red pen)
+  if (FLCUR && T > M.kend && (LAND || T < M.fly + FLYD + .25) && !turn) { const g = T - M.grab, k = sm(T, M.kend, M.kend + .8); if (!RIGP.hv) { const h = rig(livePose(M.grab + 1.02, cur)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; RIGP.k0 = KEND0; } const hv = RIGP.hv; pen = [lerp(RIGP.k0[0], hv[0], k), lerp(RIGP.k0[1], hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
+    if (g > 1.02) { const o = offFrom(hv), e = sm(g, 1.6, 2.6); pen = g < 2.6 ? [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1] : null; mode = 'empty'; // an empty hand, for a second, and then no hand
       const toP = P => { const x = VI.x + P[0] * VI.s, y = VI.y + P[1] * VI.s, cx = VI.x + SPIN.x * VI.s, cy = VI.y + SPIN.y * VI.s, c = Math.cos(SPIN.a), n = Math.sin(SPIN.a); return [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]; };
       // the pen is hers now. held up like a torch; or its tip is wherever she is drawing; or it is down by her side, dragging on the paper.
-      const hp = toP(RIGP.hand || [0, -100]), ps = .72 * VI.s / VS0, md = W1 ? (g >= WG.ws && g < WG.red ? 2 : g >= WG.red + .5 ? 3 : 0) : g > 2.2 && g < 2.84 ? 1 : g > 3.3 && g < 5.15 ? 2 : g >= 5.15 ? 3 : 0; if (!jt) { jt = 1; tick(.05, 1200); }
+      const hp = toP(RIGP.hand || [0, -100]), ps = .72 * VI.s / VS0, md = g > 2.2 && g < 2.84 && CSCR ? 1 : g > 3.3 && g < 5.15 ? 2 : g >= 5.15 ? 3 : 0; if (!jt) { jt = 1; tick(.05, 1200); }
       let tg = null, ang = -1.25, d = 30 * VI.s; if (md === 1) tg = strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1)); if (md === 2) tg = RIGP.wtip ? toP(RIGP.wtip) : PENB.tg; if (md === 3) tg = toP([SPIN.x, SPIN.y - 70]);
       if (tg) { ang = Math.atan2(hp[1] - tg[1], hp[0] - tg[0]); d = Math.hypot(hp[0] - tg[0], hp[1] - tg[1]); } PENB.tg = tg; if (md !== PENB.md) { PENB.md = md; PENB.t = T; PENB.from = PENB.last; }
       if (PENB.from && T >= PENB.t && T < PENB.t + .22) { const e = sm(T, PENB.t, PENB.t + .22); let da = ang - PENB.from[0]; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; ang = PENB.from[0] + da * e; d = lerp(PENB.from[1], d, e); } // she changes her grip. it never leaves her hand.
-      PENB.last = [ang, d]; const tip = [hp[0] - Math.cos(ang) * d, hp[1] - Math.sin(ang) * d]; if (md === 2 && RIGP.wtip && (!W1 || g < WG.we)) beaDraws = 1;
+      PENB.last = [ang, d]; const tip = [hp[0] - Math.cos(ang) * d, hp[1] - Math.sin(ang) * d]; if (md === 2 && RIGP.wtip) beaDraws = 1;
       ctx.save(); ctx.translate(tip[0], tip[1]); ctx.scale(ps, ps); ctx.translate(-tip[0], -tip[1]); drawPen(tip[0], tip[1], true, 0, INK, 'pen', ang); ctx.restore(); } }
   PENXY = pen; if (pen) drawPen(pen[0], pen[1], true, pen[2], penCol, mode); // her hand, writing and drawing
   if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else { const nd = DRAWMODE ? nudge() : [0, 0]; drawPen(LY[0] + nd[1], LY[1], false, 0, INK, 'pen', LYANG + rock + nd[0]); } } // the pen, on its own: lying there, or in your hand
@@ -1193,32 +1206,36 @@ function draw(now) {
   if (level > 0 && !beaDraws) { level *= .35 + .65 * Math.min(1, nib); hz *= .92 + .16 * Math.min(1, nib); } // the scratch comes and goes with the nib: letter by letter when she writes
   if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; } else if (DOODLE && PSPD > .03 && level < .06 * PSPD) { level = .015 + .06 * PSPD; hz = 1700 + 500 * PSPD; } // your pencil: quieter than the pen at a gate, and under hers
   if (Snd.a && Snd.a.currentTime < Snd.vu && hz) hz *= 1.3; // while she talks the scratch sits up above her voice
-  if (turn) level = 0; // the page makes its own noise (crumple)
-  if (RUBT != null && T - RUBT < 1.1) level = -1; // the rub has its own sound envelope
-  if (T < INTRO_T) { level = .07 + .08 * hash(Math.floor(T * 14)); hz = 3000; }
-  try { if (level >= 0) sndPen(Snd.on ? level * .9 : 0, hz, grit); soundScript(cur, waiting); } catch (e) { if (FERR++ < 5) console.error(e); } // whatever happens to the sound, the page still gets drawn
+  if (turn) level = 0; // the page makes its own noise
+  try { sndPen(Snd.on ? level * .9 : 0, hz, grit); soundScript(cur, waiting); } catch (e) { if (FERR++ < 5) console.error(e); } // whatever happens to the sound, the page still gets drawn
   // the sound switch, top corner
   ctx.font = '22px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.globalAlpha = .75; ctx.fillText(Snd.on ? 'sound: on' : 'sound: off', PW - 92, 40); ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = toothPat; ctx.fillRect(0, 0, inkCv.width, inkCv.height); ctx.globalCompositeOperation = 'source-over';
   ctx = mainCtx; ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (turn && !turn.snap) snapPage(turn); else ctx.drawImage(inkCv, 0, 0);
-  if (turn) drawCrumple(turn, (T - turn.t0) / turn.dur);
+  if (turn) { const k = (T - turn.t0) / turn.dur; if (turn.leaf) drawLeaf(turn, k); else drawCrumple(turn, k); }
   if (now - OPENAT < 900) drawCover(1 - ease(clamp((now - OPENAT) / 900, 0, 1))); // it opens
   if (T > ENDT) { const k = clamp((T - ENDT) / 1.5, 0, 1); drawCover(k * k * (2.2 - 1.2 * k)); cue('shut', ENDT + 1.28, () => SFX.close()); // closing time: she shuts it
-    const g = (T - ENDT - 2.3) / 1.3; if (g > 0 && !GARY) { ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); ctx.translate(PW * .5 + 8, PH * .37); ctx.rotate(-.035); drawGary(clamp(g, 0, 1)); if (g >= 1) GARY = 1; } // and something's on the cover that wasn't there before
+    const g = (T - ENDT - 2.3) / 1.3; if (ENDGARY && g > 0 && !GARY) { ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); ctx.translate(PW * .5 + 8, PH * .37); ctx.rotate(-.035); drawGary(clamp(g, 0, 1)); if (g >= 1) GARY = 1; } // and something's on the cover that wasn't there before
     if (T > ENDT + 4.6) { started = false; fast = false; ENDED = now; sndPen(0); } }
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
 }
+// a page turned over, between chapters: it swings over from the spine like the cover does
+function drawLeaf(turn, k) { if (!turn.snap) return; const f = DPR * LAY.s, SR = turn.SR; drawSwing(turn.snap, [DPR * LAY.x + SR[0] * f, DPR * LAY.y + SR[1] * f, SR[2] * f, SR[3] * f], 1 - ease(clamp(k / .85, 0, 1))); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); }
 // one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
 const PENCUR = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27%3E%3Cpath d=%27M3 21l2-6L17 3l4 4L9 19z%27 fill=%27%23f7ecd8%27 stroke=%27%231d1a19%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M3 21l2-6 4 4z%27 fill=%27%231d1a19%27/%3E%3C/svg%3E") 3 21, crosshair';
 let FERR = 0, HOLDAT = 0, PID = null, HOLDPT = null, HOLD0 = null, HOLDC = null, HOLDKEY = false; const PACE = { last: 0, iv: [], drops: 0, slow: 0 };
+// hold to skip. the first time through a chapter it never cuts her off mid-line, never skips a gate, and never skips a NOSKIP moment (gary's).
+// in a chapter you've read before it can skip anything but a gate (and her asking you).
+function skipOK() { if (DRAWMODE || HUSH.some(h => T > h[0] - .2 && T < h[1] + .2)) return false; if (seenNow()) return true; if (NOSK.some(h => T > h[0] - .2 && T < h[1] + .1)) return false;
+  for (const it of TL) if (it.vo && VO[it.vo] && T > it.t0 - .3 && T < it.t0 + VO[it.vo].d + .1) return false; return true; }
 function frame(now) {
   if (innerWidth !== RW || innerHeight !== RH) resize(); // a phone turned on its side doesn't always say so in time
   if (started && !document.hidden) { if (PACE.last) PACE.iv.push(now - PACE.last); PACE.last = now; // a phone that can't keep up (under ~22 frames a second) draws a little less finely: decided in one go once it has been slow for a few seconds, once more at most, never below 1.25. a quick one never does.
     if (PACE.iv.length >= 30) { const md = PACE.iv.sort((a, b) => a - b)[15]; PACE.iv = []; PACE.slow = md > 45 ? PACE.slow + 1 : 0;
       if (PACE.slow >= 2 && PACE.drops < 2 && DPR > 1.3 && !PACE.f) { PACE.drops++; PACE.slow = 0; PACE.f = clamp(Math.sqrt(28 / md), .55, .85); } }
     if (PACE.f && !VOP.length) { QUAL = Math.max(QUAL * PACE.f, 1.25 / Math.min(devicePixelRatio || 1, 2.5)); PACE.f = 0; resize(); } } else PACE.last = 0; // the change waits for a gap between her lines
-  if (HOLDAT && !fast && performance.now() - HOLDAT > 220 && !HUSH.some(h => T > h[0] - .2 && T < h[1] + .2)) { fast = true; voCut(); } // a finger held down skips ahead. a tap doesn't. (not while she's asking you to take the pen)
+  const sk = HOLDAT && started && performance.now() - HOLDAT > 220 && skipOK(); if (sk && !fast) { fast = true; voCut(); } else if (fast && !sk) fast = false; // a finger held down skips ahead. a tap doesn't. (see skipOK for when it can't)
   try { draw(now); } catch (e) { if (FERR++ < 5) console.error(e); ctx = mainCtx; for (const x of [mainCtx, inkCtx]) { for (let i = 0; i < 40; i++) x.restore(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent'; } }
   const cu = DRAWMODE && started ? PENCUR : ''; if (cvs.style.cursor !== cu) cvs.style.cursor = cu; // a pen, while the page is waiting for yours
   requestAnimationFrame(frame);
@@ -1247,16 +1264,17 @@ function makeCover() { const R = coverRect(), key = R.join('x') + (fontsReady ? 
   x.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x - R[0], DPR * LAY.y - R[1]); x.save(); x.translate(PW * .5 + 8, PH * .37); x.rotate(-.035); // the label, not quite straight
   x.shadowColor = 'rgba(5,10,20,.35)'; x.shadowBlur = 5 * k * LAY.s; x.shadowOffsetY = 2 * k * LAY.s; x.fillStyle = '#efe4cf'; x.beginPath(); x.moveTo(-104, -46); x.lineTo(106, -48); x.lineTo(104, 50); x.lineTo(-106, 48); x.closePath(); x.fill(); x.shadowColor = 'transparent';
   x.strokeStyle = RULE; x.globalAlpha = .7; x.lineWidth = 1; x.beginPath(); for (const y of [-6, 28]) { x.moveTo(-92, y + .5); x.lineTo(92, y + .5); } x.stroke(); x.strokeStyle = RED; x.globalAlpha = .45; x.strokeRect(-98.5, -40.5, 197, 85); x.globalAlpha = 1;
-  if (fontsReady) { x.font = '36px ' + FONT; x.fillStyle = INK; x.fillText('dear nobody', -78, -10); x.font = '30px ' + FONT; x.save(); x.rotate(.03); x.fillText('- B.', 34, 25); x.restore(); }
+  if (fontsReady) { x.fillStyle = INK; x.font = '29px ' + FONT; const t1 = 'BEA POOLE — PRIVATE', w1 = x.measureText(t1).width, k1 = Math.min(1, 186 / w1); x.save(); x.translate(-w1 * k1 / 2, -12); x.scale(k1, k1); x.fillText(t1, 0, 0); x.restore(); x.font = '23px ' + FONT; x.save(); x.rotate(.03); x.fillText('(otis this means you)', -82 + 8, 23); x.restore(); }
   if (GARY) { const c0 = ctx; ctx = x; drawGary(1); ctx = c0; }
   x.restore(); return c; }
 // f: how shut it is, 0 open .. 1 shut. it swings over from the spine, and its edge throws a shadow on the page as it comes
-function drawCover(f) { if (f <= 0) return; const img = makeCover(), w = img.width, h = img.height, R = img.R; ctx.setTransform(1, 0, 0, 1, R[0], R[1]);
-  if (RM || f >= 1) { ctx.globalAlpha = RM ? Math.min(1, f) : 1; ctx.drawImage(img, 0, 0); ctx.globalAlpha = 1; return; }
+function drawCover(f) { const img = makeCover(); drawSwing(img, img.R, f); }
+function drawSwing(img, R, f) { if (f <= 0) return; const w = R[2], h = R[3], kx = img.width / w; ctx.setTransform(1, 0, 0, 1, R[0], R[1]);
+  if (RM || f >= 1) { ctx.globalAlpha = RM ? Math.min(1, f) : 1; ctx.drawImage(img, 0, 0, w, h); ctx.globalAlpha = 1; return; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); // its shadow falls on the paper, not the desk
   const th = (1 - f) * Math.PI / 2, co = Math.cos(th), si = Math.sin(th), D = 2.8 * Math.max(w, h), cx = w / 2, cy = h / 2, N = 56, X = u => { const s = D / (D - u * si); return [cx + (u * co - cx) * s, h * s]; };
   const E = X(w), sw = (10 + 260 * si) * DPR, g = ctx.createLinearGradient(E[0], 0, E[0] + sw, 0); g.addColorStop(0, 'rgba(60,40,15,' + (.34 - .2 * si) + ')'); g.addColorStop(1, 'rgba(60,40,15,0)'); ctx.fillStyle = g; ctx.fillRect(E[0], 0, sw, h);
-  for (let i = 0; i < N; i++) { const u0 = i / N * w, u1 = (i + 1) / N * w, a = X(u0), b = X(u1), hh = (a[1] + b[1]) / 2; ctx.drawImage(img, u0, 0, u1 - u0, h, a[0], cy - hh / 2, b[0] - a[0] + 1, hh); }
+  for (let i = 0; i < N; i++) { const u0 = i / N * w, u1 = (i + 1) / N * w, a = X(u0), b = X(u1), hh = (a[1] + b[1]) / 2; ctx.drawImage(img, u0 * kx, 0, (u1 - u0) * kx, img.height, a[0], cy - hh / 2, b[0] - a[0] + 1, hh); }
   ctx.fillStyle = 'rgba(6,10,18,' + (.5 * si) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(E[0], cy - E[1] / 2); ctx.lineTo(E[0], cy + E[1] / 2); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); // tipped up, it's in its own shadow
   ctx.restore();
 }
@@ -1286,21 +1304,21 @@ function drawCrumple(turn, k) { if (!turn.snap) return; const q = turn.q, img = 
 }
 function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(it.s).width; }
 
-build();
+/*__CHAPTERS__*/
 addEventListener('resize', resize); resize();
-function begin() { if (!started) { if (ENDED) restart(); started = true; T = 0; OPENAT = performance.now(); } try { sndStart(); } catch (_) {} }
+function begin() { if (!started) { boot(); started = true; T = 0; OPENAT = performance.now(); } try { sndStart(); } catch (_) {} }
 // the sound switch: its words, and at least a fingertip's worth of screen around them, however small the page is drawn
 const soundHit = e => { const s = LAY.s, r = LAY.x + PW * s; return e.clientX > Math.min(LAY.x + (PW - 104) * s, r - 64) && e.clientX < r + 24 && e.clientY < Math.max(LAY.y + 56 * s, 48); };
 function setSound(on) { Snd.on = on; if (!on) voCut(); if (Snd.out) { const t = Snd.a.currentTime; Snd.out.gain.cancelScheduledValues(t); Snd.out.gain.setTargetAtTime(on ? 1 : 0, t, .02); } }
 cvs.addEventListener('pointerdown', e => { e.preventDefault(); if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; // one finger, the main button
   if (!started) { begin(); return; } sndStart(); if (soundHit(e)) { setSound(!Snd.on); return; }
-  if (DRAWMODE) { if (GATE && INKLEN > 5 && LASTUP) GATE.gap = Math.max(GATE.gap || 0, Math.min(2200, performance.now() - LASTUP)); PRESS = true; PID = e.pointerId; /* how long you stop between words: she waits a bit longer than that */ plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT && !DOODLE) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = HOLD0 = pagePt(e); HOLDC = [e.clientX, e.clientY]; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } });
+  if (DRAWMODE) { if (GA && INKLEN > 5 && LASTUP) GA.gap = Math.max(GA.gap || 0, Math.min(2200, performance.now() - LASTUP)); PRESS = true; PID = e.pointerId; /* how long you stop between words: she waits a bit longer than that */ plStart(pagePt(e)); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } else if (!HOLDAT && !DOODLE) { HOLDAT = performance.now(); PID = e.pointerId; HOLDPT = HOLD0 = pagePt(e); HOLDC = [e.clientX, e.clientY]; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} } });
 cvs.addEventListener('pointermove', e => { if (e.pointerId !== PID || !started) return; if ((HOLDAT || DOODLE) && !PRESS) HOLDPT = pagePt(e);
   if (HOLDAT && !fast && !PRESS && !DRAWMODE && HOLDC && Math.hypot(e.clientX - HOLDC[0], e.clientY - HOLDC[1]) > 8) { HOLDAT = 0; DOODLE = true; plStart(HOLD0, true, true); } // a finger that moves is drawing, not asking to skip: it leaves pencil on the page, and she carries on talking
   if (!(PRESS && DRAWMODE) && !(DOODLE && !DRAWMODE)) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (DOODLE && (!PL.length || PL[PL.length - 1].page !== CURPAGE)) plStart(pagePt(es[0] || e), true, true); // the page turned under your finger: carry on on the new one
   for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
-const up = e => { if (e && e.isPrimary === false) return; if (PRESS) LASTUP = performance.now(); PRESS = false; DOODLE = false; PID = null; HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; HOLDKEY = false; fast = false; KEYPEN = false; };
+const up = e => { if (e && e.isPrimary === false) return; if (PRESS) { LASTUP = performance.now(); const s = PL[PL.length - 1]; if (s && !s.doodle) s.t1 = LASTUP; } PRESS = false; DOODLE = false; PID = null; HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; HOLDKEY = false; fast = false; KEYPEN = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
 addEventListener('touchend', () => { if (started) sndStart(); }, { passive: true }); addEventListener('click', () => { if (started) sndStart(); }); // some phones only let sound start when the finger lifts
 cvs.addEventListener('contextmenu', e => e.preventDefault()); // a long press is a skip, not a menu
@@ -1309,6 +1327,7 @@ addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') u
 document.addEventListener('visibilitychange', () => { up(); if (!Snd.a) return; // put away: everything stops where it is, her voice too, and picks up from there when you come back
   if (document.hidden) { try { const p = Snd.a.suspend(); if (p && p.catch) p.catch(() => {}); } catch (_) {} if (Snd.el) Snd.el.pause(); } else if (started) sndStart(); });
 (document.fonts ? Promise.race([document.fonts.load('30px "Nanum Pen Script"'), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { fontsReady = true; }, () => { fontsReady = true; });
+window.DBG = { get T() { return T; }, get gate() { return GA; }, get page() { return CURPAGE; }, get flags() { return FLAGS; }, get kept() { return KEPT; }, get save() { return SAVE; }, chapter: curChapter, chapters: () => CHAPTERS.map(c => c.id), classify, gatePath, solveGate }; // for tools/*.js
 requestAnimationFrame(frame);
 </script>
 </body>

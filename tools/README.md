@@ -1,23 +1,29 @@
 # Working on Dear Nobody
 
-- **Edit `src/game.html`**, then run `python3 tools/build.py` to make `index.html`.
-  `index.html` is what the website serves; it is generated (the font and Bea's
-  recorded lines are inlined into it), so never edit it by hand.
-- Bea's recordings are `vo/*.mp3`; the handwriting font is `assets/`.
-- The website is GitHub Pages, built from `index.html` on `main`.
+- **Chapters are `src/chapters/*.js`; the engine is `src/game.html`.** `docs/ENGINE.md` says how to write a chapter.
+  Then run `python3 tools/build.py` to make `index.html`. `index.html` is what the website serves; it is generated
+  (the font, the chapters, the voice table and the prologue's recorded lines are inlined into it), so never edit it by hand.
+- Bea's recordings are `vo/<chapter>/<line id>.mp3` (ids from the game bible, lower case). `python3 tools/vo-placeholders.py`
+  makes silent stand-ins for lines not recorded yet; `python3 tools/vo-measure.py` times them all into `src/vo-table.gen.js`.
+  The old prototype's voice is in `vo/legacy/` (`python3 tools/build.py --legacy out.html` builds it).
+- The handwriting font is `assets/`. The website is GitHub Pages, built from `index.html` on `main`.
 
 ## Testing (headless Chromium, nothing to install)
 
 | what | command |
 | --- | --- |
-| play it all, scribbling at the gates | `node tools/play.js --out /tmp/play` |
-| frames of a moment | `node tools/filmstrip.js --from "M.grab - .5" --n 16 --every 300 --out /tmp/s.png` |
-| record the sound | `node tools/record-audio.js --secs 90 --out /tmp/rec` |
+| play it all, drawing each gate's mark | `node tools/play.js --out /tmp/play` (`--ch ch2`, `--flags lies:2`, `--miss`) |
+| save, resume, `?ch=`, hold-to-skip rule, voice loading | `node tools/save-test.js` |
+| the mark classifier | `node tools/classify-test.js` |
+| phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate, flight | `node tools/devices.js --out /tmp/devices` |
+| frames of a moment | `node tools/filmstrip.js --from "GA.t0 - 2" --n 16 --every 300 --out /tmp/s.png` |
+| record the sound | `node tools/record-audio.js --ch ch1 --open-gates 1 --secs 30 --out /tmp/rec` |
 | loudness + spectrogram | `python3 tools/audio-report.py /tmp/rec` |
-| phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate | `node tools/devices.js --out /tmp/devices` |
+| is index.html / the voice table up to date | `python3 tools/build.py --check`, `python3 tools/vo-measure.py --check` |
 
-Game time is the page's global `T`; jump with `T = <expr>`. Markers: `M` (entry one),
-`N` (two), `N3` (three), `N4` (four), `TL` timeline, `TEND`, `GATE`, `CURPAGE`.
+Game time is the page's global `T`; jump with `T = <expr>`. Markers: `TL` timeline, `TEND`, `GA` (the gate),
+`GATES`, `CURPAGE`, `FLAGS`, `KEPT`, `SAVE`, `M` (the flight on this page), `CHSPAN` (where each chapter starts), and
+`DBG` (`chapter()`, `classify()`, `gatePath(GA)`, `solveGate()`). URL: `?ch=ch2`, `?flags=lies:3`, `?fresh`, `?nosave`, `?seen=all`.
 
-`tools/lib.js` `open()` takes `w`, `h`, `dpr`, `touch`, `mobile`, `rm` (reduced motion), `args` (Chromium flags);
-`touchScribble(page, x, y, w, h)` and `touchHold(page, x, y, on)` use real touch events.
+`tools/lib.js` `open()` takes `w`, `h`, `dpr`, `touch`, `mobile`, `rm` (reduced motion), `args` (Chromium flags), `query`;
+`touchScribble`, `touchHold`, `touchPath` use real touch events; `gatePaths(page)` is the gate's own mark in screen pixels.

@@ -1,0 +1,72 @@
+id	chapter	line	direction
+p01	prologue	dear nobody,	READING. Trying the words on, a little formal.
+p02	prologue	mum gave me this on day one. because i hold things in.	FLAT. A faithful quote of someone else's opinion.
+p03	prologue	it's day eleven.	FLAT. Owning it.
+p04	prologue	so. this is me holding things out.	FLAT. The smallest smile.
+p05	prologue	that's me.	FLAT.
+p06	prologue	i'm taller in real life.	FLAT. Same temperature as P05.
+p07	prologue	mum says fresh start like it's a prize.	CRACK ON 'prize'. Dry.
+p08	prologue	first day, a boy behind me said it.	UNDER. Quieter.
+p09	prologue	same name as the old school. i didn't tell anyone.	HOLDING. Very even.
+p10	prologue	thanks.	WHISPER. Barely there.
+p10t	prologue	you ticked it. like it's correct?	FLAT. Mildly betrayed. (variant: tick)
+p10x	prologue	fine. i'll do it.	FLAT. No self-pity. (variant: timeout)
+p11	prologue	new plan. if i say it first, it's not an insult. it's a brand.	Brisk, rehearsed, a bit proud of it.
+p12	prologue	so i walked up and said, yeah. beanpole. that's me.	Brave, then committing.
+p13	prologue	it was the wrong boy.	FLAT. A full beat before it, done in the edit.
+p14	prologue	he said ok.	QUOTING Otis: completely even, no lift.
+p15	prologue	that's it. just ok.	Soft, still surprised by it.
+p16	prologue	huh.	UNDER. Looking at the loop, not displeased.
+p17	prologue	his name is otis. he has a lizard in his backpack.	READING. A little warmer.
+p18	prologue	i did not ask about the lizard.	FLAT. Firm.
+p19	prologue	...i asked eleven questions.	NEARLY LAUGHING. A small admission.
+p20	prologue	otis has to go to his nan's for half-term.	FLAT.
+p21	prologue	his nan has a cat called pamela.	FLAT.
+p22	prologue	pamela has killed before.	FLAT. Utterly serious.
+p23	prologue	he said i'm the only person he trusts.	CRACK ON 'trusts'.
+p24	prologue	he's known me eleven days.	UNDER. Half laughing, half terrified.
+p25	prologue	...he does that.	UNDER. Deciding not to think about it.
+p26	prologue	i said ok.	TOO QUICK. Flat.
+c101	ch1	gary arrived.	Slightly ceremonial, trying not to be pleased.
+c102	ch1	he came with a tank. a lamp, which is his sun. crickets, which are alive.	READING. Drier by the item.
+c103	ch1	and loud.	FLAT.
+c104	ch1	and a care sheet. four pages. both sides.	FLAT.
+c105	ch1	rule one. the lid clicks.	QUOTING Otis. Grave.
+c106	ch1	if it didn't click, it isn't on.	QUOTING Otis. Very grave.
+c107	ch1	then he said goodbye to gary. quiet, so i couldn't hear.	Softer.
+c108	ch1	i went and looked at the kettle.	FLAT. Kind.
+c109	ch1	page one has a drawing of gary on it. it's really good.	FLAT.
+c110	ch1	i'm a bit annoyed.	FLAT. Dry.
+c111	ch1	page four's just facts. i'll read it later.	Breezy. It must sound like nothing at all.
+c112	ch1	three crickets. they were not ready.	FLAT.
+c113	ch1	i misted him. he looked at me like i'd misted him.	FLAT.
+c114	ch1	i told him about wood frogs.	READING.
+c115	ch1	he didn't interrupt once.	CRACK ON 'once'. Warm despite herself, a little lonely.
+c116	ch1	lid. shut.	Pleased with herself, a small showy flick.
+c116y	ch1	ok. you do the lid.	FLAT. (variant: you ticked LID)
+c117	ch1	mum shouted up, ring me if anything.	QUOTING Mum. Bright, already halfway out of the door.
+c118	ch1	i said ok.	FLAT. Automatic, the reflex ok (not P26).
+c119	ch1	i went to say night to gary.	Light, ordinary, sleepy.
+c120	ch1	the tank's empty.	HOLDING. Very quiet, like reading a fact off a wall.
+c121	ch1	under the bark. under the bed. my shoes. mum's shoes.	Fast and low, building, never loud.
+c122	ch1	the cricket tub.	FLAT. Sudden dread.
+c123	ch1	...no.	WHISPER.
+c124	ch1	i ticked it.	HOLDING.
+c125	ch1	i ticked it.	HOLDING. Smaller than C124, not louder.
+c126	ch1	...you too?	WHISPER. To the empty margin, almost a joke.
+c127	ch1	he hasn't texted.	FLAT.
+c128	ch1	so nothing's happened yet.	Reasonable, like it's a plan.
+c129	ch1	fine.	Typing it in a perfectly normal voice. That's what's awful.
+c130	ch1	i'm leaving his sun on.	WHISPER.
+c201	ch2	very.	TOO QUICK. Deadpan.
+c202	ch2	step three is a real step. detectives do it.	TOO QUICK. Reassuring herself.
+c203	ch2	he's not in the canal.	TOO QUICK. Closing the subject.
+c204	ch2	dean lives where the canal bends.	FLAT.
+c205	ch2	so. no.	FLAT. Final.
+c206	ch2	...i didn't draw that.	WHISPER.
+c207	ch2	...he's on the bus.	FLAT.
+c208	ch2	the drawing is on the bus.	NEARLY LAUGHING. Slower, as it sinks in.
+c209	ch2	this means nothing. i drew a bus.	UNDER. Firm, not convinced.
+c210	ch2	i said NO NO NO.	FLAT, TO YOU. (variant: route passed DEAN'S)
+c211	ch2	fine. chip shop first.	FLAT. (variant: map timeout)
+c212	ch2	you're worse than gary.	FLAT, fond. (variant: stray ink, at most once a chapter)
