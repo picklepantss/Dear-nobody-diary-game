@@ -2758,29 +2758,31 @@ function endDay() {
     S('fine', line(x + 32, y + 9, x + 48, y + 9), pg({ speed: 1.2, gap: .05, wob: .2 })); S('fine', arc(x + 40, y + h - 10, 4, 4, 0, 360, 12), pg({ speed: 1.2, gap: .05, wob: .2 }));
     W(.6); HOVER(x + 46, y + 70, 1.6); SOUND('tap'); HOVER(x + 46, y + 72, 1.4); }
   W(2.5);
-  if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') return contents();
+  if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') return CONTENTS_END(contents, { wait: .6 }); // the slice ends with the book open on its contents page
   END_CHAPTER({ wait: 1.2 });
 }
-// the contents page, inside the front: the break, day by day. friday, saturday and sunday ticked, a ribbon at monday
+// the contents page, inside the front: the break, day by day. friday, saturday and sunday ticked, a ribbon at monday. no voice.
+// registered here, at the top of the file, so a reload opens the book on it. it reads SAVE (what's been read), not FLAGS
 const DAYS = [['fri', 'fri (before)', 'prologue'], ['sat', 'sat', 'ch1'], ['sun', 'sun', 'ch2'], ['mon', 'mon'], ['tue', 'tue'], ['wed', 'wed'], ['thu', 'thu'], ['fri2', 'fri'], ['sat2', 'sat'], ['sun2', 'sun — 6pm']];
+let NOT_YET = 0;
 function contents() {
-  TURN(); W(.3);
-  const rowY = i => 226 + (i % 5) * 64, colX = i => i < 5 ? 78 : 228, tgt = [];
+  const first = !SAVE.contents, rowY = i => 226 + (i % 5) * 64, colX = i => i < 5 ? 78 : 228, tgt = [], tick = (x, y, o) => S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg(o));
   WRITE('FEBRUARY BREAK. 9 DAYS. 1 LIZARD.', 62, 146, 23, { cps: 80 });
-  DAYS.forEach(([id, s, ch], i) => { const x = colX(i), y = rowY(i); WRITE(s, x, y, 23, { cps: 80 }); tgt.push({ id, box: [x - 18, y - 30, x + 122, y + 14], ch });
-    if (ch && id !== 'sun') S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg({ speed: 4, gap: .02, wob: .4 })); });
-  W(.8); { const x = colX(2), y = rowY(2); S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg({ speed: 1.2, gap: .2, wob: .6 })); } W(.6); // sunday, ticked now
+  DAYS.forEach(([id, s, ch], i) => { const x = colX(i), y = rowY(i); WRITE(s, x, y, 23, { cps: 80 }); tgt.push({ id, box: [x - 18, y - 30, x + 122, y + 14], ch: ch && CHAP[ch] ? ch : null });
+    if (ch && (id !== 'sun' || !first)) tick(x, y, { speed: 4, gap: .02, wob: .4 }); });
+  if (first) { W(.8); tick(colX(2), rowY(2), { speed: 1.2, gap: .2, wob: .6 }); W(.6); } // sunday, ticked now
   // the ribbon, across monday: a real thing lying in the book (it has a shadow)
-  { const y = rowY(3) - 8; PROP(() => { const sh = DPR * LAY.s; ctx.save(); ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 4 * sh; ctx.shadowOffsetY = 2 * sh; ctx.fillStyle = '#8e2430';
-    ctx.beginPath(); ctx.moveTo(30, y - 6); ctx.lineTo(206, y - 4); ctx.lineTo(196, y + 2); ctx.lineTo(206, y + 8); ctx.lineTo(30, y + 6); ctx.closePath(); ctx.fill(); ctx.restore(); }, { z: 'over' }); }
+  { const y = rowY(3) + 9; PROP(() => { const sh = DPR * LAY.s; ctx.save(); ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 4 * sh; ctx.shadowOffsetY = 2 * sh; ctx.fillStyle = '#8e2430';
+    ctx.beginPath(); ctx.moveTo(30, y - 4); ctx.lineTo(206, y - 3); ctx.lineTo(198, y + 1); ctx.lineTo(206, y + 5); ctx.lineTo(30, y + 4); ctx.closePath(); ctx.fill(); ctx.restore(); }, { z: 'over' }); }
   W(1); contentsGate(tgt);
 }
+CONTENTS(contents);
 function contentsGate(tgt) { const order = ['sun', 'sat', 'fri', 'mon', 'tue', 'wed', 'thu', 'fri2', 'sat2', 'sun2'].map(id => tgt.find(t => t.id === id));
-  GATE({ id: 'contents', kind: 'mark', pen: false, taps: true, targets: order.map(t => ({ id: t.id, box: t.box })), aside: null, aside2: null, timeout: 1e9, help: false, waitMusic: null, arrow: false,
+  GATE({ id: 'contents', contents: 1, kind: 'mark', pen: false, taps: true, targets: order.map(t => ({ id: t.id, box: t.box })), aside: null, aside2: null, timeout: 1e9, help: false, waitMusic: null, arrow: false,
     draw(g, now) { if (!g.faded && now - g.since > 20000) { g.faded = 1; try { musicFadeOut(4); } catch (_) {} } }, // the one held note goes, after a while, to the room
     auto() {}, then(res) { const t = order.find(o => o.id === res.target);
-      if (t && t.ch) { if (typeof REPLAY === 'function') { CALL(() => REPLAY(t.ch)); return; } return END_CHAPTER({ wait: .6, hold: 1.4 }); } // a ticked day: read it again (until the engine can, the book shuts)
-      if (!C.notYet) { C.notYet = 1; const m = order.find(o => o.id === 'mon').box; NOTE('(not yet.)', m[2] - 30, m[3] - 14, { size: 20, rot: -.03 }); W(.8); }
+      if (t && t.ch) return REPLAY(t.ch);                                        // a ticked day: read it again
+      if (!NOT_YET) { NOT_YET = 1; const m = order.find(o => o.id === 'mon').box; NOTE('(not yet.)', m[0] + 70, m[3] + 22, { size: 20, rot: -.03 }); W(.8); } // beside mon, once
       contentsGate(tgt); } }); }
 })();
 
