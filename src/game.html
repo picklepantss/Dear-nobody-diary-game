@@ -848,11 +848,12 @@ let VT = null, VTN = 0; const vt = (k, d) => { if (TL.length !== VTN) { VTN = TL
 function musAt(cur) { // which bit of the score goes with this moment
   const tn = TL.filter(i => i.k === 'turn'), te = p => p > 0 && tn[p - 1] ? tn[p - 1].t0 + tn[p - 1].dur : 0; if (tn.some(i => T >= i.t0 && T < i.t0 + i.dur)) return null; // the page is going: let it ring
   if (cur === 0) { if (!Snd.ds) Snd.ds = (TL.find(i => i.k === 'stroke' && i.page === 0 && i.rig != null) || { t0: M.alive - 15 }).t0; const g = T - M.grab, tau = T - M.fly;
-    return T < Snd.ds + 1 ? null : T < M.alive ? 'draw' : T < vt('p1g', M.cool + 4) ? 'alive' : T < M.cloud ? 'moving' : T < M.grab ? 'rain' : g < 3.3 ? 'cut' : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : null; } // and then nothing at all for the red pen
-  if (cur === PLAN) return T < te(cur) + .3 ? null : T < N.old ? 'plan' : T < N.newme ? 'old' : T < N.frog ? 'newme' : T < N.wood ? 'cut' : 'wood'; // the frog gets silence
-  if (cur === DAY) return T < te(cur) + .3 ? null : T < N3.enter + 2.05 ? 'monday' : T < N3.kid + 1.5 ? 'cut' : T < N3.more ? 'hurt' : T < N3.after ? (w => w < 20 ? 'more' : w < 45 ? 'more2' : 'more3')(GATE && GATE.kind === 'bub' && GATE.since ? (performance.now() - GATE.since) / 1000 : 0) : T < N3.calm ? 'relief' : T < DONE_T - .4 ? 'calm' : T < DONE_T + 4 ? 'fin' : null;
-  if (cur === TUE && FPG === cur && T > M.kend) { const g = T - M.grab, tau = T - M.fly; return T < M.grab ? 'cut' : g < 3.3 ? 'cut' : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : T < DONE2 + 5 ? 'fin2' : null; }
-  if (cur === TUE) return T < te(cur) + .3 ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < N4.just + .3 ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : T < DONE2 - .4 ? 'after' : T < DONE2 + 5 ? 'fin2' : null;
+    return T < Snd.ds + 1 ? null : T < M.alive ? 'draw' : T < vt('p1g', M.cool + 4) ? 'alive' : T < M.cloud ? (T < LN("i'll miss") ? 'moving' : null) : T < M.grab ? null : g < 3.3 ? 'cut' : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : null; } // and then nothing at all for the red pen
+  const quiet = p => T < Math.max(te(p) + .3, DRAWN[p] ? DRAWN[p].t1 + .2 : 0); // a new page: nothing but the pen till she's drawn herself on it
+  if (cur === PLAN) return quiet(cur) ? null : T < N.old ? 'plan' : T < N.newme ? 'old' : T < N.frog ? 'newme' : T < N.wood ? 'cut' : 'wood'; // the frog gets silence
+  if (cur === DAY) return quiet(cur) ? null : T < N3.enter + 2.05 ? 'monday' : T < N3.after ? (GATE && GATE.kind === 'bub' && GATE.since && performance.now() - GATE.since > 15000 ? 'more3' : 'cut') : T < N3.calm ? 'relief' : T < DONE_T - .4 ? 'calm' : T < DONE_T + 4 ? 'fin' : null;
+  if (cur === TUE && FPG === cur && T > M.kend) { const g = T - M.grab, tau = T - M.fly; return T < M.grab ? null : g < 3.3 ? 'cut' : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : T < DONE2 + 5 ? 'fin2' : null; }
+  if (cur === TUE) return quiet(cur) ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < N4.just + .3 ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : T < DONE2 - .4 ? null : T < DONE2 + 5 ? 'fin2' : null;
   return null; }
 function soundScript(cur, waiting) {
   if (!Snd.a) return; voLoad(); const now = Snd.a.currentTime; Snd.m.gain.setTargetAtTime(Snd.on ? 1 : 0, now, .05);
