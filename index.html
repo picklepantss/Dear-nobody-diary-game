@@ -90,11 +90,11 @@ const pin = it => { lockCheck(); it.page = PAGE; it.prev = LASTPEN; LASTPEN = it
 function S(pen, P, o) { // a stroke
   o = o || {}; const p = PENS[pen]; const wamt = pen === 'fill' || o.clean ? 0 : (o.wob == null ? (pen === 'fine' ? 1.3 : 2.1) : o.wob) * .55, wseed = 500 + SID * 37; if (wamt) P = wob(P, wamt, wseed, o.rig != null); const pts = resample(P, 2.4); let len = 0; for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const dur = Math.max(o.min == null ? .12 : o.min, len / (p.speed * 1.65 * (o.speed || 1))) + .04, lift = o.gap == null ? .07 + hash(SID * 7) * .06 : o.gap * .8;
-  lockCheck(); TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null }; pin(it); TEND += dur; return it;
+  lockCheck(); TEND += lift; const it = { k: 'stroke', id: SID++, pen, p, pts, len, t0: TEND, dur, w: o.w || 1, layer: o.layer || 'vi', part: o.part || null, grp: o.grp || null, rig: o.rig == null ? null : o.rig, z: o.z || 0, wamt, wseed, follow: o.follow || null, solid: !!o.solid }; pin(it); TEND += dur; return it;
 }
 function W(t) { lockCheck(); TEND += t; }
 function TXT(s, x, y, size, o) { o = o || {}; const cps = o.cps || 15; lockCheck(); TEND += .25; const it = { k: 'text', s, x, y, size, col: o.col || INK, al: o.al == null ? 1 : o.al, t0: TEND, dur: s.length / cps, seed: SID++ * 13, grp: o.grp || null, mute: o.mute || 0, tilt: o.tilt || 0 }; pin(it); TEND += it.dur; return it; }
-function TURN(o) { o = o || {}; const it = pin({ k: 'turn', t0: TEND, dur: RM ? .6 : o.leaf ? 1.5 : 1.3, leaf: !!o.leaf }); TEND += it.dur; PAGE++; newPage(); MUSIC(null); return it; } // she screws the page up and throws it away (leaf: the page turns over, between chapters). the next one is underneath
+function TURN(o) { o = o || {}; const it = pin({ k: 'turn', t0: TEND, dur: RM ? .6 : o.leaf ? 1.5 : 1.3, leaf: !!o.leaf }); TEND += it.dur; PAGE++; newPage(); MUSIC(null); TL[TL.length - 1].turn = 1; return it; } // she screws the page up and throws it away (leaf: the page turns over, between chapters). the next one is underneath
 function DROP(x, y) { const it = pin({ k: 'drop', t0: TEND, dur: 1.5, x, y }); TEND += it.dur; return it; }            // she drops the pen on the page and her hand leaves
 function LEAVE() { const it = pin({ k: 'drop', keep: 1, t0: TEND, dur: 1.2, x: 0, y: 0 }); TEND += it.dur; return it; } // or she keeps hold of it, and her hand just goes
 function GRAB(x, y, d) { const it = pin({ k: 'grab', t0: TEND, dur: d || .75, x, y }); TEND += it.dur; return it; }            // her hand comes back for it
@@ -102,7 +102,7 @@ const HUSH = []; // from when she asks you until the pen is yours: a held finger
 const NOSK = []; // moments nobody skips on a first read (gary's)
 function CALL(fn) { lockCheck(); TL.push({ k: 'call', t0: TEND, fn, page: PAGE }); }
 // the sound track, on the same clock. none of these move TEND on
-function MUSIC(name) { lockCheck(); TL.push({ k: 'mus', t0: TEND, name: name == null ? null : name, page: PAGE }); } // a section of the score (SEC), or null (let it ring out), 'cut' or 'hush' (a hand on the strings)
+function MUSIC(name) { lockCheck(); if (name != null && !SEC[name] && !DAMP[name]) throw new Error('MUSIC: no such section ' + name); TL.push({ k: 'mus', t0: TEND, name: name == null ? null : name, page: PAGE }); } // a section of the score (SEC), or null (let it ring out), 'cut' or 'hush' (a hand on the strings)
 function SOUND(name, ...args) { lockCheck(); if (!SFX[name]) throw new Error('SOUND: no such noise ' + name); TL.push({ k: 'snd', t0: TEND, name, args, page: PAGE }); } // one noise, once, now (not if you skipped past it)
 function BED(name, level) { lockCheck(); if (!(name in BEDS)) throw new Error('BED: no such bed ' + name); TL.push({ k: 'bed', t0: TEND, name, level: level == null ? 1 : level, page: PAGE }); } // a sound that stays: hum, rain, crickets, room. 0 is off
 function NOSKIP(x) { const t0 = TEND; if (typeof x === 'function') x(); else W(x); NOSK.push([t0, TEND]); } // whatever x writes (or x seconds) can't be skipped the first time through
@@ -110,7 +110,7 @@ function NOSKIP(x) { const t0 = TEND; if (typeof x === 'function') x(); else W(x
 const PAGES = {}; const PI_ = p => PAGES[p] || (PAGES[p] = { props: [], act: null, ch: CURCH, lies0: +FLAGS.lies || 0, corner: null, cornerIt: null, tally: false });
 function newPage() { const P = PI_(PAGE), C = CHAP[CURCH]; P.corner = C ? C.corner : null; P.tally = C ? C.tally !== false : false; }
 function PROP(fn, o) { PI_(PAGE).props.push(Object.assign({ fn, z: 'under' }, o)); } // fn(boil, T, now) draws something on this page, every frame (z: 'under' her strokes, or 'over')
-function ACT(fn, post) { const P = PI_(PAGE); P.act = fn; if (post) P.post = post; } // how she acts on this page once she's drawn: fn(q, t, w) changes her pose q at time t (w: seconds since she was finished). post: the same, after any flight (she has landed)
+function ACT(fn, post) { const P = PI_(PAGE); P.act = fn; P.post = post || null; } // how she acts on this page once she's drawn: fn(q, t, w) changes her pose q at time t (w: seconds since she was finished). post: the same, after any flight (she has landed)
 const LAYERS = []; // fn(boil, T, now, cur, turn): drawn on every page, every frame, under her strokes. for what lives in the book, not on one page (doodle gary)
 
 // ---------- bea ----------
@@ -222,8 +222,10 @@ let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; 
 const trailFrac = tau => { const R = trail(), f = clamp(tau, 0, TE()) * 90, i = Math.min(R.cum.length - 2, Math.floor(f)); return lerp(R.cum[i], R.cum[i + 1], f - i) / R.L; };
 // when (if ever) she clips a letter on her way past, and which way she was going
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let tau = .1; tau <= FLYD; tau += .01) { const F = flyState(tau), F2 = flyState(tau + .02), ux = Math.sin(F.a), uy = -Math.cos(F.a), bx = -F.flip * Math.cos(F.a), by = -F.flip * Math.sin(F.a); let vx = F2.c[0] - F.c[0], vy = F2.c[1] - F.c[1]; const vd = Math.hypot(vx, vy) || 1;
-    for (const [o, b] of [[-80, 0], [-45, 0], [-10, 0], [25, 0], [60, 0], [100, 0], [55, 28], [60, 55]]) FLYS.push([M.fly + tau, F.c[0] + (ux * o + bx * b) * F.s, F.c[1] + (uy * o + by * b) * F.s, vx / vd, vy / vd, 17 * F.s + 4]); } }
-  for (const q of FLYS) if (Math.hypot(q[1] - x, q[2] - y) < q[5]) return [q[0], q[3], q[4]]; return [1e9, 0, 0]; };
+    for (const [o, b] of [[-80, 0], [-45, 0], [-10, 0], [25, 0], [60, 0], [100, 0], [55, 28], [60, 55]]) FLYS.push([M.fly + tau, F.c[0] + (ux * o + bx * b) * F.s, F.c[1] + (uy * o + by * b) * F.s, vx / vd, vy / vd, 17 * F.s + 4]); }
+    FLYS.bins = new Map(); FLYS.R = 0; FLYS.forEach((q, i) => { FLYS.R = Math.max(FLYS.R, q[5]); const b = Math.floor(q[2] / 40); if (!FLYS.bins.has(b)) FLYS.bins.set(b, []); FLYS.bins.get(b).push(i); }); } // (by height, 40 units a bin, so a letter only looks at the bit of the flight near its line)
+  let best = -1; for (let b = Math.floor((y - FLYS.R) / 40); b <= Math.floor((y + FLYS.R) / 40); b++) for (const i of FLYS.bins.get(b) || []) { if (best >= 0 && i >= best) break; const q = FLYS[i]; if (Math.hypot(q[1] - x, q[2] - y) < q[5]) best = i; }
+  if (best < 0) return [1e9, 0, 0]; const q = FLYS[best]; return [q[0], q[3], q[4]]; }; // the first moment she passes close enough
 // standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
 const base = x => ({ x, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [-.14, -.1], armR: [-.03, .13], fL: [0, 0, 0], fR: [0, 0, 0], hip: 0, tail: 0, br: 0, flip: 1, spin: 0, gl: null });
 // walking. d is how far she has come and D how far she is going. every footfall is worked out from those two, so a planted foot stays exactly where it landed:
@@ -617,7 +619,7 @@ function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
   const mine = PL.filter(s => s.gate === g && !s.used);
   if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= (g.pen === false ? 60 : 800)) { /* (a touch at a page that's only waiting to turn: no need to wait for more) */ let grp = [];
     const close = () => { if (!grp.length) return; const m = makeMark(grp, g); if (m.kind === 'dot' && g.kind !== 'write' && !g.taps) { m.hit = []; m.tap = 1; } // a tap isn't a mark: it's you trying the pen. the mark has to be one you made
-      grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
+      grp.forEach(s => { s.used = 1; if (!m.hit.length && s.p !== NOINK) s.stray = 1; }); /* (a touch with no ink in it leaves no ghost on the next page) */ g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
     for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
   if (PRESS || KEYPEN) return;
   if (g.kind === 'write') { // writing: done when there's something there and you've stopped for a bit longer than you stop between words
@@ -706,7 +708,12 @@ function startChapter(id) { const C = CHAP[id]; CURCH = id; const snap = { flags
   if (C.corner) CORNER(C.corner); // first thing on a new day: the countdown
   try { C.build(); } catch (e) { console.error('chapter ' + id + ':', e); } }
 function chapterBegins(id, snap) { Object.assign(SAVE, { ch: id, flags: snap.flags, kept: snap.kept, finished: false }); writeSave(); prune();
-  const i = CHAPTERS.findIndex(c => c.id === id); voChapter(id); if (CHAPTERS[i + 1]) voChapter(CHAPTERS[i + 1].id); } // this chapter's voice first, then the next one's while you play
+  const i = CHAPTERS.findIndex(c => c.id === id); voChapter(id); if (CHAPTERS[i + 1]) voChapter(CHAPTERS[i + 1].id); voForget([id, CHAPTERS[i + 1] && CHAPTERS[i + 1].id]); } // this chapter's voice first, then the next one's while you play
+// decoded lines take about 0.45 MB each (a chapter's are 10-15 MB): the ones from chapters behind you are let go, or a whole game's would be too much for a phone.
+// (the prologue's come back from inside the page, and any other chapter's from the network, if you go back)
+function voForget(keep) { const busy = new Set(VOP.map(v => v.k)); for (let i = VOQ.length - 1; i >= 0; i--) if (!keep.includes(VO[VOQ[i]].ch)) VOQ.splice(i, 1);
+  for (const k in VOB) if (!keep.includes(VO[k].ch) && !busy.has(k)) delete VOB[k]; for (const k in VOR) if (!keep.includes(VO[k].ch)) delete VOR[k];
+  for (const k in VOEL) if (!keep.includes(VO[k].ch) && !busy.has(k)) { try { VOEL[k].removeAttribute('src'); VOEL[k].load(); } catch (_) {} delete VOEL[k]; } }
 // END_CHAPTER(): the page turns over to the next chapter (or, after the last one, she closes the book)
 function END_CHAPTER(o) { o = o || {}; const id = CURCH, i = CHAPTERS.findIndex(c => c.id === id), next = CHAPTERS[i + 1];
   W(o.wait == null ? 1.4 : o.wait); CALL(() => { if (!SAVE.seen.includes(id)) SAVE.seen.push(id); writeSave(); });
@@ -729,7 +736,7 @@ function boot() { resetAll(); const first = !BOOTN++; let id = CHAPTERS.length ?
   if (first && CHAP[QS.get('ch')]) id = QS.get('ch');
   else if (SAVE.ch && CHAP[SAVE.ch] && !SAVE.finished) { id = SAVE.ch; FLAGS = clone(SAVE.flags); KEPT = clone(SAVE.kept); }
   if (first && QS.has('flags')) Object.assign(FLAGS, parseFlags(QS.get('flags')));
-  if (!id) return; CURCH = id; PI_(0); GRAB(LY[0], LY[1]); W(.25); startChapter(id); }
+  if (!id) return; CURCH = id; PI_(0); GRAB(LY[0], LY[1]); W(.25); startChapter(id); voEarly(id); }
 
 // ---------- sound: the pen is paper noise through a filter. it scratches harder when the nib is really moving ----------
 const Snd = { a: null, g: null, f: null, on: true, cur: 0, vu: 0 };
@@ -743,17 +750,19 @@ function sndStart() { // every touch calls this: the first one makes the sound, 
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const a = Snd.a = new AC(), sr = a.sampleRate, n = sr * 2, r = rng(7), mk = (len, ch, fn) => { const b = a.createBuffer(ch, len, sr); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), c); return b; };
   const buf = Snd.buf = mk(n, 1, d => { let b = 0; for (let i = 0; i < n; i++) { const w = r() * 2 - 1; b = b * .55 + w * .45; d[i] = w * .6 + b * .4; } }); // slightly coloured noise: air, rain, the page
-  const tooth = mk(n, 1, d => { let b = 0, e = .6, ee = .6, k = 0; for (let i = 0; i < n; i++) { if (--k <= 0) { k = 30 + r() * 300 | 0; ee = .15 + r() * r() * 1.7; } e += (ee - e) * .03; const w = r() * 2 - 1; b = b * .5 + w * .5; d[i] = (w * .55 + b * .45) * e; } }); // paper tooth: the nib catches on the fibres, so the hiss flickers
+  const later = []; // made a frame or two after the tap, one at a time: on a slow phone all of it at once is a long stall right as the diary opens
+  later.push(() => { const tooth = mk(n, 1, d => { let b = 0, e = .6, ee = .6, k = 0; for (let i = 0; i < n; i++) { if (--k <= 0) { k = 30 + r() * 300 | 0; ee = .15 + r() * r() * 1.7; } e += (ee - e) * .03; const w = r() * 2 - 1; b = b * .5 + w * .5; d[i] = (w * .55 + b * .45) * e; } }); // paper tooth: the nib catches on the fibres, so the hiss flickers
   const grit = mk(n, 1, d => { let p = 0; for (let i = 0; i < n; i++) { p *= .7; if (r() < .006) p += (r() * 2 - 1) * (.4 + r()); d[i] = p + (r() * 2 - 1) * .05; } }); // graphite: tiny dry crackles
+    src.buffer = tooth; src.start(); gs.buffer = grit; gs.start(0, .4); }); // (the pen's sources: the nodes they play into are made now)
   const m = Snd.m = a.createGain(), lim = a.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2; m.connect(lim); const out = Snd.out = a.createGain(); out.gain.value = Snd.on ? 1 : 0; out.connect(a.destination); lim.connect(out); // the sound switch: everything, her voice too, goes through Snd.out // the limiter is a safety net. nothing should ever reach it
   // the pen: paper tooth through a band filter, plus graphite grit for the pencil. both step back a little while she talks
   Snd.pd = a.createGain(); Snd.pd.connect(m);
-  const src = a.createBufferSource(); src.buffer = tooth; src.loop = true; const f = Snd.f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = .8;
-  const g = Snd.g = a.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(Snd.pd); src.start();
-  const gs = a.createBufferSource(); gs.buffer = grit; gs.loop = true; const gf = a.createBiquadFilter(); gf.type = 'highpass'; gf.frequency.value = 1800; Snd.gg = a.createGain(); Snd.gg.gain.value = 0; gs.connect(gf); gf.connect(Snd.gg); Snd.gg.connect(Snd.pd); gs.start(0, .4);
+  const src = a.createBufferSource(); src.loop = true; const f = Snd.f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = .8;
+  const g = Snd.g = a.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(Snd.pd);
+  const gs = a.createBufferSource(); gs.loop = true; const gf = a.createBiquadFilter(); gf.type = 'highpass'; gf.frequency.value = 1800; Snd.gg = a.createGain(); Snd.gg.gain.value = 0; gs.connect(gf); gf.connect(Snd.gg); Snd.gg.connect(Snd.pd);
   // a small room: the music and the noises get a little of it, the pen and her voice don't
-  const ir = mk(sr * 1.1 | 0, 2, d => { let lp = 0; for (let i = 0; i < d.length; i++) { const k = i / d.length; lp += (r() * 2 - 1 - lp) * (.55 - .45 * k); d[i] = lp * Math.pow(1 - k, 3) * Math.min(1, i / (sr * .01)); } });
-  const rv = a.createConvolver(); rv.buffer = ir; const rvg = Snd.rvg = a.createGain(); rvg.gain.value = .3; rv.connect(rvg); rvg.connect(m);
+  later.push(() => { rv.buffer = mk(sr * 1.1 | 0, 2, d => { let lp = 0; for (let i = 0; i < d.length; i++) { const k = i / d.length; lp += (r() * 2 - 1 - lp) * (.55 - .45 * k); d[i] = lp * Math.pow(1 - k, 3) * Math.min(1, i / (sr * .01)); } }); });
+  const rv = a.createConvolver(); const rvg = Snd.rvg = a.createGain(); rvg.gain.value = .3; rv.connect(rvg); rvg.connect(m);
   Snd.fx = a.createGain(); Snd.fx.connect(m); const fs = a.createGain(); fs.gain.value = .25; Snd.fx.connect(fs); fs.connect(rv);
   // the music: melody and accompaniment duck separately, so the tune can answer her between lines
   const eq = a.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 230; eq.gain.value = 2.5; eq.Q.value = .8; const lo = a.createBiquadFilter(); lo.type = 'lowpass'; lo.frequency.value = 6500; const hi = a.createBiquadFilter(); hi.type = 'highpass'; hi.frequency.value = 55;
@@ -762,12 +771,13 @@ function sndStart() { // every touch calls this: the first one makes the sound, 
   Snd.ml = a.createGain(); Snd.ml.connect(Snd.mu); Snd.pk = a.createGain(); Snd.pk.connect(Snd.mu); choke(0); // notes go through hands (Snd.hb, Snd.hm, and Snd.hp for held notes) that choke() can take off the strings. held notes step back further when she talks (Snd.pk)
   const rs = a.createBufferSource(); rs.buffer = buf; rs.loop = true; const rf = a.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 4800; Snd.rain = a.createGain(); Snd.rain.gain.value = 0; rs.connect(rf); rf.connect(Snd.rain); Snd.rain.connect(m); rs.start();
   const ws = a.createBufferSource(); ws.buffer = buf; ws.loop = true; const wf = Snd.wf = a.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 600; wf.Q.value = 1.1; Snd.wind = a.createGain(); Snd.wind.gain.value = 0; ws.connect(wf); wf.connect(Snd.wind); Snd.wind.connect(m); ws.start(0, .7); // air going past
-  const room = mk(sr * 6, 1, d => { let b = 0, p = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; b = (b + w * .02) * .998; p = p * .9 + w * .1; d[i] = b * 2.2 + p * .5; } const L = d.length, e = d[L - 1] - d[0]; for (let i = 0; i < L; i++) d[i] -= e * i / L; }); // the room: a low hush with a little air in it, six seconds so it never seems to repeat
-  const rms = a.createBufferSource(); rms.buffer = room; rms.loop = true; const rlo = a.createBiquadFilter(); rlo.type = 'lowpass'; rlo.frequency.value = 900; const rhi = a.createBiquadFilter(); rhi.type = 'highpass'; rhi.frequency.value = 110; Snd.room = a.createGain(); Snd.room.gain.value = 0; rms.connect(rhi); rhi.connect(rlo); rlo.connect(Snd.room); Snd.room.connect(m); rms.start();
+  later.push(() => { const room = mk(sr * 6, 1, d => { let b = 0, p = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; b = (b + w * .02) * .998; p = p * .9 + w * .1; d[i] = b * 2.2 + p * .5; } const L = d.length, e = d[L - 1] - d[0]; for (let i = 0; i < L; i++) d[i] -= e * i / L; }); // the room: a low hush with a little air in it, six seconds so it never seems to repeat
+    const rms = a.createBufferSource(); rms.buffer = room; rms.loop = true; rms.connect(rhi); rms.start(); });
+  const rlo = a.createBiquadFilter(); rlo.type = 'lowpass'; rlo.frequency.value = 900; const rhi = a.createBiquadFilter(); rhi.type = 'highpass'; rhi.frequency.value = 110; Snd.room = a.createGain(); Snd.room.gain.value = 0; rhi.connect(rlo); rlo.connect(Snd.room); Snd.room.connect(m);
   Snd.hum = a.createGain(); Snd.hum.gain.value = 0; const hl = a.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 2000; hl.connect(Snd.hum); Snd.hum.connect(m); // gary's lamp, humming. american mains: 120 Hz and what it shakes loose, up where a phone can play it
   for (const [fq, v] of [[60, .15], [120, .35], [240, .45], [360, .55], [480, .42], [600, .3], [720, .2], [840, .12], [960, .09], [1200, .05]]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fq * (1 + (Math.random() - .5) * .001); g.gain.value = v; o.connect(g); g.connect(hl); o.start(); }
   const fs2 = a.createBufferSource(); fs2.buffer = buf; fs2.loop = true; const ff = a.createBiquadFilter(); ff.type = 'bandpass'; ff.frequency.value = 2600; ff.Q.value = 2; const fa = a.createGain(); fa.gain.value = 0; const fo = a.createOscillator(), fg = a.createGain(); fo.frequency.value = 120; fg.gain.value = .16; fo.connect(fg); fg.connect(fa.gain); fs2.connect(ff); ff.connect(fa); fa.connect(Snd.hum); fs2.start(0, 1.1); fo.start(); // and the faintest fizz of the bulb, buzzing with it
-  unmute(); voPump(); setTimeout(pnoWarm, 400);
+  unmute(); voPump(); const stage = () => { const f = later.shift(); if (!f) { swStart(); return pnoWarm(); } try { f(); } catch (e) { console.error(e); } setTimeout(stage, 40); }; setTimeout(stage, 40); // then the rest, a piece at a time, then the piano
 }
 function sndPen(level, hz, grit) { if (!Snd.a) return; const t = Snd.a.currentTime; Snd.g.gain.setTargetAtTime(level, t, .018); Snd.gg.gain.setTargetAtTime(level * (grit || 0), t, .02); if (hz) Snd.f.frequency.setTargetAtTime(hz, t, .03); }
 function penMotion(p, on) { // how fast the nib is really going, 0..1.5. handwriting comes letter by letter, so this pulses with her writing
@@ -870,12 +880,15 @@ const BEDS = { hum: .0095, rain: .018, crickets: .012, room: 1 }; // what level 
 // ---------- the score: a ukulele, a toy glockenspiel and a soft bass, played by someone in the next room ----------
 // every note is a plucked string (karplus-strong) worked out the first time it's needed. a little out of time, a little out of tune, never the same twice
 const mf = n => 440 * Math.pow(2, (n - 69) / 12), KSP = { u: [2.3, .5, .17, .996, 1], m: [.32, .32, .2, .95, 1.2], b: [1.9, .22, .23, .986, 1] }, KS = {}; // u: the uke. m: the same, palm-muted. b: bass
-function ksBuf(n, k) {
-  const id = k + n; if (KS[id]) return KS[id]; const a = Snd.a, sr = a.sampleRate, [dur, br, pos, loss, lv] = KSP[k], f = mf(n), u = k === 'u' ? clamp((n - 55) / 30, 0, 1) : 0, S = .5 - .32 * u, ls = loss + .003 * u, N = Math.max(4, Math.floor(sr / f - S)), L = sr * dur | 0, b = a.createBuffer(1, L, sr), o = b.getChannelData(0), d = new Float32Array(N), r = rng(n * 7 + k.charCodeAt(0));
+const KSD = {}; // strings worked out ahead (ksWarm), waiting to become buffers
+function ksBuf(n, k) { const id = k + n; if (KS[id]) return KS[id]; const a = Snd.a, D = KSD[id] && KSD[id].d.length ? KSD[id] : ksData(n, k, a.sampleRate); delete KSD[id];
+  const b = a.createBuffer(1, D.d.length, a.sampleRate); if (b.copyToChannel) b.copyToChannel(D.d, 0); else b.getChannelData(0).set(D.d); return KS[id] = { b, rate: D.rate }; }
+function ksData(n, k, sr) { // one string's samples (only Math, mf, clamp, rng, KSP in here: it also runs in the sound worker)
+  const [dur, br, pos, loss, lv] = KSP[k], f = mf(n), u = k === 'u' ? clamp((n - 55) / 30, 0, 1) : 0, S = .5 - .32 * u, ls = loss + .003 * u, N = Math.max(4, Math.floor(sr / f - S)), L = sr * dur | 0, o = new Float32Array(L), d = new Float32Array(N), r = rng(n * 7 + k.charCodeAt(0));
   let lp = 0; for (let i = 0; i < N; i++) { lp += (r() * 2 - 1 - lp) * br; d[i] = lp; } const q = Math.max(1, Math.round(N * pos)); for (let i = N - 1; i >= q; i--) d[i] -= d[i - q]; // plucked a little way from the bridge
   let p = 0, prev = 0, x1 = 0, y1 = 0, pk = 1e-6; for (let i = 0; i < L; i++) { const v = d[p], y = ls * ((1 - S) * v + S * prev); prev = v; d[p] = y; p = p + 1 === N ? 0 : p + 1; const h = y - x1 + .995 * y1; x1 = y; y1 = h; o[i] = h; if (Math.abs(h) > pk) pk = Math.abs(h); }
   const fo = L * .4; for (let i = 0; i < L; i++) o[i] *= lv / pk * Math.min(1, i / 40) * (i > L - fo ? .5 + .5 * Math.cos(Math.PI * (i - L + fo) / fo) : 1); // the last of the ring fades instead of stopping
-  return KS[id] = { b, rate: f * (N + S) / sr }; } // S: high strings lose their brightness more slowly, so they still ring
+  return { d: o, rate: f * (N + S) / sr }; } // S: high strings lose their brightness more slowly, so they still ring
 function pl(n, v, at, k, bus) { // pluck one string. v: how hard. softer is darker
   if (!Snd.a || !n) return; const a = Snd.a, t = a.currentTime + Math.max(0, at), K = ksBuf(n, k || 'u'), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = K.b; s.playbackRate.value = K.rate * (1 + (Math.random() - .5) * .004);
   f.type = 'lowpass'; f.frequency.value = k === 'b' ? 260 + 800 * Math.min(1, v) : 700 + 3600 * Math.min(1, v); /* nylon, not steel */ g.gain.value = v * .11; s.connect(f); f.connect(g); g.connect(bus || Snd.hb); s.start(t); return g; }
@@ -891,7 +904,11 @@ function strum(U, v, at, gap) { U.forEach((n, j) => pl(n, v * (j ? .88 : 1), at 
 // three strings a couple of cents apart (the slow beating is what makes it a piano, not a keyboard); a soft hammer (5 ms to speak, the upper partials start low and die first);
 // the felt itself, a woody knock of the case under the note, and a little of the room baked in. pn() plays one and lifts the damper after len seconds (a short len is staccato)
 const PNO = {};
-function pnoBuf(n) { if (PNO[n]) return PNO[n]; const a = Snd.a, sr = Math.round(a.sampleRate / 2), f = mf(n), L = sr * clamp(3 - (n - 52) * .05, 1.1, 3) | 0, /* felt keeps it under 4 kHz, so half the sample rate is plenty: half the memory */ b = a.createBuffer(1, L, sr), o = b.getChannelData(0), r = rng(n * 31 + 5), base = 2.2 * Math.pow(2, -(n - 60) / 20);
+const PNOD = {}; // notes worked out in the background (pnoWarm), waiting to become buffers
+function pnoBuf(n) { if (PNO[n]) return PNO[n]; const a = Snd.a, sr = Math.round(a.sampleRate / 2), d = PNOD[n] && PNOD[n].length ? PNOD[n] : pnoData(n, sr); delete PNOD[n]; /* felt keeps it under 4 kHz, so half the sample rate is plenty: half the memory */
+  const b = a.createBuffer(1, d.length, sr); if (b.copyToChannel) b.copyToChannel(d, 0); else b.getChannelData(0).set(d); return PNO[n] = b; }
+function pnoData(n, sr) { // one note's samples (only Math, mf, clamp, rng and TAU in here: it also runs in a worker, see pnoWarm)
+  const f = mf(n), L = sr * clamp(3 - (n - 52) * .05, 1.1, 3) | 0, o = new Float32Array(L), r = rng(n * 31 + 5), base = 2.2 * Math.pow(2, -(n - 60) / 20);
   for (let k = 1; k <= 7; k++) { const fk = f * k * Math.sqrt(1 + .0004 * k * k); if (fk > sr * .4) break; const amp = Math.pow(k, -2.2) * (k === 2 ? .8 : 1) / 3, t1 = base / (1 + .9 * (k - 1)), d0 = Math.exp(-1 / (sr * t1 * .12)), d1 = Math.exp(-1 / (sr * t1));
     for (const dt of [-.0011, .0001, .0012]) { const w = TAU * fk * (1 + dt) / sr, cw = Math.cos(w), sw = Math.sin(w), ph = r() * TAU; let x = Math.cos(ph), y = Math.sin(ph), e0 = .45 * amp, e1 = .55 * amp;
       for (let i = 0; i < L; i++) { const nx = x * cw - y * sw; y = x * sw + y * cw; x = nx; o[i] += y * (e0 + e1); e0 *= d0; e1 *= d1; } } }
@@ -901,8 +918,40 @@ function pnoBuf(n) { if (PNO[n]) return PNO[n]; const a = Snd.a, sr = Math.round
     o[i] += v * sc; }
   let pk = 1e-6; for (let i = 0; i < L; i++) pk = Math.max(pk, Math.abs(o[i])); const fo = L * .3, at = sr * .005; for (let i = 0; i < L; i++) o[i] *= 1 / pk * Math.min(1, i / at) * (i > L - fo ? .5 + .5 * Math.cos(Math.PI * (i - L + fo) / fo) : 1);
   for (const [ms, g] of [[23, .07], [17, .09], [11, .12]]) { const d = Math.round(sr * ms / 1000); for (let i = L - 1; i >= d; i--) o[i] += o[i - d] * g; } // the room it's in, close
-  return PNO[n] = b; }
-function pnoWarm() { const todo = []; for (let n = 55; n <= 88; n++) if (!PNO[n]) todo.push(n); const go = () => { if (!Snd.a || !todo.length) return; pnoBuf(todo.shift()); setTimeout(go, 25); }; go(); } // a note at a time, in the background, so nothing hitches when the piano comes in
+  return o; }
+// ---------- sound worked out ahead, off the page's own thread ----------
+// the felt piano's notes and the plucked strings are pure arithmetic (pnoData, ksData), 10-40 ms each on a slow phone. a frame that has to work out
+// three new strings at once (a section's first chord) stutters. so they're asked for ahead: the piano's 34 notes when the sound starts, a section's
+// strings about 15 s before it plays (ksAhead: what's on the timeline, a gate's music, a flight's), and a worker does the sums. where there's no worker, the same jobs run
+// here, one every 25 ms. anything asked for before it's ready is worked out there and then, as before
+const SW = { w: null, q: [], asked: new Set(), slow: false };
+function swAsk(job) { const key = job.join(); if (SW.asked.has(key)) return; if (job[0] === 'p' ? PNO[job[1]] || PNOD[job[1]] : KS[job[2] + job[1]] || KSD[job[2] + job[1]]) return; SW.asked.add(key); SW.q.push(job); swPump(); }
+function swDone(job, d, rate) { if (job[0] === 'p') { if (!PNO[job[1]]) PNOD[job[1]] = d; } else { const id = job[2] + job[1]; if (!KS[id]) KSD[id] = { d, rate }; } }
+function swPump() { if (!Snd.a || !SW.ready) return; if (SW.w) { for (const j of SW.q.splice(0)) SW.w.postMessage(j); return; }
+  if (SW.slow) return; SW.slow = true; const go = () => { const j = SW.q.shift(); if (!j || !Snd.a) { SW.slow = false; return; } if (j[0] === 'p') { if (!PNO[j[1]]) pnoBuf(j[1]); } else if (!KS[j[2] + j[1]]) ksBuf(j[1], j[2]); setTimeout(go, 25); }; go(); }
+function swStart() { if (SW.ready || !Snd.a) return; SW.ready = true; const sr = Snd.a.sampleRate;
+  try { const src = `const TAU = Math.PI * 2, clamp = ${clamp}, mf = ${mf}, KSP = ${JSON.stringify(KSP)}; ${rng}; ${pnoData}; ${ksData};
+      onmessage = e => { const j = e.data; if (j[0] === 'p') { const d = pnoData(j[1], ${Math.round(sr / 2)}); postMessage([j, d], [d.buffer]); } else { const r = ksData(j[1], j[2], ${sr}); postMessage([j, r.d, r.rate], [r.d.buffer]); } };`;
+    const u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); SW.w = new Worker(u);
+    SW.w.onmessage = e => swDone(e.data[0], e.data[1], e.data[2]);
+    SW.w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); try { SW.w.terminate(); } catch (_) {} SW.w = null; URL.revokeObjectURL(u); SW.asked.clear(); swPump(); }; // (a worker that can't run: do it here instead, asked for again as needed)
+  } catch (_) { SW.w = null; } swPump(); }
+function pnoWarm() { for (let n = 55; n <= 88; n++) swAsk(['p', n]); }
+// the strings a section can pluck: its chords' uke strings (palm-muted too if it chops, an octave either side if it climbs), its bass notes, its tunes
+function ksWarm(name) { const S = SEC[name]; if (!S) return; const pats = new Set([S.p, ...(S.pats || [])]), chords = new Set(), tunes = [], keys = new Set();
+  if (S.pk) for (const k in S.pk) S.pk[k].forEach(p => pats.add(p)); if (S.barp) for (let b = 0; b < 16; b++) pats.add(S.barp(b));
+  for (const B of S.bars || []) { B.c.forEach(c => chords.add(c)); if (B.p) pats.add(B.p); if (B.m) tunes.push(B.m); }
+  if (S.prog) for (const k in S.prog) S.prog[k].split(/\s+/).forEach(c => c.split('|').forEach(x => chords.add(x)));
+  if (S.tunes) for (const k in S.tunes) for (const t of S.tunes[k]) for (const b of t.split('|')) tunes.push(b.trim().split(/\s+/).map(x => x === '-' ? 0 : nn(x)));
+  const has = ch => [...pats].some(p => PAT[p] && PAT[p].some(x => x.includes(ch))), mel = S.mel && (S.vs ? S.vs.some(v => v[0] === 'u') : true);
+  for (const cn of chords) { const c = CH[cn]; if (!c) continue; for (const n of c.u) { keys.add('u' + n); if (has('X')) keys.add('m' + n); if (has('R')) { keys.add('u' + (n - 12)); keys.add('u' + (n + 12)); } }
+    for (const o of has('W') ? (c.mi ? [0, 3, 7, 10, 12] : [0, 4, 7, 9, 10]) : [0, 7]) keys.add('b' + (c.r + o)); }
+  if (mel) for (const t of tunes) for (const n of t) if (n) { keys.add('u' + n); if (S.up) keys.add('u' + (n + 12)); if (S.dbl) keys.add('u' + (n - 12)); }
+  if (S.top) keys.add('u' + S.top); for (const id of keys) swAsk(['k', +id.slice(1), id[0]]); }
+let KSAT = 0; function ksAhead(cur) { const now = performance.now(); if (!SW.ready || now - KSAT < 500) return; KSAT = now; const soon = t => t > T - 1 && t < T + 15; // twice a second, what's coming
+  for (const it of TL) if (it.k === 'mus' && it.name && soon(it.t0)) ksWarm(it.name === 'wings' && !FLIGHTS[it.page] ? 'wings1' : it.name);
+  for (const g of GATES) if (!g.done && soon(g.t0)) { if (g.music) ksWarm(g.music); if (g.waitMusic) ksWarm(g.waitMusic); }
+  for (const pg of [cur, cur + 1]) { const F = FLIGHTS[pg]; if (F && F.fly + F.dur > T && F.grab < T + 15) { ksWarm('rise'); ksWarm('wings'); } } } // ('fly' is on the timeline when it's wanted)
 function pn(n, v, at, bus, len) { if (!Snd.a || !n) return; const a = Snd.a, t = a.currentTime + Math.max(0, at), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = pnoBuf(n); s.playbackRate.value = 1 + (Math.random() - .5) * .003;
   f.type = 'lowpass'; f.frequency.value = 650 + 1700 * Math.min(1, v); f.Q.value = .5; g.gain.setValueAtTime(v * .095, t); if (len) g.gain.setTargetAtTime(0, t + len, .07); s.connect(f); f.connect(g); g.connect(bus || Snd.hm); s.start(t); s.stop(t + (len ? len + .6 : s.buffer.duration)); }
 // a soft held chord under everything (a pad): a triangle and a quiet saw per note, a hair apart, kept dark. it comes in slowly and goes slowly. it steps back furthest when she talks
@@ -1089,7 +1138,11 @@ function voPump() { if (!Snd.a) return; while (VOBUSY < 3 && VOQ.length) { const
     const dec = ab => { try { const p = Snd.a.decodeAudioData(ab, b => { VOB[k] = b; fin(); }, () => { voEl(k); fin(); }); if (p && p.catch) p.catch(() => {}); } catch (_) { voEl(k); fin(); } };
     if (VOD[k]) { try { const s = atob(VOD[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); dec(u.buffer); } catch (_) { fin(); } }
     else if (VONET === false || !window.fetch) { voEl(k); fin(); }
-    else fetch('vo/' + VO[k].ch + '/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab => { VONET = true; dec(ab); }, () => { if (VONET !== true) VONET = false; voEl(k); fin(); }); } }
+    else voFetch(k).then(ab => { VONET = true; delete VOR[k]; dec(ab); }, () => { delete VOR[k]; if (VONET !== true) VONET = false; voEl(k); fin(); }); } }
+const VOR = {}; // lines on their way in (or in and not yet decoded: that needs the sound, which needs a tap)
+function voFetch(k) { return VOR[k] || (VOR[k] = fetch('vo/' + VO[k].ch + '/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })); }
+function voEarly(ch) { // coming back to a chapter: the lines up to its first gate start coming in while the cover waits for the tap (on a slow connection the first is otherwise late)
+  if (!window.fetch || location.protocol === 'file:') return; for (const it of TL) if (it.vo && VO[it.vo].ch === ch && !VO[it.vo].ph && !VOD[it.vo]) voFetch(it.vo).catch(() => {}); }
 const VOP = []; // the lines playing right now
 function voCut() { // she stops mid-line (you skipped ahead, or switched the sound off). what's left of the line she babbles, like any line she hasn't got a recording ready for
   if (!Snd.a) return; const t = Snd.a.currentTime; for (const v of VOP.splice(0)) { try { if (v.el) v.el.pause(); else { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + .06); v.src.stop(t + .07); } } catch (_) {} for (const it of TL) if (it.g && it.g.key === v.k) it.g.voiced = false; }
@@ -1104,7 +1157,7 @@ function playVo(k, vol) { if (!Snd.a || !Snd.on || fast || !VO[k] || VO[k].ph) r
   return false; }
 // which bit of the score goes with this moment: the latest MUSIC() before now, except while a page goes (let it ring), during a flight, and at a gate
 function musAt(cur, waiting) { const thru = m => m && SEC[m] && SEC[m].thru;
-  let m = null, mt = -1; for (const it of TL) if (it.k === 'mus' && T >= it.t0) { if (it.name == null && thru(m) && TL.some(u => u.k === 'turn' && Math.abs(u.t0 + u.dur - it.t0) < 1e-6)) continue; m = it.name; mt = it.t0; } // (the quiet a page turn asks for doesn't stop a 'thru' section)
+  let m = null, mt = -1; for (const it of TL) if (it.k === 'mus' && T >= it.t0) { if (it.name == null && it.turn && thru(m)) continue; m = it.name; mt = it.t0; } // (the quiet a page turn asks for doesn't stop a 'thru' section)
   if (TL.some(i => i.k === 'turn' && T >= i.t0 && T < i.t0 + i.dur) && !thru(m)) return null;
   if (FLCUR && T > M.kend && T < M.fly + FLYD + 1) { const g = T - M.grab, tau = T - M.fly, w = m === 'fly' ? 'fly' : 'wings'; return g < 3.3 ? null : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), SEC[w].s = clamp((FLYD - .1) / 40, .19, .25), 'rise') : w; } // the wings bring the music in: her four notes, then the flight ('fly', the one that comes home, only if asked for)
   if (FLCUR && mt <= M.kend + 1e-6 && (T >= M.kend || m === 'wings' || m === 'fly')) m = null; // the flight takes the music with it: after it, quiet until a MUSIC() after the FLY() (and MUSIC('wings') just before a FLY() waits for it)
@@ -1131,7 +1184,7 @@ function soundScript(cur, waiting) {
   if (Snd.room) Snd.room.gain.setTargetAtTime(Snd.on && started && T < ENDT + 1.3 ? ROOM * bed.room : 0, now, T > ENDT ? 1.1 : .6); // the room she's writing in. you only notice it when everything else stops
   if (T > ENDT) cue('last', ENDT + .2, SFX.last); if (performance.now() - OPENAT < 900 && T < .1) cue('open', 0, SFX.open); // the last chord, and the cover opening at the start (the timeline waits for it)
   if (ENDGARY && T > ENDT + 2.3 && !GARY) cue('gary', ENDT + 2.3, garyPen); // a lizard on the label, in pen
-  tuneTick(musAt(cur, waiting));
+  ksAhead(cur); tuneTick(musAt(cur, waiting));
 }
 
 // ---------- drawing ----------
@@ -1156,6 +1209,9 @@ function makeDesk(w, h, k) { // what the diary is lying on: an old dark table. q
   for (let i = 0; i < w * h / 500; i++) { x.fillStyle = r() < .5 ? 'rgba(255,230,200,.025)' : 'rgba(0,0,0,.06)'; const sz = k * (.6 + r() * 1.4); x.fillRect(r() * w, r() * h, sz, sz); } // dust and wear
   const g = x.createRadialGradient(w / 2, h * .45, Math.min(w, h) * .2, w / 2, h * .45, Math.max(w, h) * .75); g.addColorStop(0, 'rgba(255,214,160,.07)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   return c; }
+function shrinkPaper(old, k) { // the same paper, smaller (a slow phone stepping down): one scaled copy instead of making it all again, and the tooth's tile scaled with it
+  const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(old, 0, 0, c.width, c.height); paperCv = c;
+  if (toothPat && toothPat.setTransform && window.DOMMatrix) toothPat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0])); else paperCv = null; } // (no way to scale the tooth: make it all again)
 function makePaper() { // made once per size: the desk, then the sheet on it: dark paper with tooth, ruled lines, a margin, punch holes, a soft light in the middle
   const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'), r = rng(31), k = DPR, f = DPR * LAY.s;
   const desk = makeDesk(c.width, c.height, k); x.drawImage(desk, 0, 0);
@@ -1170,7 +1226,7 @@ function makePaper() { // made once per size: the desk, then the sheet on it: da
   x.strokeStyle = RED; x.globalAlpha = .38; x.lineWidth = 1.2; x.beginPath(); x.moveTo(46, -by); x.lineTo(46, PH + by); x.stroke(); x.globalAlpha = 1;
   x.setTransform(1, 0, 0, 1, 0, 0);
   // tooth: each bump of the paper catches a little light on one side and drops a little shadow on the other
-  for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = 'rgba(255,248,232,' + (.05 + r() * .1) + ')'; x.fillRect(px, py, sz, sz); x.fillStyle = 'rgba(110,78,40,' + (.02 + r() * .05) + ')'; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); }
+  for (let i = 0; i < c.width * c.height / 110; i++) { const px = r() * c.width, py = r() * c.height, sz = k * (.5 + r() * 1.1); x.fillStyle = '#fff8e8'; x.globalAlpha = .05 + r() * .1; x.fillRect(px, py, sz, sz); x.fillStyle = '#6e4e28'; x.globalAlpha = .02 + r() * .05; x.fillRect(px + sz * .9, py + sz * .9, sz, sz); } x.globalAlpha = 1;
   // mottling: the pulp is never quite even
   for (let i = 0; i < 260; i++) { const cx = r() * c.width, cy = r() * c.height, rr = (6 + r() * 26) * k, g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, r() < .5 ? 'rgba(255,247,228,.05)' : 'rgba(120,84,40,.025)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
   // a couple of soft creases from being carried around in a bag
@@ -1184,7 +1240,7 @@ function makePaper() { // made once per size: the desk, then the sheet on it: da
   x.setTransform(1, 0, 0, 1, 0, 0); if (!SHEET.full) { x.fillStyle = 'rgba(255,250,238,.28)'; x.fillRect(X0, Y0, Math.max(1, .7 * k), SH); x.fillRect(X1 - Math.max(1, .7 * k), Y0, Math.max(1, .7 * k), SH); } // a cut edge catches the light
   // the same tooth, as a tile that eats little holes out of the ink layer: gel and graphite sit on the bumps and miss the dips
   const tc = document.createElement('canvas'), ts = Math.round(220 * k); tc.width = tc.height = ts; const tx = tc.getContext('2d'), tr = rng(77);
-  for (let i = 0; i < 220 * 220 * .55; i++) { tx.fillStyle = 'rgba(0,0,0,' + (tr() * tr() * .3) + ')'; const sz = k * (.45 + tr() * .9); tx.fillRect(tr() * ts, tr() * ts, sz, sz); }
+  for (let i = 0; i < 220 * 220 * .55; i++) { tx.fillStyle = '#000'; tx.globalAlpha = tr() * tr() * .3; const sz = k * (.45 + tr() * .9); tx.fillRect(tr() * ts, tr() * ts, sz, sz); } tx.globalAlpha = 1;
   for (let i = 0; i < 500; i++) { const px = tr() * ts, py = tr() * ts, a = tr() * TAU, l = (2 + tr() * 6) * k; tx.strokeStyle = 'rgba(0,0,0,' + (.08 + tr() * .16) + ')'; tx.lineWidth = .5 * k; tx.beginPath(); tx.moveTo(px, py); tx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); tx.stroke(); }
   toothPat = inkCtx.createPattern(tc, 'repeat');
   return c;
@@ -1359,7 +1415,8 @@ function draw(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
-  useFlight(cur); const dw = DRAWN[cur], FLYING = !!FLCUR && T > M.kend; if (FLYING) VI.s = flyS(T - M.fly);
+  useFlight(cur); if (FLCUR && T > M.grab + .5 && T < M.fly) { if (!TRL) trail(); else if (!FLYS) flyHit(-1e4, -1e4); } // her trail and what it'll knock, worked out while she's still drawing her wings (one a frame), not all in the frame she takes off
+  const dw = DRAWN[cur], FLYING = !!FLCUR && T > M.kend; if (FLYING) VI.s = flyS(T - M.fly);
   CURA = FLYING ? VI : dw ? dw.A : null; SPIN.a = 0;
   if (dw) { const drawing = T < dw.t1, Q = drawing ? dw.q : livePose(T, cur), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, CURA), drawing); if (drawing) settle(Object.assign({}, Q), cur); /* so when she comes alive she starts from how she was drawn */
     SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip;
@@ -1463,7 +1520,7 @@ function frame(now) {
   if (started && !document.hidden) { if (PACE.last) PACE.iv.push(now - PACE.last); PACE.last = now; // a phone that can't keep up (under ~22 frames a second) draws a little less finely: decided in one go once it has been slow for a few seconds, once more at most, never below 1.25. a quick one never does.
     if (PACE.iv.length >= 30) { const md = PACE.iv.sort((a, b) => a - b)[15]; PACE.iv = []; PACE.slow = md > 45 ? PACE.slow + 1 : 0;
       if (PACE.slow >= 2 && PACE.drops < 2 && DPR > 1.3 && !PACE.f) { PACE.drops++; PACE.slow = 0; PACE.f = clamp(Math.sqrt(28 / md), .55, .85); } }
-    if (PACE.f && !VOP.length) { QUAL = Math.max(QUAL * PACE.f, 1.25 / Math.min(devicePixelRatio || 1, 2.5)); PACE.f = 0; resize(); } } else PACE.last = 0; // the change waits for a gap between her lines
+    if (PACE.f && !VOP.length) { QUAL = Math.max(QUAL * PACE.f, 1.25 / Math.min(devicePixelRatio || 1, 2.5)); PACE.f = 0; const old = paperCv, ow = cvs.width; resize(); if (old) shrinkPaper(old, cvs.width / ow); } } else PACE.last = 0; // the change waits for a gap between her lines
   const sk = HOLDAT && started && performance.now() - HOLDAT > 220 && skipOK(); if (sk && !fast) { fast = true; voCut(); } else if (fast && !sk) fast = false; // a finger held down skips ahead. a tap doesn't. (see skipOK for when it can't)
   try { draw(now); } catch (e) { if (FERR++ < 5) console.error(e); ctx = mainCtx; for (const x of [mainCtx, inkCtx]) { for (let i = 0; i < 40; i++) x.restore(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowColor = 'transparent'; } }
   const cu = DRAWMODE && started ? PENCUR : ''; if (cvs.style.cursor !== cu) cvs.style.cursor = cu; // a pen, while the page is waiting for yours
@@ -1533,13 +1590,15 @@ function drawCrumple(turn, k) { if (!turn.snap) return; const q = turn.q, img = 
 }
 function textW(it) { ctx.font = it.size + 'px ' + FONT; return ctx.measureText(it.s).width; }
 
-// ---------- src/gary.js ----------
+// ---------- src/gary.js (its own scope; exports LIZARD) ----------
+const LIZARD = (() => {
 // ---------- doodle gary: the lizard she drew in her margin ----------
 // he isn't on one page, he lives in the book. on every new page he walks in from the binding and sits on the red margin line, head up,
 // and blinks. he comes to your finger (slowly and warily at first, closer as he trusts you), never to her pen (he gets out of its way),
 // and when the real one goes, so does he: the margin is just empty. docs/ENGINE.md ("Doodle Gary") has the API: everything is LIZARD.* (GARY is the engine's: the lizard on the cover label at the end).
 // he is drawn every frame by a LAYERS hook (under her strokes and her writing), on whatever page is open, on the wall clock, so he is
 // alive at a gate while her clock is stopped. scripted things (where he runs, when he's gone) are on the timeline, like everything else.
+// export: LIZARD   (the build gives every module and chapter its own scope: this is the one name the chapters get from here)
 const LIZARD = (() => {
   const LINE = 47, SLOTS = [214, 310, 406, 502, 598, 694], UP = -Math.PI / 2, HOME = 406, CAP = 6;
   const G = { bn: -1 };
@@ -1695,7 +1754,10 @@ const LIZARD = (() => {
     parts };
 })();
 
-// ---------- src/chapters/prologue.js ----------
+return LIZARD;
+})();
+// ---------- src/chapters/prologue.js (its own scope) ----------
+(() => {
 // the prologue. friday, the last day before february break (design/game-bible.md, part D3: P01-P26).
 // page 1: dear nobody, day eleven, her, beanpole (the gate: cross it out). page 2: the wrong boy, ok., the wings, otis and the lizard.
 // page 3: dean, february break, pamela, trust. she draws gary in the margin and he blinks. i said ok.
@@ -1819,7 +1881,9 @@ function page3() {
 }
 })();
 
-// ---------- src/chapters/ch1.js ----------
+})();
+// ---------- src/chapters/ch1.js (its own scope) ----------
+(() => {
 // chapter 1. saturday, the care sheet (design/game-bible.md, part D3: C101-C130).
 // page 1, 8am: gary arrives, rule one (the lid clicks), goodbye, the car. page 2: the care sheet, taped in. you tick it, a box at a time.
 // page 3, 6pm: mom goes to work. page 4, 9:34pm: the margin is empty, and so is the tank. page 5, 9:51pm: fine. the first lie. his sun stays on.
@@ -2030,7 +2094,9 @@ function page5() {
 }
 })();
 
-// ---------- src/chapters/ch2.js ----------
+})();
+// ---------- src/chapters/ch2.js (its own scope) ----------
+(() => {
 // chapter 2, sunday: the map ★ (design/game-bible.md, Part C ch2; her lines C201-C212).
 // mom's question and the second lie. then the plan, and the whole town drawn stroke by stroke. you draw the route; doodle bea walks it
 // a beat behind your finger. about halfway along, doodle gary is on her magnifying glass. he leaves your line and runs his own: along
@@ -2326,6 +2392,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
 }
 })();
 
+})();
 addEventListener('resize', resize); resize();
 function begin() { if (!started) { boot(); started = true; T = 0; OPENAT = performance.now(); } try { sndStart(); } catch (_) {} }
 // the sound switch: its words, and at least a fingertip's worth of screen around them, however small the page is drawn

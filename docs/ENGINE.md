@@ -5,6 +5,7 @@ Dear Nobody is one page (`index.html`), built from:
 | file | what it is |
 | --- | --- |
 | `src/game.html` | the engine: paper, pens, her hand, Bea's rig, the flight, gates, sound, save. Edit it for anything that isn't a chapter. |
+| `src/*.js` | shared modules the chapters use (`src/gary.js`: doodle Gary), built in before the chapters. Not `*.gen.js`. |
 | `src/chapters/*.js` | one file per chapter, in story order: `prologue.js`, `ch1.js`, `ch2.js` ... `build.py` puts them in that order. |
 | `src/vo-table.gen.js` | the voice table. **Generated** by `tools/vo-measure.py`. Never edit it. |
 | `vo/<chapter>/<id>.mp3` | her lines, named by the bible's line ids in lower case: `vo/prologue/p01.mp3`, `vo/ch1/c116y.mp3`, `vo/ch2/c201.mp3`. |
@@ -15,7 +16,22 @@ Dear Nobody is one page (`index.html`), built from:
 python3 tools/vo-placeholders.py   # a silent placeholder mp3 for every line in the bible that has no recording yet
 python3 tools/vo-measure.py        # time every mp3 (length, pauses) into src/vo-table.gen.js
 python3 tools/build.py             # index.html
+tools/check.sh                     # the release check: run it (and it must pass) before anything is shown
 ```
+
+**Scope.** The build wraps every module and chapter file in its own function, so a name declared at the top of
+a chapter is that chapter's alone: it can't replace an engine function (ch2 once nearly replaced `drawGary`) or
+clash with another chapter's `page2`. A module that has to give the chapters something says so on a line of its
+own, `// export: LIZARD` (several: `// export: A, B`); the build makes exactly those names global, and fails if
+one is already the engine's. Chapters export nothing: they talk to each other through `FLAGS` and `KEPT`.
+
+**The build refuses** (and writes nothing) when:
+- a `//` note is in the middle of a code line and what follows it reads like code (`a(); // note b();` never
+  runs `b()`: it has eaten code twice). Put the note at the end of the line, or use `/* ... */` mid-line.
+- a chapter or module calls `MUSIC`, `SOUND` or `BED` with a name the engine doesn't have (`SEC` and `DAMP`, `SFX`,
+  `BEDS`), gives a gate a `music:`/`waitMusic:` that isn't a section, or uses `SFX.<name>` that doesn't exist;
+- a `SAY` or `SPEAK` names a line that isn't in `vo/lines.tsv`.
+Only string literals can be checked; `MUSIC`, `SOUND` and `BED` also throw at run time on a name they don't know.
 
 Run `vo-measure.py` whenever an mp3 is added or replaced, then `build.py`. Placeholders are marked `ph` in the
 table: she writes those lines at the placeholder's pace (about 0.45 s a word) and babbles them. Drop a real
@@ -88,16 +104,17 @@ Everything is placed on one clock. Each helper adds at the end (`TEND`) and move
 | `SPEAK(key)` | She says it, writes nothing. |
 | `WRITE(text, x, y, size, o)` | Silent writing (`{flag}` filled in from `FLAGS`). `o.col`, `o.tilt`, `o.cps` (letters a second, 15). |
 | `TXT(s, x, y, size, o)` | Writing, no template; `o.mute: 1` for silent, otherwise she babbles it. Returns the item (use it as a gate target). |
-| `S(pen, P, o)` | One stroke through points `P` (`[x, y, x, y ...]`). Pens: `pencil`, `ink` (her black gel pen), `fine`, `fill`, `red` (crossing out), `blue` (water only), `green`. Page strokes need `pg(o)`: `S('ink', P, pg({ speed: 1.4, gap: .2, wob: 1 }))`. `o.speed` (x), `o.gap` (pause before, s), `o.wob` (shakiness), `o.w` (width x), `o.clean` (no wobble), `o.min` (shortest duration). |
+| `S(pen, P, o)` | One stroke through points `P` (`[x, y, x, y ...]`). Pens: `pencil`, `ink` (her black gel pen), `fine`, `fill`, `red` (crossing out), `blue` (water only), `green`. Page strokes need `pg(o)`: `S('ink', P, pg({ speed: 1.4, gap: .2, wob: 1 }))`. `o.speed` (x), `o.gap` (pause before, s), `o.wob` (shakiness), `o.w` (width x), `o.clean` (no wobble), `o.min` (shortest duration), `o.solid` (no skips in the ink: on something drawn big a skip shows as a grey seam; doodle Gary's strokes are solid). |
 | `W(t)` | Wait `t` seconds. |
 | `DRAW_BEA(x, y, s, q, o)` | The pen draws her, feet at page (x, y), size `s` (1.12 usual, 1.22 big). `q`: the pose she's drawn in (fields of `base()`: `look [x, y]`, `head`, `lean`, `armL`/`armR` [shoulder, elbow], `hip`, `mouth` 0..3, `blink`, `fL`/`fR`). `o.sp` speed, `o.gp` pause between lines, `o.wob`, `o.stop: { strokeIndex: seconds }`, `o.wake: 1` (the ink wakes up: crouch, jump, arms out, reads). Once drawn she breathes and blinks; at a gate she watches you. |
-| `ACT(fn, post)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. `post(q, t, w)`: the same, but after a flight's own posing, so it still acts once she's landed (arms folded after `FLY({ land: 1 })`). |
-| `FLY(o)` | On a page she's drawn on: her drawing takes the pen, (scribbles over `o.scribble` first,) draws herself wings, tries them, and flies. `o.path` (points her middle passes through, page units; default up, round the page and away), `o.dur` (seconds in the air, 7), `o.land: 1` (comes back down where she started), `o.from` (where the pen is). Music `rise` then `fly` and the wing noises come with it; letters she passes get knocked a little crooked, about one on every other line, and drift most of the way back (`o.scatter: 1` for the old way: a few a line, some right off the page). Takes about 6 + dur seconds. |
+| `ACT(fn, post)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. `post(q, t, w)`: the same, but after a flight's own posing, so it still acts once she's landed (arms folded after `FLY({ land: 1 })`). Another `ACT` on the same page replaces both. |
+| `FLY(o)` | On a page she's drawn on: her drawing takes the pen, (scribbles over `o.scribble` first,) draws herself wings, tries them, and flies. `o.path` (points her middle passes through, page units; default up, round the page and away), `o.dur` (seconds in the air, 7), `o.land: 1` (comes back down where she started), `o.from` (where the pen is). Music `rise` then `wings` (her four notes and the flight, ending on the B that doesn't resolve; `MUSIC('fly')` just before `FLY()` for the one that comes home to C, kept for ch8) and the wing noises come with it; after the flight it's quiet until a `MUSIC()` after the `FLY()`; letters she passes get knocked a little crooked, about one on every other line, and drift most of the way back (`o.scatter: 1` for the old way: a few a line, some right off the page). Takes about 6 + dur seconds. |
 | `TURN()` | She screws the page up and throws it away; the next page is underneath. Music stops (let it ring) until the next `MUSIC()`. |
 | `DROP(x, y)` / `GRAB(x, y, d)` / `LEAVE()` | Her hand puts the pen down / comes back for it / goes, keeping it. (`GATE` does the drop and the grab for you.) |
 | `CALL(fn)` | Run `fn(T)` at this moment (for anything the helpers don't cover). |
 | `NOSKIP(seconds or fn)` | What `fn` writes (or the next `seconds`) can't be skipped on a first read. For Gary's moments. |
 | `PROP(fn, o)` | Draw something on this page every frame: `fn(boil, T, now)`, `o.z: 'under'` (default) or `'over'` her strokes. `ctx` is set to page units. |
+| `LAYERS.push(fn)` | Something that lives in the book, not on one page (doodle Gary): `fn(boil, T, now, cur, turn)` is drawn on every page, every frame, under her strokes and over the page's `PROP`s. `now` is the wall clock in ms (alive while a gate stops hers), `cur` the page showing, `turn` the page turn in progress (or null). Errors are caught and logged. |
 | `drawIn(parts, map, o)` | The pen draws a parts-list drawing (Otis, Gary, the frog...) stroke by stroke, where `map(x, y)` puts it on the page. Returns the strokes; set `it.off = t` on them to hide them when a `PROP` takes over and makes it move. |
 | `TAPED(o)` | Somebody else's paper taped onto the page (the care sheet). `o: { x, y, w, h, rot, size, lines: [[text, x, y, size]], boxes: [{ id, x, y, label }], box (the tick boxes' size, 15), fold, tape: 2 or 4 }` (lines and boxes in the sheet's own units). The tape is pencil-hatched. Returns `{ boxes: [{ id, box, cx, cy }] }`: ready-made gate targets. |
 | `TALLY()` | One more lie: a black-pen mark in the top margin (she writes `lies:` the first time). Silent. Five-bar gates. Never a number. Every later page shows the marks so far. `FLAGS.lies` is the count. |
@@ -152,8 +169,10 @@ a longer leg going up), `cross` (one straight line through it, two lines across 
 through faintly. After two strays she pencils a line under the target. A pencil doodle made while she's writing is
 yours and stays too.
 
-**Input.** Any finger or mouse. Already holding when the gate opens: the pen starts from your finger. Holding Space
-(or Enter) at a gate draws the gate's own mark with your pen, a mark at a time.
+**Input.** Any finger or mouse. Already holding when the gate opens: the pen starts from your finger (and has to
+move: a tap isn't a mark, except at a gate with `taps: true`). Pressing Space (or Enter) at a gate draws the gate's
+own mark with your pen, a mark at a time; a key that was already held down to skip does nothing there until it's let
+go and pressed again. At a `pen: false` gate a key press is a touch.
 
 ## Memory: flags and variants
 
@@ -179,7 +198,10 @@ skips a gate or her asking you, and never skips a `NOSKIP`. In a chapter in `see
 ## Voice loading
 
 The prologue's mp3s are inside `index.html`. Every other chapter's are fetched from `vo/<chapter>/` when a chapter
-starts: that chapter's first, then the next one's, three at a time. Opened from disk (`file://`) the browser
+starts: that chapter's first, then the next one's, three at a time (so the next chapter's are in long before it
+starts: all of ch1's about 30 s into the prologue on a slow 3G connection). Coming back to a chapter, the lines up to its
+first gate start downloading while the cover waits for the tap (`voEarly`); they're decoded once the tap has started the
+sound. Lines from chapters behind you are let go (`voForget`). Opened from disk (`file://`) the browser
 refuses `fetch`, so those lines load into `<audio>` elements instead (checked in Chromium from disk); if that
 fails too, or a line isn't loaded yet, or it's a placeholder, or the sound is off, she babbles it. For one file that
 works anywhere with every line: `python3 tools/build.py --inline-all`.
@@ -188,19 +210,41 @@ works anywhere with every line: `python3 tools/build.py --inline-all`.
 
 **SFX** (`SOUND(name)`): `click` (Gary's lid, **the** click: rendered from fixed numbers, identical every time, for
 ch7), `tap` (the lid set down but not shut: dull, no snap), `buzz` (phone on the desk, twice), `car` (pulling away,
-~3.6 s), `rustle` (crickets in their tub), `chirp` (one cricket), `paper` (a sheet put down), `page` (a page turned),
+~3.8 s), `rustle` (crickets in their tub), `chirp` (one cricket), `paper` (a sheet put down), `page` (a page turned),
 `pop` (something appears), `thud`, `ribbit`, `jeer`, `sigh`, `lift` (feet leave the page), `open`, `close`, `last`
 (the book's last chord).
 
-**Music** (`MUSIC(name)`), a uke, glockenspiel and bass in the next room: `draw` (idle picking), `alive` (her theme),
-`moving`, `plan` (chopped, thinking), `old` (the old her, sparse), `newme`, `wood` (the theme, can't help it),
-`monday` (walking blues), `more3` (bare loop: still here), `relief`, `calm` (theme, second half), `tues` (brave),
-`walk` (building), `otis` (...ok.), `blank` (over to you), `after`, `fin` / `fin2` (the signing-off chord), and
-`rise` / `fly` (the flight sets these itself), `close` (a chapter's last pages: one soft held chord, Am7 then
-Fmaj7, a note now and then; it keeps playing through a page turn and goes when the book shuts or on `MUSIC(null)`,
-slowly, with no last strum). New sections go in `SEC` in `src/game.html` (bars of chords and a
-melody line; see the comments there). A section with `thru: 1` keeps playing through page turns (a turn normally
-stops the music until the next `MUSIC()`; for a `thru` section the turn's quiet is skipped and it carries on). Her voice ducks the music and the pen.
+**Music** (`MUSIC(name)`), a uke, a felt piano, a toy glockenspiel and a bass in the next room. The slice's sections:
+`prologue` (light and a little wry: the felt piano with the uke under it), `saturday` (a bright plucked morning, G
+major), `night` (nothing but one held note, the B of her wings, that doesn't go on to C; a second note comes and goes
+if the page stays open), `map` (the search: muted uke, a walking bass, a pencil tapping; at a gate it thins down to
+the bass and the pencil and waits with you), `chase` (the map gathering itself up over about 16 s, louder and a
+notch faster, so a `cut` lands from the top of it), `close` (a chapter's last pages: one soft held chord, Am7 then
+Fmaj7; it keeps playing through a page turn and goes when the book shuts or on `MUSIC(null)`, slowly, with no last
+strum), `wings` (the flight's music; `FLY()` brings it itself; `MUSIC('wings')` on a page with no flight plays the
+four notes and the flight on their own), `fly` (the flight that comes home to C: ch8). `prologue`, `saturday`,
+`map` and `chase` never play the same thing twice running (`GEN` in `src/game.html`: 4-bar phrases, several tunes
+each, picked fresh). `MUSIC('cut')` is a dead stop that takes the room's ring with it (the bus); `MUSIC('hush')` a hand
+settling on the strings (about a second); `MUSIC(null)` lets it finish the beat and ring out.
+
+Older sections, still there: `draw`, `alive` (her theme), `moving`, `plan` (chopped, thinking), `old`, `newme`, `wood`,
+`monday`, `more3` (a bare loop: the default `waitMusic` at a gate after 14 s), `relief`, `calm`, `tues`, `walk`,
+`otis`, `blank`, `after`, `fin` / `fin2` (a signing-off chord), `rise` (the flight sets it itself).
+
+New sections go in `SEC` in `src/game.html` (bars of chords and a melody line, or `GEN({...})`; see the comments
+there). A section with `thru: 1` keeps playing through page turns (a turn normally stops the music until the next
+`MUSIC()`). A section with `own: 1` decides for itself what it does at a gate. Her voice ducks the music (and dips
+it around 1.7 kHz, where her words are) and the pen.
+
+**What the sound costs** (measured, see Performance): the piano's notes and the plucked strings are pure arithmetic
+(`pnoData`, `ksData`: 10-40 ms each on a slow phone, 100-190 ms for the lowest piano note), so a worker does them
+ahead of time (`swStart`, `swAsk`): the piano's 34 notes when the diary opens (about 6 MB), and the strings a section
+can pluck about 15 s before it plays (`ksAhead` looks at the timeline, the gates' `music`/`waitMusic` and the next
+flight; `ksWarm(name)` lists a section's strings). About 0.35 MB a string, 26 by the end of ch2. Without a worker
+the same jobs run on the page one every 25 ms, and a string nobody asked for is still worked out the moment it's
+plucked, as before. A new section needs nothing extra unless it plucks strings `ksWarm` can't see (a `hook`, or
+notes worked out while it plays): then ask for them with `swAsk(['k', note, 'u'])`. Her decoded lines are
+about 0.45 MB each, and only this chapter's and the next one's are kept.
 
 ## Bea and friends (drawing helpers)
 
@@ -258,11 +302,45 @@ him back to scale 1, on the margin. `LIZARD.state().scale` is his size now.
 `DRAW_BEA` if she's on it (each page's drawing is its own). `PROP`, `ACT` and `FLY` belong to the page they're
 called on.
 
+## Performance
+
+Measured with `node tools/perf.js` (Chromium at 390x844, 3x, touch; the CPU slowed 4x and 6x, about a mid-range
+and a cheap Android phone). Headless Chromium draws the canvas in software on the page's own thread, so its frame
+rates include the work a phone's GPU does (copying the ink and paper layers): read `fps` as a floor. `js` is the
+engine's own time a frame, the part a phone can't hand to its GPU.
+
+| moment, 4x CPU | fps | js median / p95 / worst (ms) | longest stall (ms) |
+| --- | --- | --- | --- |
+| opening the diary (the tap, the sound starting) | 11 | 5.6 / 21 / 54 | 321 (was 578) |
+| her writing | 14 | 6.9 / 12 / 48 | 220 |
+| the wings flight | 11-15 | 10-14 / 23-36 / 78-98 | 190-255 (was 650-760) |
+| a page turn | 6 | 17 / 68 / 68 | 396 |
+| the map being drawn | 15 | 9.4 / 24 / 44 | 172 (was 733) |
+| your route at the map gate | 15 | 11 / 24 / 66 | 174 |
+| the chase | 12-15 | 10-13 / 21-30 / 45-60 | 166-206 (was 520-710) |
+
+At 1x every moment's js median is 0.6-2.9 ms (p95 under 7.5). At 6x the js medians are 9-24 ms and the worst
+frames 50-115 ms. What was fixed: the sound starting up in one go in the tap (220 ms at 4x: now spread over the
+next frames), the piano notes and strings worked out in the middle of frames (now in a worker, ahead), the paper
+being redrawn from scratch when the resolution drops (now scaled: `shrinkPaper`), the paper's grain drawn at twice
+the cost it needed, and the flight's trail and the letters it knocks worked out in the frame it takes off (now while
+she draws her wings, and the knock test looks only at the part of the flight near each line). What's left over 100
+ms at 4x is the canvas copying itself in software (a phone does that on its GPU) and the page turn's 3D fold.
+Resolution adapts (`PACE`): under load it drops to about 1.25x the CSS pixels, and climbs back.
+
+Memory at the end of ch2: JS heap about 18 MB; sound buffers about 10 MB (piano 1.5, strings 8.5) plus about 7 MB
+worked out and waiting; her voice about 5 MB (it peaks around 27 MB while the prologue's and ch1's are both kept).
+First load: `index.html` is 968 KB (579 KB gzipped), 623 KB of it the prologue's 28 lines inside the page; on
+4G 1.4 s to the cover, fast 3G 6.4 s, slow 3G 22 s. Serving the prologue's voice from `vo/` like the others would
+cut the page to about 345 KB, at the cost of her first lines arriving over the network after the tap.
+
 ## Testing
 
 | | |
 | --- | --- |
-| `node tools/play.js --out /tmp/play` | plays the whole game, drawing each gate's own mark with the mouse; lists chapters, gates and results; fails on any error. `--ch ch2`, `--flags lies:2`, `--miss` (a stray first), `--speed real`. |
+| `tools/check.sh` | **the release check**: everything below that checks something, in one go, with a summary. Must pass before anything is shown. `--quick` skips the full first-read playthrough. |
+| `node tools/play.js --out /tmp/play` | plays the whole game, drawing each gate's own mark with the mouse; lists chapters, gates and results; fails on any error, a gate that never opens, or a run that doesn't reach its end. `--ch ch2`, `--flags lies:2`, `--miss` (a stray first), `--route <name>` (one of a gate's `tries`; `none`: she does it), `--seen` (skips like a replay), `--one` (stops when its chapter ends), `--speed real`. |
+| `node tools/perf.js` | frame times, stalls and memory at phone size with the CPU slowed (`--rates 1,4,6`); `--net` for load time and voice readiness on slow connections. `node tools/profile.js --moment flight --rate 4` says where the time goes. |
 | `node tools/devices.js --out /tmp/devices` | phones, tablet, desktop: fit, tap to open, hold to skip and let go, pencil doodle, sound switch, the first gate by touch, the flight. |
 | `node tools/save-test.js` | save at each chapter, resume after reload, `?ch=`/`?flags=`, the hold-to-skip rule, voice fetched over http and from disk. |
 | `node tools/classify-test.js` | the mark classifier, 40 hand-made marks of each kind. |
