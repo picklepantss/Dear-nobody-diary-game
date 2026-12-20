@@ -17,7 +17,7 @@ const VO = {
   "c114": {"d":2.54,"p":[[2.34,2.49]],"ch":"ch1","t":"i told him about wood frogs."},
   "c115": {"d":1.92,"p":[],"ch":"ch1","t":"he didn't interrupt once."},
   "c116": {"d":1.66,"p":[[0.47,1.02],[1.31,1.46]],"ch":"ch1","t":"lid. shut."},
-  "c116y": {"d":2.42,"p":[[0.69,1.34]],"ch":"ch1","t":"ok. you do the lid."},
+  "c116y": {"d":2.42,"p":[[0.69,1.34]],"ch":"ch1","t":"you did the lid."},
   "c117": {"d":3.36,"p":[[1.11,1.38]],"ch":"ch1","t":"mom yelled up, call me if anything happens."},
   "c118": {"d":1.49,"p":[],"ch":"ch1","t":"i said ok."},
   "c119": {"d":2.21,"p":[],"ch":"ch1","t":"i went to say goodnight to gary."},

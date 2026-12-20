@@ -22,7 +22,7 @@ CHAPTER('prologue', { title: 'friday', build() {
   WRITE('blue (water only).', 88, 718, 15, { col: BLUE, cps: 22 }); W(.15); // tried out in the blue
   WRITE('nobody needs a green.', 70, 736, 15, { col: GRAPHITE, cps: 22 }); W(.9);
   WRITE('new town. new school.', 62, 338, 23); W(.1);
-  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23), 338], ['"fresh start" like it\'s a prize.', 64, 370]], 62, 338, 23); W(.9);
+  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23) + 6, 338], ['"fresh start" like it\'s a prize.', 64, 370]], 62, 338, 23); W(.9);
   const t8 = TEND; SAY('p08', ['first day, a boy behind me said it.'], 62, 402, 23); W(1.1);
   MUSIC(null); W(.4); // the music goes out before the word
   const bp = TXT('beanpole', 64, 466, 34, { mute: 1, cps: 6 }); W(.1); TXT('beanpole', 64.8, 466.5, 34, { mute: 1, cps: 11 }).seed = bp.seed; // and again, harder, over the same letters
@@ -56,7 +56,7 @@ function page2() {
   SAY('p13', ['it was the wrong boy.'], 62, 242, 23); W(.5);
   const tOk = TEND; W(2.3);
   SAY('p14', ['he said "ok."'], 62, 274, 23); W(.5);
-  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23), 274], ['like it was never a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
+  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23) + 6, 274], ['like it was never a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
   FLY({ land: 1, path: FLYP4, dur: 8.6 }); // (the wings bring their own music, and it stays out after) ★ her drawing takes the pen, draws herself wings, and goes round the whole page
   TXT('i did NOT draw that.', 40, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
   const tHuh = TEND; SPEAK('p16'); W(1.3);
@@ -113,7 +113,9 @@ function page3() {
   WRITE("so he asked if i'd mind gary.", 62, 530, 23); W(.6);
   SAY('p23', ["he said i'm the only person he trusts."], 62, 562, 23); W(.7);
   SAY('p24', ["he's known me eleven days."], 62, 594, 23); W(1.4);
-  NOSKIP(() => { LIZARD.draw({ y: 694 }); W(1.5); SPEAK('p25'); W(4.4); }); // he blinks. ...he does that. (and if your finger comes near, he edges toward it)
+  NOSKIP(() => { // the first time you see him: big, in the space at the bottom, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
+    LIZARD.draw({ x: 218, y: 700, a: Math.PI, scale: 2.1, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
+    LIZARD.path([[218, 700], [150, 703], [95, 710], [62, 711], [49, 703], [47, 694]], 2.6, { ease: true, scaleTo: 1 }); W(2.8); LIZARD.home(694); W(.8); }); // and off to the margin, getting small: that's where he lives now. (and if your finger comes near, he edges toward it)
   MUSIC(null); SAY('p26', ['i said ok.'], 62, 658, 23); W(2.2); // and the music goes out with it
   CORNER(cornerText()); END_CHAPTER();
 }

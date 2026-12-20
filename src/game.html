@@ -304,7 +304,7 @@ function flyPose(q, t) {
 // the music (rise, then fly) and the noises come with it. letters she passes close to get knocked loose.
 const FLIGHTS = {}; let FLCUR = null;
 function FLY(o) { o = o || {}; const dw = DRAWN[PAGE]; if (!dw) throw new Error('FLY(): draw her on this page first (DRAW_BEA)'); const A = dw.A, dx = A.x - 292, dy = A.y - 704;
-  const F = { page: PAGE, path: o.path || FLYP0.map(p => [p[0] + dx, p[1] + dy]), dur: o.dur || (o.land ? 8.6 : 7), land: o.land ? 1 : 0, A, scribble: o.scribble ? resample(o.scribble, 2.4) : null, from: o.from || null, prev: LASTPEN, kend: TEND + .3 };
+  const F = { page: PAGE, path: o.path || FLYP0.map(p => [p[0] + dx, p[1] + dy]), dur: o.dur || (o.land ? 8.6 : 7), land: o.land ? 1 : 0, A, scribble: o.scribble ? resample(o.scribble, 2.4) : null, from: o.from || null, prev: LASTPEN, kend: TEND + .3, scatter: !!o.scatter }; // scatter: the letters she knocks go everywhere (default: a few, nudged crooked)
   W(1.6); F.grab = TEND; F.fly = TEND + GF; W(GF + F.dur + (o.land ? 1 : .4)); FLIGHTS[PAGE] = F; return F; }
 function useFlight(cur) { const F = FLIGHTS[cur] || null; if (F === FLCUR) return F; FLCUR = F; FT = TRL = FLYS = null; RIGP.hv = null; for (const k in PENB) delete PENB[k];
   if (!F) { FPG = -1; M.kend = M.grab = M.fly = 1e9; return F; }
@@ -481,13 +481,13 @@ function drawCorner(s) { ctx.font = '17px ' + FONT; ctx.fillStyle = INK; ctx.fil
 // TAPED(o): x, y (its top left, page units), w, h, rot, size, lines: [[text, x, y, size?], ...] (in the sheet's own units: careful capitals),
 // boxes: [{ id, x, y, label }] (a box to tick, 15 square, its label after it), fold: 1 for a folded corner, tape: 2 or 4 strips.
 // returns { boxes: [{ id, box: [x0, y0, x1, y1], cx, cy }] } in page units: gate targets
-function TAPED(o) { o = Object.assign({ x: 64, y: 150, w: 262, h: 300, rot: -.025, lines: [], boxes: [], size: 18, fold: 1, tape: 2 }, o);
+function TAPED(o) { o = Object.assign({ x: 64, y: 150, w: 262, h: 300, rot: -.025, lines: [], boxes: [], size: 18, box: 15, fold: 1, tape: 2 }, o); // box: the tick boxes' size
   const c = Math.cos(o.rot), s = Math.sin(o.rot), P = (x, y) => [o.x + x * c - y * s, o.y + x * s + y * c];
   lockCheck(); TEND += .2; const it = pin({ k: 'sheet', t0: TEND, dur: .45, o }); TEND += .45; SOUND('paper');
   const strips = o.tape >= 4 ? [[0, 0, -.7], [o.w, 0, .7], [0, o.h, .7], [o.w, o.h, -.7]] : [[0, 0, -.7], [o.w, 0, .7]];
   strips.forEach(([cx, cy, a], i) => { const R = []; for (const [u, v] of [[-25, -7], [25, -7], [25, 7], [-25, 7], [-25, -7]]) R.push(...P(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a)));
     S('pencil', R, pg({ gap: .15, speed: 1.4, wob: .5 })); S('pencil', hatch(R, 2.4, o.rot + a + 1.25, 70 + i, 1), pg({ gap: .05, speed: 2.4, wob: .3, min: .2 })); }); // tape: pencil-hatched, so you can see it's tape
-  return { it, boxes: o.boxes.map(b => { const q = [P(b.x, b.y), P(b.x + 15, b.y), P(b.x, b.y + 15), P(b.x + 15, b.y + 15)], xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+  return { it, boxes: o.boxes.map(b => { const q = [P(b.x, b.y), P(b.x + o.box, b.y), P(b.x, b.y + o.box), P(b.x + o.box, b.y + o.box)], xs = q.map(p => p[0]), ys = q.map(p => p[1]);
     return { id: b.id, box: [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5], cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 }; }) }; }
 function drawSheet(it) { const o = it.o, k = clamp((T - it.t0) / it.dur, 0, 1); if (k <= 0) return; const e = ease(k), f = o.fold ? 26 : 0, sh = DPR * LAY.s;
   ctx.save(); ctx.translate(o.x, o.y - (1 - e) * 10); ctx.rotate(o.rot + (1 - e) * .05); ctx.globalAlpha = e;
@@ -495,7 +495,7 @@ function drawSheet(it) { const o = it.o, k = clamp((T - it.t0) / it.dur, 0, 1); 
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(o.w, 0); ctx.lineTo(o.w, o.h - f); ctx.lineTo(o.w - f, o.h); ctx.lineTo(0, o.h); ctx.closePath(); ctx.fill(); ctx.shadowColor = 'transparent';
   if (f) { ctx.fillStyle = '#d9c7a4'; ctx.beginPath(); ctx.moveTo(o.w - f, o.h); ctx.lineTo(o.w, o.h - f); ctx.lineTo(o.w - f + 3, o.h - f + 3); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle = '#2a2521'; for (const [s, x, y, sz] of o.lines) { ctx.font = (sz || o.size) + 'px ' + FONT; ctx.fillText(s, x, y); }
-  ctx.strokeStyle = '#2a2521'; ctx.lineWidth = 1.3; ctx.font = o.size + 'px ' + FONT; for (const b of o.boxes) { const r = rng(b.x * 7 + b.y); ctx.beginPath(); ctx.moveTo(b.x + r(), b.y); ctx.lineTo(b.x + 15, b.y + r()); ctx.lineTo(b.x + 15 - r(), b.y + 15); ctx.lineTo(b.x, b.y + 15 - r()); ctx.closePath(); ctx.stroke(); if (b.label) ctx.fillText(b.label, b.x + 22, b.y + 13); }
+  ctx.strokeStyle = '#2a2521'; ctx.lineWidth = 1.3; ctx.font = o.size + 'px ' + FONT; for (const b of o.boxes) { const r = rng(b.x * 7 + b.y); ctx.beginPath(); ctx.moveTo(b.x + r(), b.y); const z = o.box || 15; ctx.lineTo(b.x + z, b.y + r()); ctx.lineTo(b.x + z - r(), b.y + z); ctx.lineTo(b.x, b.y + z - r()); ctx.closePath(); ctx.stroke(); if (b.label) ctx.fillText(b.label, b.x + z + 7, b.y + z - 2); }
   ctx.restore(); ctx.globalAlpha = 1; }
 
 // ---------- gates: the page stops, and the pen is yours ----------
@@ -510,16 +510,22 @@ function drawSheet(it) { const o = it.o, k = clamp((T - it.t0) / it.dur, 0, 1); 
 //  save: a name to keep the mark's strokes under (KEPT[name], saved). settle: seconds of stillness before she takes the pen back.
 //  music: section while waiting (default: whatever was playing). waitMusic: after 14 s of nothing ('more3'; null for none). read: she reads what you write.
 //  draw(g, now) / onMark(mark, g): hooks, every frame while waiting / for every finished mark.
+//  a tap (a dot) is never a mark, except at a gate with taps: true. pen: false: she keeps the pen (no pen rolls to you; your finger leaves no ink; a key press is a touch).
+//  adopt: true: pencil you drew on this page while she was writing since the last gate (a second tick, a beat too late) counts here, and is inked.
 const GATES = []; let GA = null; // GA: the gate the page is waiting at (or will wait at next)
 const GDEF = { kind: 'mark', need: 1, penAt: [288, 652], aside: 'go on.', aside2: '(anything. really.)', timeout: 45, waitMusic: 'more3' };
 function GATE(o) { o = Object.assign({}, GDEF, { settle: o && o.kind === 'route' ? 1.2 : .9, read: !!(o && o.kind === 'write') }, o); lockCheck();
   const ask = [...TL].reverse().find(i => (i.k === 'text' || i.k === 'voice') && i.page === PAGE); // the line asking you: from there on, a held finger is getting ready, not skipping
-  W(.3); DROP(o.penAt[0], o.penAt[1]);
+  W(.3); if (o.pen === false) LEAVE(); else DROP(o.penAt[0], o.penAt[1]); // pen: false, she keeps it (there's nothing to write: the page is just waiting to be turned)
   o.targets = (o.targets || [{ id: 'page', box: [50, 92, 380, 770] }]).map(tgBox); o.places = (o.places || []).map(tgBox);
   o.t0 = TEND; o.page = PAGE; o.ch = CURCH; o.done = false; GATES.push(o); HUSH.push([ask ? ask.t0 : o.t0 - 2.5, o.t0]); LOCK = o; return o; }
 function tgBox(tg) { if (tg.box) return tg; if (tg.text) { const it = tg.text, w = measure(it.s, it.size); return Object.assign({}, tg, { box: [it.x - 4, it.y - it.size * .8, it.x + w + 4, it.y + it.size * .3] }); }
   if (tg.at) { const [x, y, r] = tg.at; return Object.assign({}, tg, { box: [x - r, y - r, x + r, y + r] }); } throw new Error('a gate target needs box, text or at'); }
-function gateStart(g, now) { g.since = now; g.marks = []; g.misses = 0; INKLEN = 0; LY = g.penAt.slice(); }
+function gateStart(g, now) { g.since = now; g.marks = []; g.misses = 0; g.adv = 0; INKLEN = 0; LY = g.penAt.slice();
+  if (g.adopt) for (const s of PL) if (s.doodle && s.page === CURPAGE && s.t0 >= LASTOPEN) { delete s.gh; Object.assign(s, { doodle: false, p: PENS.you, pen: 'you', gate: g, t1: s.t1 || s.t0 + 250 }); DC.key = ''; } } // adopt: what you pencilled here while she was writing (a second tick, too quick for her) is your answer, inked
+// a mark that missed (or a tap): her note comes back, and if it wasn't there yet, it comes now. the one who got it wrong needs it most
+function strayed(g, now) { g.inked = 0; g.back = now; g.inkBase = INKLEN; const w = (now - g.since) / 1000 + (g.adv || 0); if (w < 7) g.adv += 7 - w; else if (w < 22 && w > 9) g.adv += 22 - w; }
+let LASTOPEN = 0;
 // a finished mark: what kind, and what it landed on
 function makeMark(ss, g) { const pts = [].concat(...ss.map(s => s.pts)), n = pts.length / 2; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
   const inside = (b, i) => pts[i] > b[0] - 8 && pts[i] < b[2] + 8 && pts[i + 1] > b[1] - 8 && pts[i + 1] < b[3] + 8, frac = b => { let k = 0; for (let i = 0; i < pts.length; i += 2) if (inside(b, i)) k++; return k / n; };
@@ -531,7 +537,8 @@ function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
   // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
   const mine = PL.filter(s => s.gate === g && !s.used);
   if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= 800) { let grp = [];
-    const close = () => { if (!grp.length) return; const m = makeMark(grp, g); grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
+    const close = () => { if (!grp.length) return; const m = makeMark(grp, g); if (m.kind === 'dot' && g.kind !== 'write' && !g.taps) { m.hit = []; m.tap = 1; } // a tap isn't a mark: it's you trying the pen. the mark has to be one you made
+      grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
     for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
   if (PRESS || KEYPEN) return;
   if (g.kind === 'write') { // writing: done when there's something there and you've stopped for a bit longer than you stop between words
@@ -545,8 +552,8 @@ function gateResult(g, now) { const hm = g.marks.filter(m => m.hit.length), last
   return { id: g.id || null, kind: last ? last.kind : g.kind, target: hits[0] || null, hits, places, marks: g.marks, strays: g.marks.filter(m => !m.hit.length).length, timedOut: false,
     path: (hm.length ? hm : g.marks).flatMap(m => m.strokes.map(s => s.pts.map(v => Math.round(v)))), ms: Math.round(now - g.since) }; }
 // she takes the pen back and goes on. the timeline from here is written now
-function openGate(g, res) { g.done = true; g.res = res; GA = null; LOCK = null; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30);
-  try { W(.5); GRAB(lx, ly); W(.5);
+function openGate(g, res) { g.done = true; g.res = res; GA = null; LASTOPEN = performance.now(); LOCK = null; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30);
+  try { if (g.pen !== false) { W(.5); GRAB(lx, ly); W(.5); }
     if (res.timedOut) { res.kind = g.kind; (g.auto || autoMark)(g, res); W(.4); }
     if (g.save) KEPT[g.save] = res.path;
     const r = g.react ? (res.timedOut && g.react.timeout ? g.react.timeout : g.react[res.kind] || g.react._) : null;
@@ -1158,11 +1165,12 @@ function drawText(it, t) {
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
   let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = !!FLCUR && it.page === FPG && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */
   if (kn && !it.hit) { it.hit = []; const c = []; let px = x; for (let i = 0; i < it.s.length; i++) { const w = ctx.measureText(it.s[i]).width, H = it.y < 395 && it.s[i] !== ' ' ? flyHit(px + w / 2, it.y - it.size * .3) : [1e9, 0, 0]; it.hit[i] = [1e9, 0, 0]; if (H[0] < 1e8) c.push([hash(it.seed + i * 13), i, H]); px += w; }
-    c.sort((u, v) => u[0] - v[0]); let m = 1 + Math.floor(hash(it.seed * 3.1) * 2.4); for (const [, i, H] of c) { if (!m) break; if (it.hit.some((g, j) => g[0] < 1e8 && Math.abs(j - i) < 6)) continue; it.hit[i] = H.concat(hash(it.seed + i * 19) < .4 ? 1 : 0); m--; } } // a brush, not a blast: a letter or two a line, never two in one word, and nothing from the lizard down (that's the bit she needs you to read)
+    c.sort((u, v) => u[0] - v[0]); const SC = FLCUR.scatter; let m = SC ? 1 + Math.floor(hash(it.seed * 3.1) * 2.4) : hash(it.seed * 3.1) < .5 ? 1 : 0; /* soft, the default: one letter on about half the lines, nudged crooked. scatter: the old way, a few a line, some right off the page */ for (const [, i, H] of c) { if (!m) break; if (it.hit.some((g, j) => g[0] < 1e8 && Math.abs(j - i) < 6)) continue; it.hit[i] = H.concat(SC && hash(it.seed + i * 19) < .4 ? 1 : 0); m--; } } // a brush, not a blast: a letter or two a line, never two in one word, and nothing from the lizard down (that's the bit she needs you to read)
   ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(tAng(it)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle, or starting in quite the same place
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
-    let fx = 0, fy = 0, fr = 0; if (kn) { const H = it.hit[i], dt = T - H[0]; if (dt > 0 && !H[3]) { const e = 1 - Math.exp(-dt * 9), h = hash(it.seed + i * 11) - .5; fx = (H[1] * 7 + h * 4) * e; fy = (H[2] * 6 + 2.5) * e; fr = h * .9 * e; } else if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
+    let fx = 0, fy = 0, fr = 0; if (kn) { const H = it.hit[i], dt = T - H[0]; if (dt > 0 && !H[3]) { const h = hash(it.seed + i * 11) - .5; if (FLCUR.scatter) { const e = 1 - Math.exp(-dt * 9); fx = (H[1] * 7 + h * 4) * e; fy = (H[2] * 6 + 2.5) * e; fr = h * .9 * e; }
+        else { const e = (1 - Math.exp(-dt * 9)) * (1 - .6 * sm(dt, .5, 2.4)); fx = (H[1] * 3 + h * 1.6) * e; fy = (H[2] * 2.4 + 1.4) * e; fr = (h < 0 ? -.2 : .2) * e - h * .25 * e; } /* knocked, and drifting most of the way back: crooked, not gone */ } else if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
       const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < (FPG ? .3 : .16), fl = (st ? 776 - h2 * 5 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
       fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 36, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
     const sz = 1 + (hash(it.seed + i * 17) - .5) * .12; ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 3.2 + jy * .5); ctx.rotate(rot * 1.5 + fr); ctx.scale(sz, sz); ctx.globalAlpha = it.al * a; ctx.fillText(ch, 0, 0); ctx.restore(); x += w; }
@@ -1177,7 +1185,7 @@ const EDGE = () => SHEET.x1 + 30; // just past the right-hand edge of the sheet:
 const SEDGE = () => Math.max(PW, (W_ - LAY.x) / LAY.s) + 30; // just past the right-hand side of the screen, however wide: where her real hand goes, over the desk and away
 const REST = [PW + 50, PH * .86], LYANG = -.2, OFF = [PW + 120, PH * .62], offFrom = p => [SEDGE() + 150, p[1] + 150];
 function pagePt(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
-function plStart(pt, quiet, dood) { if (PL.length > 400) PL.shift(); const t = performance.now(), ls = PL[PL.length - 1]; if (ls && !ls.t1 && !ls.doodle) ls.t1 = t; PL.push({ t0: t, gate: !dood && DRAWMODE && GA ? GA : null, page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: dood ? DPEN : PENS.you, pen: dood ? 'doodle' : 'you', doodle: !!dood, w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); if (!dood) LY = pt; if (!quiet) tick(.02); }
+function plStart(pt, quiet, dood) { if (PL.length > 400) PL.shift(); const t = performance.now(), ls = PL[PL.length - 1]; if (ls && !ls.t1 && !ls.doodle) ls.t1 = t; PL.push({ t0: t, gate: !dood && DRAWMODE && GA ? GA : null, page: CURPAGE, raw: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], p: dood ? DPEN : DRAWMODE && GA && GA.pen === false ? NOINK : PENS.you, pen: dood ? 'doodle' : 'you', doodle: !!dood, w: 1, id: 20000 + PL.length * 7 + Math.floor(pt[0]), pts: [pt[0], pt[1], pt[0] + .6, pt[1] + .6], rs: [pt[0] + .6, pt[1] + .6, 2.4 - Math.hypot(.6, .6)] }); if (!dood) LY = pt; if (!quiet) tick(.02); }
 function plMove(pt) { let s = PL[PL.length - 1]; if (!s) return; let n = s.raw.length; const d = Math.hypot(pt[0] - s.raw[n - 2], pt[1] - s.raw[n - 1]); if (d < 1.4) return;
   if (n > 4000) { plStart([s.raw[n - 2], s.raw[n - 1]], true, s.doodle); s = PL[PL.length - 1]; } // a long scribble carries on as a new line, rather than the ink running out under your finger
   s.raw.push(pt[0], pt[1]); const o = s.pts, r = s.rs; o.length -= 2; let px = r[0], py = r[1], need = r[2], dx = pt[0] - px, dy = pt[1] - py, dd = Math.hypot(dx, dy); // the same even spacing as resample(), worked out only for the new bit
@@ -1204,11 +1212,11 @@ function asidePlace(g) { const T0 = g.targets[0].box, U = g.targets.reduce((u, t
   if (!at) { for (let y = 82 + 32 * Math.ceil((U[3] + 30 - 82) / 32); y < 740 && !at; y += 32) if (free(x, y)) at = [x, y]; if (!at) { below = false; for (let y = 82 + 32 * Math.floor((U[1] - 20 - 82) / 32); y > 100 && !at; y -= 32) if (free(x, y)) at = [x, y]; } if (!at) at = [x, Math.min(720, U[3] + 56)]; } else below = at[1] > T0[3];
   const tip = [clamp((T0[0] + T0[2]) / 2, T0[0] + 6, T0[2] - 6), below ? T0[3] + 8 : T0[1] - 8], from = [at[0] + 72, below ? at[1] - 22 : at[1] + 10], mx = (from[0] + tip[0]) / 2 + 14;
   return { at, arrow: bez(from[0], from[1], mx, from[1] + (tip[1] - from[1]) * .2, mx, tip[1] + (from[1] - tip[1]) * .2, tip[0], tip[1], 10) }; }
-function gateNote(now) { const g = GA, w = (now - g.since) / 1000; if (INKLEN >= 5 && !g.inked) g.inked = now;
+function gateNote(now) { const g = GA, w = (now - g.since) / 1000 + (g.adv || 0); if (INKLEN >= (g.inkBase || 0) + 5 && !g.inked) g.inked = now;
   if (g.misses >= 2) { const t = g.targets.find(t => !g.marks.some(m => m.hit.includes(t.id))) || g.targets[0], b = t.box; // here.
     if (!g.ul || g.ul.t !== t) g.ul = { t, it: { pts: resample(wob(poly(b[0] - 2, b[3] + 5, b[2] + 2, b[3] + 3), .9, 61, true), 2.4), p: PENCIL, pen: 'pencil', w: 1, id: 41100 } }; drawStroke(g.ul.it, clamp((now - g.missAt) / 600, 0, 1), g.ul.it.id); }
   if (g.draw) try { g.draw(g, now); } catch (e) { if (FERR++ < 5) console.error(e); }
-  const al = g.inked ? 1 - clamp((now - g.inked) / 700, 0, 1) : 1; if (al <= 0 || !g.aside) return;
+  const al = g.inked ? 1 - clamp((now - g.inked) / 700, 0, 1) : g.back ? clamp((now - g.back) / 600, 0, 1) : 1; if (al <= 0 || !g.aside) return;
   if (!g.nt) { const A = asidePlace(g), P = A.arrow, n = P.length, x = P[n - 2], y = P[n - 1], a = Math.atan2(y - P[n - 3], x - P[n - 4]), head = poly(x + Math.cos(a + 2.5) * 9, y + Math.sin(a + 2.5) * 9, x, y, x + Math.cos(a - 2.5) * 9, y + Math.sin(a - 2.5) * 9);
     g.nt = { at: A.at, it: [P, head].map((Q, i) => ({ pts: resample(wob(Q, .8, 77 + i, true), 2.4), p: PENCIL, pen: 'pencil', w: 1, id: 41000 + i * 7 })) }; }
   const k = clamp((w - 7) / 1.4, 0, 1), k2 = clamp((w - 22) / 1.2, 0, 1); if (k <= 0) return; if (!g.ck) { g.ck = 1; tick(.02, 1300); }
@@ -1220,7 +1228,7 @@ const nudge = () => { if (RM || !GA || GA.done || INKLEN >= 5 || PRESS) return [
   if (ph < .03 && GA.nk !== Math.floor(w / 3.2)) { GA.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
 // no finger, only keys: hold space and your pen does it on its own (the same mark she'd make)
 let KEYPEN = false;
-function keyPenStart() { const g = GA; if (!g) return; const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
+function keyPenStart() { const g = GA; if (!g) return; if (g.pen === false) { if (!g.marks.some(m => m.hit.length)) { g.marks.push({ kind: 'key', strokes: [], box: [0, 0, 0, 0], hit: [g.targets[0].id], places: [], at: performance.now() }); LASTUP = performance.now() - 5000; } return; } /* no pen to hold: the key is your hand on the page */ const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
 function keyPenStep(dt) { const g = GA, k = g && g.kp; if (!k) return; const now = performance.now(); if (k.rest) { if (now < k.rest) return; k.rest = 0; PRESS = true; plStart([k.S[k.s][0], k.S[k.s][1]], true); } // between marks your pen lifts for a second, so each is its own mark
   let left = dt * (g.kind === 'scribble' || g.kind === 'cross' ? 560 : 300) / 2.4;
   while (left-- > 0 && k.s < k.S.length) { const P = k.S[k.s]; k.i++; if (k.i * 2 >= P.length) { k.s++; k.i = 0; const s = PL[PL.length - 1]; LASTUP = now; if (s && !s.t1) s.t1 = now; if (k.s < k.S.length) { PRESS = false; k.rest = now + 950; return; } continue; } plMove([P[k.i * 2], P[k.i * 2 + 1]]); }
@@ -1230,6 +1238,7 @@ function solveGate(how) { const g = GA; if (!g || !DRAWMODE) return false; const
   P0.forEach((P, j) => { plStart([P[0], P[1]], true); for (let i = 2; i < P.length; i += 2) plMove([P[i], P[i + 1]]); const s = PL[PL.length - 1], b = (P0.length - 1 - j) * 1000; s.t0 = t - 300 - b; s.t1 = t - b; }); // a second apart: one mark each
   LASTUP = t; PRESS = false; return true; }
 
+const NOINK = { col: INK, w: .001, al: 0, jit: 0, speed: 300, hz: 2600, vol: 0 }; // a finger with no pen in it (a gate with pen: false): it touches the page and leaves nothing
 const GHOST = { col: GRAPHITE, w: .95, al: .16, jit: 1, speed: 300, hz: 1500, vol: .5 }; // last page's strays, showing through
 const PENK = { stroke: 1, text: 1, turn: 1, drop: 1, grab: 1 }, isPen = it => PENK[it.k]; // the things her hand does
 const penEnd = it => it.k === 'text' ? tRot(it, it.x + textW(it), it.y - it.size * .22) : it.k === 'stroke' ? toPage(it, strokePoint(it, 1)) : it.k === 'turn' ? OFF : [it.x, it.y];
@@ -1254,7 +1263,7 @@ function draw(now) {
   let turn = null, cur = PAGE0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; cur = it.page + 1; }
   if (turn && !turn.snap) cur = turn.page; // the old page, one last time, to take a picture of it before it goes
   CURPAGE = cur; DRAWMODE = waiting;
-  if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) { HOLDKEY = false; keyPenStart(); } } // already holding on when the pen became yours: it starts from right there
+  if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) HOLDKEY = false; } // already holding on when the pen became yours: a finger starts from right there (and has to move: a tap isn't a mark). a key held down to skip does nothing: let go and press it again, and your pen goes
   if (waiting) gateTick(GA, now, dt);
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
@@ -1334,7 +1343,7 @@ function draw(now) {
   // sound
   PSPD *= .86; const nib = penMotion(pen, level > 0 && !beaDraws), grit = hz && hz < 2000 ? 1.2 : .3; // pencil is gritty; the gel pen glides
   if (level > 0 && !beaDraws) { level *= .35 + .65 * Math.min(1, nib); hz *= .92 + .16 * Math.min(1, nib); } // the scratch comes and goes with the nib: letter by letter when she writes
-  if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; } else if (DOODLE && PSPD > .03 && level < .06 * PSPD) { level = .015 + .06 * PSPD; hz = 1700 + 500 * PSPD; } // your pencil: quieter than the pen at a gate, and under hers
+  if (beaDraws) { level = .12 * beaDraws * (.8 + .4 * hash(Math.floor(T * 30))); hz = 3100; } if (PRESS && DRAWMODE && !(GA && GA.pen === false)) { level = .04 + .14 * PSPD; hz = 2600 + 700 * PSPD; } else if (DOODLE && PSPD > .03 && level < .06 * PSPD) { level = .015 + .06 * PSPD; hz = 1700 + 500 * PSPD; } // your pencil: quieter than the pen at a gate, and under hers
   if (Snd.a && Snd.a.currentTime < Snd.vu && hz) hz *= 1.3; // while she talks the scratch sits up above her voice
   if (turn) level = 0; // the page makes its own noise
   try { sndPen(Snd.on ? level * .9 : 0, hz, grit); soundScript(cur, waiting); } catch (e) { if (FERR++ < 5) console.error(e); } // whatever happens to the sound, the page still gets drawn
