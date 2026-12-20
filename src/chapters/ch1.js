@@ -166,8 +166,10 @@ function page4() {
   W(1.2); TURN(); page5(); // (from "i TICKED it." to the turn: about 7 s)
 }
 
-// the bottom corner of the page, lifting: a page that wants turning. (a GATE draw hook: page units, on the paper)
-function corner(g, now) { const w = (now - g.since) / 1000, k = sm(w, 2.2, 3.6), L = k * (40 + 5 * Math.sin(Math.max(0, w - 3.6) * 1.3)); if (L < .5) return;
+// the bottom corner of the page, lifting: a page that wants turning. drawn as a PROP on the page (so it's in the picture the page turn takes, and the turn starts from it).
+// while gate g waits it lifts and breathes; once you've touched the page it stays as it was, lifted, till the page goes
+function corner(g, lift) { if (!g || !g.since) return; if (!g.done) { const w = (performance.now() - g.since) / 1000, k = sm(w, 2.2, 3.6); lift.L = k * (40 + 5 * Math.sin(Math.max(0, w - 3.6) * 1.3)); }
+  const L = lift.L; if (L < .5) return;
   const X = SHEET.x1, Y = SHEET.y1, a = [X - L, Y], b = [X, Y - L], c = [X - L * .92, Y - L * .92]; // the fold runs a to b; the corner folds over to c
   ctx.save(); ctx.fillStyle = 'rgba(70,50,25,.16)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(X, Y); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill(); // the page underneath, in its shadow
   ctx.shadowColor = 'rgba(60,40,15,.28)'; ctx.shadowBlur = 5 * DPR * LAY.s; ctx.shadowOffsetX = -1.5 * DPR * LAY.s; ctx.shadowOffsetY = -1.5 * DPR * LAY.s; ctx.fillStyle = '#efe1c4';
@@ -199,8 +201,9 @@ function page5() {
   doodle([bez(298, 676, 302, 660, 334, 660, 338, 676, 8), poly(296, 676, 340, 676)], { speed: 1.4 }); doodle([poly(306, 682, 302, 692), poly(318, 682, 318, 694), poly(330, 682, 334, 692)], { pen: 'fine', speed: 1.6 }); // his sun
   W(2.6);
   // and the page stays open until you turn it. she keeps her pen (there's nothing to write). after a beat the corner of the page lifts a little: a tap, or a swipe, and it turns. or it turns itself, in a while
-  GATE({ id: 'leave', kind: 'mark', targets: [{ id: 'page', box: [0, 0, 390, 780] }], pen: false, taps: true, aside: null, aside2: null, arrow: false, timeout: 20, waitMusic: null, settle: .15,
+  const lift = { L: 0 }; let lg = null; PROP(() => corner(lg, lift), { z: 'over' });
+  lg = GATE({ id: 'leave', kind: 'mark', targets: [{ id: 'page', box: [0, 0, 390, 780] }], pen: false, taps: true, aside: null, aside2: null, arrow: false, timeout: 20, waitMusic: null, settle: 0,
     auto(g, res) { res.hits = ['page']; res.target = 'page'; res.path = []; },
-    draw: corner, then() { END_CHAPTER({ wait: .3 }); } });
+    then() { END_CHAPTER({ wait: 0 }); } }); // (straight over: from the lifted corner, no pause)
 }
 })();

@@ -536,7 +536,7 @@ function makeMark(ss, g) { const pts = [].concat(...ss.map(s => s.pts)), n = pts
 function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
   // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
   const mine = PL.filter(s => s.gate === g && !s.used);
-  if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= 800) { let grp = [];
+  if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= (g.pen === false ? 60 : 800)) { /* (a touch at a page that's only waiting to turn: no need to wait for more) */ let grp = [];
     const close = () => { if (!grp.length) return; const m = makeMark(grp, g); if (m.kind === 'dot' && g.kind !== 'write' && !g.taps) { m.hit = []; m.tap = 1; } // a tap isn't a mark: it's you trying the pen. the mark has to be one you made
       grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
     for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
@@ -754,7 +754,7 @@ const SFX = {
   rustle: () => { for (let i = 0; i < 12; i++) nz(Math.random() * .9, .008 + Math.random() * .022, 'bandpass', 1800 + Math.random() * 3600, 1.6, .035 + Math.random() * .05); nz(.1, .5, 'bandpass', 3800, .9, .012); }, // crickets moving about in their tub: legs on cardboard
   chirp: at => cricket(at || 0), // one cricket
   paper: () => { swell(0, .35, 900, 1800, .8, .045); nz(.3, .03, 'bandpass', 1600, 1.2, .03); }, // a sheet of paper put down
-  page: () => { swell(0, .8, 600, 2600, .7, .06); nz(.62, .05, 'bandpass', 1300, 1, .03); }, // a page turned over
+  page: () => { swell(0, .8, 600, 2600, .7, .11); nz(.62, .05, 'bandpass', 1300, 1, .055); }, // a page turned over (a chapter's end: it has to be heard over the music that's still ringing)
 };
 function clickBuf(a) { // rendered once, from the same numbers every time, so you'd know it anywhere (it comes back in ch7). tk-CLICK: the latch tooth rides over the rim,
   // 21 ms later the lid seats with a hard plastic snap (four little resonances of the lid, a dry knock of the tank under it), and a breath after that the latch spring settles
@@ -1122,7 +1122,7 @@ function drawStroke(it, frac, boil, alMul) {
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
       const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = it.pw ? it.pw[i] : .82 + .36 * hash(it.id * 17 + Math.floor(i / 7)); // pw: her own pressure, point by point
-      const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
+      const skip = !it.solid && hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1; // (it.solid: no skips in the ink. a skip on something drawn big shows as a grey seam)
       const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : it.doodle ? .75 + .5 * hash(it.id * 29 + Math.floor(i / 7)) : 1), lw = w0 * taper * press;
       if (open && (a === 1 || it.doodle) && a === oa && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
       else { if (open) ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); if (a === 1 || it.doodle) { open = lw; oa = a; } else { ctx.stroke(); open = 0; } } // (your pencil: a run at a time too, so a long doodle costs little)

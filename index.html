@@ -611,7 +611,7 @@ function makeMark(ss, g) { const pts = [].concat(...ss.map(s => s.pts)), n = pts
 function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
   // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
   const mine = PL.filter(s => s.gate === g && !s.used);
-  if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= 800) { let grp = [];
+  if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= (g.pen === false ? 60 : 800)) { /* (a touch at a page that's only waiting to turn: no need to wait for more) */ let grp = [];
     const close = () => { if (!grp.length) return; const m = makeMark(grp, g); if (m.kind === 'dot' && g.kind !== 'write' && !g.taps) { m.hit = []; m.tap = 1; } // a tap isn't a mark: it's you trying the pen. the mark has to be one you made
       grp.forEach(s => { s.used = 1; if (!m.hit.length) s.stray = 1; }); g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
     for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
@@ -829,7 +829,7 @@ const SFX = {
   rustle: () => { for (let i = 0; i < 12; i++) nz(Math.random() * .9, .008 + Math.random() * .022, 'bandpass', 1800 + Math.random() * 3600, 1.6, .035 + Math.random() * .05); nz(.1, .5, 'bandpass', 3800, .9, .012); }, // crickets moving about in their tub: legs on cardboard
   chirp: at => cricket(at || 0), // one cricket
   paper: () => { swell(0, .35, 900, 1800, .8, .045); nz(.3, .03, 'bandpass', 1600, 1.2, .03); }, // a sheet of paper put down
-  page: () => { swell(0, .8, 600, 2600, .7, .06); nz(.62, .05, 'bandpass', 1300, 1, .03); }, // a page turned over
+  page: () => { swell(0, .8, 600, 2600, .7, .11); nz(.62, .05, 'bandpass', 1300, 1, .055); }, // a page turned over (a chapter's end: it has to be heard over the music that's still ringing)
 };
 function clickBuf(a) { // rendered once, from the same numbers every time, so you'd know it anywhere (it comes back in ch7). tk-CLICK: the latch tooth rides over the rim,
   // 21 ms later the lid seats with a hard plastic snap (four little resonances of the lid, a dry knock of the tank under it), and a breath after that the latch spring settles
@@ -1197,7 +1197,7 @@ function drawStroke(it, frac, boil, alMul) {
     const x = P[i * 2] + lerp(j0x, j1x, f) * 2 * jit, y = P[i * 2 + 1] + lerp(j0y, j1y, f) * 2 * jit;
     if (i) {
       const u = i / (n - 1), taper = Math.min(1, u * 9 + .35) * Math.min(1, (1 - u) * 6 + .3), press = it.pw ? it.pw[i] : .82 + .36 * hash(it.id * 17 + Math.floor(i / 7)); // pw: her own pressure, point by point
-      const skip = hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1;
+      const skip = !it.solid && hash(it.id * 53 + Math.floor(i / 3)) < (it.pen === 'pencil' ? .16 : .008) ? .5 : 1; // (it.solid: no skips in the ink. a skip on something drawn big shows as a grey seam)
       const a = p.al * skip * (alMul == null ? 1 : alMul) * (it.pen === 'pencil' ? .7 + .6 * hash(it.id + i) : it.doodle ? .75 + .5 * hash(it.id * 29 + Math.floor(i / 7)) : 1), lw = w0 * taper * press;
       if (open && (a === 1 || it.doodle) && a === oa && lw === open) ctx.lineTo(x, y); // solid ink, same width: one path, not one per segment (it looks the same, and it is a lot less work)
       else { if (open) ctx.stroke(); ctx.globalAlpha = a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); if (a === 1 || it.doodle) { open = lw; oa = a; } else { ctx.stroke(); open = 0; } } // (your pencil: a run at a time too, so a long doodle costs little)
@@ -1547,7 +1547,8 @@ const LIZARD = (() => {
   const K = .95, NOSE = 25 * K;
   const SIDE = [[25, 0], [22.5, 2.5], [18.5, 4.4], [14, 4.2], [11, 3.1], [8, 4], [3.5, 5.9], [-2, 6.3], [-8, 5.3], [-12, 3.1], [-18, 1.9], [-26, 1.15], [-34, .55], [-40, 0]]; // (fuller than a twig: a lizard has a belly)
   const LEGS = [[3, 1, [6, 9.5], [10, 10.5]], [-8, -1, [-11.5, 9.5], [-7.5, 11.8]], [3, -1, [6, 9.5], [10, 10.5]], [-8, 1, [-11.5, 9.5], [-7.5, 11.8]]]; // [x at the body, phase, knee, foot] (two diagonal pairs)
-  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w }, e);
+  const halfW = x => { for (let i = 1; i < SIDE.length; i++) if (SIDE[i][0] <= x) { const [x0, y0] = SIDE[i - 1], [x1, y1] = SIDE[i]; return lerp(y1, y0, (x - x1) / (x0 - x1)); } return 0; }; // how wide he is at x (legs start just outside the line, not on it: a stroke over a stroke shows a seam)
+  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w, solid: 1 }, e);
   // o: ph (where his legs are in a step), step (0 standing .. 1 walking), bl (eyes shut), tw (tail swing), look (head turned, radians), br (breath)
   function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .045;
     const spine = x => x > 10 ? 0 : (Math.sin(x * .13 - ph) * 1.6 * st + (x < -12 ? (o.tw || 0) * Math.pow((-12 - x) / 28, 1.6) * 9 : 0)); // the s-bend of a lizard walking, and his tail
@@ -1555,10 +1556,10 @@ const LIZARD = (() => {
     const out = []; for (const [x, y] of SIDE) out.push(...at(x, y * (x < 9 && x > -13 ? br : 1))); for (let i = SIDE.length - 2; i > 0; i--) out.push(...at(SIDE[i][0], -SIDE[i][1] * (SIDE[i][0] < 9 && SIDE[i][0] > -13 ? br : 1)));
     const ps = [mk(1, smooth(out, true), 'ink', 1.3, { fill: PAPER })];
     LEGS.forEach(([x0, phs, kn, ft], i) => { const sd = i < 2 ? 1 : -1, sw = Math.sin(ph + (phs > 0 ? 0 : Math.PI)) * 3.2 * st, lift = Math.max(0, Math.cos(ph + (phs > 0 ? 0 : Math.PI))) * st;
-      const b = at(x0, sd * 5.2), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
+      const b = at(x0, sd * (halfW(x0) + .7)), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
       const toe = (dx, dy) => [f[0] + dx * K, f[1] + sd * dy * K];
       ps.push(mk(2 + i, [...b, ...k, ...f, ...toe(2.4 * dir, .9), ...f, ...toe(2.2 * dir, 2.6), ...f, ...toe(.6 * dir, 3.1)], 'ink', 1.1)); });
-    for (const sd of [1, -1]) { const e = at(17.5, sd * 2.6); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.5, e[1], e[0] + 1.5, e[1]], 'ink', 1) : { dot: [e[0], e[1], 1.4], id: sd > 0 ? 33007 : 33008 }); }
+    for (const sd of [1, -1]) { const e = at(17, sd * 1.85); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.4, e[1], e[0] + 1.4, e[1]], 'ink', .75, { clean: 1 }) : { dot: [e[0], e[1], 1.25], id: sd > 0 ? 33007 : 33008 }); } // (well inside his outline, both of them: so you see both shut)
     return ps; }
   // a point of his (his own space) on the page
   const toW = (lx, ly, g) => { g = g || G; const c = Math.cos(g.a), s = Math.sin(g.a); return [g.x + lx * c - ly * s, g.y + lx * s + ly * c]; };
@@ -1983,8 +1984,10 @@ function page4() {
   W(1.2); TURN(); page5(); // (from "i TICKED it." to the turn: about 7 s)
 }
 
-// the bottom corner of the page, lifting: a page that wants turning. (a GATE draw hook: page units, on the paper)
-function corner(g, now) { const w = (now - g.since) / 1000, k = sm(w, 2.2, 3.6), L = k * (40 + 5 * Math.sin(Math.max(0, w - 3.6) * 1.3)); if (L < .5) return;
+// the bottom corner of the page, lifting: a page that wants turning. drawn as a PROP on the page (so it's in the picture the page turn takes, and the turn starts from it).
+// while gate g waits it lifts and breathes; once you've touched the page it stays as it was, lifted, till the page goes
+function corner(g, lift) { if (!g || !g.since) return; if (!g.done) { const w = (performance.now() - g.since) / 1000, k = sm(w, 2.2, 3.6); lift.L = k * (40 + 5 * Math.sin(Math.max(0, w - 3.6) * 1.3)); }
+  const L = lift.L; if (L < .5) return;
   const X = SHEET.x1, Y = SHEET.y1, a = [X - L, Y], b = [X, Y - L], c = [X - L * .92, Y - L * .92]; // the fold runs a to b; the corner folds over to c
   ctx.save(); ctx.fillStyle = 'rgba(70,50,25,.16)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(X, Y); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill(); // the page underneath, in its shadow
   ctx.shadowColor = 'rgba(60,40,15,.28)'; ctx.shadowBlur = 5 * DPR * LAY.s; ctx.shadowOffsetX = -1.5 * DPR * LAY.s; ctx.shadowOffsetY = -1.5 * DPR * LAY.s; ctx.fillStyle = '#efe1c4';
@@ -2016,9 +2019,10 @@ function page5() {
   doodle([bez(298, 676, 302, 660, 334, 660, 338, 676, 8), poly(296, 676, 340, 676)], { speed: 1.4 }); doodle([poly(306, 682, 302, 692), poly(318, 682, 318, 694), poly(330, 682, 334, 692)], { pen: 'fine', speed: 1.6 }); // his sun
   W(2.6);
   // and the page stays open until you turn it. she keeps her pen (there's nothing to write). after a beat the corner of the page lifts a little: a tap, or a swipe, and it turns. or it turns itself, in a while
-  GATE({ id: 'leave', kind: 'mark', targets: [{ id: 'page', box: [0, 0, 390, 780] }], pen: false, taps: true, aside: null, aside2: null, arrow: false, timeout: 20, waitMusic: null, settle: .15,
+  const lift = { L: 0 }; let lg = null; PROP(() => corner(lg, lift), { z: 'over' });
+  lg = GATE({ id: 'leave', kind: 'mark', targets: [{ id: 'page', box: [0, 0, 390, 780] }], pen: false, taps: true, aside: null, aside2: null, arrow: false, timeout: 20, waitMusic: null, settle: 0,
     auto(g, res) { res.hits = ['page']; res.target = 'page'; res.path = []; },
-    draw: corner, then() { END_CHAPTER({ wait: .3 }); } });
+    then() { END_CHAPTER({ wait: 0 }); } }); // (straight over: from the lifted corner, no pause)
 }
 })();
 

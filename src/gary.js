@@ -15,7 +15,8 @@ const LIZARD = (() => {
   const K = .95, NOSE = 25 * K;
   const SIDE = [[25, 0], [22.5, 2.5], [18.5, 4.4], [14, 4.2], [11, 3.1], [8, 4], [3.5, 5.9], [-2, 6.3], [-8, 5.3], [-12, 3.1], [-18, 1.9], [-26, 1.15], [-34, .55], [-40, 0]]; // (fuller than a twig: a lizard has a belly)
   const LEGS = [[3, 1, [6, 9.5], [10, 10.5]], [-8, -1, [-11.5, 9.5], [-7.5, 11.8]], [3, -1, [6, 9.5], [10, 10.5]], [-8, 1, [-11.5, 9.5], [-7.5, 11.8]]]; // [x at the body, phase, knee, foot] (two diagonal pairs)
-  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w }, e);
+  const halfW = x => { for (let i = 1; i < SIDE.length; i++) if (SIDE[i][0] <= x) { const [x0, y0] = SIDE[i - 1], [x1, y1] = SIDE[i]; return lerp(y1, y0, (x - x1) / (x0 - x1)); } return 0; }; // how wide he is at x (legs start just outside the line, not on it: a stroke over a stroke shows a seam)
+  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w, solid: 1 }, e);
   // o: ph (where his legs are in a step), step (0 standing .. 1 walking), bl (eyes shut), tw (tail swing), look (head turned, radians), br (breath)
   function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .045;
     const spine = x => x > 10 ? 0 : (Math.sin(x * .13 - ph) * 1.6 * st + (x < -12 ? (o.tw || 0) * Math.pow((-12 - x) / 28, 1.6) * 9 : 0)); // the s-bend of a lizard walking, and his tail
@@ -23,10 +24,10 @@ const LIZARD = (() => {
     const out = []; for (const [x, y] of SIDE) out.push(...at(x, y * (x < 9 && x > -13 ? br : 1))); for (let i = SIDE.length - 2; i > 0; i--) out.push(...at(SIDE[i][0], -SIDE[i][1] * (SIDE[i][0] < 9 && SIDE[i][0] > -13 ? br : 1)));
     const ps = [mk(1, smooth(out, true), 'ink', 1.3, { fill: PAPER })];
     LEGS.forEach(([x0, phs, kn, ft], i) => { const sd = i < 2 ? 1 : -1, sw = Math.sin(ph + (phs > 0 ? 0 : Math.PI)) * 3.2 * st, lift = Math.max(0, Math.cos(ph + (phs > 0 ? 0 : Math.PI))) * st;
-      const b = at(x0, sd * 5.2), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
+      const b = at(x0, sd * (halfW(x0) + .7)), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
       const toe = (dx, dy) => [f[0] + dx * K, f[1] + sd * dy * K];
       ps.push(mk(2 + i, [...b, ...k, ...f, ...toe(2.4 * dir, .9), ...f, ...toe(2.2 * dir, 2.6), ...f, ...toe(.6 * dir, 3.1)], 'ink', 1.1)); });
-    for (const sd of [1, -1]) { const e = at(17.5, sd * 2.6); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.5, e[1], e[0] + 1.5, e[1]], 'ink', 1) : { dot: [e[0], e[1], 1.4], id: sd > 0 ? 33007 : 33008 }); }
+    for (const sd of [1, -1]) { const e = at(17, sd * 1.85); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.4, e[1], e[0] + 1.4, e[1]], 'ink', .75, { clean: 1 }) : { dot: [e[0], e[1], 1.25], id: sd > 0 ? 33007 : 33008 }); } // (well inside his outline, both of them: so you see both shut)
     return ps; }
   // a point of his (his own space) on the page
   const toW = (lx, ly, g) => { g = g || G; const c = Math.cos(g.a), s = Math.sin(g.a); return [g.x + lx * c - ly * s, g.y + lx * s + ly * c]; };
