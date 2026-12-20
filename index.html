@@ -2086,9 +2086,9 @@ function chase() { const keep0 = TEND, tr = C.tr, m = C.m, rb = makeRibbons(tr, 
   const K = C.K = { land: C.tLeap + .45 };
   const pressure = R => { const n = R.pts.length / 2, pw = []; for (let i = 0; i < n; i++) { const a = 2 * Math.max(0, i - 3), b = 2 * Math.min(n - 1, i + 3), j = 2 * i, x1 = R.pts[j] - R.pts[a], y1 = R.pts[j + 1] - R.pts[a + 1], x2 = R.pts[b] - R.pts[j], y2 = R.pts[b + 1] - R.pts[j + 1], tn = Math.abs(Math.atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2)); pw.push(.72 + 1.1 * Math.min(1, tn * 1.6) + .12 * Math.sin(i * .11)); } R.pw = pw; }; // she bears down on the turns
   // her pen: one stroke after him; her hand stops; a jab; and another stroke after him
-  const R1 = C.R1 = S('ink', rb.r1, pg({ gap: .7 / .8, speed: 1, wob: 1.2, w: 1.4 })); R1.dur = clamp(R1.len / 68, 4.5, 9); TEND = R1.t0 + R1.dur; pressure(R1);
+  const R1 = C.R1 = S('ink', rb.r1, pg({ gap: .7 / .8, speed: 1, wob: 1.2, w: 1.4 })); R1.dur = clamp(R1.len / 52, 9, 11); TEND = R1.t0 + R1.dur; pressure(R1);
   const J = C.J = S('ink', rb.jab, pg({ gap: 1.1 / .8, speed: 1, wob: .2, w: 1.4, clean: true })); J.dur = .22; TEND = J.t0 + J.dur;
-  const R2 = C.R2 = S('ink', rb.r2, pg({ gap: 1.2 / .8, speed: 1, wob: 1.2, w: 1.4 })); R2.dur = clamp(R2.len / 62, 1.2, 4); TEND = R2.t0 + R2.dur; pressure(R2);
+  const R2 = C.R2 = S('ink', rb.r2, pg({ gap: 1.2 / .8, speed: 1, wob: 1.2, w: 1.4 })); R2.dur = clamp(R2.len / 50, 2, 4); TEND = R2.t0 + R2.dur; pressure(R2);
   C.rib = { t0: R1.t0, dur: R2.t0 + R2.dur - R1.t0 }; const tEnd = TEND;
   const on1 = s => along_(R1, ...pAt(tr, s).slice(0, 2));
   // gary, part one: he lands, and doesn't move till her pen does. then a long lead along the water, well clear of her hand; he slows round the
@@ -2254,6 +2254,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   }
   if (!any) item('the way you drew it. nothing.');
   item('bus station (why).'); W(1.2);
+  MUSIC('close');                                                                // (a soft held chord, through the crumple, till the book shuts)
   WRITE('8pm.', 60, Math.max(y + 34, 434), 24); W(.5); WRITE("maybe maine doesn't have phones.", 62, Math.max(y + 66, 466), 24); W(1.8);
   // the page crumples. (as the slice's last chapter, the book then closes; otherwise the next chapter is under it)
   if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') { TURN(); W(.2); END_CHAPTER({ wait: .2, hold: 1.4 }); } else END_CHAPTER({ wait: 1.2 });
