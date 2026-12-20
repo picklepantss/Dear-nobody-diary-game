@@ -170,15 +170,15 @@ function rig(q, withHatch) {
 // what she does once she's drawn. everything is a function of time: no keyframes, just "how far into this bit are we".
 // when she starts saying (and writing) a line. her acting hangs off the words, so it keeps time when the waits change.
 const LNC = {}, LN = s => LNC[s] || ((LNC[s] = (TL.find(i => i.k === 'text' && i.s.startsWith(s)) || {}).t0) || 1e9); let PENXY = null;
-const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 };
+const M = { alive: 1e9, cool: 1e9, cloud: 1e9, rain: 1e9, wk: 1e9, wg: 1e9, walk: 1e9, kend: 1e9, grab: 1e9, fly: 1e9 }, WG = { ws: 2.05, we: 3.15, stop: 3.15, red: 3.95, wm: .2 }; // wk, wg: entry one, where her drawing takes the pen and doesn't get far. WG: when it starts the wing, stops, and the red pen comes
 // the way out: straight up off the ground, a turn, a dive, once right round everything she just wrote, and away. these are where the middle of her is.
 let FPG = 0; const FLYP0 = [[294, 490], [294, 490], [240, 560], [150, 604], [84, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
-let FLYP = FLYP0, VS0 = 1.22; const LIFT = 1.1, L0 = 1.45, FLYD = 7.0, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR0 = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); let CSCR = CSCR0; // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
+let FLYP = FLYP0, VS0 = 1.22, FLYD = 7.0, LAND = 0; const LIFT = 1.1, L0 = 1.45, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR0 = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); let CSCR = CSCR0; // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
 const flyU = u => { const n = FLYP.length - 3, f = clamp(u, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
-const flyS = tau => tau <= 0 ? VS0 : VS0 * (1 - .4 * sm(tau, .9, 2.5)) * (1 - .5 * sm(tau, FLYD - 1.2, FLYD)); // off the ground she's further away. and then a lot further.
+const flyS = tau => tau <= 0 ? VS0 : LAND ? VS0 * (1 - .4 * sm(tau, .9, 2.5) * (1 - sm(tau, FLYD - 1.7, FLYD - .5))) : VS0 * (1 - .4 * sm(tau, .9, 2.5)) * (1 - .5 * sm(tau, FLYD - 1.2, FLYD)); // off the ground she's further away. and then a lot further.
 // the curve again, but in time: she is slow over the top and quick along the bottom, and which way is "up" for her never jumps.
 let FT = null; function flyTab() { if (FT) return FT; const N = 600, pts = [flyU(0)], cost = [0]; let acc = 0;
-  for (let i = 1; i <= N; i++) { const u = i / N, p = flyU(u), q = pts[i - 1], sp = (.62 + .95 * clamp((p[1] - 250) / 350, 0, 1)) * (.3 + .7 * sm(u, 0, .06)) * (1 + 1.5 * sm(u, .76, .97)); acc += Math.hypot(p[0] - q[0], p[1] - q[1]) / sp; cost.push(acc); pts.push(p); }
+  for (let i = 1; i <= N; i++) { const u = i / N, p = flyU(u), q = pts[i - 1], sp = (.62 + .95 * clamp((p[1] - 250) / 350, 0, 1)) * (.3 + .7 * sm(u, 0, .06)) * (LAND ? 1 - .5 * sm(u, .84, 1) : 1 + 1.5 * sm(u, .76, .97)); acc += Math.hypot(p[0] - q[0], p[1] - q[1]) / sp; cost.push(acc); pts.push(p); }
   const n = 420, out = []; let j = 0; for (let i = 0; i <= n; i++) { const c = acc * i / n; while (j < N - 1 && cost[j + 1] < c) j++; const f = (c - cost[j]) / Math.max(1e-6, cost[j + 1] - cost[j]); out.push([lerp(pts[j][0], pts[j + 1][0], f), lerp(pts[j][1], pts[j + 1][1], f), 0]); }
   for (let i = 0; i <= n; i++) { const a = out[Math.max(0, i - 2)], b = out[Math.min(n, i + 2)]; let an = Math.atan2(b[0] - a[0], a[1] - b[1]); if (i) { const pv = out[i - 1][2]; while (an - pv > Math.PI) an -= TAU; while (an - pv < -Math.PI) an += TAU; } else if (an > 0) an -= TAU; out[i][2] = an; }
   return FT = out; }
@@ -186,10 +186,13 @@ let FT = null; function flyTab() { if (FT) return FT; const N = 600, pts = [flyU
 function flyState(tau) { const s = flyS(tau);
   if (tau < L0) { const e = 1 - Math.pow(1 - clamp(tau / LIFT, 0, 1), 2.2), k = sm(tau, LIFT, L0), c = Math.cos(k * Math.PI); return { c: [lerp(VI.x, FLYP[0][0], e), lerp(VI.y - 87 * VS0, FLYP[0][1] + 8, e) - 8 * k + Math.sin(tau * 23.5) * 3.5 * (1 - k)], a: .16 * sm(tau, LIFT + .08, L0), flip: (c < 0 ? -1 : 1) * (.4 + .6 * Math.abs(c)), s }; } // she turns round in the air. a drawing can't be edge-on, so she flips over at a third of her width, not as a black line
   const F = flyTab(), n = F.length - 1, f = clamp((tau - L0) / (FLYD - L0), 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
-  return { c: [lerp(F[i][0], F[i + 1][0], t), lerp(F[i][1], F[i + 1][1], t)], a: lerp(.16, lerp(F[i][2], F[i + 1][2], t), sm(tau, L0, L0 + .42)), flip: -1, s }; }
+  const S = { c: [lerp(F[i][0], F[i + 1][0], t), lerp(F[i][1], F[i + 1][1], t)], a: lerp(.16, lerp(F[i][2], F[i + 1][2], t), sm(tau, L0, L0 + .42)), flip: -1, s }; if (!LAND) return S;
+  if (F.ang == null) { const j = Math.round(clamp((FLYD - .8 - L0) / (FLYD - L0), 0, 1) * n); F.ang = TAU * Math.round(F[j][2] / TAU); } const k = sm(tau, FLYD - .8, FLYD), c = -Math.cos(Math.PI * sm(tau, FLYD + .1, FLYD + .45)); // and back down: feet first, and round to face him
+  S.a = lerp(S.a, F.ang, k); S.flip = (c < 0 ? -1 : 1) * (.4 + .6 * Math.abs(c)); return S; }
 const dragPt = F => [F.c[0] - Math.sin(F.a) * 17 * F.s, F.c[1] + Math.cos(F.a) * 17 * F.s]; // the pen is in her hand, down by her side, and its tip is on the paper
 // the line she leaves behind her
-let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; let L = 0; for (let i = 0; i <= FLYD * 90; i++) { const p = dragPt(flyState(i / 90)); if (i) L += Math.hypot(p[0] - P[P.length - 2], p[1] - P[P.length - 1]); P.push(p[0], p[1]); cum.push(L); }
+const TE = () => LAND ? FLYD - .9 : FLYD; // where the pen leaves the paper (coming in to land, she lifts it)
+let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; let L = 0; for (let i = 0; i <= TE() * 90; i++) { const p = dragPt(flyState(i / 90)); if (i) L += Math.hypot(p[0] - P[P.length - 2], p[1] - P[P.length - 1]); P.push(p[0], p[1]); cum.push(L); }
   // a real pen going that fast: it swings wide where she's quick and wavers where she's slow, it bears down on the turns and goes thin on the straights,
   // and for a stretch it skips and lays down a second, fainter line beside the first
   const n = P.length / 2, sp = i => Math.hypot(P[2 * Math.min(n - 1, i + 1)] - P[2 * Math.max(0, i - 1)], P[2 * Math.min(n - 1, i + 1) + 1] - P[2 * Math.max(0, i - 1) + 1]) * 45, vmax = Math.max(...Array.from({ length: n }, (_, i) => sp(i))), r = rng(4321), ph = [r() * 9, r() * 9, r() * 9];
@@ -199,7 +202,7 @@ let TRL = null; function trail() { if (TRL) return TRL; const P = [], cum = []; 
     pw.push((.75 + .8 * (1 - V[j]) * (1 - V[j])) * (.85 + .3 * Math.sin(k * .09 + ph[1]) * Math.sin(k * .023 + ph[2]))); }
   const a2 = Math.floor(pts.length / 2 * .55), b2 = Math.floor(pts.length / 2 * .71), D = []; for (let k = a2; k < b2; k++) { const u = (k - a2) / (b2 - a2), dx = pts[2 * k + 2] - pts[2 * k - 2], dy = pts[2 * k + 3] - pts[2 * k - 1], d = Math.hypot(dx, dy) || 1, o = 2.4 * Math.sin(u * Math.PI) + .6; D.push(pts[2 * k] + dy / d * o, pts[2 * k + 1] - dx / d * o); }
   return TRL = { cum, L, it: { pts, pw, p: PENS.ink, pen: 'ink', w: 1, id: 31007 }, dbl: { pts: D, p: PENS.fine, pen: 'fine', w: .7, id: 31008 }, a2: a2 / (pts.length / 2), b2: b2 / (pts.length / 2) }; }
-const trailFrac = tau => { const R = trail(), f = clamp(tau, 0, FLYD) * 90, i = Math.min(R.cum.length - 2, Math.floor(f)); return lerp(R.cum[i], R.cum[i + 1], f - i) / R.L; };
+const trailFrac = tau => { const R = trail(), f = clamp(tau, 0, TE()) * 90, i = Math.min(R.cum.length - 2, Math.floor(f)); return lerp(R.cum[i], R.cum[i + 1], f - i) / R.L; };
 // when (if ever) she clips a letter on her way past, and which way she was going
 let FLYS = null; const flyHit = (x, y) => { if (!FLYS) { FLYS = []; for (let tau = .1; tau <= FLYD; tau += .01) { const F = flyState(tau), F2 = flyState(tau + .02), ux = Math.sin(F.a), uy = -Math.cos(F.a), bx = -F.flip * Math.cos(F.a), by = -F.flip * Math.sin(F.a); let vx = F2.c[0] - F.c[0], vy = F2.c[1] - F.c[1]; const vd = Math.hypot(vx, vy) || 1;
     for (const [o, b] of [[-80, 0], [-45, 0], [-10, 0], [25, 0], [60, 0], [100, 0], [55, 28], [60, 55]]) FLYS.push([M.fly + tau, F.c[0] + (ux * o + bx * b) * F.s, F.c[1] + (uy * o + by * b) * F.s, vx / vd, vy / vd, 17 * F.s + 4]); } }
@@ -241,6 +244,20 @@ function idleLife(q, now, waiting, A) { const dt = IDL.t ? clamp((now - IDL.t) /
   IDL.g = lerp(IDL.g, !ink && still > 5 && (still - 5) % 6.5 < 1.7 ? 1 : 0, k); IDL.k = lerp(IDL.k, ink ? 1 : 0, k); if (ink) IDL.lk = IDL.lk.map((v, i) => lerp(v, clamp((tp[i] - (i ? hy : hx)) / (rd && !i ? 100 : 70) * (i ? 1 : q.flip < 0 ? -1 : 1), -1, 1), k));
   const g = IDL.g * e, c = IDL.k * e; q.look = [lerp(lerp(q.look[0], .15, g), IDL.lk[0], c), lerp(lerp(q.look[1], .1, g), IDL.lk[1], c)]; q.head = lerp(q.head, 0, g) + .08 * c * clamp(IDL.lk[1], 0, 1); // ...well? / oh, what's that
   return q; }
+function takePen(q, g) { if (g < .55) { q.look = [.3, -1]; q.head = -.14; q.mouth = 1; }                                       // she looks up. the pen is right there.
+    else if (g < 1.3) { const j = clamp((g - .8) / .45, 0, 1); q.hip = g < .8 ? 9 * sm(g, .55, .78) : 7 * sm(g, 1.2, 1.3); q.y = -40 * Math.sin(j * Math.PI); q.look = [.3, -1];
+      if (g < .72) { q.armR = [-.5, .4]; q.armL = [.35, .25]; q.lean = .04; q.mouth = 1; } else { q.armR = [2.9, .1]; q.armL = [-.5, -.45]; q.lean = -.03; q.mouth = 3; if (j > 0 && j < 1) { const air = Math.sin(j * Math.PI); q.fL = [-3 * air, 4 * air, .55 * air]; q.fR = [4 * air, 7 * air, .5 * air]; } } } // arm back, knees bent... and up, all of her, and takes it
+    else { q.hip = 7 * (1 - sm(g, 1.3, 1.6)); q.armR = HOLD; q.blink = g > 1.55 && g < 1.67 ? 1 : 0; } }                         // looks at it. looks at you.
+// entry one: she gets as far as one line of a wing. it stops there. she looks up at the rain, and the red pen comes for it
+function wingTry(q, t) { const s = t - M.wg; if (t > M.wk + .3 && s < 0) { q.look = [.3, -1]; q.head = -.12; q.mouth = 1; } if (s <= 0) return;
+  q.lean = sway(t); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
+  if (s < 1.9) return takePen(q, s);
+  const u = clamp((s - WG.ws) / (WG.we - WG.ws), 0, 1); q.wing = WG.wm * (1 - (1 - u) * (1 - u)) * sm(s, WG.ws - .05, WG.ws); const tip = penArm(wingTip(Math.max(.01, q.wing)));
+  if (s < WG.ws) { q.armR = lerpA(HOLD, tip, sm(s, 1.9, WG.ws)); q.look = [-1, -.35]; q.head = -.07; }                         // over her shoulder
+  else if (s < WG.red) { q.armR = tip; q.look = s < WG.stop + .35 ? [-1, -.35] : [.35, -1]; q.head = s < WG.stop + .35 ? -.07 : -.12; q.lean -= .015; q.hip = 1.5; if (s > WG.stop + .3 && s < WG.stop + .4) q.blink = 1; } // and then the pen stops. she looks up at the rain
+  else { const d = sm(s, WG.red, WG.red + .45); q.armR = lerpA(tip, SIDE, d); q.look = [lerp(.35, -.15, d), lerp(-1, .8, d)]; q.head = lerp(-.12, .12, d); q.hip = 3 * d; q.lean += .03 * d; q.mouth = 1; } } // red. she lets her arm down
+// that's all. bye. (that's to you.) with the pen in her hand, she waves with the other one
+function endWave(q, t, far) { const gz = t - endG(); if (gz > .2) { const e = sm(gz, .2, .6), wv = sm(gz, .9, 1.2) * (1 - sm(gz, 2.3, 2.7)), sw = .4 * Math.sin((gz - .9) * 10); q.look = [lerp(q.look[0], .15, e), lerp(q.look[1], .1, e)]; q.head = lerp(q.head, -.03, e); q.hip = lerp(q.hip, 0, e); if (e > .5) q.mouth = 2; if (wv > 0) { if (far) q.armL = lerpA(q.armL, [-1.25, -1.3 - sw], wv); else q.armR = lerpA(q.armR, [1.2, 1.3 + sw], wv); q.lean -= .02 * wv; } } }
 function pose(t) {
   const q = base(0);
   if (t < M.alive) return q;
@@ -260,16 +277,14 @@ function pose(t) {
   const dn = sm(t, M.cool + .2, M.cool + .6) - sm(t, M.cool + 2.6, M.cool + 3.0); if (dn > 0) { q.look = [0, dn]; q.head += .16 * dn; q.lean += .04 * dn; const fw = sm(dn, .55, .95); if (fw > 0) q.fR = [5 * fw, 2.5 * Math.sin(Math.PI * fw), -.3 * fw * Math.max(0, Math.sin((t - M.cool) * 9))]; } // she looks down at her own legs. wiggles a foot. yep.
   const up = sm(t, M.cloud + .5, M.cloud + .9) - sm(t, M.rain + 1.3, M.rain + 1.7); if (up > 0) { q.look = [.35 * up, -up]; q.head -= .13 * up; } // ...what is that
   const wet = sm(t, M.rain + .5, M.rain + 1.3); q.lean += .04 * wet; q.head += .12 * wet; q.hip += 3 * wet; if (wet > .5) q.mouth = 1; q.armL = lerpA(q.armL, [0, 0], wet); q.armR = lerpA(q.armR, [.03, .05], wet);
+  wingTry(q, t);
   const no = t - LN('i WAS fine'); if (no > .1) { const st = sm(no, .15, .32) - sm(no, .4, .47); q.look = [.3, -1]; q.head = -.06; q.lean = .01; q.mouth = 1; q.fR = [3 * st, 8 * st, -.25 * st]; if (no > .44) q.hip = 3 * (1 - sm(no, .47, .9)); } // she glares up at it. and stamps.
   }
   const g = t - M.grab; if (g > 0) { q.lean = sway(t); q.head = 0; q.hip = 0; q.mouth = 0; q.look = [0, 0]; q.armL = base(0).armL; q.armR = base(0).armR; q.y = 0; q.fR = [0, 0, 0];
     const rg = p => [(p[0] - VI.x) / VS0, (p[1] - VI.y) / VS0], FLP = [.9, .25, -.8, -.35];
-    if (g < .55) { q.look = [.3, -1]; q.head = -.14; q.mouth = 1; }                                                             // she looks up. the pen is right there.
-    else if (g < 1.3) { const j = clamp((g - .8) / .45, 0, 1); q.hip = g < .8 ? 9 * sm(g, .55, .78) : 7 * sm(g, 1.2, 1.3); q.y = -40 * Math.sin(j * Math.PI); q.look = [.3, -1];
-      if (g < .72) { q.armR = [-.5, .4]; q.armL = [.35, .25]; q.lean = .04; q.mouth = 1; } else { q.armR = [2.9, .1]; q.armL = [-.5, -.45]; q.lean = -.03; q.mouth = 3; if (j > 0 && j < 1) { const air = Math.sin(j * Math.PI); q.fL = [-3 * air, 4 * air, .55 * air]; q.fR = [4 * air, 7 * air, .5 * air]; } } } // arm back, knees bent... and up, all of her, and takes it
-    else if (g < 1.9) { q.hip = 7 * (1 - sm(g, 1.3, 1.6)); q.armR = HOLD; q.blink = g > 1.55 && g < 1.67 ? 1 : 0; }               // looks at it. looks at you.
-    else if (g < 2.95) { q.look = [.25, -1]; q.head = -.17; q.lean -= .02; q.armR = g < 2.2 ? lerpA(HOLD, penArm(rg(CSCR), 1), sm(g, 1.9, 2.2)) : penArm(rg(strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1))), 1); if (g > 2.2) { q.mouth = 1; q.hip = bounce(g, 14, 1.2); } } // first things first: the cloud
-    else if (g < 3.3) { q.armR = HOLD; q.look = g < 3.1 ? [.25, -1] : [0, 0]; q.head = g < 3.1 ? -.12 : 0; q.mouth = 2; q.blink = g > 3.12 && g < 3.22 ? 1 : 0; } // better.
+    if (g < 1.9) takePen(q, g);
+    else if (g < 2.95) { q.look = [1, -.25]; q.head = -.05; q.lean -= .02; q.armR = g < 2.2 ? lerpA(HOLD, penArm(rg(CSCR), 1), sm(g, 1.9, 2.2)) : penArm(rg(strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1))), 1); if (g > 2.2) { q.mouth = 1; q.hip = bounce(g, 14, 1.2); } } // first things first: the cloud
+    else if (g < 3.3) { q.armR = HOLD; q.look = g < 3.1 ? [1, -.25] : [0, 0]; q.head = g < 3.1 ? -.05 : 0; q.mouth = 2; q.blink = g > 3.12 && g < 3.22 ? 1 : 0; } // better.
     else if (g < 5.15) { q.wing = clamp((g - 3.38) / 1.7, 0, 1); q.armR = penArm(wingTip(q.wing)); q.look = [-1, -.35]; q.head = -.07; q.lean -= .015; q.hip = 1.5; }  // and then she draws on herself, over her shoulder
     else if (g < GF) { const h = g - 5.15; q.wing = 1; q.flap = h < .12 ? 0 : FLP[Math.floor((h - .12) * 11) % 4]; q.y = -6 * Math.abs(Math.sin((h - .12) * 8.6)) * sm(h, .12, .3) * (1 - sm(g, GF - .3, GF - .22)); q.armR = SIDE; q.mouth = 2; q.look = h < .42 ? [-1, -.5] : [0, 0]; q.head = h < .42 ? -.08 : 0; if (g > GF - .3) { q.hip = 11 * sm(g, GF - .3, GF - .08); q.flap = .9; q.armL = [-.5, -.4]; } } // tries them. oh. (and then, knees bent, wings right up:)
     else { const tau = g - GF, F = flyState(tau), om = (flyState(tau + .04).a - flyState(tau - .04).a) / .08, off = 87 * F.s, up = tau < L0; // and she's off
@@ -277,6 +292,12 @@ function pose(t) {
       q.flap = FLP[Math.floor(tau * (up ? 17 : 14)) % 4]; q.tailT = clamp(om * .1, -.45, .45) + .09 * Math.sin(tau * 12); q.armR = SIDE; q.blink = (tau + .4) % 2.3 < .1 ? 1 : 0;
       if (up) { const d = Math.sin(tau * 9); q.fL = [2 + 3 * d, 3, .75]; q.fR = [-4 - 3 * d, 6, .85]; q.look = tau > .15 && tau < .7 ? [0, 1] : [0, 0]; q.head = tau > .15 && tau < .7 ? .14 : 0; q.armL = [.55 + .2 * Math.sin(tau * 10), .5 + .22 * Math.sin(tau * 10 + 1.3)]; } // straight up, legs dangling. she looks down. there is no ground.
       else { const kk = Math.sin(tau * 10) * 4, lag = clamp(om * 5, -12, 12) * F.flip; q.fL = [-5 + kk + lag, 6, .6]; q.fR = [-12 - kk + lag, 10, .7]; q.armL = [-2.75, -.1]; q.look = [1, 0]; } } }
+  if (LAND && t > M.fly + FLYD - .8) { const tau = t - M.fly, k = sm(tau, FLYD - .75, FLYD), d = tau - FLYD; // in to land: legs down, arms in
+    q.fL = q.fL.map(v => lerp(v, 0, k)); q.fR = q.fR.map(v => lerp(v, 0, k)); q.armL = lerpA(q.armL, base(0).armL, k); q.flap = lerp(q.flap, -.3, k); q.look = lerpA(q.look, [1, .3], k);
+    if (d >= 0) { q.x = 0; q.y = 0; q.spin = 0; q.tailT = 0; q.lean = sway(t); q.head = 0; q.wing = 1; q.armL = base(0).armL; q.armR = SIDE; q.blink = blinks(t); q.fL = [0, 0, 0]; q.fR = [0, 0, 0];
+      q.flap = -.3 + .3 * Math.max(0, 1 - d * 1.6) * Math.sin(d * 26); q.hip = 8 * sm(d, 0, .12) * (1 - sm(d, .16, .55)); q.mouth = 2; q.look = d < 1.4 ? [1, .35] : [.15, .1]; // down. she looks at him. and then at you
+      const nd = t - LN('i did NOT'); if (nd > .2 && nd < 2.2) { q.look = [-.6, 1]; q.head = .1; q.mouth = 0; } if (nd > 2.2) q.mouth = 2; // she reads that. hm.
+      endWave(q, t, 1); } }
   return q;
 }
 // coming on from off the side of the screen, however wide it is. glide(tau) is how far there still is to go tau seconds before arriving:
@@ -294,7 +315,7 @@ function pose2(t) {
   const q = base(-170), X = -22;
   const w = t - N.enter; q.blink = blinks(t); q.lean = sway(t);
   if (DRAWN[PLAN]) q.x = X; else { walkIn(q, w, X, 2.4, 90, 1.2, pgT(PLAN) - N.enter); if (w < 0) return q; }
-  if (w > 2.8 && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; const fw = sm(w, 2.8, 3.1) * (1 - sm(t, N.old - .3, N.old)); q.fR = [6 * fw, 3 * Math.sin(Math.PI * fw), -.32 * fw * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
+  if ((w > 2.8 || (DRAWN[PLAN] && t > DRAWN[PLAN].t1 - .1)) && t < N.old) { q.look = [.3, -1]; q.head = -.06; q.armR = CHIN; const fw = sm(w, 2.8, 3.1) * (1 - sm(t, N.old - .3, N.old)); q.fR = [6 * fw, 3 * Math.sin(Math.PI * fw), -.32 * fw * Math.max(0, Math.sin(t * 8))]; } // thinking about it. her foot thinks too.
   const an = t - N.any + .5; if (an > .5 && t < N.old) { q.armR = base(0).armR; q.look = [.5, -.7]; q.head = -.1; q.mouth = 2; q.hip = bounce(an, 5, 1.5) * (1 - sm(an, 1.2, 2.2)); } // ...anyone. oh.
   if (t > N.old && t < N.newme) { q.mouth = 1; q.look = [0, .7]; q.lean += .04; q.head = .12; q.hip = 3; }    // the old her
   const rn = t - LN('who ran for the bus'); if (rn > .1 && rn < 2.5 && t < N.newme) { const e = sm(rn, .1, .35) * (1 - sm(rn, 2.1, 2.5)), ph = rn * 16, s1 = Math.sin(ph), p = 1.15 * s1 * e; // every morning. every single morning. flat out, going nowhere
@@ -444,15 +465,15 @@ function pose4(t) {
   const k = t - N4.walk; if (k > 0) { q.x = X4 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x, X4, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } // she marches right up to him. hand on heart.
   const ye = t - LN('"yeah'); if (ye > .1 && t < N4.ok + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. (chest out, chin up, pat pat)
   const o = t - N4.ok; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech.
-  if (t > N4.just + .2 && t < N4.just + 1.0) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
-  const bd = t - N4.just - .5; if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
+  if (t > LN("that's it. just") + .2 && t < N4.liz + .5) { q.look = [.15, .1]; q.head = 0; } // to you. ok. just ok.
+  const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4 && t < N4.liz + .5) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently.
   const l = t - N4.liz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; }                                                     // she is not interested in the lizard
   if (t > LN('i did not ask') + .2 && t < N4.ask) { const e = sm(t, LN('i did not ask') + .2, LN('i did not ask') + .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up.
   const a = t - N4.ask; if (a > 0) { const dn = sm(a, 0, .6); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2); q.head = .1; q.look = [1, .4]; q.mouth = Math.floor(a * 7) % 2 ? 3 : 0; q.armR = [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25]; q.armL = [-.5 - Math.sin(a * 5 + 2) * .15, -1.2]; } // one question. a long one. both hands.
   const b = t - N4.blank; if (b > 0) { q.lean = .09 * (1 - sm(b, 0, .6)); q.hip = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [-.2, -1]; q.head = -.07; }                              // she doesn't know either
   const f = t - N4.after; if (f > 0) { q.look = [-.4, -1]; q.head = -.07; if (f > 1.6) { q.mouth = 2; q.hip = bounce(f - 1.6, 8, 2.5) * Math.max(0, 1 - (f - 1.6) * .8); } if (f > 4.5) { q.look = [0, 0]; q.head = 0; } }
   const rp = t > N4.blank && t < LN("i'm not crossing") ? readAt(t - N4.blank) : null; if (rp) { const hx = BEA2.x + (q.x + 12) * BEA2.s, hy = GY + (q.y - 188 + q.hip) * BEA2.s; q.look = [clamp((rp[0] - hx) / 100, -1, 1), clamp((rp[1] - hy) / 70, -1, 1)]; q.head = clamp((rp[1] - hy) / 500, -.12, .12); if (t < LN('huh.')) q.mouth = 0; } // reading what you wrote. all of it.
-  const gz = t - endG(); if (gz > .2) { const e = sm(gz, .2, .6), wv = sm(gz, .9, 1.2) * (1 - sm(gz, 2.3, 2.7)); q.look = [lerp(q.look[0], .15, e), lerp(q.look[1], .1, e)]; q.head = lerp(q.head, -.03, e); q.hip = lerp(q.hip, 0, e); if (e > .5) q.mouth = 2; if (wv > 0) { q.armR = lerpA(q.armR, [1.2, 1.3 + .4 * Math.sin((gz - .9) * 10)], wv); q.lean -= .02 * wv; } } // that's all. bye. (that's to you.)
+  endWave(q, t);
   return q;
 }
 const LNI = s => TL.find(i => i.k === 'text' && i.s.startsWith(s)), endG = () => { const it = LNI('is called gary'); return it ? it.t0 + it.dur : 1e9; }; // the very end of the p.s.
@@ -467,6 +488,7 @@ function drawTueProps(boil) {
   if (b > 0) { st.mouth = 'grin'; st.look = [1, -1]; }
   const pe = sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) + (T > DONE2 ? peekG() : 0); // he comes up out of the bag for a look round, then lies back down along the top of it
   if (pe > .3) st.look = [-1, -.6]; // and Otis looks round at him
+  const fz = T - M.grab; if (fz > 1.9 && T < M.fly + FLYD + 1.5) { const F = T > M.fly ? flyState(Math.min(T - M.fly, FLYD)).c : [VI.x + 20, VI.y - 150 * BEA2.s], ex = x - 6 * BEA2.s, ey = GY - 128 * BEA2.s; st.look = [clamp(-(F[0] - ex) / 60, -1, 1), clamp((F[1] - ey) / 60, -1, 1)]; st.brow = 'up'; st.mouth = T > M.fly + .4 ? 'grin' : 'flat'; } // and Otis watches her go. all the way round
   drawOtis(x, hop, st, boil, l >= 0 ? 1 + pe : 0);
   if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, N4.ok + .6);
 }
@@ -493,7 +515,8 @@ function drawPlanProps(boil) { // the frog. she draws him; he blinks; and then h
   drawParts(parts('frog' + bl + air + th, () => frogParts(bl, air, th)), 0, 0, 1.35, 1, boil); ctx.restore();
 }
 const DRAWN = {}; // page -> where she drew herself on it, and when she finished
-function buildViAt(X) { const t0 = TEND; rig(base(X), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap == null ? null : e.gap * .45, speed: (e.speed || 1) * 2.4, min: .05, w: e.w, wob: 1.2, z: e.z })); DRAWN[PAGE] = { x: X, t0, t1: TEND }; }
+// a new page: the pen draws her on it, and how it draws her is how she is today. q: the pose she's drawn in. o: sp how quick, gp how long it stops between lines, wob how shaky
+function buildViAt(X, q, o) { o = Object.assign({ sp: 2.4, gp: .45, wob: 1.2, min: .05 }, o); q = Object.assign(base(X), q); const t0 = TEND; rig(q, true).forEach((e, i) => { if (o.stop && o.stop[i]) W(o.stop[i]); S(e.pen, e.P, { rig: i, gap: (e.gap == null ? .12 : e.gap) * o.gp, speed: (e.speed || 1) * o.sp, min: o.min, w: e.w, wob: o.wob, z: e.z }); }); DRAWN[PAGE] = { x: X, q, t0, t1: TEND }; }
 let OTDRAWN = 1e9; // when she has finished drawing otis on tuesday
 function buildVi() { rig(pose(-1), true).forEach((e, i) => S(e.pen, e.P, { rig: i, gap: e.gap == null ? null : e.gap * .6, speed: (e.speed || 1) * 1.3, min: .07, w: e.w, wob: 1.2, z: e.z })); } // quick and sure: she has drawn herself a hundred times
 
@@ -525,11 +548,9 @@ function SAY(key, lines, x, y, size, o) { o = o || {}; const lh = o.lh || 32, g 
     for (let t = ta; t < tb; t += .04) km.push([t - ta, clamp(kAt(K, t) - c0, 0, ln.length)]); km.push([tb - ta, ln.length]);
     const it = { k: 'text', s: ln, x: lx, y: ly, size, col: o.col || INK, al: 1, t0: base + ta, dur: tb - ta, km, seed: SID++ * 13, grp: o.grp || null, g, tilt: lines[i][3] || 0 }; if (!i) it.vo = key; pin(it); });
   TEND = base + VO[key].d; }
-// no stage: just a scuff of shadow where somebody is going to stand, the way you ground a doodle
-function SHADOW(cx, w, seed, grp) { const r = rng(seed * 7 + 3), o = []; let f = 0; for (let x = -w / 2; x <= w / 2; x += 2.4 + r() * 1.6, f ^= 1) { const h = Math.sqrt(Math.max(0, 1 - (2 * x / w) ** 2)); o.push(cx + x, GY + 2 + (f ? 3 : -1.4) * h + (r() - .5) * .8); } S('fine', o, pg({ speed: 2.4, gap: .1, wob: .3, w: .8, grp })); }
 function drawCloud(cx, cy) { S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
   S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 })); }
-const CLOUD4 = [128, 470], FLYP4 = [[232, 502], [232, 502], [190, 570], [130, 610], [76, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
+const CLOUD4 = [128, 470], CDR = [52, 26], FLYP4 = [[222, 600], [222, 600], [186, 616], [134, 640], [80, 616], [50, 536], [44, 420], [58, 300], [104, 200], [190, 156], [282, 166], [342, 232], [356, 318], [330, 382], [262, 408], [176, 412], [120, 448], [118, 530], [140, 596], [180, 622], [214, 622], [230, 618], [230, 618]] // on tuesday: hardly up at all (your words are just over her head), down into the space she was standing in, up the margin, over the top, down the far side above what you wrote, back along under it all, down the near side, and in to land, right where she was
 let KEND0 = [190, 628]; // where the pen is when she takes it
 function build() {
   GRAB(LY[0], LY[1]); W(.25); // the pen is lying on the page. her hand comes and picks it up
@@ -559,20 +580,16 @@ function build() {
   W(.8);
   // the pen has other ideas
   const cx = VI.x + 10, cy = VI.y - 240 * VI.s; M.cloud = TEND; drawCloud(cx, cy);
-  M.rain = TEND; W(2.4);
-  SAY('p1k', ['i WAS fine.'], 62, 626, 30);
-  W(3.4); // and that's where it stays. it rains on her till the page goes. (the wings come later, when she has something to fly from)
+  M.rain = TEND; W(2.2);
+  M.wk = TEND; W(.9); M.wg = TEND; W(WG.red); // her drawing takes the pen, and starts on a wing. one line of it
+  { const r = rig(pose(M.wg + WG.stop + .2)).filter(e => e.z > -3.35 && e.z < -3.05 && !e.hide), P = []; r.forEach(e => P.push(...e.P)); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { const x = VI.x + P[i] * VS0, y = VI.y + P[i + 1] * VS0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const zz = [], n = 5; for (let i = 0; i <= n; i++) { const v = i / n; zz.push(i % 2 ? x1 - 3 : x0 - 3, lerp(y0 - 2, y1 + 3, v) + (i % 2 ? -4 : 4)); } zz.push(x0 + 4, y0 + 3, x1 - 6, y1 - 2); S('red', zz, pg({ speed: 2.4, gap: .08, wob: .9 })); } // no.
+  W(.35); SAY('p1k', ['i WAS fine.'], 62, 626, 30, { col: RED });
+  W(2.6); // and that's where it stays. it rains on her till the page goes
   TURN(); PLAN = PAGE;
-  /* old: */ if (0) {
-  S('ink', join(arc(cx - 16, cy, 11, 9, 150, 290), arc(cx, cy - 6, 13, 11, 200, 340), arc(cx + 16, cy, 11, 9, 250, 390), poly(cx + 23, cy + 7, cx - 23, cy + 8, cx - 26, cy + 2)), pg({ follow: 'cloud', grp: 'cloud', wob: 1.2, speed: .8, gap: .3 }));
-  S('fine', bez(cx - 10, cy + 1, cx - 4, cy - 3, cx + 2, cy - 3, cx + 8, cy + 1), pg({ follow: 'cloud', grp: 'cloud', gap: .1 }));
-  M.rain = TEND; W(2.4);
-  SAY('p1k', ['i WAS fine.'], 62, 626, 30);
-  M.kend = TEND + .3; W(1.2); M.grab = M.walk = TEND; M.fly = TEND + GF; W(GF + FLYD + 1.0);
-  }
   // entry two
   SAY('p2a', ['ok. i thought about it.'], 60, 114, 32); W(.4);
-  buildViAt(-22); W(.3);
+  buildViAt(-22, { armR: CHIN, look: [.3, -1], head: -.06 }, { sp: 2.8, gp: .3, min: .04, stop: { 9: .45, 24: .3 } }); W(.3); // thinking about it: she stops, and starts again
   N.enter = TEND - 2.4; W(.4);
   SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 146, 24); N.any = TEND; W(1.5); // (cut: "so i could be anyone." her face says it)
   N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 242, .012], 'and talked about frogs.'], 62, 210, 24); N.no = TEND; W(1.7); // (cut: "i'm not doing that again." her hands say it)
@@ -585,7 +602,7 @@ function build() {
   TURN(); DAY = PAGE;
   // entry three
   SAY('p3a', ['monday.'], 60, 114, 38); W(.4);
-  buildViAt(-55); W(.5);
+  buildViAt(-55, { lean: .06, head: .13, hip: 4, look: [.2, .9], armR: [.12, .2], armL: [-.03, -.05], mouth: 1 }, { sp: 3.8, gp: .12, wob: 1.7, min: .02 }); W(.5); // monday: quick, small, hunched. get it over with
   SAY('p3b', ["i didn't run. i walked in slow,", "like i'd been there for years."], 62, 146, 23);
   N3.enter = TEND - .6; W(2.6);
   SAY('p3c', ['my shoe disagreed.'], 64, 209, 23); W(1.8);
@@ -616,17 +633,18 @@ function buildAfter(lx, ly) {
 function buildTuesday() {
   TURN(); TUE = PAGE;
   SAY('p4a', ['tuesday.'], 60, 114, 38); W(.4);
-  buildViAt(0); W(.2); drawCloud(CLOUD4[0], CLOUD4[1]); N4.enter = TEND - 2.2; W(.5); // still there. it isn't raining. it just comes with her
+  buildViAt(0, { lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 3.2, gp: .14, wob: .9, min: .03 }); W(.2); drawCloud(CLOUD4[0], CLOUD4[1]); N4.enter = TEND - 2.2; W(.5); // tuesday: sure, hardly a lift of the pen. and the cloud: still there. it isn't raining. it just comes with her
   SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.7);
   { const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT4 - BEA2.s * x, GY + BEA2.s * y], { speed: 1.6, sc: BEA2.s }); OTDRAWN = TEND; ot.forEach(it => { it.off = OTDRAWN; }); } W(.6); // and then him
   N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', ['"yeah. beanpole. that\'s me."', 64, 241]], 62, 210, 23);
   W(.3); N4.ok = TEND; W(2.4);
-  SAY('p4d', ['he said "ok."'], 62, 274, 23); N4.just = TEND; W(2.6); // (cut: "that's it. just ok. like it was never even a big deal." a look at you, and a shrug: the relief gets room instead of words)
-  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 306, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
-  SAY('p4g', ['i did not ask about the lizard.'], 62, 370, 23); N4.ask = TEND - .3; W(2.8);
-  SAY('p4h', ['...i asked one question.'], 64, 400, 23); W(1.2);
-  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 434, 23); S('ink', line(202, 435, 372, 433), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
-  const hu = TEND; SAY('p4j', ['you were there.', 'you write it.'], 62, 466, 23);
+  SAY('p4d', ['he said "ok."'], 62, 274, 23); W(.5); N4.just = TEND;
+  SAY('p4e', [["that's it. just ok.", 172, 273], ['like it was never even a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
+  SAY('p4f', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15); const lz = drawIn(parts('liz', lizParts), (x, y) => [OT4 - BEA2.s * (1.45 * (x + 12) - 12), GY + BEA2.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: BEA2.s * 1.45 }); W(.15); N4.liz = TEND; lz.forEach(it => { it.off = N4.liz; }); W(.6); // and in his backpack, a lizard
+  SAY('p4g', ['i did not ask about the lizard.'], 62, 402, 23); N4.ask = TEND - .3; W(2.8);
+  SAY('p4h', ['...i asked one question.'], 64, 433, 23); W(1.2);
+  N4.blank = TEND; SAY('p4i', ['so. tuesday was'], 62, 466, 23); S('ink', line(202, 467, 372, 465), pg({ gap: .2, wob: 1.4, speed: .7 })); W(1.3);
+  const hu = TEND; SAY('p4j', ['you were there.', 'you write it.'], 62, 498, 23);
   W(.3);
   DROP(66, 652);
   HUSH.push([hu, TEND]); CALL(() => { INKLEN = 0; LY = [66, 652]; GATE = { t0: TEND, open: false, since: 0, kind: 'blank' }; });
@@ -637,9 +655,9 @@ function buildAfter2(lx, ly) {
   SAY('p4k', ['huh.'], 62, 722, 24); W(.7);
   SAY('p4l', ["i'm not crossing that out."], 64, 754, 24); W(.9);
   // and now she has something to fly from. the drawing takes the pen, scribbles out her cloud, draws herself wings, and goes round everything on the page
-  FPG = PAGE; FLYP = FLYP4; VS0 = BEA2.s; FT = TRL = FLYS = null; KEND0 = [290, 748]; { const dx = CLOUD4[0] + X4 * BEA2.s - 302, dy = CLOUD4[1] - 411; CSCR = CSCR0.map((v, i) => v + (i % 2 ? dy : dx)); } RIGP.hv = null;
+  FPG = PAGE; FLYP = FLYP4; FLYD = 8.6; LAND = 1; VS0 = BEA2.s; FT = TRL = FLYS = null; KEND0 = [290, 748]; { const dx = CLOUD4[0] + X4 * BEA2.s + CDR[0] - 302, dy = CLOUD4[1] + CDR[1] - 411; CSCR = CSCR0.map((v, i) => v + (i % 2 ? dy : dx)); } RIGP.hv = null;
   M.kend = TEND + .3; W(1.6); M.grab = M.walk = TEND; M.fly = TEND + GF; W(GF + FLYD + 1.0);
-  TXT('i did NOT draw that.', 56, 676, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.7);
+  TXT('i did NOT draw that.', 40, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.7);
   TXT('- B.', 330, 753, 32);
   DONE2 = TEND; W(1.9);
   TXT('p.s. the lizard', 238, 82, 22, { mute: 1, tilt: -.02 }); W(.1); TXT('is called gary.', 250, 113, 22, { mute: 1, tilt: -.01 }); // that was the question. squeezed in at the top of the page, where there's room
@@ -647,7 +665,7 @@ function buildAfter2(lx, ly) {
   CALL(() => { ENDT = T; musicFadeOut(2.6); }); W(5);                                                                   // and then she closes it
 }
 // the same diary, from the top. she picks the pen up from wherever she left it.
-function restart() { FPG = 0; FLYP = FLYP0; CSCR = CSCR0; VS0 = 1.22; FT = TRL = null; KEND0 = [190, 628]; VI.x = 292; VI.y = 704; for (const k in DRAWN) delete DRAWN[k]; OTDRAWN = 1e9; TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9; LY = [150, 452];
+function restart() { FPG = 0; FLYP = FLYP0; FLYD = 7.0; LAND = 0; CSCR = CSCR0; VS0 = 1.22; FT = TRL = null; KEND0 = [190, 628]; VI.x = 292; VI.y = 704; for (const k in DRAWN) delete DRAWN[k]; OTDRAWN = 1e9; TL.length = 0; TEND = 0; SID = 0; PAGE = 0; LASTPEN = null; for (const m of [M, N, N3, N4]) for (const k in m) m[k] = 1e9; LY = [150, 452];
   HUSH.length = 0; PLAN = DAY = TUE = -1; DONE_T = DONE2 = ENDT = 1e9; ENDED = 0; GATE = null; jt = 0; FLYS = null; INKLEN = 0; PL.length = 0; BUB.forEach(b => { b.hit = false; });
   for (const o of [CUES, FADES, RIGP, PENB, LNC]) for (const k in o) delete o[k]; SPR.pg = -1; soundReset(); build(); }
 const VI = { x: 292, y: 704, s: 1.22 }; // where she stands on the page
@@ -868,7 +886,7 @@ function soundScript(cur, waiting) {
   if (!Snd.a) return; voLoad(); const now = Snd.a.currentTime; Snd.m.gain.setTargetAtTime(Snd.on ? 1 : 0, now, .05);
   crumple(TL.find(i => i.k === 'turn' && T >= i.t0 && T < i.t0 + i.dur)); // every page that goes, goes as paper
   if (cur === 0 || cur === FPG) { const g = T - M.grab, tau = T - M.fly, up = tau > 0 && tau < FLYD;
-    cue('hop', M.alive, () => { bell(79, .5, 0, Snd.fx); SFX.pop(.05, .9); }); cue('sigh', M.rain + 1.0, SFX.sigh); cue('got', M.grab + 1.02, () => SFX.pop(0, .8)); cue('up', M.fly, SFX.lift);
+    cue('hop', M.alive, () => { bell(79, .5, 0, Snd.fx); SFX.pop(.05, .9); }); cue('sigh', M.rain + 1.0, SFX.sigh); cue('got', M.grab + 1.02, () => SFX.pop(0, .8)); cue('got1', M.wg + 1.02, () => SFX.pop(0, .8)); cue('up', M.fly, SFX.lift);
     const fk = g > 5.27 && g < GF ? 'a' + Math.floor(((g - 5.27) * 11 + 2) / 4) : up ? (tau < L0 ? 'b' + Math.floor((tau * 17 + 2) / 4) : 'c' + Math.floor((tau * 14 + 2) / 4)) : null; if (fk && Snd.fk && fk !== Snd.fk && !fast) puff(tau > L0 ? .045 : .1, 620, .12); Snd.fk = fk; // every time her wings come down
     let wv = 0, wh = 500; if (up && tau > L0 - .1 && Snd.on) { const A = flyState(tau), B = flyState(tau + .03), v = Math.hypot(B.c[0] - A.c[0], B.c[1] - A.c[1]) / .03; wv = Math.pow(Math.min(1, v / 520), 1.6) * .17 * (1 - sm(tau, FLYD - 1.3, FLYD)); wh = 380 + v * 1.9; }
     if (Snd.wind) { Snd.wind.gain.setTargetAtTime(wv, now, .08); Snd.wf.frequency.setTargetAtTime(wh, now, .08); }
@@ -1010,7 +1028,7 @@ function drawText(it, t) {
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
     let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? [1e9, 0, 0] : flyHit(x + w / 2, it.y - it.size * .3); const H = it.hit[i], dt = T - H[0]; if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
-      const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < .16, fl = (st ? 770 - h2 * 22 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
+      const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < (FPG ? .07 : .16), fl = (st ? 776 - h2 * 5 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
       fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 36, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
     const sz = 1 + (hash(it.seed + i * 17) - .5) * .12; ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 3.2 + jy * .5); ctx.rotate(rot * 1.5 + fr); ctx.scale(sz, sz); ctx.globalAlpha = it.al * a; ctx.fillText(ch, 0, 0); ctx.restore(); x += w; }
   ctx.restore(); ctx.globalAlpha = 1; return n < it.s.length ? tRot(it, x + 2, it.y - it.size * .22) : null;
@@ -1097,12 +1115,13 @@ function draw(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
   let pen = null, penCol = INK, level = 0, hz = 0, mode;
   // pose her for this frame, and hang her strokes on the pose
-  let cloudX = 0;
+  let cloudX = 0, cloudY = 0;
   const FLYING = FPG && cur === FPG && T > M.kend; if (FPG && cur === FPG) { VI.x = BEA2.x + X4 * BEA2.s; VI.y = BEA2.y; VS0 = BEA2.s; } else { VI.x = 292; VI.y = 704; VS0 = 1.22; }
   VI.s = flyS(T - M.fly); // off the ground she's further away
   const ACT = cur === 0 || FLYING ? VI : BEA2; SPIN.a = 0;
   const STAGE = cur === PLAN || cur === DAY || cur === TUE;
-  if (cur === 0 || STAGE) { const dw = DRAWN[cur], drawing = cur === 0 ? T < M.alive : !!dw && T < dw.t1, Q = drawing && cur ? base(dw.x) : cur === 0 || FLYING ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, ACT), drawing); SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide || Q.park; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = FPG && cur === FPG ? (FLYING ? X4 : Q.x) * BEA2.s : 0; }
+  if (cur === 0 || STAGE) { const dw = DRAWN[cur], drawing = cur === 0 ? T < M.alive : !!dw && T < dw.t1, Q = drawing && cur ? dw.q : cur === 0 || FLYING ? pose(T) : cur === PLAN ? pose2(T) : cur === DAY ? pose3(T) : pose4(T), R = rig(drawing ? Q : idleLife(settle(Q, cur), now, waiting, ACT), drawing); if (drawing && cur) settle(Object.assign({}, Q), cur); /* so when she comes alive she starts from how she was drawn */ SPIN.a = Q.spin || 0; SPIN.x = Q.x; SPIN.y = Q.y || 0; RIGP.hand = R.hand; RIGP.wtip = R.wtip; for (const it of TL) if (it.rig != null) { const e = R[it.rig]; it.hide = e.hide || Q.park; it.under = e.under || null; if (e.poly) { it.poly = e.poly; if (drawing) it.pts = resample(e.P, 2.4); } else it.pts = resample(wob(e.P, it.wamt, it.wseed, true), 2.4); } cloudX = cur === TUE ? (FLYING ? X4 : Q.x) * BEA2.s : 0; }
+  if (cur === TUE) { const d = sm(T, N4.blank - .2, N4.blank + 1.1); cloudX += CDR[0] * d; cloudY = CDR[1] * d; } // it comes with her. when the line comes for the space over her head, it shifts over: that's where you'll write
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   // what you drew
   const drawYou = () => { const live = DOODLE ? PL[PL.length - 1] : null; // your pencil stays still on the paper; only her lines and your pen boil
@@ -1110,14 +1129,14 @@ function draw(now) {
     for (const s of PL) if (s.page === cur && (!s.doodle || s === live)) drawStroke(s, 1, s.doodle ? 0 : boil, 1); };
   // what she drew herself, once she had the pen: a scribble through her cloud, and the line she leaves behind her
   let beaDraws = 0; if (cur === FPG && T > M.grab + 2.2) { const kc = clamp((T - M.grab - 2.2) / .62, 0, 1); drawStroke({ pts: CSCR, p: PENS.ink, pen: 'ink', w: 1, id: 31001 }, kc, kc < 1 ? 31001 : boil); if (kc < 1) beaDraws = 1;
-    if (T > M.fly) { const R = trail(), tf = trailFrac(T - M.fly); drawStroke(R.it, tf, 31007); if (tf > R.a2) drawStroke(R.dbl, (tf - R.a2) / (R.b2 - R.a2), 31008, .55); if (T < M.fly + FLYD) beaDraws = .3; } }
+    if (T > M.fly) { const R = trail(), tf = trailFrac(T - M.fly); drawStroke(R.it, tf, 31007); if (tf > R.a2) drawStroke(R.dbl, (tf - R.a2) / (R.b2 - R.a2), 31008, .55); if (T < M.fly + TE()) beaDraws = .3; } }
   if (cur === DAY) drawDayProps(boil);
   if (cur === TUE) drawTueProps(boil); // under what she draws, so a lizard drawn on him sits on top
   // what she drew
   for (const it of TL.filter(it => it.k === 'stroke' && (it.page === cur || (it.rig != null && STAGE && !DRAWN[cur])) && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';
     const al = fade(it); if (al <= 0 || it.hide || T >= (it.off || 1e9)) continue; // off: drawn in, and now it's alive and drawing itself
-    ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } } else if (it.follow) ctx.translate(cloudX, 0);
+    ctx.save(); if (vi) { ctx.translate(ACT.x, ACT.y); ctx.scale(ACT.s, ACT.s); if (SPIN.a) { ctx.translate(SPIN.x, SPIN.y); ctx.rotate(SPIN.a); ctx.translate(-SPIN.x, -SPIN.y); } } else if (it.follow) ctx.translate(cloudX, cloudY);
     if (it.under && k >= 1) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(it.under[0], it.under[1]); for (let i = 2; i < it.under.length; i += 2) ctx.lineTo(it.under[i], it.under[i + 1]); ctx.closePath(); ctx.fill(); } // paper-coloured inside, so she hides what's behind her
     if (it.poly && k >= 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(it.poly[0], it.poly[1]); for (let i = 2; i < it.poly.length; i += 2) ctx.lineTo(it.poly[i], it.poly[i + 1]); ctx.closePath(); ctx.fill(); } // coloured in
     else drawStroke(it, fr, k < 1 ? it.id : boil, al);
@@ -1154,15 +1173,16 @@ function draw(now) {
         else pen = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), Math.min(1, Math.sin(k * Math.PI) * 1.6 + (gapT > .4 ? .15 : 0))]; penCol = next.k === 'text' ? (next.col === GRAPHITE ? '#8a7c6a' : next.col) : next.k === 'stroke' ? (next.p.col === GRAPHITE ? '#8a7c6a' : next.p.col) : INK; }
     }
   }
-  if (cur === FPG && T > M.kend && T < M.fly + FLYD + .25 && !turn) { const g = T - M.grab, k = sm(T, M.kend, M.kend + .8); if (!RIGP.hv) { const h = rig(pose(M.grab + 1.02)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; } const hv = RIGP.hv; pen = [lerp(KEND0[0], hv[0], k), lerp(KEND0[1], hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
-    if (g > 1.02) { const o = offFrom(hv), e = sm(g, 1.6, 2.6); pen = [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1]; mode = 'empty';   // an empty hand, for a second, and then no hand
+  const W1 = cur === 0 && !FPG && T > M.wk, PK = W1 ? M.wk : M.kend, PG = W1 ? M.wg : M.grab; // entry one: the same hand-over, and then not much
+  if (W1 ? !(turn && turn.snap) : cur === FPG && T > M.kend && (LAND || T < M.fly + FLYD + .25) && !turn) { const g = T - PG, k = sm(T, PK, PK + .8); if (!RIGP.hv) { const h = rig(pose(PG + 1.02)).hand; RIGP.hv = [VI.x + h[0] * VS0 + 2, VI.y + h[1] * VS0 - 4]; RIGP.k0 = W1 && PENXY ? PENXY.slice(0, 2) : W1 ? REST.slice() : KEND0; } const hv = RIGP.hv; if (!W1 || g < 2.6) pen = [lerp(RIGP.k0[0], hv[0], k), lerp(RIGP.k0[1], hv[1], k), .5]; // she hasn't finished the page. the pen thinks she has.
+    if (g > 1.02) { if (!W1 || g < 2.6) { const o = offFrom(hv), e = sm(g, 1.6, 2.6); pen = [lerp(hv[0] + Math.sin(g * 44) * 5 * (1 - sm(g, 1.02, 1.5)), o[0], e), lerp(hv[1] - 14 * (1 - e), o[1], e), 1]; mode = 'empty'; } // an empty hand, for a second, and then no hand (and on entry one, later, the red pen)
       const toP = P => { const x = VI.x + P[0] * VI.s, y = VI.y + P[1] * VI.s, cx = VI.x + SPIN.x * VI.s, cy = VI.y + SPIN.y * VI.s, c = Math.cos(SPIN.a), n = Math.sin(SPIN.a); return [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]; };
       // the pen is hers now. held up like a torch; or its tip is wherever she is drawing; or it is down by her side, dragging on the paper.
-      const hp = toP(RIGP.hand || [0, -100]), ps = .72 * VI.s / VS0, md = g > 2.2 && g < 2.84 ? 1 : g > 3.3 && g < 5.15 ? 2 : g >= 5.15 ? 3 : 0; if (!jt) { jt = 1; tick(.05, 1200); }
+      const hp = toP(RIGP.hand || [0, -100]), ps = .72 * VI.s / VS0, md = W1 ? (g >= WG.ws && g < WG.red ? 2 : g >= WG.red + .5 ? 3 : 0) : g > 2.2 && g < 2.84 ? 1 : g > 3.3 && g < 5.15 ? 2 : g >= 5.15 ? 3 : 0; if (!jt) { jt = 1; tick(.05, 1200); }
       let tg = null, ang = -1.25, d = 30 * VI.s; if (md === 1) tg = strokePoint({ pts: CSCR }, clamp((g - 2.2) / .62, 0, 1)); if (md === 2) tg = RIGP.wtip ? toP(RIGP.wtip) : PENB.tg; if (md === 3) tg = toP([SPIN.x, SPIN.y - 70]);
       if (tg) { ang = Math.atan2(hp[1] - tg[1], hp[0] - tg[0]); d = Math.hypot(hp[0] - tg[0], hp[1] - tg[1]); } PENB.tg = tg; if (md !== PENB.md) { PENB.md = md; PENB.t = T; PENB.from = PENB.last; }
       if (PENB.from && T >= PENB.t && T < PENB.t + .22) { const e = sm(T, PENB.t, PENB.t + .22); let da = ang - PENB.from[0]; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; ang = PENB.from[0] + da * e; d = lerp(PENB.from[1], d, e); } // she changes her grip. it never leaves her hand.
-      PENB.last = [ang, d]; const tip = [hp[0] - Math.cos(ang) * d, hp[1] - Math.sin(ang) * d]; if (md === 2 && RIGP.wtip) beaDraws = 1;
+      PENB.last = [ang, d]; const tip = [hp[0] - Math.cos(ang) * d, hp[1] - Math.sin(ang) * d]; if (md === 2 && RIGP.wtip && (!W1 || g < WG.we)) beaDraws = 1;
       ctx.save(); ctx.translate(tip[0], tip[1]); ctx.scale(ps, ps); ctx.translate(-tip[0], -tip[1]); drawPen(tip[0], tip[1], true, 0, INK, 'pen', ang); ctx.restore(); } }
   PENXY = pen; if (pen) drawPen(pen[0], pen[1], true, pen[2], penCol, mode); // her hand, writing and drawing
   if (lying) { if (PRESS && DRAWMODE) drawPen(LY[0], LY[1], true, 0, INK, 'pen', -.9); else { const nd = DRAWMODE ? nudge() : [0, 0]; drawPen(LY[0] + nd[1], LY[1], false, 0, INK, 'pen', LYANG + rock + nd[0]); } } // the pen, on its own: lying there, or in your hand
