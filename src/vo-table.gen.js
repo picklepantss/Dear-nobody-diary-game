@@ -42,7 +42,7 @@ const VO = {
   "c208": {"d":3.0,"p":[[0.0,2.95]],"ph":1,"ch":"ch2","t":"the drawing is on the bus."},
   "c209": {"d":3.46,"p":[[0.0,3.4]],"ph":1,"ch":"ch2","t":"this means nothing. i drew a bus."},
   "c210": {"d":2.57,"p":[[0.0,2.5]],"ph":1,"ch":"ch2","t":"i said NO NO NO."},
-  "c211": {"d":2.11,"p":[[0.0,2.05]],"ph":1,"ch":"ch2","t":"fine. chip shop first."},
+  "c211": {"d":2.11,"p":[[0.0,2.05]],"ph":1,"ch":"ch2","t":"fine. wing place first."},
   "c212": {"d":2.11,"p":[[0.0,2.05]],"ph":1,"ch":"ch2","t":"you're worse than gary."},
   "p01": {"d":1.2,"p":[[0.0,1.15]],"ph":1,"ch":"prologue","t":"dear nobody,"},
   "p02": {"d":5.71,"p":[[0.0,5.65]],"ph":1,"ch":"prologue","t":"mum gave me this on day one. because i hold things in."},
