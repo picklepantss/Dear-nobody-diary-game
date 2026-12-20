@@ -110,7 +110,8 @@ function NOSKIP(x) { const t0 = TEND; if (typeof x === 'function') x(); else W(x
 const PAGES = {}; const PI_ = p => PAGES[p] || (PAGES[p] = { props: [], act: null, ch: CURCH, lies0: +FLAGS.lies || 0, corner: null, cornerIt: null, tally: false });
 function newPage() { const P = PI_(PAGE), C = CHAP[CURCH]; P.corner = C ? C.corner : null; P.tally = C ? C.tally !== false : false; }
 function PROP(fn, o) { PI_(PAGE).props.push(Object.assign({ fn, z: 'under' }, o)); } // fn(boil, T, now) draws something on this page, every frame (z: 'under' her strokes, or 'over')
-function ACT(fn) { PI_(PAGE).act = fn; } // how she acts on this page once she's drawn: fn(q, t, w) changes her pose q at time t (w: seconds since she was finished)
+function ACT(fn, post) { const P = PI_(PAGE); P.act = fn; if (post) P.post = post; } // how she acts on this page once she's drawn: fn(q, t, w) changes her pose q at time t (w: seconds since she was finished). post: the same, after any flight (she has landed)
+const LAYERS = []; // fn(boil, T, now, cur, turn): drawn on every page, every frame, under her strokes. for what lives in the book, not on one page (doodle gary)
 
 // ---------- bea ----------
 // drawn in her own space: feet at (0,0), up is negative. about 213 units tall, and half of that is leg.
@@ -276,6 +277,7 @@ function livePose(t, cur) { const dw = DRAWN[cur], q = Object.assign(base(0), cl
   if (dw.wake) wakeUp(q, t - dw.t1 - .2);
   const P = PAGES[cur]; if (P && P.act) P.act(q, t, t - dw.t1);
   if (FLIGHTS[cur]) flyPose(q, t);
+  if (P && P.post) P.post(q, t, t - dw.t1);
   return q; }
 // the flight: her drawing takes the pen, (scribbles something out,) draws herself wings over her shoulder, tries them, and goes
 function flyPose(q, t) {
@@ -1151,6 +1153,7 @@ function draw(now) {
     if (T > M.fly) { const R = trail(), tf = trailFrac(T - M.fly); drawStroke(R.it, tf, 31007); if (tf > R.a2) drawStroke(R.dbl, (tf - R.a2) / (R.b2 - R.a2), 31008, .55); if (T < M.fly + TE()) beaDraws = .3; } }
   for (const it of TL) if (it.k === 'sheet' && it.page === cur) drawSheet(it);
   if (PG) for (const p of PG.props) if (p.z !== 'over') try { p.fn(boil, T, now); } catch (e) { if (FERR++ < 5) console.error(e); } // under what she draws, so what she draws on it sits on top
+  for (const f of LAYERS) try { f(boil, T, now, cur, turn); } catch (e) { if (FERR++ < 5) console.error(e); } // what lives in the book (LAYERS)
   // what she drew
   for (const it of TL.filter(it => it.k === 'stroke' && it.page === cur && T >= it.t0).sort((a, b) => a.z - b.z)) {
     const k = clamp((T - it.t0) / it.dur, 0, 1), fr = ease(k), vi = it.layer !== 'page';

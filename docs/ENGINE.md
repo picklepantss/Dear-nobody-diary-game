@@ -91,7 +91,7 @@ Everything is placed on one clock. Each helper adds at the end (`TEND`) and move
 | `S(pen, P, o)` | One stroke through points `P` (`[x, y, x, y ...]`). Pens: `pencil`, `ink` (her black gel pen), `fine`, `fill`, `red` (crossing out), `blue` (water only), `green`. Page strokes need `pg(o)`: `S('ink', P, pg({ speed: 1.4, gap: .2, wob: 1 }))`. `o.speed` (x), `o.gap` (pause before, s), `o.wob` (shakiness), `o.w` (width x), `o.clean` (no wobble), `o.min` (shortest duration). |
 | `W(t)` | Wait `t` seconds. |
 | `DRAW_BEA(x, y, s, q, o)` | The pen draws her, feet at page (x, y), size `s` (1.12 usual, 1.22 big). `q`: the pose she's drawn in (fields of `base()`: `look [x, y]`, `head`, `lean`, `armL`/`armR` [shoulder, elbow], `hip`, `mouth` 0..3, `blink`, `fL`/`fR`). `o.sp` speed, `o.gp` pause between lines, `o.wob`, `o.stop: { strokeIndex: seconds }`, `o.wake: 1` (the ink wakes up: crouch, jump, arms out, reads). Once drawn she breathes and blinks; at a gate she watches you. |
-| `ACT(fn)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. |
+| `ACT(fn, post)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. `post(q, t, w)`: the same, but after a flight's own posing, so it still acts once she's landed (arms folded after `FLY({ land: 1 })`). |
 | `FLY(o)` | On a page she's drawn on: her drawing takes the pen, (scribbles over `o.scribble` first,) draws herself wings, tries them, and flies. `o.path` (points her middle passes through, page units; default up, round the page and away), `o.dur` (seconds in the air, 7), `o.land: 1` (comes back down where she started), `o.from` (where the pen is). Music `rise` then `fly` and the wing noises come with it; letters she passes get knocked loose. Takes about 6 + dur seconds. |
 | `TURN()` | She screws the page up and throws it away; the next page is underneath. Music stops (let it ring) until the next `MUSIC()`. |
 | `DROP(x, y)` / `GRAB(x, y, d)` / `LEAVE()` | Her hand puts the pen down / comes back for it / goes, keeping it. (`GATE` does the drop and the grab for you.) |
@@ -208,6 +208,40 @@ melody line; see the comments there). Her voice ducks the music and the pen.
 - Geometry (all return flat point lists): `line`, `poly`, `bez`, `arc(cx, cy, rx, ry, deg0, deg1)`, `join`, `smooth`,
   `hatch(P, gap, ang, seed, mess)` (colouring in), `wob`, `loops`, `rr` (rounded box), `resample`.
 - Colours: `INK`, `RED`, `BLUE`, `GREEN`, `GRAPHITE`, `PAPER`; `FONT` (her handwriting).
+
+## Doodle Gary
+
+`src/gary.js` (built in before the chapters). The lizard she drew in her margin. He lives in the book, not on one
+page: on every new page he walks in from the binding (just after the turn) and sits on the red margin line, head up,
+between two holes, clear of anything written there. He blinks, looks about, breathes. He comes to your finger
+(or a mouse resting on the page): slowly, in wary little bursts, stopping short at first, closer if you keep still,
+quicker and closer the more he trusts you. A quick finger makes him freeze. Hold your finger on him for about a
+second and he blinks at you: `garyTrust` goes up by one (once a page, at most 6) and `garyMet` counts it. A finger
+held near him doesn't skip and doesn't draw. He gets out of the way of her pen (to another gap on the line), and
+comes back when it's gone. Scribble on him and he runs to the nearest word and sits there with his back to you for a
+while; a big scribble costs a point of `garyTrust`. He's drawn under her strokes, on the wall clock (alive while a
+gate has stopped hers). `garyTrust`/`garyMet` are saved with the chapter.
+
+Everything is `LIZARD.*` (`GARY` is the engine's flag for the lizard on the cover label at the end). These go on the
+timeline like `SAY` (they happen when `T` gets there):
+
+| call | what |
+| --- | --- |
+| `LIZARD.draw(o)` | She draws him with her pen on the margin line (`o.y`: 214, 310, 406 (default), 502, 598, 694: the gaps between the holes; or `o.x, o.y, o.a` anywhere, and he stays there) and he comes alive and blinks. Moves `TEND` on by the drawing (about 2 s at `o.speed` 1). Returns `{ t, strokes }`. From now on he's in the book. |
+| `LIZARD.show(o)` | He's in the book from now on (a chapter that starts with him): he walks in on this page. `o.now`: he's simply there. |
+| `LIZARD.gone(o)` | He's gone: no page has him from now on (the empty margin). `o.walk`: he walks off this page first. |
+| `LIZARD.home(y or {x, y, a, stay})` | Where he sits from now on: a gap on the margin line, or a spot on this page (`a` his heading, `-Math.PI/2` is head up; `stay`: he doesn't come to your finger). |
+| `LIZARD.at(x, y, a, o)` | He's just there now, at (x, y) heading `a` (radians, 0 = facing right), and sits there. `o.ink`: he draws himself in (no hand), with the scratch of a pen. `o.stay`. |
+| `LIZARD.path(pts, dur, o)` | He runs along a line (`[x, y, ...]` or `[[x, y], ...]`, e.g. the player's route stroke) over `dur` seconds of game time, then sits where it ends. `o.ease`, `o.stay` (sits still there after), `o.wait` (the timeline waits for him). |
+| `LIZARD.trust(n)` | `garyTrust` + n (default 1) at this moment. |
+
+To look (any time, e.g. inside a `PROP`, `CALL` or a gate's `then`): `LIZARD.state()` gives `{ mode: 'off'|'live'|'gone',
+act: 'rest'|'enter'|'approach'|'leave'|'path', visible, x, y, a, center, nose, trust }`; `LIZARD.near(x, y, r)` is
+whether he's within `r` (30) of a point; `LIZARD.parts(o)` is his drawing as a parts list (`drawIn`-ready; `o.ph`,
+`o.step` 0..1 walking, `o.bl` blink, `o.tw` tail, `o.look` head turn), facing +x, centred on his middle, about 58 long.
+
+Engine hooks he uses (`src/game.html`): `LAYERS`, a list of `fn(boil, T, now, cur, turn)` drawn on every page every
+frame under her strokes.
 
 ## Adding a page
 
