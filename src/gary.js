@@ -12,23 +12,31 @@ const LIZARD = (() => {
   function reset() { Object.assign(G, { bn: BOOTN, sc: 1, leaveTo: null, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
     act: 'rest', go: true, gt: 0, blinkAt: 0, blinkTo: 0, look: 0, touchT: 0, trusted: {}, stopN: 30, still: 0, flee: null, penAway: 0, sulk: 0, sulkAt: null, path: null,
     ink: null, seen: new WeakSet(), freeze: 0, idle: 0, lastF: 0, savedCh: SAVE.ch, born: 0, walks: 0, slowBl: 0, coming: false, fs: 0, noticed: 0, byAt: null, peek: 0, curl: 0, fid: null, habitAt: 0, visit: null, shy: false, gait: 0 }); }
-  // ---- his shape: an anole from above, the way you'd doodle one: pointed head, eyes on the sides, four bent legs with toes, a long tail. facing +x, about 58 long ----
-  const K = .95, NOSE = 25 * K;
-  const SIDE = [[25, 0], [22.5, 2.5], [18.5, 4.4], [14, 4.2], [11, 3.1], [8, 4], [3.5, 5.9], [-2, 6.3], [-8, 5.3], [-12, 3.1], [-18, 1.9], [-26, 1.15], [-34, .55], [-40, 0]]; // (fuller than a twig: a lizard has a belly)
-  const LEGS = [[3, 1, [6, 9.5], [10, 10.5]], [-8, -1, [-11.5, 9.5], [-7.5, 11.8]], [3, -1, [6, 9.5], [10, 10.5]], [-8, 1, [-11.5, 9.5], [-7.5, 11.8]]]; // [x at the body, phase, knee, foot] (two diagonal pairs)
-  const halfW = x => { for (let i = 1; i < SIDE.length; i++) if (SIDE[i][0] <= x) { const [x0, y0] = SIDE[i - 1], [x1, y1] = SIDE[i]; return lerp(y1, y0, (x - x1) / (x0 - x1)); } return 0; }; // how wide he is at x (legs start just outside the line, not on it: a stroke over a stroke shows a seam)
-  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w, solid: 1 }, e);
+  // ---- his shape: the one design (the rulebook's model sheet). from above, the way a kid draws one: eyes that stick out of his head, an open body
+  // shaded in pencil (he's brown), four bent legs with three toes, and a tail that curls. facing +x. in the margin (scale 1) he's about 68 long and 38 across the feet ----
+  const K = .8, NOSE = 31 * K;
+  const TOP = [31, 0, 29, -3.6, 24, -6.2, 18, -6.6, 13, -5.2, 9, -6.8, 2, -8.8, -6, -8.6, -13, -6.4, -19, -4, -27, -2.6], BOT = [-27, 2.6, -19, 4, -13, 6.4, -6, 8.6, 2, 8.8, 9, 6.8, 13, 5.2, 18, 6.6, 24, 6.2, 29, 3.6, 31, 0];
+  const TAILA = [-27, -2.6, -35, -1.6, -42, -2.4, -48, -6, -50, -12, -46, -17, -40, -17, -37, -13, -39, -9.5, -42, -10.5], TAILB = [-27, 2.6, -36, 3, -45, 1.4, -52, -4, -54.5, -12, -51, -19, -44, -22, -37, -20, -33.5, -14.5, -35.5, -8.5, -40, -6.5, -42, -10.5];
+  const LEGS = [[8, 11, 14, 17, 17.5, 1, 0], [-11, -15.5, 14.5, -10.5, 19.5, 1, 1]]; // [x at the body, knee x, y, foot x, y, toes forward, pair] (two diagonal pairs: front left with back right)
+  const BROWN = hatch([13, -5, 9, -6.4, 2, -8.2, -6, -8, -13, -6, -19, -3.6, -19, 3.6, -13, 6, -6, 8, 2, 8.2, 9, 6.4, 13, 5], 2.6, 1.05, 5, 1.2); // his pencil shading, worked out once
+  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .3, 33000 + id * 13, true), 1.4), p: PENS[pen], pen, w, solid: 1 }, e);
   // o: ph (where his legs are in a step), step (0 standing .. 1 walking), bl (eyes shut), tw (tail swing), look (head turned, radians), br (breath)
-  function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .045;
-    const spine = x => x > 10 ? 0 : (Math.sin(x * .13 - ph) * 1.6 * st + (x < -12 ? (o.tw || 0) * Math.pow((-12 - x) / 28, 1.6) * 9 : 0)); // the s-bend of a lizard walking, and his tail
-    const at = (x, y) => { let X = x, Y = y + spine(x); if (x > 10) { const c = Math.cos(look), s = Math.sin(look), dx = x - 10; X = 10 + dx * c - y * s; Y = dx * s + y * c; } return [X * K, Y * K]; };
-    const out = []; for (const [x, y] of SIDE) out.push(...at(x, y * (x < 9 && x > -13 ? br : 1))); for (let i = SIDE.length - 2; i > 0; i--) out.push(...at(SIDE[i][0], -SIDE[i][1] * (SIDE[i][0] < 9 && SIDE[i][0] > -13 ? br : 1)));
-    const ps = [mk(1, smooth(out, true), 'ink', 1.3, { fill: PAPER })];
-    LEGS.forEach(([x0, phs, kn, ft], i) => { const sd = i < 2 ? 1 : -1, sw = Math.sin(ph + (phs > 0 ? 0 : Math.PI)) * 3.2 * st, lift = Math.max(0, Math.cos(ph + (phs > 0 ? 0 : Math.PI))) * st;
-      const b = at(x0, sd * (halfW(x0) + .7)), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
-      const toe = (dx, dy) => [f[0] + dx * K, f[1] + sd * dy * K];
-      ps.push(mk(2 + i, [...b, ...k, ...f, ...toe(2.4 * dir, .9), ...f, ...toe(2.2 * dir, 2.6), ...f, ...toe(.6 * dir, 3.1)], 'ink', 1.1)); });
-    for (const sd of [1, -1]) { const e = at(17, sd * 1.85); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.4, e[1], e[0] + 1.4, e[1]], 'ink', .75, { clean: 1 }) : { dot: [e[0], e[1], 1.25], id: sd > 0 ? 33007 : 33008 }); } // (well inside his outline, both of them: so you see both shut)
+  function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .05, tw = o.tw || 0;
+    const spine = x => x > 10 ? 0 : Math.sin(x * .13 - ph) * 1.6 * st; // the s-bend of a lizard walking
+    const head = (x, y) => { if (x <= 10) return [x, y]; const c = Math.cos(look), s = Math.sin(look), dx = x - 10; return [10 + dx * c - y * s, dx * s + y * c]; };
+    const at = (x, y) => { const b = x < 10 && x > -22 ? br : 1, [X, Y] = head(x, y * b); return [X * K, (Y + spine(x)) * K]; };
+    const tb = spine(-27), tail = (x, y) => { const d = Math.hypot(x + 27, y), r = tw * .42 * Math.pow(Math.min(1, d / 28), 1.4), c = Math.cos(r), s = Math.sin(r), dx = x + 27; return [(-27 + dx * c - y * s) * K, (dx * s + y * c + tb) * K]; };
+    const map = (P, f) => { const q = []; for (let i = 0; i < P.length; i += 2) q.push(...f(P[i], P[i + 1])); return q; };
+    const ps = [mk(1, smooth(map(TOP.concat(BOT.slice(2, -2)), at), true), 'ink', 1, { fill: PAPER })];
+    ps.push(mk(9, map(BROWN, at), 'pencil', 1.5, { clean: 1 }));
+    ps.push(mk(10, smooth(map(TAILA, tail)), 'ink', .9), mk(11, smooth(map(TAILB, tail)), 'ink', .9));
+    for (const sd of [1, -1]) {
+      LEGS.forEach(([bx, kx, ky, fx, fy, d, pair], j) => { const p0 = ph + ((pair + (sd > 0 ? 0 : 1)) % 2 ? Math.PI : 0), sw = Math.sin(p0) * 3.2 * st, lift = Math.max(0, Math.cos(p0)) * st, i = (sd > 0 ? 0 : 2) + j;
+        const b = at(bx, sd * 7.2), k = at(kx + sw * .5, sd * (ky - lift * 1.2)), f = at(fx + sw, sd * (fy - lift * 1.5));
+        ps.push(mk(2 + i, smooth([...b, ...k, ...f]), 'ink', .9)); [[4.5, -1.2], [4.2, 2], [1.6, 4.2]].forEach(([tx, ty], n) => ps.push(mk(40 + i * 3 + n, [...f, f[0] + tx * d * K, f[1] + sd * ty * K], 'fine', 1))); });
+      const e0 = sd > 0 ? -30 : 30, e1 = sd > 0 ? 210 : -210; ps.push(mk(sd > 0 ? 7 : 8, map(arc(20.5, sd * 6.6, 3.1, 3.1, e0, e1, 10), at), 'ink', .85)); // the eye, sticking out
+      const pu = at(21, sd * 7); ps.push(o.bl ? mk(sd > 0 ? 12 : 13, [pu[0] - 1.7, pu[1] + sd * .3, pu[0] + 1.7, pu[1] + sd * .3], 'fine', .8, { clean: 1 }) : { dot: [pu[0], pu[1], .95], id: sd > 0 ? 33014 : 33015 }); }
+    for (const sd of [1, -1]) { const n = at(28.2, sd * 1.4); ps.push({ dot: [n[0], n[1], .42], id: sd > 0 ? 33016 : 33017 }); } // nostrils
     return ps; }
   // a point of his (his own space) on the page
   const toW = (lx, ly, g) => { g = g || G; const c = Math.cos(g.a), s = Math.sin(g.a); return [g.x + lx * c - ly * s, g.y + lx * s + ly * c]; };
@@ -185,8 +193,8 @@ const LIZARD = (() => {
     // shy(on): he only edges toward a finger (60 at most, stopping 30 short) and can't reach you (the prologue). shy(false): the full rules
     shy(on) { at(() => { G.shy = on !== false; }); },
     // visit(to, o): on his own, he leaves the margin for a word or a place and sits there (to: a TXT/SAY item and o.word, or { x, y, a }). o.via: [{ x, y, hold }] stops on the way;
-    // o.speed (70); o.dur: then home (left out: he stays till your finger, her pen or a new page moves him). your finger and her pen still come first
-    visit(to, o) { o = o || {}; at(() => { if (G.mode !== 'live') return; let p = to; if (to && to.k === 'text') { ctx.font = to.size + 'px ' + FONT; const i = o.word ? to.s.toLowerCase().indexOf(o.word.toLowerCase()) : 0, x0 = to.x + ctx.measureText(to.s.slice(0, Math.max(0, i))).width, w = ctx.measureText(o.word || to.s).width; p = { x: x0 + w / 2 - NOSE * G.sc * .4, y: to.y - to.size * .32, a: 0, my: 1 }; }
+    // o.unmet: only if he has never reached you (the care sheet walk). o.speed (70); o.dur: then home (left out: he stays till your finger, her pen or a new page moves him). your finger and her pen still come first
+    visit(to, o) { o = o || {}; at(() => { if (G.mode !== 'live' || (o.unmet && +FLAGS.garyMet)) return; let p = to; if (to && to.k === 'text') { ctx.font = to.size + 'px ' + FONT; const i = o.word ? to.s.toLowerCase().indexOf(o.word.toLowerCase()) : 0, x0 = to.x + ctx.measureText(to.s.slice(0, Math.max(0, i))).width, w = ctx.measureText(o.word || to.s).width; p = { x: x0 + w / 2 - NOSE * G.sc * .4, y: to.y - to.size * .32, a: 0, my: 1 }; }
       G.pin = null; G.visit = { to: Object.assign({ a: 0, my: 1 }, p), via: (o.via || []).map(v => Object.assign({}, v)), i: 0, speed: o.speed || 70, dur: o.dur, at: 0, held: 0 }; G.act = 'visit'; }); },
     // reach(x, y): he steps over to (x, y), puts his nose on it and looks up at you: that counts as reaching you (the care sheet's tick)
     reach(x, y) { at(() => { if (G.mode !== 'live') return; G.visit = { to: { x: x - NOSE * G.sc, y, a: 0, my: 1 }, via: [], i: 0, speed: 70, at: 0, held: 0, reach: 1 }; G.act = 'visit'; }); },
