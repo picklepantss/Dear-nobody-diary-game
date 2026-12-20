@@ -1,10 +1,29 @@
-# Dear Nobody: THE GARY SITUATION. Game bible (American edition)
+# Dear Nobody: THE GARY SITUATION. Game bible (American edition, v3)
 
 *Working copy of design/game-bible.md, localised to an upstate New York canal town in February. See Part A2.*
 
 The director's merge of the writer's story bible (bible-story.md) and the designer's play bible (bible-play.md), 20 Dec 2026. **Where this file and those two disagree, this file wins.** The writer's full prologue and chapter 1 script is carried into Part D with my edits.
 
 Everything is held to one spine. **Bea holds things in; the diary is where she lets them out. The story builds to that release, the quiet lets you feel it, and it stays light because she's funny about her own pain.** Nothing punchy, and nothing gimmicky. The voice is the soul of the game: Bea is played by **Leda** (Gemini 3.8 Flash TTS).
+
+---
+
+## What changed in v3 (the director's slice review, 20 Dec): script locked for the slice
+
+These changes come from the game director's review of the built prologue, ch1 and ch2 (`scratchpad/director/slice-review.md`). The writer wrote them in. **Part D's script for the prologue, ch1 and ch2 is now locked for voice.** The new lines are in D5.
+
+1. **Gary is the companion.** In ch1 he comes to a still finger, sits on the word you're near, and hides behind "gary" when her pen comes. The first time he reaches you, the pencil writes *(he likes you. rude.)* His margin is empty from 9:34pm on Saturday until he appears on her magnifying glass in ch2. (The built ch2 has him back in the margin at breakfast; that is cut.)
+2. **Ch2's afternoon is a playable search** (about +1.5–2 min). You circle where she looks: the wing place, the pond with a wood frog frozen under the ice, and the bus station timetable showing Otis's bus home at 5:40. She refuses CANAL and DEAN'S. Those two are exactly where Gary is. This adds 3 new voice lines; c210 and c211 are reused.
+3. **The reply menu becomes a veto (ch3–5).** She writes the lie, and her hand drifts toward "send →". If you cross it out, it doesn't go. The truth, "~~i lost him~~", is always written first and crossed out by her own hand. Five send moments, no two staged the same way. The flag `truthTicks` becomes `vetoes`. The ch8 line about you changes to match.
+4. **A rule: the player's verbs grow more personal, and the climax is hers.** At Otis's door the pen never comes to you. She says it herself, unaided. Only after his "ok." does the diary hand you the green pen. Ch8 has been checked against this (Part C, ch8).
+5. **The DIY lizard trap.** In ch4 you draw its trip string. In ch5 your flashlight finds it moved to the fence and re-tied, with a fresh cricket in it ("...that's not my knot."), just before the second flashlight. The shed is only ever a window glowing beyond the fence. In ch7, DEAN: "your string was wrong." The suspects page is written in, but marked optional.
+6. **Prologue:**
+   - Dean's walk-past moves to page 2, beside Otis.
+   - Page 3 gets a drawing that does something: Pamela watches the margin, and Bea boxes her in with "(in maine)".
+   - The pens note moves to ch2, at the blue pen, and its last phrase is spoken ("nobody needs a green.").
+7. **The slice ends on the contents page,** with Friday, Saturday and Sunday ticked and a ribbon at Monday.
+8. **Kept:** if you tick LID yourself, she says "you did the lid." (as recorded) and still takes the blame that night ("i ticked it.").
+9. **D4 corrected to match the recordings:** c116y is "you did the lid.", with the direction the voice director used.
 
 ---
 
@@ -21,24 +40,24 @@ Everything is held to one spine. **Bea holds things in; the diary is where she l
 - Pages crumple and fly off. The music steps out whenever she holds something in.
 - No menus and no instructions. When her pen rolls across the page to your thumb, the page is yours. Otherwise you watch.
 
-**Who you are.** You are the "nobody" she writes to: her accomplice when she needs a hand she can't use, and her conscience. The truth is always on the page, written small and crossed out by her. You can tick it, or help her lie.
+**Who you are.** You are the "nobody" she writes to: her accomplice when she needs a hand she can't use, and her conscience. The truth is always on the page, written small and crossed out by her. When she's about to send a lie, you can cross it out so it never goes, or let it go. Your part grows more personal chapter by chapter, and at the end it's hers: at Otis's door the pen never comes to you.
 
 **The chapters** (★ = showstopper; about 40 minutes in all)
 
 | # | Day | What you do | The big moment |
 |---|---|---|---|
 | Prologue | Fri, last day before February break | **Cross out** "beanpole" for her | Her doodle takes the pen, draws herself wings and flies a loop. The red pen: "i did NOT draw that." Otis trusts her with Gary. Gary's doodle blinks. |
-| 1 | Sat, the care sheet | **Tick** Otis's care-sheet boxes | 9:34pm: the margin is empty, then the tank. "i ticked it." She texts Mom "fine." The lie tally is born. |
-| 2 ★ | Sun, the Map | **Draw the route** she searches | Doodle Gary leaps off your line. Her pen chases him across the whole town, and he ends up sitting on the bus. "the drawing is on the bus." |
-| 3 | Mon, the texts | **Tick which reply** she sends Otis | Otis texts from the top of the snowbank at the end of his nana's driveway, the only place in Maine with signal. Fake Gary (a glove finger and two peppercorns). Then: "gary's the one i talk to. he doesn't leave." |
-| 4 | Tue, posters | **Draw Gary** for the poster | Your drawing is copied at the library and goes up on telephone poles. Dean, the "beanpole" boy, looks at it far too long and takes one. |
-| 5 ★ | Wed, the storm | **Be the flashlight** in the dark backyard | 39 degrees and raining on the snow. Your finger is the only light. A second flashlight moves along the canal towpath, then switches off. |
+| 1 | Sat, the care sheet | **Tick** Otis's care-sheet boxes | Doodle Gary comes to your finger: *(he likes you. rude.)* 9:34pm: the margin is empty, then the tank. "i ticked it." She texts Mom "fine." The lie tally is born. |
+| 2 ★ | Sun, the Map | **Draw the route**, then **circle** where she looks | Doodle Gary, gone since Saturday, appears on her magnifying glass and leaps off your line. Her pen chases him across the whole town, and he ends up sitting on the bus. In the afternoon you choose where she searches: the wing place, the frozen pond, the bus timetable. She won't go to the canal or Dean's. |
+| 3 | Mon, the texts | **Cross out** a lie before she sends it, or let it go | Otis texts from the top of the snowbank at the end of his nana's driveway, the only place in Maine with signal. Fake Gary (a glove finger and two peppercorns). Then: "gary's the one i talk to. he doesn't leave." |
+| 4 | Tue, posters and the trap | **Draw Gary** for the poster; **tie the trap's string** | Your drawing goes up on telephone poles. Dean, the "beanpole" boy, looks at it far too long and takes one. That night she builds a lizard trap ("bait: one (1) cricket. he volunteered. he did not."). |
+| 5 ★ | Wed, the storm | **Be the flashlight** in the dark backyard | 39 degrees and raining on the snow. The trap has been moved and re-tied: "...that's not my knot." A second flashlight on the canal towpath switches off. Beyond it, a shed window glows. |
 | 6 | Thu, the confession | **Hold the page** so she can't crumple it | Otis's "ok." is the wrong kind of ok. She writes the truth for the first time. Mom: "tell someone." |
-| 7 | Fri, Dean at the door | **Lift the lid** of the shoebox | Dean's voice through the front door, the first other voice in the game. Gary is alive, in a box the two boys made when they were eight. The lid finally clicks. |
-| 8 ★ | Sun, 6pm | **Color** | She reads Otis every lie. "ok." The right kind. "he goes green when he's happy." The first colour in the diary arrives, and she flies over the town. |
+| 7 | Fri, Dean at the door | **Lift the lid** of the shoebox | Dean's voice through the front door, the first other voice in the game. Gary is alive, in a box the two boys made when they were eight. "your string was wrong." The lid finally clicks. |
+| 8 ★ | Sun, 6pm | **Nothing, at the door.** Then **color**, as a gift | She tells Otis every lie herself; the pen never comes to you. "ok." The right kind. "he goes green when he's happy." The diary hands you the green pen, and she flies over the town. |
 
 **How your choices carry through.** There is one ending, but it's made of what you did:
-- **The lie count.** Four lies are fixed, plus up to five you let her send, so it ends between 4 and 9. It changes Otis's texts, the number she reads to his face, and her one line about you ("you lied with me every time. that's worse. thanks." / "you tried." / "you kept ticking the crossed-out one.").
+- **The lie count.** Four lies are fixed, plus up to five she sends unless you cross them out first, so it ends between 4 and 9. It changes Otis's texts (crossing out a lie means he gets silence, and worries), the number she reads to his face, and her one line about you ("you let me, every time. that's worse. thanks." / "you tried." / "you kept crossing them out.").
 - **Your marks come back:**
   - your "beanpole" stroke, in ch7
   - your route, which she flies in ch8
@@ -46,7 +65,7 @@ Everything is held to one spine. **Bea holds things in; the diary is where she l
 - **Thursday's page:** whether you held it or let her throw it out changes what she says at the door.
 - **Doodle Gary's trust:** whether he walks to her pen at the end, or you have to bring him.
 
-**The ending.** At 5:58 the doorbell goes and the music stops. She tells him everything, plainly, and counts the lies out loud as her pen circles each mark. Otis says "ok.", the first kind, from the prologue. He saw the posters from the bus; he half knew, and came anyway. He sees the old shoebox and looks down the road towards Dean's. She keeps that one thing in, for someone else.
+**The ending.** At 5:58 the doorbell goes and the music stops. The pen doesn't come to you: she tells him everything herself, plainly, and counts the lies out loud as her pen circles each mark. Otis says "ok.", the first kind, from the prologue. He saw the posters from the bus; he half knew, and came anyway. He sees the old shoebox and looks down the road towards Dean's. She keeps that one thing in, for someone else.
 
 "you know he's not brown? he goes green when he's happy." It's on page four of the care sheet, the page she never read. Gary turns green from the nose back. The tally marks become reeds. She draws herself wings and flies your route over a town filling with colour.
 
@@ -136,7 +155,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 | 1 | Mom's Saturday lie | **Writer.** A deliberate "fine." texted to Mom at work, drawn on the page. | Mom is on nights, so she can't be calling up the stairs. And a typed lie is a *chosen* lie we can see her make. That is the spine: honest on the page, shut in her mouth. |
 | 2 | The lid in ch1 | **Writer.** The lid never clicks, whoever ticks LID. If you tick it, she still sets it down: tap, no click. The click returns in ch7. | The player must never be at fault. A game that blames you for the loss is the "manipulative twist" we already rejected. And a sound that's missing for six chapters makes the ch7 click the quietest payoff in the game. |
 | 3 | The second flashlight on the towpath (ch5) | **Writer.** Kept, with ten seconds of rain and no answer. | It earns Dean's turn without a single line, and it's the strongest silence in the game. It costs one authored light. |
-| 4 | Second voices | **Writer.** Mom is never heard. Dean has 7 lines (ch7 only). Otis has 8 (ch8 only). The designer's 15 Otis lines are cut. | For seven chapters every voice is Bea doing other people badly. The first real other voice is the wrong person, and Otis's "hi." lands because we've waited 35 minutes for it. It's also cheaper to cast. |
+| 4 | Second voices | **Writer.** Mom is never heard. Dean has 8 lines (ch7 only; v3 adds "your string was wrong."). Otis has 8 (ch8 only). The designer's 15 Otis lines are cut. | For seven chapters every voice is Bea doing other people badly. The first real other voice is the wrong person, and Otis's "hi." lands because we've waited 35 minutes for it. It's also cheaper to cast. |
 | 5 | The prologue | **Writer.** It starts on day eleven and keeps the wings loop (about 3.5 min, not 3). | The wings are the user's favourite moment and must be in the first four minutes. Day eleven gives her a reason to start writing (there's finally something to write) and makes "he's known me eleven days" the joke. |
 | 6 | The shoebox | **Writer.** DEAN on the side in marker, and GARY'S HOUSE on the lid in two eight-year-old hands. | Two hands on one lid tell the whole lost friendship without a word. It pays off in Otis's "...that's our box." |
 | 7 | The bus, and "CANAL (NO)" | **Writer.** The canal is NO for two reasons: she can't bear to think of it, and it's Dean's end of the road. Gary's trail always passes the canal and ends on the bus, the bus that brings Otis home. The designer's silent "(bus station — check?)" stays as the comic dead end. | It turns the map's joke into the plot. Her avoidance is why she never looks in the right place, so the hint is fair on a replay. |
@@ -165,6 +184,8 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 - **The prologue tick-joke:** the designer's idea in the writer's words, "you ticked it. like it's correct?", once only.
 - **The cover label:** "BEA POOLE — PRIVATE (otis this means you)" (the writer's). The designer's "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." moves inside the cover as the contents page, which she wrote later.
 
+**v3, the director's slice review:** see "What changed in v3" at the top. The writer's disagreements are in D5.
+
 ---
 
 # PART C. The full chapter plan
@@ -186,7 +207,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 
 **Memory flags:**
 - `lies` (4–9)
-- `truthTicks`
+- `vetoes` (lies you crossed out before they went, 0–5; replaces `truthTicks`)
 - `heldPage`
 - `foundFrog`
 - `garyTrust`
@@ -195,6 +216,9 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 - `posterInk` (tiny / normal / wild)
 - `posterStroke`
 - `prologueStroke`
+- `searchPlaces`, `searchRefused` (ch2 afternoon)
+- `trapString` (long / neat)
+- `suspect` (optional, ch5)
 
 **Fixed lies (4):**
 1. Sat: "fine." texted to Mom.
@@ -202,7 +226,25 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 3. Tue: "it's my cat." to Dean.
 4. Wed: "just taking out the trash." to Mom.
 
-**Chosen lies:** 0–5, one per reply moment.
+**Chosen lies:** 0–5, one per send moment. Each goes unless you cross it out.
+**The arc of what you do (a rule for every chapter, v3).** The player's verbs get more personal chapter by chapter, and the climax is hers, not yours:
+
+| Chapter | You... |
+|---|---|
+| Prologue | cross out what others call her |
+| Ch1 | tick her boxes |
+| Ch2 | choose where to look |
+| Ch3–5 | decide whether her lies go out |
+| Ch4 | draw her lost thing, and tie her trap |
+| Ch5 | are her light |
+| Ch6 | hold her confession |
+| Ch7 | open the box |
+| Ch8 | **nothing.** At Otis's door the pen never rolls to you. She says it herself, out loud, unaided. All game she needed your hand; now she doesn't. Only after his "ok." does the diary hand you the green pen, as a gift and not a task. |
+
+**No builder adds interaction to the confession.**
+
+**Every page has a drawing that does something** (v3). No page is only handwriting.
+
 
 ---
 
@@ -210,44 +252,68 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 **Verb: cross out.** Fully scripted in Part D. The beats:
 1. **The cover.** Blue card, with the label and "(sound on. it's better.)" in pencil. Tap: the cover opens, which also unlocks audio.
 2. **The opening.** She writes "dear diary,". The diary's red pen strikes it out, and she writes "dear nobody,".
-3. **Day eleven.** "this is me holding things out." She draws herself, and the margin reads "pens: black (everything). blue (water only). nobody needs a green."
+3. **Day eleven.** "this is me holding things out." She draws herself. (v3: the pens note moved to ch2.)
 4. **"beanpole" [GATE: cross out].** Her pen rolls to you and ♪ out. After the mark: "thanks." Your stroke is kept as `prologueStroke`.
-5. **The wrong boy.** "yeah. beanpole. that's me." Otis says "ok." ★ **The wings:** doodle Bea takes the pen and flies a loop that knocks letters loose. Red: "i did NOT draw that." She says "huh."
-6. **Dean** goes past: "still got him then." (silent text). "boys are weird."
-7. **Page 2.** February break, Pamela the cat, and the trust: "he's known me eleven days."
-8. **Gary.** She draws him in the margin, and he blinks. If your finger comes near, he edges toward it. This is the second thing taught, with no prompt.
+5. **Page 2, the wrong boy.** "yeah. beanpole. that's me." Otis says "ok." ★ **The wings:** doodle Bea takes the pen and flies a loop that knocks letters loose. Red: "i did NOT draw that." She says "huh." Then the lizard, and "i asked eleven questions."
+6. **Dean goes past (v3: moved here, beside Otis).** All silent.
+   - The hood-and-eyebrows scribble walks in along the bottom line, behind Otis.
+   - A bubble: "still got him then."
+   - Gary's tail, hanging out of Otis's backpack, slides back inside. Otis's face does nothing at all.
+   - Dean walks off the page edge. W: "otis didn't say anything. boys are weird."
+7. **Page 3: February break and Pamela.** "otis has to go to his nana's in maine."
+   - A small arrow runs off the top of the page: "↑ maine (far)".
+   - She draws Pamela on the line: round, very still, very round eyes.
+   - On "pamela has killed before." Pamela's eyes slide, slowly, toward the empty margin.
+   - Bea draws a box around Pamela and labels it "(in maine)". After a beat she goes over the box a second time, harder.
+8. **The trust, and Gary.** "he's known me eleven days."
+   - She draws Gary big at the bottom of the page. The slow blink. "...he does that."
+   - He walks off into the margin, getting small. That's where he lives now.
+   - Pamela, in her box, watches him go.
+   - If your finger comes near, he edges toward it.
 9. **"i said ok."** Then ♪ out, and she writes OTIS BACK: SUN 6PM in the corner.
 
 ## CH1. Saturday, the care sheet (about 4 min)
 **Verb: tick.** Fully scripted in Part D. The beats:
 1. **8am, the handover.** SFX: the lid's **click**, the only one until ch7.
+   - **Gary, the companion (v3),** is in the margin from the first page, clearly visible. He has three habits, all silent:
+     - Rest a finger still near him and he turns his head, then trots over and sits on the word nearest your finger.
+     - When her pen or hand comes near, he hides behind the nearest "gary" on the page. The care sheet always has one.
+     - The first time he reaches your finger, the pencil writes small, silent: *(he likes you. rude.)*
 2. **The care sheet** is taped in. Page four is folded shut: "i'll read it later."
+   - If you haven't found Gary by now, he walks across the care sheet on his own and sits on "TALK TO HIM (HE LIKES IT)". That's an invitation, never an instruction.
 3. **[GATE: tick boxes]**, one dry line per tick. She ticks LID. SHUT. herself. SFX: a soft tap, no click. There's a hair-thin gap in the drawing that nobody points at.
+   - If you tick LID: S: "you did the lid." She sets it down: tap, no click. That night she still writes "i ticked it." She takes it on herself and never blames you.
 4. **6pm.** Mom leaves for her night shift: "call me if anything happens." "i said ok."
-5. **The empty margin**, shown silently, one page before the empty tank.
-6. **9:34pm**, ♪ out. The tank is empty. The search is a run of frantic vignettes. "i ticked it." twice, the second one smaller.
+5. **The empty margin,** shown silently, one page before the empty tank. The thing you've been playing with is gone.
+6. **9:34pm**, ♪ out. The tank is empty. The search is a run of frantic vignettes. "i ticked it." twice, the second one smaller. Then "...you too?" to the empty margin.
 7. **"fine."** texted to Mom. `lies: |` appears in the top margin, unexplained.
 8. **"i'm leaving his sun on."** One held note. The page stays open like a lamp left on.
 
-## CH2. Sunday, the Map ★ (about 5 min)
-**Verb: draw a route.**
+**The margin stays empty from 9:34pm until doodle Gary appears on her magnifying glass in ch2. Nothing else draws him in between.**
+
+## CH2. Sunday, the Map ★ (about 4 min)
+**Verbs: draw a route, then circle.**
 
 ![ch2: the Map, with your route in pencil and Gary's escape in ink](stills/ch2-route-map.png)
 
 1. **Morning.** Mom is home from nights. W: *mom: is the lizard still alive?* Fixed lie 2.
-   - S: "very." [TOO QUICK. Deadpan.]
-   - The tally gets a mark.
+   - S: "very." [TOO QUICK. Deadpan.] The tally gets a mark.
+   - **The margin is still empty.** (v3: the built reappearance is cut.)
 2. **The plan.** W: "SUNDAY. PLAN. 1. think like a lizard / 2. ~~eat a cricket~~ / 3. draw the whole town and look at it until something happens."
    - S: "step three is a real step. detectives do it." [TOO QUICK. Reassuring herself.]
 3. **The town goes up** along the ruled lines.
+   - **The blue pen (v3).** Her hand puts down the black and picks up the blue.
+     - In pencil beside it, at reading size: "pens: black (everything). blue (water only)."
+     - Then W and S: "nobody needs a green." [UNDER. A house rule, said in passing as she uncaps it.] (c213, new)
    - W: "CANAL (NO)" in the blue pen.
      - S: "he's not in the canal." [TOO QUICK. Closing the subject.]
-   - W: "DEAN'S (NO NO NO)" at the canal bend.
+   - Black again. W: "DEAN'S (NO NO NO)" at the canal bend.
      - S: "dean lives where the canal bends." [FLAT.]
      - (beat) S: "so. no." [FLAT. Final.]
    - The clock goes in the corner.
 4. **[GATE: route].** Doodle Bea waits at OUR HOUSE with a magnifying glass. Aside: *(where first.)* She walks your line a beat behind your finger.
-5. ★ **Gary breaks off.** About 45% along, doodle Gary appears on her magnifying glass.
+   - Timeout: she walks her own short loop, silent.
+5. ★ **Gary breaks off.** About 45% along, doodle Gary appears on her magnifying glass. This is the first time anyone has seen him since 9:34pm on Saturday.
    - S: "...i didn't draw that." [WHISPER.]
    - He leaps off your line and runs his own: always past the canal (the blue wobbles), by DEAN'S, and onto the bus.
    - Her huge hand chases him in one wild ribbon that stays on the page and knocks two labels crooked. ♪ **This is the one place in the game where the music is allowed to run.**
@@ -256,111 +322,170 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - S: "the drawing is on the bus." [Slower; NEARLY LAUGHING.]
    - S: "this means nothing. i drew a bus." [UNDER.]
    - W, small: "(bus station — check?)"
-7. **Afternoon, the real search.** A silent list along your route, built from `routePlaces`:
-   - "wing place (the guy said he's seen a lot of things in that fryer. not a lizard.)"
-   - "pond."
-   - "bus station (why)."
-   - Variant, if your route passed DEAN'S: S: "i said NO NO NO." [FLAT, TO YOU.]
-   - Variant, if she walks her own loop at the timeout: S: "fine. wing place first." [FLAT.]
-8. **Evening.** W: "maybe maine doesn't have phones." The page crumples.
+   - The page crumples. Doodle Gary is gone again.
+7. **Afternoon, the real search (v3, about 1.5–2 min). [GATE: circle].**
+   - The same map, with your route and the chase ribbon still on it. W: "afternoon. the real search." The pen rolls to you. Aside: *(circle one.)*
+   - You circle a place. Doodle Bea walks there along the roads and looks, and a small vignette is drawn beside the label. Up to three looks.
 
-- **Remembered:** `routeStroke`, `routePlaces`.
-- **Sound:** a pencil walking, and the pen's long scratch for the chase. ♪ runs, then cuts dead.
+   | You circle | What it shows | Page text (W) | Voice |
+   |---|---|---|---|
+   | **THE WING PLACE** | The fryer guy, enormous, paper hat. Doodle Bea holds her hands a lizard's length apart. He shakes his head. | "the guy said he's seen a lot of things in that fryer. not a lizard." | c214 (new) |
+   | **THE POND** | Frozen over, the ice drawn as pencil hatching. Under it a wood frog, legs out, not moving. Doodle Bea crouches and knocks once on the ice (SFX: a knock). Nothing. | "frozen. there's a wood frog under the ice. not moving." / "that's normal. that's what they do." | c215 (new). Plants the frog for ch5 and ch6. |
+   | **BUS STATION** | A timetable on the wall. She underlines one line twice. | "MAINE → HERE · SUN 5:40PM" / "(why) (because he'll be on it.)" | c216 (new). Plants the bus that brings him home. |
+   | **OTIS'S** | His house, the window dark. Doodle Bea stands at the window, then steps back. | "(empty. i knew that. i just wanted to look.)" | silent |
+   | **OUR HOUSE** | Doodle Bea, looking under the mat. | "(looked. 40 times.)" | silent |
+   | **CANAL (NO)** or **DEAN'S (NO NO NO)** | **She won't go.** Her hand comes down onto the map and takes the pen back for a second. Doodle Bea stays where she is, her back to it. | — | The first refusal in the chapter: c210 "i said NO NO NO." [FLAT, TO YOU]. Every refusal after that: silent; she strikes your circle with one hard line. |
+
+   - The two places she won't search are exactly where Gary is. That's the mystery, made fair: a returning player sees it.
+   - Each refusal is remembered (`searchRefused`) and pays off in ch7, when she circles the canal on this map: "he went PAST the canal."
+   - **Timeout (about 45 s, nothing circled):** she circles the wing place herself. S: "fine. wing place first." [FLAT] (c211, reused). It plays once a chapter, at whichever gate times out first.
+   - **The end:** after three looks, or about 40 s after the first, W: "8pm. maybe maine doesn't have phones." The page crumples.
+8. **The slice ends on the contents page** (v3): see Part D3. In the full game, ch3 follows.
+
+- **Remembered:** `routeStroke`, `routePlaces`, `searchPlaces`, `searchRefused`.
+- **Sound:** a pencil walking, and the pen's long scratch for the chase. ♪ runs, then cuts dead. The afternoon has thin daylight room tone and no music until the 8pm line.
 
 ## CH3. Monday, the texts (about 4 min)
-**Verb: tick a reply.** Three reply moments today. Every reply moment from here to ch5 follows the same pattern:
-- a) a lie
-- b) a different lie
-- c) ~~i lost him~~, written tiny and crossed out by her before the pen even reaches you
+**Verb: veto** (v3). Three of the game's five send moments are today.
 
-**Reactions** (the same three files are reused at every moment):
-- **Lie ticked:**
-  - S: "sent." [FLAT. Like closing a door quietly.]
-  - A tally mark is added.
-- **Truth ticked:**
-  - S: "...that one's crossed out." (beat) "crossed out means no." [TO YOU. Gently stubborn.]
-  - Nothing is sent. `truthTicks` +1.
-- **Both lies crossed out:**
-  - S: "you crossed out both. so i'm just... not answering a boy on a snowbank." [FLAT. A little ashamed.]
-- **Timeout:** she ticks a). A passive player ends with a high count; that's the story.
-- **Otis's next text:** normal ("nice") if she lied, worried ("??" then "bea is he ok") after a silence.
+**The send moment, every time:**
+1. She copies Otis's text into the diary as a drawn phone bubble.
+2. Under it she writes the truth first, tiny, and crosses it out herself before anything else: ~~i lost him~~. That one is hers, and it stays on the page.
+3. She writes her reply, the lie, with a drawn **send →** at the end of the line.
+4. The pen rolls to you, and her hand starts drifting toward **send →**. It's unhurried, about 5 s, and no timer is ever shown.
+5. Then one of two things:
+   - **Cross the lie out,** and it doesn't go.
+   - **Leave it,** and her hand reaches **send →**. SFX: a soft whoosh. A tally mark appears.
 
-1. **9:14.** W: *"found signal. top of the snowbank. hows gary"*, with a tiny Otis standing on a huge plowed snowbank at the end of a driveway, phone held up to one bar.
+   Doing nothing *is* letting it go. A passive player ends with a high count; that's the story, and it's fair.
+
+**Her reactions.** Each is voiced only the first time it happens in the game. After that it's silent, so the rhythm never turns into a menu.
+- **Sent:** S: "sent." [FLAT. Like closing a door quietly.] Later: the whoosh and the mark only.
+- **Crossed out:** S: "...fine. nothing, then." [TO YOU. Not cross, not relieved; somewhere in between.] Later: in pencil, silent, *(didn't send it.)*
+- **Otis's next text:** written, silent. His ordinary reply if a lie went. A worried one if nothing did. Silence costs him too.
+
+**Never stage two send moments the same way:**
+1. a text
+2. a photo of a glove
+3. late at night, with her hand drifting slower
+4. on the night she builds the trap
+5. after the storm, in wet, running ink
+
+**The moments:**
+1. **9:14.** W: *"found signal. top of the snowbank. hows gary"*, with a tiny Otis standing on a huge plowed snowbank, phone held up to one bar.
    - S: "he's on a snowbank." [CRACK ON 'snowbank'. Fond.]
-   - Reply moment 1: a) thriving!! / b) fine. very chill. / c) ~~i lost him~~
-2. **Lizard logic.** "warm. dark. small." The basement by the furnace, the toaster (no), Mom's slipper. Doodle Gary hides in the bowl of the "g" in "gary".
-   - If you find him: S: "traitor." [UNDER. Fond.] `garyTrust` +1.
+   - **Send moment 1:** ~~i lost him~~ / "thriving!! send →"
+     - Sent: *"nice. tell him i said hi"*
+     - Crossed out: 9:31, *"??"*, and the tiny Otis on the snowbank lowers his phone and waits.
+2. **Lizard logic.** "warm. dark. small." The basement by the furnace, the toaster (no), Mom's slipper.
+   - Doodle Gary hides in the bowl of the "g" in "gary", and finding him is optional. If you do: S: "traitor." [UNDER. Fond.] `garyTrust` +1.
+   - Don't make the house search a hidden-object hunt.
 3. **13:40.** *"pic??"*
-   - **Fake Gary** is drawn as a labelled diagram whatever you tick: a brown glove finger, two peppercorns, a pipe-cleaner tail, *(do not look directly at him)*.
-   - Reply moment 2: a) [photo of Fake Gary] / b) he's under the bark. shy today. / c) ~~i lost him~~
-   - If a): Otis texts *"he looks puffy"*. S: "he's been eating a ton." [BRIGHT-FALSE.]
+   - **Fake Gary** is drawn as a labelled diagram: a brown glove finger, two peppercorns, a pipe-cleaner tail, *(do not look directly at him)*.
+   - She photographs him. The photo is drawn on the page, blurry, under the bark, with ~~i lost him~~ as a caption she has crossed out.
+   - **Send moment 2: the thing you cross out is the photo.**
+     - Sent: Otis texts *"he looks puffy"*. S: "he's been eating a ton." [BRIGHT-FALSE.] It's part of the same lie, so no extra mark.
+     - Crossed out: 13:58, *"bea?"*. W, under the diagram: "(fake gary is retired.)"
 4. **22:51.** ♪ out before it. W, copying it carefully: *"sorry for texting so much. gary's the one i talk to. he doesn't leave. its a lizard thing"*.
    - S: "gary's the one i talk to. he doesn't leave." [READING. Slowly, her voice going careful.]
    - W: "gary doesn't leave." Then, smaller: "gary left."
-   - Reply moment 3: a) he's fine!! night / b) he's asleep. night. / c) ~~i lost him~~
+   - **Send moment 3:** ~~i lost him~~ / "he's fine!! night send →". Her hand drifts slower, about 8 s.
+     - Sent: *"night gary"*
+     - Crossed out: nothing tonight. Tuesday 7:02 (it opens ch4): *"is he ok"*.
 5. **The bottom corner, alone.** Doodle Bea draws one wing on herself, looks at it, and rubs it out. No words. ♪ stays out.
 6. **From now on** the tally sits in the top margin of every page.
 
-- **Sound:** a phone buzz drawn as three tiny lines. ♪ is a soft pluck pattern for the house search, and silence for 22:51.
+- **Sound:** a phone buzz, drawn as three tiny lines. ♪ is a soft pluck pattern for the house search, and silence for 22:51.
 
-## CH4. Tuesday, posters (about 4 min)
-**Verb: draw.**
-1. **The heading.** W: "~~LOST~~ ~~MISSING~~ HAVE YOU SEEN THIS" / "answers to: gary (doesn't answer)" / "reward: my gratitude + $6.40".
+## CH4. Tuesday, posters and the trap (about 5 min)
+**Verbs: draw** (the poster), **draw the string** (the trap), and the day's send moment.
+1. **(If moment 3 was crossed out)** W: *7:02 "is he ok"*. No reply. She turns the phone face down; it's drawn face down.
+2. **The heading.** W: "~~LOST~~ ~~MISSING~~ HAVE YOU SEEN THIS" / "answers to: gary (doesn't answer)" / "reward: my gratitude + $6.40".
    - S: "i can't write lost. it makes it a thing." [CRACK ON 'thing'.]
-2. **She tries to draw him** and gets a hot dog, which she crosses out.
+3. **She tries to draw him** and gets a hot dog, which she crosses out.
    - S: "i can't draw lizards." (beat) "you do it." [TO YOU. Plain.]
    - **[GATE: draw in the dotted frame].** The frame is the only empty thing on the page.
-3. **Her reaction**, picked by `posterInk`:
+4. **Her reaction**, picked by `posterInk`:
    - tiny: S: "he's... small in this." [Kindly puzzled.]
    - normal: S: "that's actually him." [CRACK ON 'him'. Quiet, surprised.]
    - wild: S: "good. he looks dangerous. people will call." [FLAT. Approving.]
    - Timeout: she sticks her hot dog back up, and there's no line.
-4. **The library copy machine.** Your drawing, six times on the page, with tear-off strips. W: "12 copies. 15 cents each. it ate one. it's keeping one for itself. fair."
-5. **Up they go** along your Sunday route. W: "not near dean's. obviously."
-6. **At the telephone pole outside the wing place: Dean.** ♪ out.
+5. **The library copy machine.** Your drawing, six times on the page, with tear-off strips. W: "12 copies. 15 cents each. it ate one. it's keeping one for itself. fair."
+6. **Up they go** along your Sunday route. W: "not near dean's. obviously."
+7. **At the telephone pole outside the wing place: Dean.** ♪ out.
    - S: "he said, beanpole." [QUOTING Dean, a bored boy's voice done badly, then her own voice drops.]
    - S: "then he looked at the poster for a really long time." [Uneasy, slowing.]
    - S: "he said, that's otis's." [QUOTING Dean, flatter, not bored.]
    - S: "i said, it's my cat." [TOO QUICK. Deadpan.] Fixed lie 3.
    - S: "he took one. he folded it up and put it in his pocket." [UNDER. Uneasy.]
-7. **Dread.** W: "he's going to tell otis." Then, underlined: "how does dean know he's otis's?"
-8. **19:00.** *"nana took me to a lighthouse. it was closed. does gary seem sad"*
-   - Reply moment 4: a) he's thriving / b) he seems fine. kind of brown. / c) ~~i lost him~~
-   - "kind of brown" is true. That fact is on page four.
+8. **Dread.** W: "he's going to tell otis." Then, underlined: "how does dean know he's otis's?"
+9. **19:00.** *"nana took me to a lighthouse. it was closed. does gary seem sad"*
+   - **Send moment 4:** ~~i lost him~~ / "he seems fine. kind of brown. send →". She writes it at the window, so the staging is the glass and the dark outside.
+     - Sent: *"he gets like that."*
+     - Crossed out: 19:20, *"bea is he ok"*.
+   - "kind of brown" is true. It's on page four.
+10. **Phase two: the trap (v3, about 1 min).** W: "PHASE TWO." She draws it as a labelled diagram, in the same comic register as Fake Gary:
+    - "box (shoe)"
+    - "heat: his sun (on loan from himself) (+ mom's extension cord)"
+    - "bait: one (1) cricket. he volunteered. he did not." The cricket is drawn small and grieving.
+    - "stick (holds lid)"
+    - "bell (christmas box)"
+    - "string:", followed by a gap between the stick and the bell
 
-- **Remembered:** `posterStroke`, `posterInk`.
-- **Sound:** the copy machine's hum and clunk. Street air and a passing snowplow for the telephone-pole scene.
+    **[GATE: draw the trip string]** from the stick to the bell. Aside: *(you're better at lines.)* Her reaction, picked by `trapString`:
+    - long or loopy: S: "that's a lot of string." [FLAT.]
+    - short and neat: S: "...professional." [UNDER. Impressed against her will.]
+    - Timeout: she draws it herself, a little crooked. S: "fine. i'll do it." [FLAT] (p10x, reused).
+11. **Setting it.** Drawn: the trap on the back porch, the cord running back under the door, the lamp glowing. W: "set: back porch. 9pm."
+    - S: "i'm a genius or it's a box." [FLAT.]
+    - The page ends on the little glow outside the window.
 
-## CH5. Wednesday, the storm ★ (about 5 min)
-**Verb: be the flashlight.**
+- **Remembered:** `posterStroke`, `posterInk`, `trapString`.
+- **Sound:** the copy machine's hum and clunk. Street air and a passing snowplow for the telephone-pole scene. At the trap: the bell, tested once (a tiny ting).
+
+## CH5. Wednesday, the storm ★ (about 5.5 min)
+**Verb: be the flashlight**, then the day's send moment.
 
 ![ch5: your finger is the flashlight; a second flashlight on the towpath](stills/ch5-torch-storm.png)
 
 1. **The forecast.** W: "storm warning. rain. 39 degrees tonight." / "below 50 they slow down. below" and the pen stops. ♪ out.
    - S: "it's going to be thirty-nine tonight." [HOLDING. The fact sitting in her chest.]
-2. **23:40.** W, fast and wonky: "it's raining, he likes warm, i'm going." SFX: rain comes in. Mom is on shift. Bea takes the big flashlight from the kitchen drawer and her boots.
+2. **23:40.** W, fast and wonky: "it's raining. he likes warm. the trap. i'm going."
+   - SFX: rain comes in. Mom is on shift.
+   - Bea takes the big flashlight from the kitchen drawer, and her boots.
+   - The trap is the reason to go out, not only the weather.
 3. **The page goes dark.** Ink bleeds in from the edges until only *sound: on* and the tally stay visible. Three seconds of nothing. Then, scratched white: *(nobody. light.)*
 4. ★ **[GATE: flashlight].** Your finger is a soft circle of light, and doodle Bea, hood up, walks toward wherever you shine. Things to find:
    - a pinecone in the slush: S: "not him." [FLAT.]
    - a mitten: S: "not him." [FLAT.]
    - a lizard-shaped stone she lunges at: S: "NOT HIM." [The only raised word in the chapter, and still not loud.]
-   - under the step, the wood frog: S: "...you're not even supposed to be awake." [WHISPER. Tender, almost a laugh.] `foundFrog`.
+   - under the step, the wood frog: S: "...you're not even supposed to be awake." [WHISPER. Tender, almost a laugh.] `foundFrog`. If you saw the frozen frog at the pond in ch2, this lands twice as hard.
+   - **The trap (v3).** It's not on the porch where she left it. It's at the back fence. The string has been re-tied, short and tight, with a proper knot. There's a fresh cricket in it.
+     - S: "...that's not my knot." [WHISPER. Very still.]
+     - W, shaky, silent: "(not my cricket either.)"
    - Timeout: she strikes a match, and the page lights dimly for 5 s.
 5. **Doodle Gary** glows faintly, the only thing you can see without light. Follow him and he runs off the right edge, toward the fence and the canal.
 6. **The other flashlight.**
    - Beyond the fence, on the towpath, a second beam moves slowly along the hedge.
+   - Further off, past it, a shed window glows faintly orange: a heater. Your light reaches toward it and falls short. That's all the shed ever is: **nobody goes in, ever.**
    - She switches hers off: your light dims by itself, the one time the game takes it from you. The other beam stops, and then it goes off too.
    - **Ten seconds of rain and nothing else**, the quietest moment in the game. Then S: "...hello?" [WHISPER, not meant to carry.] No answer.
-   - Your light comes back.
+   - Your light comes back. The orange window is still there.
 7. **Mom,** home early from a swapped shift. The back porch light snaps on, flat and white: it's just a wet backyard and gray snow.
    - S: "just taking out the trash." [BRIGHT-FALSE. Soaked, at midnight, in pajamas.] Fixed lie 4.
-8. **Upstairs**, in shaking writing, all silent:
-   - W: "someone else was out there. looking for something." / "he's not in the yard." / "he's the size of a pen. it's 39 degrees." / "please be somewhere warm."
-9. **23:58.** *"nana says we can get the early bus fri. i could come and get him"*
-   - Reply moment 5: a) no stay!! enjoy pamela / b) don't. he's asleep all week anyway. / c) ~~i lost him~~
-   - Both lies tell her friend to stay where he's lonely. That's what makes this one worse than the others.
+8. **Upstairs,** in shaking writing, all silent:
+   - W: "someone else was out there. looking for something." / "someone fixed my trap." / "he's not in the yard." / "he's the size of a pen. it's 39 degrees." / "please be somewhere warm."
+9. **OPTIONAL: suspects** (about 30 s, all silent). Build it only if ch5 plays short in the playtest; see the writer's note in D5.
+   - W: "SUSPECTS." / "1. pamela (in maine. but.)" / "2. the wing place guy" / "3. a raccoon (big. thumbs.)" / "4. dean"
+   - The pen rolls to you: *(circle one.)* Whatever you circle, she writes nothing more.
+   - `suspect`. Pays off in ch7.
+10. **23:58.** *"nana says we can get the early bus fri. i could come and get him"*
+    - **Send moment 5:** ~~i lost him~~ / "no stay!! enjoy pamela send →". Her hand is still wet: the ink runs as she writes, and the send arrow smears.
+    - Sent: the reply comes in the morning (ch6), *"ok."*
+    - Crossed out: in the morning (ch6), *"bea?"*, then *"ok never mind"*.
+    - Her lie tells her friend to stay where he's lonely. That's what makes this one worse than the others.
 
-- **Sound:** rain, wind in the fence, a dripping gutter. ♪ out for the whole backyard. The flashlight click is a quiet SFX.
+- **Sound:** rain, wind in the fence, a dripping gutter. ♪ out for the whole backyard. The flashlight click is a quiet SFX. The trap's bell is silent, wet through.
 
 ## CH6. Thursday, the confession (about 4 min)
 **Verb: hold.**
@@ -398,25 +523,27 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 5. **Dean explains.**
    - DEAN: "he was in my grandpa's shed. down by the canal. on the pipe by the heater." [Mumbled, like reporting the weather.]
    - S: "you were the other flashlight." [Quiet, working it out.]
+   - DEAN: "your string was wrong." [Gruff. His only joke, said to the doormat.] (v3)
    - Dean shrugs and holds up the poster, your drawing, folded in four. DEAN: "good drawing." [Awkward, sincere, gone fast.]
    - DEAN: "we used to have him. when they went away. i named him." [Gruff.]
    - DEAN: "after my grandpa. he looked like my grandpa." [Almost laughing at himself.]
    - DEAN: "don't tell him it was me." [Plain.]
    - S: "why?" [Genuinely asking.]
    - DEAN: "...just don't." [Final, not unkind.] He goes.
-6. **Gary goes in the tank.** SFX: the lid **clicks**, the sound from Saturday morning.
+6. **Gary goes in the tank.** First she brings his sun back in from the back porch: the trap's lamp, cord and all. Silent. SFX: the lid **clicks**, the sound from Saturday morning.
    - S: "click." [WHISPER. Almost a laugh, almost a sob.]
 7. **Payoffs, all silent:**
    - W: "dean (~~beanpole~~)", crossed out by her own hand **in your prologue stroke**.
    - Back on the Sunday map, she circles where Gary's trail passed the canal. W: "he went PAST the canal."
    - "DEAN'S (NO NO NO)" becomes "DEAN'S (?)".
+   - If you circled him on the optional suspects page: W, beside "4. dean": "~~suspect~~ the other flashlight."
 8. **The temptation.** W: "otis will never know." Doodle Gary sits on the tally with his back to her pen.
 9. **The silent Saturday page.** *"saturday. watched him all day. lies: [true count, as marks]"*. Gary is brown in the tank, and doodle Gary won't come to her. No voice and no music; only the lamp's hum.
 
 - **Sound:** the doorbell, the peephole cover, the street through the door. ♪ out until the click, then one warm chord. The ch1 click sample is reused exactly.
 
 ## CH8. Sunday, 6pm ★ (about 6 min)
-**Verb: color.**
+**Verb: none at the door (v3 rule); then color, as a gift.**
 
 ![ch8: green from the nose back](stills/ch8-green-gary.png)
 
@@ -426,6 +553,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - 5:52 "~~you know how you trust me~~"
    - S, once: "...just say it." [UNDER. Steady.]
 2. **5:58, the doorbell.** The pen stops mid-word ("i w"). ♪ out completely.
+   - **The rule (v3): from 5:58 until Otis's "ok." the pen stays in her hand.** No gate, no aside, no pen rolling to you. Your finger leaves no mark on these pages. She says all of it herself, unaided. Nobody adds interaction here.
    - OTIS: "hi." [Quiet, even.]
    - S: "hi." [Quiet; almost steady.]
    - OTIS: "is he ok?" [Plain, the only question he'd ask first.]
@@ -434,10 +562,10 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - binned: S: "he's ok. but i wrote it down. then i put it in the trash. then i got it out." [FLAT. Honest, exhausted.]
 4. **What happened.** S: "i didn't hear the lid click." / "he got out on saturday." / "i looked everywhere. i lied to your face. well. to your snowbank." [HOLDING. Plain. The last clause dry.]
 5. **The count.** Her pen circles each tally mark as she counts: S: "i lied to you [four … nine] times. i counted." [HOLDING.] That's six number files, one for each count from four to nine.
-6. **One line about you**, picked by `truthTicks`:
-   - 0: S: "you lied with me every time. that's worse. thanks." [TO YOU. Dry.]
+6. **One line about you**, picked by `vetoes`:
+   - `vetoes` 0: S: "you let me, every time. that's worse. thanks." [TO YOU. Dry.]
    - 1–2: S: "you tried." [TO YOU.]
-   - 3+: S: "you kept ticking the crossed-out one." [TO YOU. Fond.]
+   - 3+: S: "you kept crossing them out." [TO YOU. Fond.]
 7. **The right ok.** (pause 4s) OTIS: "ok." [Soft, final, no lift.] W: "same ok. the first one." ♪ in, very low.
 8. **He knew.**
    - OTIS: "i saw the posters from the bus." [Matter-of-fact, almost amused.] Your drawing sits small on a telephone pole in the corner.
@@ -451,7 +579,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
     - S: "i never read page four." [FLAT. Mortified.]
 11. ★ **The colour.** Gary turns green from the nose back: the first colour in the diary. ♪ holds the fifth.
     - S: "i don't own a green pen." [WHISPER. Hushed wonder.]
-    - The diary's pen rolls to you, and it's **green**. Doodle Gary walks onto your finger. **[GATE: color]**
+    - **Only now**, for the first time since 5:58, the diary's pen rolls to you, and it's **green**: a gift, not a task. Doodle Gary walks onto your finger. **[GATE: color]**
     - High `garyTrust`: he walks from your finger to her pen, the first time he's gone to her. S: "he came to me." [WHISPER.]
     - Low `garyTrust`: he goes to her on his own. S: "...oh. hi." [WHISPER. Surprised.]
     - Wherever you touch now, green bleeds into her lines. The tally marks turn green and become reeds at the drawn pond.
@@ -498,7 +626,7 @@ The candidate voices are to be confirmed by ear.
 
 ---
 
-# PART D. The vertical slice: Prologue + Ch1 + Ch2 (about 12.5 min)
+# PART D. The vertical slice: Prologue + Ch1 + Ch2 (about 14 min)
 
 **What it proves:**
 - that Leda can carry a new story
@@ -507,7 +635,7 @@ The candidate voices are to be confirmed by ear.
 - the lie tally being born
 - one full showstopper (the Map)
 
-It ends on the best hook ("the drawing is on the bus") with the clock running.
+Its best hook is "the drawing is on the bus". It ends (v3) on the afternoon search, then the contents page, with Friday, Saturday and Sunday ticked and the clock running.
 
 **Playtest bars** (the designer's):
 - 9 in 10 new players cross out "beanpole" unaided within 20 s.
@@ -546,42 +674,56 @@ All of these are in `src/game.html`:
 | 11 | **SFX** | S | The lid **click** (one exact sample, reused in ch7), the soft lid tap, the lamp hum, a cricket tub, a phone buzz, the car going. All synthesised like the existing pen sounds. |
 | 12 | **Music** | S–M | New `SEC` entries: prologue (light, then the wings swell), Saturday morning (bright and plucked), night (out), the Map (the one place the music runs). |
 | 13 | **Hold-to-skip rule** | S | On a first play it never cuts a voiced line and never skips at a gate or on Gary. |
-| 14 | *(if time)* **Contents page** | S | Inside the cover: "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." Days get ticked as they're finished; a ticked day replays. |
+| 14 | **Contents page** (v3: required; the slice ends on it) | S | Inside the cover: "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." Days get ticked as they're finished; a ticked day replays. A ribbon marks the next day. |
+| 15 | **Gary as companion** (v3) | M | Builds on piece 7. Comes to a *still* finger (turn head, then trot), sits on the nearest word, hides behind the nearest "gary" when her pen nears. The first arrival triggers the silent pencil `(he likes you. rude.)`. If he hasn't been touched by the care sheet, he takes one walk to `TALK TO HIM (HE LIKES IT)`. **No margin Gary from 9:34pm Sat until the glass in ch2.** |
+| 16 | **Circle gate and the search walker** (v3) | M | The classifier's circle (closes on itself around a label). Doodle Bea walks the roads to the circled place; a vignette draws beside it. Refused places: her hand takes the pen back, then strikes your circle. Up to 3 looks, or about 40 s after the first. |
 
-**Not in the slice:** flashlight, hold-the-page, colour, poster reuse, reply moments, and the Otis and Dean voices.
+**Not in the slice:** flashlight, hold-the-page, colour, poster reuse, send moments, the trap, and the Otis and Dean voices.
 
-## D3. The slice script (page text and voice)
-The writer's script (bible-story.md §5) with my edits:
-- The countdown reads 8 days.
-- Beats are split into separate voice files.
-- The ch2 lines are added.
+## D3. The slice script (page text and voice). LOCKED v3
+The writer's script (bible-story.md §5), with the director's v2 edits and the v3 review changes.
 
-`W:` is silent page text. Voice lines are listed in D4 by ID.
+`W:` is silent page text. Voice lines are listed in D4 by ID. **v3** marks what's new or moved since the built slice.
 
 **PROLOGUE**
 - **Cover:** `BEA POOLE — PRIVATE (otis this means you)`, with `(sound on. it's better.)` in pencil.
 - **Page 1:**
   - W: `~~dear diary,~~` (struck by the red pen). Then `dear nobody,` (P01).
   - W: `mom gave me this on day one. "because you hold things in."` (P02) / `it's day eleven.` (P03) / `so. this is me holding things out.` (P04)
-  - She draws herself (P05, P06).
-  - Margin W: `pens: black (everything). blue (water only). nobody needs a green.`
+  - She draws herself (P05, P06). **v3:** no pens note here; it moved to ch2.
   - W: `new town. new school. mom says "fresh start" like it's a prize.` (P07) / `first day, a boy behind me said it.` (P08) / `beanpole` written heavy.
   - The pen rolls to you. ♪ out. (P09) (pause 3s) **[GATE: cross out "beanpole"]**, aside `(you do it.)`.
   - After the mark: P10, or the variants P10t / P10x.
+- **Page 2:**
   - ♪ in, light. W: `new plan. if i say it first, it's not an insult, it's a brand.` (P11) / `so at lunch i walked up and said "yeah. beanpole. that's me."` (P12) / `it was the wrong boy.` (P13)
   - W: `he said "ok."` (P14) / `that's it. just ok. like it was never a big deal.` (P15)
   - ★ **The wings.** Red W: `i did NOT draw that.` (P16)
   - W: `his name is otis. he has a lizard in his backpack.` (P17) / `i did not ask about the lizard.` (P18) / `~~i asked one question~~ i asked eleven questions.` (P19)
-  - Silent W: `the beanpole boy (dean) went past and said "still got him then." otis didn't say anything. boys are weird.`
+  - **v3, Dean (moved from page 3), silent:**
+    - The hood-and-eyebrows scribble walks in along the bottom line behind Otis.
+    - A bubble: `still got him then.`
+    - Gary's tail, hanging out of Otis's backpack, slides back in. Otis's face does nothing. Dean walks off the edge.
+    - W: `otis didn't say anything. boys are weird.`
   - Crumple.
-- **Page 2:**
-  - W: `today was the last day before february break. otis has to go to his nana's in maine for 9 days. the top part. it's mostly trees.` (P20) / `his nana has a cat named pamela.` (P21) / `pamela has killed before.` (P22)
+- **Page 3:**
+  - W: `today was the last day before february break.` / `otis has to go to his nana's in maine` (P20) / `for 9 days. the top part. it's mostly trees.`
+    - **v3:** a small pencil arrow runs off the top edge: `↑ maine (far)`.
+  - W: `his nana has a cat named pamela.` (P21)
+    - **v3:** she draws Pamela on the line: round, very still, very round eyes.
+  - W: `pamela has killed before.` (P22)
+    - **v3:** Pamela's eyes slide slowly toward the empty margin.
+    - (pause 1s) Bea draws a box around her and labels it `(in maine)`.
+    - After a beat she goes over the box again, harder. Silent.
   - W: `so he asked if i'd mind gary.` / `he said i'm the only person he trusts.` (P23) / `he's known me eleven days.` (P24)
-  - She draws Gary. He blinks. (P25)
+  - She draws Gary big at the bottom. The slow blink. (P25) He walks off into the margin, getting small; Pamela, in her box, watches him go.
   - W: `i said ok.` (P26). ♪ out, 2 s.
   - W, corner: `OTIS BACK: SUN 6PM`. Crumple.
 
 **CH1** (from now on the corner reads `OTIS BACK: SUN 6PM · 8 days`, counting down)
+- **Gary, all chapter until 6pm (v3):** in the margin, clearly visible.
+  - **Still finger near him:** he turns his head, then trots over and sits on the nearest word.
+  - **Her pen or hand comes:** he hides behind the nearest "gary".
+  - **The first time he reaches your finger:** pencil, small, silent: `(he likes you. rude.)`
 - **Page 1, 8am:**
   - W: `SATURDAY. 8am. gary arrived. he came with: - a tank - a lamp (his sun) - crickets (alive) (loud) - a care sheet. 4 pages. both sides. - otis` (C101–C104)
   - W: `otis showed me rule one. the lid clicks. "if it didn't click, it isn't on."` (C105, SFX click, C106)
@@ -589,39 +731,76 @@ The writer's script (bible-story.md §5) with my edits:
   - Silent W: `he said there's no signal at his nana's. he said he'd find some.` His mom's car drives off the page, toward the bus station. Crumple.
 - **Page 2, the care sheet:**
   - Taped in: `☐ LAMP 8–8 ☐ CRICKETS (3, ALIVE) ☐ MIST HIM ☐ TALK TO HIM (HE LIKES IT) ☐ LID. SHUT.`, with page four folded and labelled FACTS. (C109, C110, C111)
+  - **v3:** if you haven't touched Gary yet, he crosses the sheet on his own and sits on `TALK TO HIM (HE LIKES IT)`.
   - She ticks LAMP. **[GATE: tick]**, aside `(you do the rest.)`.
   - Per tick: C112 / C113 / C114 + C115. The TALK TO HIM tick also writes the wood-frog paragraph silently.
-  - LID: C116 (she ticks it, tap, no click), or C116y if you ticked it first.
+  - LID: C116 (she ticks it; tap, no click), or C116y if you ticked it first (tap, no click).
   - Silent W: `he's been facing the wall since otis left. i don't know what normal is for him. i've known him one day.`
 - **Page 3, 6pm:**
   - W: `6pm. mom's working nights all break. she yelled up "lock the door. call me if anything happens." i said ok.` (C117, C118)
-  - The door. Crumple. **The next page's margin is empty.**
+  - The door. Crumple. **The next page's margin is empty, and it stays empty until ch2's magnifying glass.**
 - **Page 4, 9:34pm:**
   - W: `went to say goodnight to gary. ~~he's~~` (C119). (pause 3s) ♪ out.
   - W: `the tank is empty.` (C120)
   - W, as frantic vignettes: `under the bark / under the bed / in my shoes / in mom's shoes / behind the radiator / the cricket tub (no) (please no)` (C121, C122, C123)
-  - W: `the lid. ☑ LID. SHUT. i ticked it. i TICKED it.` (C124, C125)
+  - W: `the lid. ☑ LID. SHUT. i ticked it. i TICKED it.` (C124, C125). This is the same whether she or you ticked it.
   - Her pen hovers at the empty margin (C126).
 - **Page 5, 9:51pm:**
   - W: `he hasn't texted. no signal at his nana's. so he doesn't know. so nothing has happened yet.` (C127, C128)
   - Phone drawn. W: `mom: how's the lizard? love, mom / me: fine.` (C129). The tally `lies: |` appears.
   - W: `mom's back at 8. otis is back in 8 days. i'm going to find him before either of those. i'm leaving his sun on.` (C130). One held note.
-  - The page stays open until you turn it.
+  - The corner lifts when you're ready.
 
-**CH2:** as in Part C, ch2, beats 1–8 (C201–C211).
+**CH2**
+- **Page 1, 8am:**
+  - W: `8am. mom's home from nights.` / `mom: is the lizard still alive?` / `me: very.` (C201). The tally gets a mark. **The margin is empty.**
+  - W: `SUNDAY. PLAN.` / `1. think like a lizard` / `2. ~~eat a cricket~~` / `3. draw the whole town and look at it until something happens.` (C202)
+  - The town goes up: OUR HOUSE, OTIS'S (empty), THE WING PLACE, THE POND, BUS STATION.
+  - **v3, the blue pen:**
+    - Her hand puts down the black and picks up the blue.
+    - Pencil, at reading size: `pens: black (everything). blue (water only).`
+    - Then W: `nobody needs a green.` (C213)
+    - W in blue: `CANAL (NO)` (C203)
+  - Black again. W: `DEAN'S (NO NO NO)` (C204, C205). The clock: `OTIS BACK SUN 6PM`.
+  - **[GATE: route]**, aside `(where first.)`.
+    - Variant: if your route passes DEAN'S, C210 plays here, and only here.
+    - Timeout: she walks her own short loop, silent.
+  - Doodle Gary appears on her magnifying glass (C206). The chase. He sits on the bus. ♪ out. (C207, C208, C209)
+  - W, small: `(bus station — check?)`. Crumple.
+- **Page 2, afternoon (v3):**
+  - The same map, with your route and the chase ribbon still on it. W: `afternoon. the real search.`
+  - **[GATE: circle]**, aside `(circle one.)`. Up to three looks.
+    - THE WING PLACE: W: `the guy said he's seen a lot of things in that fryer. not a lizard.` (C214)
+    - THE POND: W: `frozen. there's a wood frog under the ice. not moving.` / `that's normal. that's what they do.` (C215)
+    - BUS STATION: W: `MAINE → HERE · SUN 5:40PM` / `(why) (because he'll be on it.)` (C216)
+    - OTIS'S: W: `(empty. i knew that. i just wanted to look.)`
+    - OUR HOUSE: W: `(looked. 40 times.)`
+    - CANAL or DEAN'S: she won't go.
+      - The first refusal in the chapter is C210, unless the route already used it.
+      - After that, silent: she strikes your circle with one hard line.
+  - Timeout: she circles the wing place herself (C211, once a chapter).
+  - Stray ink: C212, at most once a chapter.
+  - After three looks, or about 40 s: W: `8pm. maybe maine doesn't have phones.` Crumple.
+
+**THE SLICE ENDS (v3): the contents page.**
+- The cover closes, then opens to the inside cover. In her hand, written at the start of the break:
+  - `FEBRUARY BREAK. 9 DAYS. 1 LIZARD.`
+  - `fri (before) ✓ / sat ✓ / sun ✓ / mon / tue / wed / thu / fri / sat / sun — 6pm`
+- A ribbon lies across **mon**. There's no voice, and ♪ holds one note.
+- Tapping a ticked day replays it. Tapping mon: in the slice build, pencil writes `(not yet.)`.
 
 ## D4. Line list for TTS (Leda, all Bea)
-**American pass (20 Dec):** the US column marks lines whose *text* changed. The base prompt changed too (it now pins an American accent), so **every line is regenerated**, and the CHANGED ones also need their new text. Generate each line with the base prompt plus its tag sentence. Make 3 takes per line, and pick one by ear against the previous line. Normalise loudness to the existing `vo/` level, and trim 0.1 s of air. **(beat)** means a separate file. Keys use the engine's naming.
+**v3:** the v3 column marks lines to record (NEW). Everything else is recorded and stays. Generate each line with the base prompt plus its tag sentence. Make 3 takes per line, and pick one by ear against the previous line. Normalise loudness to the existing `vo/` level, and trim 0.1 s of air. **(beat)** means a separate file. Keys use the engine's naming.
 
-| ID | Line | Tag + note | US |
+| ID | Line | Tag + note | v3 |
 |---|---|---|---|
 | P01 | dear nobody, | READING. Trying the words on, a little formal. | SAME |
-| P02 | mom gave me this on day one. because i hold things in. | FLAT. A faithful quote of someone else's opinion. | **CHANGED** |
+| P02 | mom gave me this on day one. because i hold things in. | FLAT. A faithful quote of someone else's opinion. | SAME |
 | P03 | it's day eleven. | FLAT. Owning it. | SAME |
 | P04 | so. this is me holding things out. | FLAT. The smallest smile. | SAME |
 | P05 | that's me. | FLAT. | SAME |
 | P06 | i'm taller in real life. | FLAT. Same temperature as P05. | SAME |
-| P07 | mom says fresh start like it's a prize. | CRACK ON 'prize'. Dry. | **CHANGED** |
+| P07 | mom says fresh start like it's a prize. | CRACK ON 'prize'. Dry. | SAME |
 | P08 | first day, a boy behind me said it. | UNDER. Quieter. | SAME |
 | P09 | same name as the old school. i didn't tell anyone. | HOLDING. Very even. | SAME |
 | P10 | thanks. | WHISPER. Barely there. | SAME |
@@ -636,8 +815,8 @@ The writer's script (bible-story.md §5) with my edits:
 | P17 | his name is otis. he has a lizard in his backpack. | READING. A little warmer. | SAME |
 | P18 | i did not ask about the lizard. | FLAT. Firm. | SAME |
 | P19 | ...i asked eleven questions. | NEARLY LAUGHING. A small admission. | SAME |
-| P20 | otis has to go to his nana's for february break. | FLAT. | **CHANGED** |
-| P21 | his nana has a cat named pamela. | FLAT. | **CHANGED** |
+| P20 | otis has to go to his nana's for february break. | FLAT. | SAME |
+| P21 | his nana has a cat named pamela. | FLAT. | SAME |
 | P22 | pamela has killed before. | FLAT. Utterly serious. | SAME |
 | P23 | he said i'm the only person he trusts. | CRACK ON 'trusts'. | SAME |
 | P24 | he's known me eleven days. | UNDER. Half laughing, half terrified. | SAME |
@@ -650,21 +829,21 @@ The writer's script (bible-story.md §5) with my edits:
 | C105 | rule one. the lid clicks. | QUOTING Otis. Grave. | SAME |
 | C106 | if it didn't click, it isn't on. | QUOTING Otis. Very grave. | SAME |
 | C107 | then he said goodbye to gary. quiet, so i couldn't hear. | Softer. | SAME |
-| C108 | i went and looked at the fridge. | FLAT. Kind. | **CHANGED** |
+| C108 | i went and looked at the fridge. | FLAT. Kind. | SAME |
 | C109 | page one has a drawing of gary on it. it's really good. | FLAT. | SAME |
-| C110 | i'm kind of annoyed. | FLAT. Dry. | **CHANGED** |
+| C110 | i'm kind of annoyed. | FLAT. Dry. | SAME |
 | C111 | page four's just facts. i'll read it later. | Breezy. It must sound like nothing at all. | SAME |
 | C112 | three crickets. they were not ready. | FLAT. | SAME |
 | C113 | i misted him. he looked at me like i'd misted him. | FLAT. | SAME |
 | C114 | i told him about wood frogs. | READING. | SAME |
 | C115 | he didn't interrupt once. | CRACK ON 'once'. Warm despite herself, a little lonely. | SAME |
 | C116 | lid. shut. | Pleased with herself, a small showy flick. | SAME |
-| C116y | ok. you do the lid. | FLAT. (variant: you ticked LID) | SAME |
-| C117 | mom yelled up, call me if anything happens. | QUOTING Mom. Bright, already halfway out of the door. | **CHANGED** |
+| C116y | you did the lid. | FLAT. A little surprised and pleased someone helped, not an order. (variant: you ticked LID) | CORRECTED to match the recording |
+| C117 | mom yelled up, call me if anything happens. | QUOTING Mom. Bright, already halfway out of the door. | SAME |
 | C118 | i said ok. | FLAT. Automatic, the reflex ok (not P26). | SAME |
-| C119 | i went to say goodnight to gary. | Light, ordinary, sleepy. | **CHANGED** |
+| C119 | i went to say goodnight to gary. | Light, ordinary, sleepy. | SAME |
 | C120 | the tank's empty. | HOLDING. Very quiet, like reading a fact off a wall. | SAME |
-| C121 | under the bark. under the bed. my shoes. mom's shoes. | Fast and low, building, never loud. | **CHANGED** |
+| C121 | under the bark. under the bed. my shoes. mom's shoes. | Fast and low, building, never loud. | SAME |
 | C122 | the cricket tub. | FLAT. Sudden dread. | SAME |
 | C123 | ...no. | WHISPER. | SAME |
 | C124 | i ticked it. | HOLDING. | SAME |
@@ -683,11 +862,68 @@ The writer's script (bible-story.md §5) with my edits:
 | C207 | ...he's on the bus. | FLAT. | SAME |
 | C208 | the drawing is on the bus. | NEARLY LAUGHING. Slower, as it sinks in. | SAME |
 | C209 | this means nothing. i drew a bus. | UNDER. Firm, not convinced. | SAME |
-| C210 | i said NO NO NO. | FLAT, TO YOU. (variant: route passed DEAN'S) | SAME |
-| C211 | fine. wing place first. | FLAT. (variant: map timeout) | **CHANGED** |
+| C210 | i said NO NO NO. | FLAT, TO YOU. (variant: her first refusal, on the route or in the search, once) | SAME (new use) |
+| C211 | fine. wing place first. | FLAT. (variant: route or search timeout, once) | SAME (new use) |
 | C212 | you're worse than gary. | FLAT, fond. (variant: stray ink, at most once a chapter) | SAME |
+| C213 | nobody needs a green. | UNDER. A house rule, said in passing as she uncaps the blue pen. | **NEW** |
+| C214 | he said he's seen a lot of things in that fryer. not a lizard. | QUOTING the fryer guy, bored and enormous, for the first sentence; then FLAT, her own voice, on 'not a lizard.' | **NEW** |
+| C215 | that's normal. that's what they do. | FLAT, gently. About the frog, and a little about herself. | **NEW** |
+| C216 | five forty. | UNDER. The time landing somewhere in her chest. | **NEW** |
 
-**Totals:** 71 files, about 4 minutes of voice in a 12.5-minute slice. The rest is pen, page and silence, which is how it should be.
+**Totals:** 75 files (71 recorded + 4 new), about 4 minutes of voice in a 14-minute slice. The rest is pen, page and silence, which is how it should be.
+
+## D5. Voice changes in v3 (for the voice director)
+Recording rule (team.md): script is locked before voice is recorded. **The slice lines below are locked.** Lines for ch3–8 are not recorded yet; this list only says how they differ from the v2 script.
+
+### The slice (prologue, ch1, ch2)
+
+**NEW (4 to record):**
+
+| ID | Line | Tag + direction |
+|---|---|---|
+| C213 | nobody needs a green. | UNDER. A house rule, said in passing as she uncaps the blue pen. |
+| C214 | he said he's seen a lot of things in that fryer. not a lizard. | QUOTING the fryer guy, bored and enormous, for the first sentence; then FLAT, her own voice, on 'not a lizard.' |
+| C215 | that's normal. that's what they do. | FLAT, gently. About the frog, and a little about herself. |
+| C216 | five forty. | UNDER. The time landing somewhere in her chest. |
+
+**CHANGED:** none. Every recorded slice line keeps its words.
+
+**REUSED in a new place (no re-record):**
+- **C210** "i said NO NO NO.": now her first refusal in the afternoon search (or on the route, whichever comes first, once).
+- **C211** "fine. wing place first.": now the afternoon search's timeout (or the route's, whichever comes first, once).
+- **P10x** "fine. i'll do it.": also the ch4 trip-string timeout.
+
+**CUT:** none.
+
+**Corrected in D4 to match the recording:** C116y reads "you did the lid." (the bible said "ok. you do the lid.").
+
+### Ch3–8 (not yet recorded; changes against the v2 script)
+
+| | ID (proposed) | Line | Tag + direction | Note |
+|---|---|---|---|---|
+| NEW | c3v | ...fine. nothing, then. | TO YOU. Not cross, not relieved; somewhere in between. | The first crossed-out send only; silent after. |
+| NEW | c4s1 | that's a lot of string. | FLAT. | trip string, long |
+| NEW | c4s2 | ...professional. | UNDER. Impressed against her will. | trip string, neat |
+| NEW | c4t | i'm a genius or it's a box. | FLAT. | |
+| NEW | c5k | ...that's not my knot. | WHISPER. Very still. | the trap, moved |
+| NEW | d08 (DEAN) | your string was wrong. | Gruff. His only joke, said to the doormat. | Dean is now 8 lines. |
+| CHANGED | c8you0 | you lied with me every time. that's worse. thanks. → **you let me, every time. that's worse. thanks.** | TO YOU. Dry. | `vetoes` 0 |
+| CHANGED | c8you3 | you kept ticking the crossed-out one. → **you kept crossing them out.** | TO YOU. Fond. | `vetoes` 3+ |
+| SAME | c8you1 | you tried. | TO YOU. | `vetoes` 1–2 |
+| SAME | c3s | sent. | FLAT. Like closing a door quietly. | now voiced only the first time |
+| CUT | — | ...that one's crossed out. / crossed out means no. | | The a/b/c menu is gone. |
+| CUT | — | you crossed out both. so i'm just... not answering a boy on a snowbank. | | Same reason. |
+
+Net for ch3–8: **+6 new, 2 changed, 2 cut**. The send moments have only two voiced reactions in the whole game, down from three files reused five times.
+
+### Where the writer disagrees with the director, or adds something
+1. **The suspects page (ch5):** I'd leave it out. Ch5 is already the densest chapter: storm, trap, frog, second light, shed window, Mom's lie, and the send moment. After "...that's not my knot." and the second flashlight, every player is already asking "who?", and DEAN'S is right there on the map. A written list turns that private suspicion into a quiz, which is the "game" feel the user dislikes. It's written in as optional. Build it only if ch5 plays short, and then the ch7 payoff ("~~suspect~~ the other flashlight") is silent.
+2. **Voicing the pens note.** The director asked only for the note to be moved. I've also voiced its last phrase (C213, "nobody needs a green."). The game's last joke is the spoken "i don't own a green pen", and a plant you hear lands better than one you have to read. It costs one two-second line.
+3. **"sent." voiced once, not five times.** The director kept the reactions as they were. I'd voice them only the first time and leave later ones silent, because five identical "sent." files will sound like a menu confirming. The tally mark already carries the weight.
+4. **The trap's bait.** I made the fresh cricket a clue as well as a joke ("not my cricket either."). Only someone who has kept an anole has live crickets in February. It quietly points at Dean's past with Gary without saying it.
+5. **His sun.** The trap is heated by Gary's own lamp ("his sun (on loan from himself)"), which grows ch1's "i'm leaving his sun on." In ch7 she brings his sun back in from the porch before the lid clicks. That's one silent line, no voice.
+
+
 
 ---
 
