@@ -1787,23 +1787,31 @@ const LIZARD = (() => {
   function reset() { Object.assign(G, { bn: BOOTN, sc: 1, leaveTo: null, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
     act: 'rest', go: true, gt: 0, blinkAt: 0, blinkTo: 0, look: 0, touchT: 0, trusted: {}, stopN: 30, still: 0, flee: null, penAway: 0, sulk: 0, sulkAt: null, path: null,
     ink: null, seen: new WeakSet(), freeze: 0, idle: 0, lastF: 0, savedCh: SAVE.ch, born: 0, walks: 0, slowBl: 0, coming: false, fs: 0, noticed: 0, byAt: null, peek: 0, curl: 0, fid: null, habitAt: 0, visit: null, shy: false, gait: 0 }); }
-  // ---- his shape: an anole from above, the way you'd doodle one: pointed head, eyes on the sides, four bent legs with toes, a long tail. facing +x, about 58 long ----
-  const K = .95, NOSE = 25 * K;
-  const SIDE = [[25, 0], [22.5, 2.5], [18.5, 4.4], [14, 4.2], [11, 3.1], [8, 4], [3.5, 5.9], [-2, 6.3], [-8, 5.3], [-12, 3.1], [-18, 1.9], [-26, 1.15], [-34, .55], [-40, 0]]; // (fuller than a twig: a lizard has a belly)
-  const LEGS = [[3, 1, [6, 9.5], [10, 10.5]], [-8, -1, [-11.5, 9.5], [-7.5, 11.8]], [3, -1, [6, 9.5], [10, 10.5]], [-8, 1, [-11.5, 9.5], [-7.5, 11.8]]]; // [x at the body, phase, knee, foot] (two diagonal pairs)
-  const halfW = x => { for (let i = 1; i < SIDE.length; i++) if (SIDE[i][0] <= x) { const [x0, y0] = SIDE[i - 1], [x1, y1] = SIDE[i]; return lerp(y1, y0, (x - x1) / (x0 - x1)); } return 0; }; // how wide he is at x (legs start just outside the line, not on it: a stroke over a stroke shows a seam)
-  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .35, 33000 + id * 13, true), 1.6), p: PENS[pen], pen, w, solid: 1 }, e);
+  // ---- his shape: the one design (the rulebook's model sheet). from above, the way a kid draws one: eyes that stick out of his head, an open body
+  // shaded in pencil (he's brown), four bent legs with three toes, and a tail that curls. facing +x. in the margin (scale 1) he's about 68 long and 38 across the feet ----
+  const K = .8, NOSE = 31 * K;
+  const TOP = [31, 0, 29, -3.6, 24, -6.2, 18, -6.6, 13, -5.2, 9, -6.8, 2, -8.8, -6, -8.6, -13, -6.4, -19, -4, -27, -2.6], BOT = [-27, 2.6, -19, 4, -13, 6.4, -6, 8.6, 2, 8.8, 9, 6.8, 13, 5.2, 18, 6.6, 24, 6.2, 29, 3.6, 31, 0];
+  const TAILA = [-27, -2.6, -35, -1.6, -42, -2.4, -48, -6, -50, -12, -46, -17, -40, -17, -37, -13, -39, -9.5, -42, -10.5], TAILB = [-27, 2.6, -36, 3, -45, 1.4, -52, -4, -54.5, -12, -51, -19, -44, -22, -37, -20, -33.5, -14.5, -35.5, -8.5, -40, -6.5, -42, -10.5];
+  const LEGS = [[8, 11, 14, 17, 17.5, 1, 0], [-11, -15.5, 14.5, -10.5, 19.5, 1, 1]]; // [x at the body, knee x, y, foot x, y, toes forward, pair] (two diagonal pairs: front left with back right)
+  const BROWN = hatch([13, -5, 9, -6.4, 2, -8.2, -6, -8, -13, -6, -19, -3.6, -19, 3.6, -13, 6, -6, 8, 2, 8.2, 9, 6.4, 13, 5], 2.6, 1.05, 5, 1.2); // his pencil shading, worked out once
+  const mk = (id, P, pen, w, e) => Object.assign({ id: 33000 + id, pts: resample(wob(P, .3, 33000 + id * 13, true), 1.4), p: PENS[pen], pen, w, solid: 1 }, e);
   // o: ph (where his legs are in a step), step (0 standing .. 1 walking), bl (eyes shut), tw (tail swing), look (head turned, radians), br (breath)
-  function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .045;
-    const spine = x => x > 10 ? 0 : (Math.sin(x * .13 - ph) * 1.6 * st + (x < -12 ? (o.tw || 0) * Math.pow((-12 - x) / 28, 1.6) * 9 : 0)); // the s-bend of a lizard walking, and his tail
-    const at = (x, y) => { let X = x, Y = y + spine(x); if (x > 10) { const c = Math.cos(look), s = Math.sin(look), dx = x - 10; X = 10 + dx * c - y * s; Y = dx * s + y * c; } return [X * K, Y * K]; };
-    const out = []; for (const [x, y] of SIDE) out.push(...at(x, y * (x < 9 && x > -13 ? br : 1))); for (let i = SIDE.length - 2; i > 0; i--) out.push(...at(SIDE[i][0], -SIDE[i][1] * (SIDE[i][0] < 9 && SIDE[i][0] > -13 ? br : 1)));
-    const ps = [mk(1, smooth(out, true), 'ink', 1.3, { fill: PAPER })];
-    LEGS.forEach(([x0, phs, kn, ft], i) => { const sd = i < 2 ? 1 : -1, sw = Math.sin(ph + (phs > 0 ? 0 : Math.PI)) * 3.2 * st, lift = Math.max(0, Math.cos(ph + (phs > 0 ? 0 : Math.PI))) * st;
-      const b = at(x0, sd * (halfW(x0) + .7)), k = at(kn[0] + sw * .5, sd * (kn[1] + .8 - lift * 1.2)), f = at(ft[0] + sw, sd * (ft[1] + 1 - lift * 1.5)), dir = x0 > 0 ? 1 : -1;
-      const toe = (dx, dy) => [f[0] + dx * K, f[1] + sd * dy * K];
-      ps.push(mk(2 + i, [...b, ...k, ...f, ...toe(2.4 * dir, .9), ...f, ...toe(2.2 * dir, 2.6), ...f, ...toe(.6 * dir, 3.1)], 'ink', 1.1)); });
-    for (const sd of [1, -1]) { const e = at(17, sd * 1.85); ps.push(o.bl ? mk(sd > 0 ? 7 : 8, [e[0] - 1.4, e[1], e[0] + 1.4, e[1]], 'ink', .75, { clean: 1 }) : { dot: [e[0], e[1], 1.25], id: sd > 0 ? 33007 : 33008 }); } // (well inside his outline, both of them: so you see both shut)
+  function parts(o) { o = o || {}; const st = o.step || 0, ph = o.ph || 0, look = o.look || 0, br = 1 + (o.br || 0) * .05, tw = o.tw || 0;
+    const spine = x => x > 10 ? 0 : Math.sin(x * .13 - ph) * 1.6 * st; // the s-bend of a lizard walking
+    const head = (x, y) => { if (x <= 10) return [x, y]; const c = Math.cos(look), s = Math.sin(look), dx = x - 10; return [10 + dx * c - y * s, dx * s + y * c]; };
+    const at = (x, y) => { const b = x < 10 && x > -22 ? br : 1, [X, Y] = head(x, y * b); return [X * K, (Y + spine(x)) * K]; };
+    const tb = spine(-27), tail = (x, y) => { const d = Math.hypot(x + 27, y), r = tw * .42 * Math.pow(Math.min(1, d / 28), 1.4), c = Math.cos(r), s = Math.sin(r), dx = x + 27; return [(-27 + dx * c - y * s) * K, (dx * s + y * c + tb) * K]; };
+    const map = (P, f) => { const q = []; for (let i = 0; i < P.length; i += 2) q.push(...f(P[i], P[i + 1])); return q; };
+    const ps = [mk(1, smooth(map(TOP.concat(BOT.slice(2, -2)), at), true), 'ink', 1, { fill: PAPER })];
+    ps.push(mk(9, map(BROWN, at), 'pencil', 1.5, { clean: 1 }));
+    ps.push(mk(10, smooth(map(TAILA, tail)), 'ink', .9), mk(11, smooth(map(TAILB, tail)), 'ink', .9));
+    for (const sd of [1, -1]) {
+      LEGS.forEach(([bx, kx, ky, fx, fy, d, pair], j) => { const p0 = ph + ((pair + (sd > 0 ? 0 : 1)) % 2 ? Math.PI : 0), sw = Math.sin(p0) * 3.2 * st, lift = Math.max(0, Math.cos(p0)) * st, i = (sd > 0 ? 0 : 2) + j;
+        const b = at(bx, sd * 7.2), k = at(kx + sw * .5, sd * (ky - lift * 1.2)), f = at(fx + sw, sd * (fy - lift * 1.5));
+        ps.push(mk(2 + i, smooth([...b, ...k, ...f]), 'ink', .9)); [[4.5, -1.2], [4.2, 2], [1.6, 4.2]].forEach(([tx, ty], n) => ps.push(mk(40 + i * 3 + n, [...f, f[0] + tx * d * K, f[1] + sd * ty * K], 'fine', 1))); });
+      const e0 = sd > 0 ? -30 : 30, e1 = sd > 0 ? 210 : -210; ps.push(mk(sd > 0 ? 7 : 8, map(arc(20.5, sd * 6.6, 3.1, 3.1, e0, e1, 10), at), 'ink', .85)); // the eye, sticking out
+      const pu = at(21, sd * 7); ps.push(o.bl ? mk(sd > 0 ? 12 : 13, [pu[0] - 1.7, pu[1] + sd * .3, pu[0] + 1.7, pu[1] + sd * .3], 'fine', .8, { clean: 1 }) : { dot: [pu[0], pu[1], .95], id: sd > 0 ? 33014 : 33015 }); }
+    for (const sd of [1, -1]) { const n = at(28.2, sd * 1.4); ps.push({ dot: [n[0], n[1], .42], id: sd > 0 ? 33016 : 33017 }); } // nostrils
     return ps; }
   // a point of his (his own space) on the page
   const toW = (lx, ly, g) => { g = g || G; const c = Math.cos(g.a), s = Math.sin(g.a); return [g.x + lx * c - ly * s, g.y + lx * s + ly * c]; };
@@ -1960,8 +1968,8 @@ const LIZARD = (() => {
     // shy(on): he only edges toward a finger (60 at most, stopping 30 short) and can't reach you (the prologue). shy(false): the full rules
     shy(on) { at(() => { G.shy = on !== false; }); },
     // visit(to, o): on his own, he leaves the margin for a word or a place and sits there (to: a TXT/SAY item and o.word, or { x, y, a }). o.via: [{ x, y, hold }] stops on the way;
-    // o.speed (70); o.dur: then home (left out: he stays till your finger, her pen or a new page moves him). your finger and her pen still come first
-    visit(to, o) { o = o || {}; at(() => { if (G.mode !== 'live') return; let p = to; if (to && to.k === 'text') { ctx.font = to.size + 'px ' + FONT; const i = o.word ? to.s.toLowerCase().indexOf(o.word.toLowerCase()) : 0, x0 = to.x + ctx.measureText(to.s.slice(0, Math.max(0, i))).width, w = ctx.measureText(o.word || to.s).width; p = { x: x0 + w / 2 - NOSE * G.sc * .4, y: to.y - to.size * .32, a: 0, my: 1 }; }
+    // o.unmet: only if he has never reached you (the care sheet walk). o.speed (70); o.dur: then home (left out: he stays till your finger, her pen or a new page moves him). your finger and her pen still come first
+    visit(to, o) { o = o || {}; at(() => { if (G.mode !== 'live' || (o.unmet && +FLAGS.garyMet)) return; let p = to; if (to && to.k === 'text') { ctx.font = to.size + 'px ' + FONT; const i = o.word ? to.s.toLowerCase().indexOf(o.word.toLowerCase()) : 0, x0 = to.x + ctx.measureText(to.s.slice(0, Math.max(0, i))).width, w = ctx.measureText(o.word || to.s).width; p = { x: x0 + w / 2 - NOSE * G.sc * .4, y: to.y - to.size * .32, a: 0, my: 1 }; }
       G.pin = null; G.visit = { to: Object.assign({ a: 0, my: 1 }, p), via: (o.via || []).map(v => Object.assign({}, v)), i: 0, speed: o.speed || 70, dur: o.dur, at: 0, held: 0 }; G.act = 'visit'; }); },
     // reach(x, y): he steps over to (x, y), puts his nose on it and looks up at you: that counts as reaching you (the care sheet's tick)
     reach(x, y) { at(() => { if (G.mode !== 'live') return; G.visit = { to: { x: x - NOSE * G.sc, y, a: 0, my: 1 }, via: [], i: 0, speed: 70, at: 0, held: 0, reach: 1 }; G.act = 'visit'; }); },
@@ -1975,125 +1983,163 @@ return LIZARD;
 })();
 // ---------- src/chapters/prologue.js (its own scope) ----------
 (() => {
-// the prologue. friday, the last day before february break (design/game-bible.md, part D3: P01-P26).
-// page 1: dear nobody, day eleven, her, beanpole (the gate: cross it out). page 2: the wrong boy, ok., the wings, otis and the lizard.
-// page 3: dean, february break, pamela, trust. she draws gary in the margin and he blinks. i said ok.
+// the prologue. friday, the last day before february break (design/game-bible.md, part D3: P01-P26). laid out by the rulebook (its appendix): seven pages.
+// P1 dear nobody, and her, small. P2 beanpole (the gate: cross it out), crumpled. P3 the wrong boy. P4 the wings, a page to themselves.
+// P5 otis and the lizard; dean walks past. P6 february break, maine, pamela (boxed in). P7 she draws gary, big, and he goes to live in the margin. i said ok.
 (() => {
-const strike = (it, o) => { const w = measure(it.s, it.size), x0 = it.x - 4, x1 = it.x + w + 4, y = it.y - it.size * .28; o = o || {};
-  return o.hard ? poly(x0, y + 1, x1, y - 3, x0 + 6, y + 4, x1 - 2, y) : poly(x0, y, x1, y - 2); };
-const OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] };
-const FLYP4 = [[222, 600], [222, 600], [186, 616], [134, 640], [80, 616], [50, 536], [44, 420], [58, 300], [104, 200], [190, 156], [282, 166], [342, 232], [356, 318], [330, 382], [262, 408], [176, 412], [120, 448], [118, 530], [140, 596], [180, 622], [214, 622], [230, 618], [230, 618]]; // the loop: low, round the page, back in to land where she stood
+const strikeBox = (x0, x1, y, hard) => hard ? poly(x0, y + 1, x1, y - 3, x0 + 6, y + 4, x1 - 2, y) : poly(x0, y, x1, y - 2);
+const strike = (it, o) => { const w = measure(it.s, it.size); return strikeBox(it.x - 4, it.x + w + 4, it.y - it.size * .28, o && o.hard); };
+const P_ = (pen, pts, o) => S(pen, pts, pg(Object.assign({ gap: .05, speed: 3 }, o || {})));
+// pamela, sitting on the line at (x, y), looking straight at you: round, very still, very round eyes. one line, no fill. she has killed before
+function CAT(x, y, s, o) { const I = (P, q) => P_('ink', P.map((v, i) => i % 2 ? y + v * s : x + v * s), Object.assign({ wob: .9, speed: 1.4 }, o, q)), F = (P, q) => I(P, Object.assign({ w: .65 }, q));
+  I(join(bez(-13, -30, -20, -18, -21, -6, -17, 0, 10), poly(-17, 0, 17, 0), bez(17, 0, 21, -6, 20, -18, 13, -30, 10)));
+  I(smooth([-15, -34, -17, -50, -8, -44, 0, -46, 8, -44, 17, -50, 15, -34, 13, -27, 0, -24, -13, -27], true));
+  F(arc(-6, -36, 3.4, 3.4, 0, 360, 12)); F(arc(6, -36, 3.4, 3.4, 0, 360, 12)); P_('fill', [x - 6 * s, y - 35.6 * s, x - 6 * s + .4, y - 35.6 * s], { w: 1.4, wob: 0, speed: 1 }); P_('fill', [x + 6 * s, y - 35.6 * s, x + 6 * s + .4, y - 35.6 * s], { w: 1.4, wob: 0, speed: 1 }); // the eyes. round. not blinking
+  F(poly(-1.5, -30.5, 1.5, -30.5, 0, -29, -1.5, -30.5)); F(poly(-12, -31, -24, -33)); F(poly(-12, -29.5, -24, -28)); F(poly(12, -31, 24, -33)); F(poly(12, -29.5, 24, -28));
+  F(poly(-5, -14, -5, 0)); F(poly(5, -14, 5, 0)); F(arc(-7, 0, 4, 2.4, 180, 360, 6)); F(arc(7, 0, 4, 2.4, 180, 360, 6));
+  I(bez(17, -3, 34, -2, 38, 14, 28, 22, 12), { w: .9 }); }
+// dean: a hood and two eyebrows (the rulebook: that's all he is). feet at 0, about 130 tall at 1, facing left. ph, st: his walk
+function deanParts(ph, st) { const out = [], A = (id, P, e) => out.push(Object.assign({ id: 36000 + id, P }, e)), PAP = { fill: PAPER }, BLK = { fill: INK };
+  [[-1, 0], [1, Math.PI]].forEach(([sg, p0], i) => { const fx = -2 + sg * 0 + 7 * Math.sin(ph + p0) * st, fy = -4 * Math.max(0, Math.cos(ph + p0)) * st; // feet take turns
+    A(1 + i * 2, sleeve(line(sg * 4, -48, fx, fy - 6), 3.4), BLK); A(2 + i * 2, smooth(poly(fx + 4, fy - 6, fx + 4, fy + 1, fx - 12, fy + 1, fx - 11, fy - 3, fx - 3, fy - 7), true), PAP); });
+  A(10, join(bez(-14, -98, -17, -84, -17, -64, -15, -46, 10), line(-15, -46, 15, -46), bez(15, -46, 17, -64, 17, -84, 13, -98, 10), bez(13, -98, 6, -101, -6, -101, -14, -98, 6)), PAP); // the hoodie
+  A(11, bez(-11, -62, -4, -59, 4, -59, 11, -62, 6), { pen: 'fine' }); A(12, line(-5, -98, -6, -86), { pen: 'fine', w: .8 }); A(13, line(1, -98, 0, -87), { pen: 'fine', w: .8 }); // the pocket, the strings
+  A(14, join(bez(-3, -96, -24, -98, -26, -126, -10, -137, 12), bez(-10, -137, 6, -144, 20, -132, 17, -112, 12), bez(17, -112, 16, -102, 10, -97, 4, -96, 8)), PAP); // the hood, up
+  A(15, smooth(poly(-17, -118, -16, -128, -8, -132, 0, -126, 0, -112, -4, -104, -13, -105), true), PAP); // his face, in it
+  A(16, poly(-15.5, -121, -9.5, -119.2, -9.5, -117.4, -15.5, -118.8), BLK); A(17, poly(-7, -118.8, -1.4, -121.2, -1.2, -119, -7, -117.2), BLK); // two eyebrows
+  return out; }
+const GT = (() => { const A = [-27, -2.6, -35, -1.6, -42, -2.4, -48, -6, -50, -12, -46, -17, -40, -17, -37, -13, -39, -9.5, -42, -10.5], B = [-27, 2.6, -36, 3, -45, 1.4, -52, -4, -54.5, -12, -51, -19, -44, -22, -37, -20, -33.5, -14.5, -35.5, -8.5, -40, -6.5, -42, -10.5];
+  const m = P => { const q = []; for (let i = 0; i < P.length; i += 2) q.push(-24 + P[i + 1] * 1.1, -58 - (P[i] + 27) * 1.1); return q; }; return [{ id: 36050, P: smooth(m(A)), w: .8 }, { id: 36051, P: smooth(m(B)), w: .8 }]; })(); // gary's tail, hanging out of the bottom of the backpack (otis's own units)
+const OTIS0 = { arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 };
 
 CHAPTER('prologue', { title: 'friday', build() {
-  // ---------- page 1: dear nobody ----------
+  // ---------- P1: dear nobody ----------
   TXT('dear diary,', 64, 113, 30, { mute: 1 }); W(.6);
   S('red', poly(60, 106, 176, 101, 64, 110, 178, 105), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.5); // the diary's own red pen. no.
   SAY('p01', ['dear nobody,'], 60, 147, 40); W(.7);
   MUSIC('prologue');
-  SAY('p02', ['mom gave me this on day one.', '"because you hold things in."'], 62, 178, 23); W(.5);
-  SAY('p03', ["it's day eleven."], 62, 242, 23); W(.6);
-  SAY('p04', ['so. this is me holding things out.'], 62, 274, 23); W(.8);
-  DRAW_BEA(344, 530, .52, { look: [-.3, .3], head: .04 }, { wake: true, sp: 2.1, gp: .4 }); // small. she always draws herself small
-  W(2.3); const t5 = TEND; SPEAK('p05'); W(.4); const t6 = TEND; SPEAK('p06'); W(.9);
-  WRITE('pens: black (everything).', 58, 700, 15, { col: GRAPHITE, cps: 22 }); W(.15);
-  WRITE('blue (water only).', 88, 718, 15, { col: BLUE, cps: 22 }); W(.15); // tried out in the blue
-  WRITE('nobody needs a green.', 70, 736, 15, { col: GRAPHITE, cps: 22 }); W(.9);
-  WRITE('new town. new school.', 62, 338, 23); W(.1);
-  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23) + 6, 338], ['"fresh start" like it\'s a prize.', 64, 370]], 62, 338, 23); W(.9);
-  const t8 = TEND; SAY('p08', ['first day, a boy behind me said it.'], 62, 402, 23); W(1.1);
-  MUSIC(null); W(.4); // the music goes out before the word
-  const bp = TXT('beanpole', 64, 466, 34, { mute: 1, cps: 6 }); W(.1); TXT('beanpole', 64.8, 466.5, 34, { mute: 1, cps: 11 }).seed = bp.seed; // and again, harder, over the same letters
-  const tBp = TEND; W(1.2);
-  SPEAK('p09'); W(3);
+  SAY('p02', ['mom gave me this on day one.', '"because you hold things in."'], 62, 210, 23); W(.5);
+  SAY('p03', ["it's day eleven."], 62, 274, 23); W(.6);
+  SAY('p04', ['so. this is me holding things out.'], 62, 338, 23); W(.8);
+  DRAW_BEA(196, 722, .47, { look: [-.3, .3], head: .04 }, { wake: true, sp: 1.9, gp: .4 }); // 100 tall, on the last line. she always draws herself small
+  W(2.3); const t5 = TEND; SPEAK('p05'); W(.4); const t6 = TEND; SPEAK('p06'); W(1.6);
   ACT((q, t) => {
     const k5 = t - t5; if (k5 > 0 && t < t6) { q.look = [.15, .1]; q.mouth = 0; } // that's me. (at you)
     const k6 = t - t6; if (k6 > 0 && k6 < 2.4) { const e = sm(k6, .15, .45) * (1 - sm(k6, 1.6, 2.1)); q.y = -5 * e; q.fL = [0, 0, .7 * e]; q.fR = [0, 0, .7 * e]; q.armL = lerpA(q.armL, [-.04, 0], e); q.armR = lerpA(q.armR, [0, .04], e); q.head = -.06 * e; q.look = [.15, .1]; } // taller. in real life
-    if (t > t8 && t < tBp + 4) { q.look = [-1, .35]; q.head = .07; q.mouth = 0; q.lean = .01; } // she doesn't look at you for this bit
   });
-  GATE({ id: 'beanpole', kind: 'cross', targets: [{ id: 'word', text: bp }], penAt: [196, 592], aside: '(you do it.)', aside2: '(cross it out.)', save: 'prologueStroke', waitMusic: null, // the music is out on purpose: it stays out while she waits
-    auto(g, res) { SAY('p10x', ["fine. i'll do it."], 62, 530, 22); W(.3); // no self-pity
-      const P = strike(bp, { hard: 1 }); S('ink', P, pg({ speed: 1.3, gap: .1, wob: 1.6 })); W(.3);
-      res.hits = ['word']; res.target = 'word'; res.path = [P.map(v => Math.round(v))]; },
-    react: {
-      cross: ['p10', ['thanks.'], 248, 498, 22, { col: GRAPHITE }], _: ['p10', ['thanks.'], 248, 498, 22, { col: GRAPHITE }],
-      tick: () => { SAY('p10t', ['you ticked it.', "like it's correct?"], 62, 530, 22); W(.6); S('ink', strike(bp, { hard: 1 }), pg({ speed: 1.5, gap: .1, wob: 1.4 })); W(.4); }, // once only
-      timeout: () => {} },
-    then(res) { SET('prologueMark', res.kind); W(2); TURN(); page2(); } });
+  TURN(); page2();
 } });
 
-// ---------- page 2: the wrong boy ----------
+// ---------- P2: beanpole ----------
 function page2() {
-  const A = { x: 230, y: GY, s: 1.12 }, OT = 322;
   MUSIC('prologue');
-  DRAW_BEA(A.x, A.y, A.s, { x: -100, lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 4.6, gp: .08, wob: .9, min: .02 }); W(.3); // quick and sure: she has drawn herself a hundred times
-  SAY('p11', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 114, 23); W(.3);
-  const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT - A.s * x, GY + A.s * y], { speed: 3.4, gap: .035, min: .03, sc: A.s });
-  const tOt = TEND; ot.forEach(it => { it.off = tOt; }); W(.35);
-  const tWalk = TEND; SAY('p12', ['so at lunch i walked up and said', ['"yeah. beanpole. that\'s me."', 64, 210]], 62, 178, 23); W(1.5); // a full beat
-  SAY('p13', ['it was the wrong boy.'], 62, 242, 23); W(.5);
-  const tOk = TEND; W(2.3);
-  SAY('p14', ['he said "ok."'], 62, 274, 23); W(.5);
-  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23) + 6, 274], ['like it was never a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
-  FLY({ land: 1, path: FLYP4, dur: 8.6 }); // (the wings bring their own music, and it stays out after) ★ her drawing takes the pen, draws herself wings, and goes round the whole page
-  TXT('i did NOT draw that.', 40, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
-  const tHuh = TEND; SPEAK('p16'); W(1.3);
-  MUSIC('prologue');
-  SAY('p17', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15);
-  const lz = drawIn(parts('liz', lizParts), (x, y) => [OT - A.s * (1.45 * (x + 12) - 12), GY + A.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: A.s * 1.45 }); W(.15);
-  const tLiz = TEND; lz.forEach(it => { it.off = tLiz; }); W(.6);
-  const tNot = TEND; SAY('p18', ['i did not ask about the lizard.'], 62, 402, 23); W(1.4);
-  const one = TXT('i asked one question', 64, 434, 23, { mute: 1 }); W(.35); S('ink', strike(one), pg({ speed: 1.6, gap: .1, wob: 1 })); W(.3);
-  const tAsk = TEND; SAY('p19', ['...i asked eleven questions.'], 62, 466, 23); W(2.6);
-  // her, once she's drawn: scheming, then right up to him. (after the flight, ACT's second half: she's landed)
-  ACT((q, t) => {
-    const w = t - tOt; if (t < tWalk && w > -3) { q.mouth = 2; q.look = [.3, -1]; q.armR = CHIN; q.hip = bounce(t, 2.6, 2); if (t > LN("it's not an insult") + 1.2) { q.armR = [-.38, 1.04]; q.armL = [.44, -.74]; q.head = -.1; q.lean = -.04; q.look = [.3, -.2]; q.hip = 0; } } // scheming. she bobs when she schemes. then, hands on hips: a brand
-    const k = t - tWalk; if (k > 0) { q.x = -100 + 100 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x + 100, 100, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } else q.x = -100; // right up to him. hand on heart
-    const ye = t - LN('"yeah'); if (ye > .1 && t < tOk + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. chin up, pat pat
-    const wr = t - LN('it was the wrong'); if (wr > 0 && t < tOk + .5) { q.mouth = 0; q.look = [.15, .1]; q.head = 0; q.lean = 0; q.armR = base(0).armR; q.armL = base(0).armL; } // to you. it was the wrong boy
-    const o = t - tOk; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech
-    if (t > LN("that's it. just") + .2) { q.look = [.15, .1]; q.head = 0; } // to you. just ok.
-    const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently
-  }, (q, t) => { // landed
-    const h = t - tHuh; if (h > -.6 && t < tLiz) { q.look = [-.4, -1]; q.head = -.07; if (h > .15) { q.mouth = 2; q.hip = bounce(h - .15, 8, 2.5) * Math.max(0, 1 - (h - .15) * .8); } if (h > 2.6) { q.look = [1, .3]; q.head = 0; } } // huh. (the loop. she's not displeased)
-    const l = t - tLiz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; } // she is not interested in the lizard
-    const n = t - tNot; if (n > .2 && t < tAsk) { const e = sm(n, .2, .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up
-    const a = t - tAsk; if (a > 0) { const dn = sm(a, 0, .6) * (1 - sm(a, 3.2, 3.8)); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2) * dn; q.head = .1 * dn; q.look = [1, .4]; q.mouth = a < 3.2 ? (Math.floor(a * 7) % 2 ? 3 : 0) : 2; if (dn > .05) { q.armR = lerpA(q.armR, [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25], dn); q.armL = lerpA(q.armL, [-.5 - Math.sin(a * 5 + 2) * .15, -1.2], dn); } } // eleven. both hands
-  });
-  // otis: drawn in, and then alive. he has to look a long way up
-  PROP(boil => { if (T < tOt) return; const o = T - tOk, hop = o > .6 && o < 1.2 ? 4 * Math.sin((o - .6) / .6 * Math.PI) : 0, k = T - tWalk, l = T - tLiz, a = T - tAsk;
-    const st = { flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0] };
-    if (k > 1.3) { st.look = [1, -1]; st.brow = 'up'; st.mouth = 'flat'; }
-    if (o > .6) { st.brow = 'none'; if (o < 2.6) { st.arm = 'shrug'; st.mouth = 'flat'; st.brow = 'up'; } else st.mouth = 'smile'; } // ok.
-    if (a > .4) { const go = a < 3.6; st.mouth = go ? (Math.floor(a * 5) % 2 ? 'laugh' : 'grin') : 'grin'; st.brow = 'up'; st.arm = go ? 'talk' : 'idle'; } // somebody asked about the lizard. finally
-    const pe = l > 0 ? sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) : 0; if (pe > .3) st.look = [-1, -.6]; // he comes up out of the bag for a look round
-    const fz = T - M.grab; if (FLCUR && fz > 1.9 && T < M.fly + FLYD + 1.5) { const F = T > M.fly ? flyState(Math.min(T - M.fly, FLYD)).c : [VI.x + 20, VI.y - 150 * A.s], ex = OT - 6 * A.s, ey = GY - 128 * A.s; st.look = [clamp(-(F[0] - ex) / 60, -1, 1), clamp((F[1] - ey) / 60, -1, 1)]; st.brow = 'up'; st.mouth = T > M.fly + .4 ? 'grin' : 'flat'; } // and he watches her go. all the way round
-    drawOtis(OT, hop, st, boil, l >= 0 ? 1 + pe : 0);
-    if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, tOk + .6);
-  });
-  TURN(); page3();
+  WRITE('new town. new school.', 62, 114, 23); W(.1);
+  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23) + 6, 114], ['"fresh start" like it\'s a prize.', 64, 146]], 62, 114, 23); W(.9);
+  const t8 = TEND; SAY('p08', ['first day, a boy behind me said it.'], 62, 210, 23); W(1.1);
+  DRAW_BEA(318, 498, .47, { look: [-1, .35], head: .07 }, { sp: 3, gp: .3 }); W(.4); // little her, beside where it'll go. she doesn't look at it
+  MUSIC(null); W(.4); // the music goes out before the word
+  const BY = 402, bp = MARK('beanpole', 62, BY, 1.72, { seed: 3, cps: 5 }), BX1 = 62 + bp.w; // heavy, alone, mid-page. slower than her pen
+  const tBp = TEND; W(1.2);
+  SPEAK('p09'); W(3);
+  ACT((q, t) => { if (t > t8 && t < tBp + 4) { q.look = [-1, .35]; q.head = .07; q.mouth = 0; q.lean = .01; } }); // she doesn't look at it, or you, for this bit
+  GATE({ id: 'beanpole', kind: 'cross', targets: [{ id: 'word', box: [58, BY - 22, BX1 + 4, BY + 6] }], penAt: [214, 560], aside: '(you do it.)', aside2: '(cross it out.)', save: 'prologueStroke', waitMusic: null, // the music is out on purpose: it stays out while she waits
+    auto(g, res) { SAY('p10x', ["fine. i'll do it."], 62, 466, 22); W(.3); // no self-pity
+      const P = strikeBox(58, BX1 + 4, BY - 7, true); S('ink', P, pg({ speed: 1.3, gap: .1, wob: 1.6 })); W(.3);
+      res.hits = ['word']; res.target = 'word'; res.path = [P.map(v => Math.round(v))]; },
+    react: {
+      cross: ['p10', ['thanks.'], 62, 466, 19, { col: GRAPHITE }], _: ['p10', ['thanks.'], 62, 466, 19, { col: GRAPHITE }],
+      tick: () => { SAY('p10t', ['you ticked it.', "like it's correct?"], 62, 466, 22); W(.6); S('ink', strikeBox(58, BX1 + 4, BY - 7, true), pg({ speed: 1.5, gap: .1, wob: 1.4 })); W(.4); }, // once only
+      timeout: () => {} },
+    then(res) { SET('prologueMark', res.kind); W(2); TURN({ crumple: 1 }); page3(); } }); // the one page she wants gone
 }
 
-// ---------- page 3: february break ----------
+// ---------- P3: the wrong boy ----------
 function page3() {
   MUSIC('prologue');
-  WRITE('the beanpole boy (dean) went past', 62, 114, 22); W(.1);
-  WRITE('and said "still got him then."', 62, 146, 22); W(.6);
-  WRITE("otis didn't say anything.", 62, 178, 22); W(.5);
-  WRITE('boys are weird.', 62, 210, 22); W(1.4);
-  WRITE('today was the last day before', 62, 274, 22); W(.05);
-  WRITE('february break.', 62, 306, 22); W(.3);
-  SAY('p20', ["otis has to go to his nana's in maine"], 62, 338, 23); W(.1);
-  WRITE('for 9 days. the top part.', 62, 370, 22); W(.25);
-  WRITE("it's mostly trees.", 62, 402, 22); W(.7);
-  SAY('p21', ['his nana has a cat named pamela.'], 62, 434, 23); W(.5);
-  SAY('p22', ['pamela has killed before.'], 62, 466, 23); W(1.4);
-  WRITE("so he asked if i'd mind gary.", 62, 530, 23); W(.6);
-  SAY('p23', ["he said i'm the only person he trusts."], 62, 562, 23); W(.7);
-  SAY('p24', ["he's known me eleven days."], 62, 594, 23); W(1.4);
-  NOSKIP(() => { // the first time you see him: big, in the space at the bottom, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
-    LIZARD.draw({ x: 218, y: 700, a: Math.PI, scale: 2.1, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
-    LIZARD.path([[218, 700], [150, 703], [95, 710], [62, 711], [49, 703], [47, 694]], 2.6, { ease: true, scaleTo: 1 }); W(2.8); LIZARD.home(694); W(.8); }); // and off to the margin, getting small: that's where he lives now. (and if your finger comes near, he edges toward it)
-  MUSIC(null); SAY('p26', ['i said ok.'], 62, 658, 23); W(2.2); // and the music goes out with it
+  SAY('p11', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 114, 23); W(.5);
+  SAY('p12', ['so at lunch i walked up and said', ['"yeah. beanpole. that\'s me."', 64, 210]], 62, 178, 23); W(1.5); // a full beat
+  SAY('p13', ['it was the wrong boy.'], 62, 274, 23); W(.4);
+  const OX = 70 + measure('it was the wrong boy.', 23) + 40, OY = 278, OS = .44; // otis, small, at the end of the line: he arrives here
+  const ot = drawIn(parts('otisP3', () => otisParts(Object.assign({}, OTIS0, { flip: -1, mouth: 'flat' }))), (x, y) => [OX - OS * x, OY + OS * y], { speed: 2.6, gap: .03, min: .03, sc: OS });
+  const tOt = TEND; ot.forEach(it => { it.off = tOt; }); W(1.2);
+  SAY('p14', ['he said "ok."'], 62, 338, 23); W(.5);
+  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23) + 6, 338], ['like it was never a big deal.', 62, 370, .02]], 62, 338, 23); W(.8); // the moment the name stops hurting
+  const tOk = LN('he said "ok."');
+  PROP(boil => { if (T < tOt) return; const o = T - tOk, st = Object.assign({}, OTIS0, { mouth: 'flat' }); if (o > 0 && o < 2.2) { st.arm = 'shrug'; st.brow = 'up'; } if (o > 3.4) st.mouth = 'smile';
+    st.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0; drawParts(parts('otis3' + st.arm + st.mouth + st.brow + st.blink, () => otisParts(st)), OX, OY, OS, -1, boil); });
+  W(1.4); TURN(); page4();
+}
+
+// ---------- P4: the wings (the prologue's page to itself) ----------
+const FLYP4 = [[200, 600], [200, 600], [164, 560], [108, 470], [80, 380], [100, 290], [160, 228], [250, 212], [326, 246], [352, 326], [334, 400], [268, 456], [196, 470], [136, 520], [128, 596], [160, 640], [200, 640]];
+function page4() {
+  MUSIC(null); W(.6);
+  DRAW_BEA(200, 722, 1.42, { look: [.15, .1] }, { sp: .95, gp: .7, wob: 1 }); // she draws herself big, in silence (about nine seconds)
+  W(1.3);
+  FLY({ land: 1, path: FLYP4, dur: 8.6 }); // ★ her drawing takes the pen, draws herself wings, and goes once round the whole page. (the wings bring their own music)
+  TXT('i did NOT draw that.', 62, 146, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
+  const tHuh = TEND; SPEAK('p16'); W(2.5);
+  ACT(() => {}, (q, t) => { const h = t - tHuh; if (h > -.6) { q.look = [-.4, -1]; q.head = -.07; if (h > .15) { q.mouth = 2; q.hip = bounce(h - .15, 8, 2.5) * Math.max(0, 1 - (h - .15) * .8); } } }); // huh. (the loop. she's not displeased)
+  TURN(); page5();
+}
+
+// ---------- P5: otis and the lizard. dean ----------
+function page5() {
+  MUSIC('prologue');
+  SAY('p17', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 114, 23); W(.3);
+  const OX = 128, OY = 722, OS = .72;
+  const ot = drawIn(parts('otisP5', () => otisParts(Object.assign({}, OTIS0))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 3, gap: .03, min: .03, sc: OS }); W(.1);
+  const tl = drawIn(parts('gtail', () => GT.map(e => Object.assign({ pen: 'ink' }, e))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 1.4, sc: OS }); // and his tail, out of the bottom of it
+  const tOt = TEND; ot.concat(tl).forEach(it => { it.off = tOt; }); W(.6);
+  SAY('p18', ['i did not ask about the lizard.'], 62, 210, 23); W(1.4);
+  const one = TXT('i asked one question', 64, 274, 23, { mute: 1 }); W(.35); S('ink', strike(one), pg({ speed: 1.6, gap: .1, wob: 1 })); W(.3);
+  const tAsk = TEND; SAY('p19', ['...i asked eleven questions.'], 62, 306, 23); W(1.6);
+  // dean: in along the last line, behind otis, from the right. he stops. "still got him then." the tail goes in. otis's face does nothing. dean walks off the edge
+  const tD = TEND, DS = .78, X0 = 440, XS = 236, X1 = -70, tStop = tD + 2.6, tBub = tStop + .5, tTail = tBub + 1.1, tGo = tBub + 3.4, tOff = tGo + 3.2; W(tOff - tD + .4);
+  const dx = t => t < tStop ? lerp(X0, XS, sm(t, tD, tStop) * .25 + (t - tD) / (tStop - tD) * .75) : t < tGo ? XS : lerp(XS, X1, Math.min(1, (t - tGo) / (tOff - tGo)));
+  const BUB = { x: 196, y: 512, w: 178, h: 44, s: 'still got him then.', tip: [246, 590] };
+  PROP(boil => { if (T < tD || T > tOff + .2) return; const x = dx(T), d = Math.abs(x - X0), walking = (T < tStop || T > tGo) ? 1 : 0; drawParts(partsNow(deanParts(d / 9, walking)), x, OY, DS, 1, boil); });
+  PROP(boil => { if (T < tOt) return; const st = Object.assign({}, OTIS0), a = T - tAsk; if (a > .3 && a < 3) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally
+      if (T > tD + 1) { st.mouth = 'flat'; st.brow = 'none'; st.arm = 'idle'; st.look = [0, 0]; } // nothing. his face does nothing
+      st.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0; drawParts(parts('otis5' + st.arm + st.mouth + st.brow + st.blink, () => otisParts(st)), OX, OY, OS, 1, boil);
+      const k = sm(T, tTail, tTail + .9); if (k < 1) { ctx.save(); ctx.translate(OX, OY); ctx.scale(OS, OS); ctx.beginPath(); ctx.rect(-70, -56.5, 70, 80); ctx.clip(); ctx.translate(0, -52 * k); drawParts(parts('gtail', () => GT.map(e => Object.assign({ pen: 'ink' }, e))), 0, 0, 1, 1, boil); ctx.restore(); } // slides back in
+      if (T > tBub && T < tGo + .6) drawBub(BUB, 9, boil, tBub); }, { z: 'over' });
+  WRITE("otis didn't say anything.", 62, 370, 23); W(.5);
+  WRITE('boys are weird.', 62, 402, 23); W(1.6);
+  TURN(); page6();
+}
+
+// ---------- P6: february break. maine. pamela ----------
+function page6() {
+  MUSIC('prologue');
+  WRITE('today was the last day before', 62, 114, 23); W(.05);
+  WRITE('february break.', 62, 146, 23); W(.3);
+  SAY('p20', ["otis has to go to his nana's in maine"], 62, 210, 23); W(.1);
+  const mx = 62 + measure("otis has to go to his nana's in ", 23) + measure('maine', 23) / 2;
+  P_('pencil', smooth([mx, 190, mx - 6, 160, mx - 30, 128, mx - 62, 96, mx - 84, 58]), { speed: 1.4, wob: 1.2, w: 1.2 }); P_('pencil', poly(mx - 90, 72, mx - 84, 57, mx - 70, 66), { speed: 1.4, wob: .8, w: 1.2 }); // ↑ off the top of the page
+  WRITE('maine (far)', mx - 96 - measure('maine (far)', 17), 80, 17, { col: GRAPHITE, cps: 16 }); W(.2);
+  WRITE('for 9 days. the top part.', 62, 242, 23); W(.1);
+  WRITE("it's mostly trees.", 62, 274, 23); W(.7);
+  SAY('p21', ['his nana has a cat named pamela.'], 62, 338, 23); W(.3);
+  CAT(290, 530, 1.6); W(.3); // on the line. round. very still
+  SAY('p22', ['pamela has killed before.'], 62, 402, 23); W(1);
+  P_('ink', poly(244, 436, 342, 434, 344, 534, 242, 536, 244, 434), { speed: 1.5, wob: 1 }); W(.2); // a box round her
+  WRITE('(in maine)', 252, 562, 19, { cps: 12 }); W(1.1);
+  P_('ink', poly(242, 433, 345, 431, 347, 537, 240, 539, 243, 430), { speed: 1.9, wob: 1.4, w: 1.15 }); W(1.6); // and again. harder
+  TURN(); page7();
+}
+
+// ---------- P7: gary. i said ok. ----------
+function page7() {
+  MUSIC('prologue');
+  LIZARD.shy(); // in the prologue he only edges toward a finger. he can't reach you till saturday
+  WRITE("so he asked if i'd mind gary.", 62, 114, 23); W(.6);
+  SAY('p23', ["he said i'm the only person he trusts."], 62, 146, 23); W(.7);
+  SAY('p24', ["he's known me eleven days."], 62, 178, 23); W(1.4);
+  NOSKIP(() => { // the first time you see him: big, in the middle of the page, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
+    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
+    LIZARD.path([[232, 330], [176, 340], [118, 372], [74, 400], [52, 404], [47, 406]], 3, { ease: true, scaleTo: 1 }); W(3.2); LIZARD.home(406); W(.8); }); // and off to the margin, getting small: that's where he lives now
+  MUSIC(null); MARKSAY('p26', 'i said ok.', 62, 498, 1.72, { seed: 6 }); W(2.5); // under where he was. and the music goes out with it
   CORNER(cornerText()); END_CHAPTER();
 }
 })();
@@ -2101,209 +2147,253 @@ function page3() {
 })();
 // ---------- src/chapters/ch1.js (its own scope) ----------
 (() => {
-// chapter 1. saturday, the care sheet (design/game-bible.md, part D3: C101-C130).
-// page 1, 8am: gary arrives, rule one (the lid clicks), goodbye, the car. page 2: the care sheet, taped in. you tick it, a box at a time.
-// page 3, 6pm: mom goes to work. page 4, 9:34pm: the margin is empty, and so is the tank. page 5, 9:51pm: fine. the first lie. his sun stays on.
-// the click is heard once, at C105, and not again until ch7: the lid box only ever gets a tap.
+// chapter 1. saturday, the care sheet (design/game-bible.md, part D3: C101-C130). laid out by the rulebook (its appendix): eleven pages.
+// 1 8am, what came with him. 2 rule one: the lid clicks. 3 the car goes. 4 otis's care sheet, taped in: you tick it. 5 the ticks, written up.
+// 6 6pm: mom goes to work (the last page he's in the margin). 7 9:34pm, the empty margin. 8 the empty tank, a page to itself. 9 the search, crumpled.
+// 10 9:51pm: fine. the first lie. 11 his sun stays on.
+// the click is heard once, at "the lid clicks.", and not again until ch7: the lid box only ever gets a tap.
 (() => {
 const tickAt = (cx, cy, s) => { s = s || 1; return poly(cx - 6 * s, cy - 1 * s, cx - 1 * s, cy + 5 * s, cx + 10 * s, cy - 10 * s); };
 const strikeOf = it => { const w = measure(it.s, it.size), y = it.y - it.size * .28; return poly(it.x - 3, y + 1, it.x + w + 3, y - 2); };
-// a little drawing of her own, made of lines (page units), drawn in with her pen
 const doodle = (Ps, o) => Ps.map(P => S((o && o.pen) || 'ink', P, pg(Object.assign({ speed: 1.5, gap: .06, wob: 1, min: .05 }, o))));
-// the same lines as a parts list, for something that moves once it's drawn (the car)
+const P_ = (pen, pts, o) => S(pen, pts, pg(Object.assign({ gap: .05, speed: 3 }, o || {})));
 let PID = 34000; const mkParts = Ps => Ps.map(P => ({ id: PID++, pts: resample(wob(P, .4, PID * 13, true), 2.4), p: PENS.ink, pen: 'ink', w: .9 }));
-// (a line carried on after something written: measure() + 6, a space and a bit, so each line's own little wobble can't close it up: 'otis showed merule one' on phones)
-PENS.hover = { col: INK, w: .001, al: 0, jit: 0, speed: 14, hz: 3000, vol: 0 }; // her pen, held just off the paper: it goes somewhere and stays, and leaves nothing
+// the tank, always the same drawing from the same side (the rulebook): x, y its front bottom-left corner, w, h the front glass (236 x 168 when it's the point).
+// the branch corner to corner, the half log, the dish, the lid (o.gap: a hair open at the right), and his sun, a clamp lamp on the lid
+function TANK(x, y, w, h, o) { o = o || {}; const k = w / 236, dx = w * .085, dy = -h * .13, I = (P, q) => P_('ink', P, Object.assign({ wob: 1.1 * k, speed: 1.3 }, q)), F = (P, q) => P_('fine', P, Object.assign({ wob: .9 * k, speed: 1.6 }, q)), Z = (P, q) => P_('pencil', P, Object.assign({ wob: .8, speed: 2 }, q));
+  I(poly(x, y - h, x + w, y - h - 1, x + w + 1, y, x, y + 1, x, y - h));
+  I(poly(x + w, y - h - 1, x + w + dx, y - h + dy, x + w + dx + 1, y + dy)); I(poly(x + w + dx + 1, y + dy, x + w + 1, y));
+  F(poly(x, y - h, x + dx, y - h + dy, x + w + dx, y - h + dy));
+  if (k > .6) { F(poly(x + 10, y - 9, x + w - 8, y - 10), { wob: 2.2 }); F(bez(x + 6, y - 15, x + w * .3, y - 22, x + w * .6, y - 12, x + w - 4, y - 19, 14), { wob: 1.2 }); } // sand
+  const BR = (u, v) => [x + w * u, y - h * v];
+  I(smooth([...BR(.1, .1), ...BR(.24, .22), ...BR(.36, .3), ...BR(.5, .47), ...BR(.62, .55), ...BR(.76, .72), ...BR(.86, .8)]), { wob: 1.6 * k });
+  I(smooth([...BR(.13, .06), ...BR(.27, .17), ...BR(.4, .26), ...BR(.53, .41), ...BR(.65, .5), ...BR(.79, .67), ...BR(.87, .78)]), { wob: 1.6 * k, w: .85 });
+  if (k > .6) { F(arc(...BR(.865, .79), 2.5, 4, 0, 360, 8)); I(smooth([...BR(.5, .46), ...BR(.47, .58), ...BR(.42, .66), ...BR(.4, .76)]), { w: .9 }); I(smooth([...BR(.53, .44), ...BR(.5, .57), ...BR(.455, .66), ...BR(.43, .76)]), { w: .8 });
+    F(join(bez(...BR(.41, .77), ...BR(.33, .9), ...BR(.25, .86), ...BR(.29, .76), 8), bez(...BR(.29, .76), ...BR(.33, .73), ...BR(.38, .74), ...BR(.41, .77), 6))); F(poly(...BR(.41, .77), ...BR(.31, .81))); F(smooth([...BR(.64, .54), ...BR(.68, .47), ...BR(.74, .45)])); }
+  I(join(arc(x + w * .78, y - 12 * k, w * .1, h * .17, 180, 360, 12))); if (k > .6) F(arc(x + w * .78, y - 12, w * .065, h * .11, 180, 360, 10)); F(poly(x + w * .68, y - 12 * k, x + w * .88, y - 12 * k)); // the half log ("the bark")
+  F(arc(x + w * .3, y - 13 * k, w * .07, 4 * k, 0, 360, 14)); // the dish
+  const g = o.gap ? 8 : 0, lx0 = x - 4 * k, lx1 = x + w + 5 * k, ly = y - h - 3 * k;
+  I(poly(lx0, ly, lx1, ly - g), { w: 1.25 }); I(poly(lx0 + dx, ly + dy, lx1 + dx, ly + dy - g * 1.2), { w: .9 }); I(poly(lx0, ly, lx0 + dx, ly + dy)); I(poly(lx1, ly - g, lx1 + dx, ly + dy - g * 1.2));
+  const nm = k > .6 ? 9 : 5; for (let i = 1; i < nm; i++) { const u = i / nm; Z(poly(lerp(lx0, lx1, u), ly - g * u, lerp(lx0, lx1, u) + dx, ly + dy - g * 1.2 * u), { w: 1 }); } // mesh
+  const cx = x + w * .3, cy = ly + dy * .5 - 4 * k; I(join(bez(cx - 26 * k, cy, cx - 24 * k, cy - 26 * k, cx + 24 * k, cy - 26 * k, cx + 26 * k, cy, 12), poly(cx + 26 * k, cy, cx - 26 * k, cy))); I(poly(cx, cy - 20 * k, cx + 4 * k, cy - 34 * k, cx + 40 * k, cy - 52 * k), { w: .9 });
+  if (o.rays !== false) for (const [a, l] of [[-.5, 30], [-.25, 44], [0, 50], [.25, 44], [.5, 30]]) Z(poly(cx + Math.sin(a) * 16 * k, cy + 16 * k, cx + Math.sin(a) * (16 + l) * k, cy + (16 + l * Math.cos(a)) * k), { w: 1.3 });
+  return { branch: BR(.66, .6) }; }
+// time-squash whatever was just drawn (since item n0, which started at b) by K: her drawing a thing quicker or slower than her usual
+const squash = (n0, b, K) => { for (const it of TL.slice(n0)) { it.t0 = b + (it.t0 - b) * K; it.dur *= K; } TEND = b + (TEND - b) * K; };
 
 CHAPTER('ch1', { title: 'saturday', days: 8, build() {
-  LIZARD.show(); // he's in the book: he walks in
+  done.clear(); mine = 0; lidYou = false; y5 = 338; TG = null; // (a fresh build: a replay starts clean)
+  LIZARD.shy(false); LIZARD.show(); // he's in the book: he walks in. and from today he can reach you
   BED('crickets', .55); // (alive) (loud)
   MUSIC('saturday');
-  // ---------- page 1: 8am ----------
+  // ---------- 1: 8am ----------
   WRITE('SATURDAY. 8am.', 62, 114, 26); W(.6);
   SAY('c101', ['gary arrived.'], 62, 146, 23); W(.3);
   SAY('c102', [['he came with:', 62 + measure('gary arrived. ', 23) + 6, 146], ['- a tank', 76, 178], ['- a lamp (his sun)', 76, 210], ['- crickets (alive)', 76, 242]], 62, 146, 23); W(.2);
-  SAY('c103', [['(loud)', 82 + measure('- crickets (alive)', 23), 242]], 62, 242, 23); W(.4);
+  SAY('c103', [['(loud)', 82 + measure('- crickets (alive)', 23), 242]], 62, 242, 23); W(.3);
+  { const x0 = 76 + measure('- ', 23), w = measure('crickets', 23); LIZARD.visit({ x: x0 + w * .5 - 8, y: 235, a: 0 }, { speed: 90 }); } // once a page he walks into the writing: crickets. he stares at the word
+  W(1.8);
   SAY('c104', [['- a care sheet. 4 pages. both sides.', 76, 274]], 62, 274, 22); W(.5);
-  WRITE('- otis', 76, 306, 23); W(.9);
-  // the tank, as she sees it: glass, a branch, him on the branch (very small), and the lamp. his sun
-  doodle([poly(280, 182, 366, 181, 367, 246, 281, 247, 280, 182), bez(282, 236, 306, 230, 334, 238, 365, 233, 10), poly(288, 236, 306, 222, 322, 214, 348, 196), poly(322, 214, 334, 198)], { speed: 1.8 });
-  drawIn(LIZARD.parts({}), (x, y) => { const a = -.55, c = Math.cos(a), s = Math.sin(a); return [326 + (x * c - y * s) * .36, 204 + (x * s + y * c) * .36]; }, { speed: 1.4, sc: .5 });
-  doodle([bez(304, 170, 308, 156, 336, 156, 340, 170, 8), poly(302, 170, 342, 170)], { speed: 1.6 });
-  doodle([poly(312, 174, 310, 178), poly(322, 174, 322, 178), poly(332, 174, 334, 178)], { pen: 'fine', speed: 2 }); W(.5);
-  MUSIC('hush'); // so the click lands in the quiet
-  WRITE('otis showed me', 62, 338, 23); W(.1);
-  SAY('c105', [['rule one.', 62 + measure('otis showed me ', 23) + 6, 338], ['the lid clicks.', 62, 370]], 62, 338, 23); W(.2);
-  doodle([poly(276, 180, 370, 179)], { speed: .9, w: 1.3 }); SOUND('click'); W(.9); // the lid, on. click. (the only one until ch7)
-  SAY('c106', ['"if it didn\'t click, it isn\'t on."'], 62, 402, 23); W(.4);
-  MUSIC('saturday'); W(.8);
-  SAY('c107', ['then he said goodbye to gary.', "quiet, so i couldn't hear."], 62, 466, 23); W(.8);
-  SAY('c108', ['i went and looked at the fridge.'], 62, 530, 23); W(1.4);
-  WRITE("he said there's no signal at his nana's.", 62, 594, 22); W(.3);
-  WRITE("he said he'd find some.", 62, 626, 22); W(.8);
-  WRITE('bus station →', 268, 690, 16, { col: GRAPHITE, cps: 18 }); W(.3);
-  // his mom's car, otis in the back. and off it goes
-  const CAR = [rr(70, 700, 88, 22, 7), poly(84, 700, 96, 684, 136, 684, 148, 700), poly(116, 684, 116, 700), arc(90, 722, 6.5, 6.5, 0, 360, 14), arc(138, 722, 6.5, 6.5, 0, 360, 14), arc(104, 693, 4, 4, 0, 360, 10), poly(100, 690, 103, 687, 106, 688, 108, 689)];
-  const carP = mkParts(CAR), car = drawIn(carP, (x, y) => [x, y], { speed: 1.6, gap: .05, sc: 1 }); W(.5);
-  const tCar = TEND; car.forEach(it => { it.off = tCar; }); SOUND('car');
-  PROP(boil => { if (T < tCar) return; const k = T - tCar, dx = 320 * Math.pow(sm(k, .3, 3.6), 1.6) + 4 * sm(k, 0, .3), bump = Math.abs(Math.sin(k * 9)) * .8 * sm(k, .2, .5);
-    if (dx > 340) return; ctx.save(); ctx.translate(dx, -bump); for (const e of carP) drawStroke(e, 1, boil + e.id); ctx.restore();
-    for (let i = 0; i < 3; i++) { const t = k - .5 - i * .45; if (t > 0 && t < 1.4) { ctx.globalAlpha = .35 * (1 - t / 1.4); ctx.strokeStyle = GRAPHITE; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(64 + dx * .82 - 14 * t, 718 - 6 * t, 3 + 4 * t, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } } }); // a little cloud behind it
-  W(4.2);
+  WRITE('- otis', 76, 306, 23); W(.6);
+  TANK(272, 226, 90, 64, { rays: false }); W(.1); // the tank, small, beside the list, with his sun. and him on the branch, very small
+  drawIn(LIZARD.parts({}), (x, y) => { const a = -.6, c = Math.cos(a), s = Math.sin(a); return [332 + (x * c - y * s) * .34, 188 + (x * s + y * c) * .34]; }, { speed: 1.6, sc: .5 }); W(1.4);
   TURN(); page2();
 } });
 
-// ---------- page 2: the care sheet ----------
-// otis's drawing of him, on page one of the sheet (sheet units): a proper one. side on, on a branch, fine pen, every toe. better than hers, and she knows it
-function otisGary() { let id = 34500; const L = [], add = (P, o) => L.push(Object.assign({ id: id++, P, pen: 'fine', w: .5 }, o));
-  const S = [214, 76, 205, 73.5, 194, 72.5, 182, 74.5, 170, 77.5, 152, 79.5, 132, 80.5, 112, 82, 96, 84.5, 82, 88, 66, 91.5, 50, 94, 36, 96, 26, 99, 20, 104, 22, 109];
-  const W = [0, 3.6, 6.4, 7, 6, 9, 10.6, 10.2, 8.4, 5.6, 4, 2.9, 2, 1.4, .9, .3], up = [], dn = [];
-  for (let i = 0; i < W.length; i++) { const a = Math.max(0, i - 1), b = Math.min(W.length - 1, i + 1), tx = S[2 * b] - S[2 * a], ty = S[2 * b + 1] - S[2 * a + 1], l = Math.hypot(tx, ty), nx = ty / l, ny = -tx / l;
-    up.push(S[2 * i] + nx * W[i] * (i < 5 ? .7 : 1), S[2 * i + 1] + ny * W[i] * (i < 5 ? .7 : 1)); dn.push(S[2 * i] - nx * W[i] * (i < 5 ? 1.25 : .8), S[2 * i + 1] - ny * W[i] * (i < 5 ? 1.25 : .8)); }
-  const rev = P => { const o = []; for (let i = P.length - 2; i >= 0; i -= 2) o.push(P[i], P[i + 1]); return o; };
-  add(smooth(up.concat(rev(dn).slice(2)), false), { w: .6 }); // the outline: snout to the tip of the tail and back
-  add(bez(2, 103, 70, 97, 160, 104, 252, 97, 24), { w: .7 }); add(bez(6, 109, 80, 103, 170, 110, 250, 103, 24), { w: .5 }); // the branch
-  add(bez(222, 99, 228, 95, 234, 91, 238, 86, 6)); add(bez(238, 86, 239, 79, 245, 76, 248, 78, 8)); add(bez(248, 78, 248, 84, 243, 87, 238, 86, 8)); // a twig, and a leaf
-  add(arc(195, 72, 2.6, 2.4, 0, 360, 14), { w: .55 }); L.push({ id: id++, dot: [195.6, 72.3, 1.05] }); L.push({ id: id++, dot: [209.5, 73.2, .45] }); // eye, nostril
-  add(bez(213.5, 76.5, 208, 78, 202, 78.4, 197, 77.6, 6), { w: .45 }); // mouth
-  add(bez(197, 80, 192, 83.5, 186, 84, 181, 82, 6), { w: .4 }); // the fold of his throat
-  const leg = (P, toes) => { add(P, { w: .55 }); const n = P.length, fx = P[n - 2], fy = P[n - 1]; for (const [dx, dy] of toes) { add(poly(fx, fy, fx + dx, fy + dy), { w: .4 }); L.push({ id: id++, dot: [fx + dx * 1.08, fy + dy * 1.08, .6] }); } };
-  leg(smooth([167, 85, 159, 92, 165, 97, 169, 98.5]), [[5, 0], [5.5, 2.2], [3.6, 3.6], [.6, 3.8], [-2.6, 2.6]]); // front, near side: elbow out, a crouch
-  leg(smooth([181, 84, 187, 90, 190, 95, 192, 98]), [[4.6, -.6], [5, 1.6], [3.4, 3.2], [.4, 3.6]]); // front, far side (a bit behind)
-  leg(smooth([106, 90, 119, 94, 112, 98, 108, 99.5]), [[5.4, .2], [6, 2.2], [4, 3.6], [.8, 3.8], [-2.8, 2.4]]); // back, near: knee out, foot forward
-  leg(smooth([94, 90, 86, 95, 91, 99, 94, 100]), [[4.6, 0], [5, 2.2], [3, 3.4], [-.4, 3.4]]);
-  for (let i = 4; i < 12; i++) { const x = S[2 * i], y = (up[2 * i + 1] + S[2 * i + 1]) / 2; add(bez(x - 3, y + .6, x - 1.5, y - 1.2, x + 1.5, y - 1.2, x + 3, y + .6, 4), { w: .35 }); } // scales down his back
-  for (let i = 5; i < 10; i++) for (let k = 0; k < 3; k++) { const x = S[2 * i] + (k - 1) * 6 + (i % 2) * 3, y = S[2 * i + 1] + 1.5 + k * 1.2; L.push({ id: id++, dot: [x, y, .32] }); } // and freckles on his side
-  return L; }
+// ---------- 2: rule one ----------
 function page2() {
   MUSIC('saturday');
-  const sheet = TAPED({ x: 64, y: 90, w: 254, h: 272, rot: -.022, size: 20, box: 18, fold: 0, tape: 2,
-    lines: [['GARY. CARE SHEET.', 16, 32, 24], ['(1 of 4)', 204, 32, 15]],
-    boxes: [{ id: 'lamp', x: 16, y: 122, label: 'LAMP 8–8' }, { id: 'crickets', x: 16, y: 152, label: 'CRICKETS (3, ALIVE)' }, { id: 'mist', x: 16, y: 182, label: 'MIST HIM' },
-      { id: 'talk', x: 16, y: 212, label: 'TALK TO HIM (HE LIKES IT)' }, { id: 'lid', x: 16, y: 242, label: 'LID. SHUT.' }] });
-  const so = sheet.it.o, tSheet = sheet.it.t0;
-  PROP(boil => { if (T < tSheet) return; ctx.save(); ctx.translate(so.x, so.y); ctx.rotate(so.rot); ctx.globalAlpha = clamp((T - tSheet) / .45, 0, 1); drawParts(parts('otisGary', otisGary), 0, 0, 1, 1, 0); ctx.restore(); ctx.globalAlpha = 1; });
-  TAPED({ x: 323, y: 248, w: 60, h: 52, rot: .07, size: 15, fold: 1, tape: 2, lines: [['FACTS', 7, 33, 19]] }); W(.6); // page four, folded shut
-  SAY('c109', ['page one has a drawing of gary on it.', "it's really good."], 62, 402, 23); W(.3);
-  SAY('c110', [["i'm kind of annoyed.", 62 + measure("it's really good. ", 23) + 6, 434]], 62, 434, 23); W(.6);
-  SAY('c111', ["page four's just facts. i'll read it later."], 62, 466, 21); W(.7); // like it's nothing at all
-  const B = id => sheet.boxes.find(b => b.id === id);
-  S('ink', tickAt(B('lamp').cx, B('lamp').cy), pg({ speed: 1.1, gap: .15, wob: .8 })); W(.7); // she does the first one
-  let y = 498; const next = () => { const v = y; y += 32; return v; };
-  const done = new Set(['lamp']); let mine = 0, lidYou = false;
-  const left = () => ['crickets', 'mist', 'talk', 'lid'].filter(i => !done.has(i));
-  function says(id) { done.add(id);
-    if (id === 'crickets') SAY('c112', ['three crickets. they were not ready.'], 62, next(), 22);
-    if (id === 'mist') { const a = next(), b = next(); SAY('c113', [['i misted him. he looked at me', 62, a], ["like i'd misted him.", 62, b]], 62, a, 22); }
-    if (id === 'talk') { SAY('c114', ['i told him about wood frogs.'], 62, next(), 22); W(.3);
-      WRITE('wood frogs freeze solid all winter.', 76, next(), 19, { cps: 21 }); W(.1); WRITE('their hearts just stop. for months.', 76, next(), 19, { cps: 21 }); W(.1);
-      WRITE('then they thaw out and hop off.', 76, next(), 19, { cps: 21 }); W(.6);
-      SAY('c115', ["he didn't interrupt once."], 62, next(), 22); }
-    if (id === 'lid') { lidYou = true; MUSIC('hush'); W(.9); SOUND('tap'); W(.7); SAY('c116y', ['you did the lid.'], 62, next(), 22); W(.4); MUSIC('saturday'); } // a tap, in the quiet: never the click. (she says it like it's fine)
-    W(.5); }
-  // which boxes you ticked: each stroke lands on one box, the nearest of the ones it touched (they're close together, and a tick is bigger than a box). two quick ticks are two boxes
-  const picks = res => { const out = []; for (const m of res.marks) { if (!m.hit.length) continue;
-      for (const st of m.strokes) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < st.pts.length; i += 2) { x0 = Math.min(x0, st.pts[i]); x1 = Math.max(x1, st.pts[i]); y0 = Math.min(y0, st.pts[i + 1]); y1 = Math.max(y1, st.pts[i + 1]); }
-        const cx = lerp(x0, x1, .35), cy = lerp(y0, y1, .65); // (where a tick's corner is)
-        const b = m.hit.filter(i => !done.has(i) && !out.includes(i)).map(B).filter(b => cx > b.box[0] - 14 && cx < b.box[2] + 14 && cy > b.box[1] - 14 && cy < b.box[3] + 14).sort((p, q) => Math.hypot(p.cx - cx, p.cy - cy) - Math.hypot(q.cx - cx, q.cy - cy))[0]; if (b) out.push(b.id); } }
-    if (!out.length) for (const m of res.marks) if (m.hit.length) { const b = m.hit.filter(i => !done.has(i)); if (b.length) { out.push(b[0]); break; } } // (a mark that touched a box but no stroke of it is near one: the first it touched)
-    return out; };
-  const MORE = ['(one more.)', '(two more.)', '(three more.)']; // what's left, in pencil, on the next line she'd write on
-  function tickGate(first) { const n = left().length;
-    GATE({ id: first ? 'care' : 'care' + done.size, kind: 'tick', targets: sheet.boxes.filter(b => !done.has(b.id)), need: 1, penAt: [276, 560], settle: 1.5, adopt: true,
-      aside: first ? '(you do the rest.)' : MORE[clamp(n, 1, 3) - 1], aside2: n > 1 ? '(tick them.)' : '(tick it.)', arrow: first, timeout: first ? 45 : 30, waitMusic: first ? 'more3' : null,
-      auto(g, res) { const ids = left().filter(i => i !== 'lid'); res.hits = ids; res.target = ids[0]; res.path = []; // left a while: she does the rest herself (not the lid)
-        ids.forEach(i => { const P = tickAt(B(i).cx, B(i).cy); S('ink', P, pg({ speed: 1.3, gap: .2, wob: 1.6 })); res.path.push(P.map(v => Math.round(v))); }); W(.4); },
-      react: { _: () => {}, timeout: () => {} }, // (each box has its own line: in then())
-      then(res) { const hits = res.timedOut ? res.hits : picks(res); if (!res.timedOut) mine += hits.length; for (const i of hits) if (!done.has(i)) says(i);
-        if (left().some(i => i !== 'lid')) tickGate(false); else lidLast(); } });
-  }
-function lidLast() { SET('careTicks', mine); if (lidYou) SET('lidYou', true);
-    if (!lidYou) { MUSIC('hush'); W(.8); S('ink', tickAt(B('lid').cx, B('lid').cy), pg({ speed: 1.6, gap: .1, wob: .6 })); W(.25); SOUND('tap'); W(.7); done.add('lid'); // in the quiet, a moment after her pen: tap. no click. (the music comes back over the page)
-      const ly = next(); SAY('c116', ['lid. shut.'], 62, ly, 22); W(.3);
-      const x0 = 70 + measure('lid. shut.', 22) + 18; doodle([poly(x0, ly - 18, x0, ly + 2, x0 + 38, ly + 2, x0 + 38, ly - 18), poly(x0 - 2, ly - 18.5, x0 + 40, ly - 20.3)], { speed: 1.4, w: .9 }); } // the lid, on. nearly: a hair open at one end. nobody says anything
-    W(2.2); TURN(); page3(); }
-  tickGate(true);
+  WRITE('otis showed me rule one.', 62, 114, 23); W(.4);
+  MUSIC('hush'); // so the click lands in the quiet
+  const lc = MARKSAY('c105', 'the lid clicks.', 62, 178, 1.72, { seed: 5 });
+  { const te = TEND; TEND = lc.t1 - MARKO.tail + .02; SOUND('click'); TEND = te; } W(.9); // click: on the full stop. (the only one until ch7)
+  SAY('c106', ['"if it didn\'t click, it isn\'t on."'], 62, 242, 23); W(.4);
+  MUSIC('saturday'); W(.6);
+  SAY('c107', ['then he said goodbye to gary.', "quiet, so i couldn't hear."], 62, 306, 23); W(.8);
+  SAY('c108', ['i went and looked at the fridge.'], 62, 402, 23); W(1.6);
+  TURN(); page3();
 }
 
-// ---------- page 3: 6pm ----------
+// ---------- 3: the car ----------
 function page3() {
+  WRITE("he said there's no signal at his nana's.", 62, 114, 22); W(.3);
+  WRITE("he said he'd find some.", 62, 146, 22); W(.9);
+  WRITE('bus station →', 262, 338, 17, { col: GRAPHITE, cps: 16 }); W(.3);
+  const CAR = [rr(70, 380, 88, 22, 7), poly(84, 380, 96, 364, 136, 364, 148, 380), poly(116, 364, 116, 380), arc(90, 402, 6.5, 6.5, 0, 360, 14), arc(138, 402, 6.5, 6.5, 0, 360, 14), arc(104, 373, 4, 4, 0, 360, 10), poly(100, 370, 103, 367, 106, 368, 108, 369)]; // his mom's car. otis in the back
+  const carP = mkParts(CAR), car = drawIn(carP, (x, y) => [x, y], { speed: 1.6, gap: .05, sc: 1 }); W(.5);
+  const tCar = TEND; car.forEach(it => { it.off = tCar; }); SOUND('car');
+  PROP(boil => { if (T < tCar) return; const k = T - tCar, dx = 340 * Math.pow(sm(k, .3, 3.6), 1.6) + 4 * sm(k, 0, .3), bump = Math.abs(Math.sin(k * 9)) * .8 * sm(k, .2, .5);
+    if (dx > 360) return; ctx.save(); ctx.translate(dx, -bump); for (const e of carP) drawStroke(e, 1, boil + e.id); ctx.restore();
+    for (let i = 0; i < 3; i++) { const t = k - .5 - i * .45; if (t > 0 && t < 1.4) { ctx.globalAlpha = .35 * (1 - t / 1.4); ctx.strokeStyle = GRAPHITE; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(64 + dx * .82 - 14 * t, 398 - 6 * t, 3 + 4 * t, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } } }); // a little cloud behind it
+  W(4.4); // and off the edge. the rest of the page is empty
+  TURN(); page4();
+}
+
+// ---------- 4: the care sheet. otis's yellow legal paper, in otis's pencil ----------
+const SH = { x: 66, y: 92, w: 250, h: 290, rot: -.022 }, ROWS = [['lamp', 'lamp 8-8', 150], ['crickets', 'crickets (3, alive)', 180], ['mist', 'mist him', 210], ['talk', 'talk to him (he likes it)', 240], ['lid', 'lid. shut.', 270]];
+let mine = 0, lidYou = false, TG = null, y5 = 338; const done = new Set();
+const B = id => TG.find(b => b.id === id), left = () => ['crickets', 'mist', 'talk', 'lid'].filter(i => !done.has(i));
+const otisPen = ps => ps.map(e => e.dot ? e : Object.assign({}, e, { pen: e.pen === 'pencil' ? 'pencil' : 'otis', w: (e.w || 1) * .9 })); // his drawing of gary: the same lizard, in his pencil. it's really good
+function page4() {
+  MUSIC('saturday');
+  const sh = PIECE(Object.assign({ col: '#f2dc6b', rule: 'rgba(90,130,190,.42)', gap: 14, top: 44, margin: 'legal', torn: 'top', tape: [[30, 2, -.5, 40], [222, 2, .45, 40]] }, SH));
+  ON(sh, 'gary. care sheet.', 38, 34, 1.12, { cps: 120, w: 1.3 }); ON(sh, '(1 of 4)', 200, 20, .62, { cps: 120 });
+  ONS(sh, 'otis', [38, 39, 168, 38.4], { w: .9, wob: .1, speed: 8 }); ONS(sh, 'otis', [38, 42, 168, 41.4], { w: .9, wob: .1, speed: 8 }); // underlined twice. with a ruler
+  drawIn(otisPen(LIZARD.parts({})), (x, y) => sh.at(150 + x * 1.45, 92 + y * 1.45), { speed: 6, sc: 1.1, gap: .01 });
+  const boxes = []; for (const [id, label, v] of ROWS) { ONS(sh, 'otis', [38, v - 14, 54, v - 14, 54, v + 2, 38, v + 2, 38, v - 14], { w: 1.1, wob: .08, speed: 10 }); ON(sh, label, 62, v, .82, { cps: 120 });
+    const b = sh.box(38, v - 14, 54, v + 2); boxes.push({ id, box: [b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5], cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 }); }
+  const f4 = PIECE({ x: 322, y: 262, w: 58, h: 50, rot: .07, col: '#f2dc6b', rule: 'rgba(90,130,190,.42)', gap: 14, top: 20, fold: 18, tape: [[30, 0, .1, 36]] }); ON(f4, 'facts', 9, 32, .95, { cps: 120 }); // page four, folded shut
+  KEEP_PAGE('care'); TG = boxes; W(.6);
+  const talk = sh.at(62 + MARKW('talk to him', .82) * .55, 236), pic = sh.at(150, 104);
+  SAY('c109', ['page one has a drawing of gary on it.', "it's really good."], 62, 434, 23); W(.2);
+  LIZARD.visit({ x: talk[0] - 6, y: talk[1], a: SH.rot }, { unmet: 1, speed: 110, via: [{ x: pic[0] - 40, y: pic[1] + 30, hold: .8 }] }); // he hasn't met you: he goes and looks at himself, then sits on "talk to him"
+  SAY('c110', [["i'm kind of annoyed.", 62 + measure("it's really good. ", 23) + 6, 466]], 62, 466, 23); W(.6);
+  SAY('c111', ["page four's just facts. i'll read it later."], 62, 530, 21); W(.7); // like it's nothing at all
+  S('ink', tickAt(B('lamp').cx, B('lamp').cy), pg({ speed: 1.1, gap: .15, wob: .8 })); done.add('lamp'); W(.7); // she does the first one, in her pen on his paper
+  tickGate(true);
+}
+// which boxes you ticked: each stroke lands on one box, the nearest of the ones it touched (they're close together, and a tick is bigger than a box). two quick ticks are two boxes
+const picks = res => { const out = []; for (const m of res.marks) { if (!m.hit.length) continue;
+    for (const st of m.strokes) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < st.pts.length; i += 2) { x0 = Math.min(x0, st.pts[i]); x1 = Math.max(x1, st.pts[i]); y0 = Math.min(y0, st.pts[i + 1]); y1 = Math.max(y1, st.pts[i + 1]); }
+      const cx = lerp(x0, x1, .35), cy = lerp(y0, y1, .65); // (where a tick's corner is)
+      const b = m.hit.filter(i => !done.has(i) && !out.includes(i)).map(B).filter(b => cx > b.box[0] - 14 && cx < b.box[2] + 14 && cy > b.box[1] - 14 && cy < b.box[3] + 14).sort((p, q) => Math.hypot(p.cx - cx, p.cy - cy) - Math.hypot(q.cx - cx, q.cy - cy))[0]; if (b) out.push(b.id); } }
+  if (!out.length) for (const m of res.marks) if (m.hit.length) { const b = m.hit.filter(i => !done.has(i)); if (b.length) { out.push(b[0]); break; } } // (a mark that touched a box but no stroke of it is near one: the first it touched)
+  return out; };
+const MORE = ['(one more.)', '(two more.)', '(three more.)']; // what's left, in pencil
+function tickGate(first) { const n = left().length;
+  GATE({ id: first ? 'care' : 'care' + done.size, kind: 'tick', targets: TG.filter(b => !done.has(b.id)), need: 1, penAt: first ? [276, 610] : [300, 330], settle: 1.5, adopt: true,
+    aside: first ? '(you do the rest.)' : MORE[clamp(n, 1, 3) - 1], aside2: n > 1 ? '(tick them.)' : '(tick it.)', arrow: first, timeout: first ? 45 : 30, waitMusic: first ? 'more3' : null,
+    auto(g, res) { const ids = left().filter(i => i !== 'lid'); res.hits = ids; res.target = ids[0]; res.path = []; // left a while: she does the rest herself (not the lid)
+      ids.forEach(i => { const P = tickAt(B(i).cx, B(i).cy, first ? 1 : .7); S('ink', P, pg({ speed: 1.3, gap: .2, wob: 1.6 })); res.path.push(P.map(v => Math.round(v))); }); W(.4); },
+    react: { _: () => {}, timeout: () => {} }, // (each box has its own line: written on the next page)
+    then(res) { const hits = res.timedOut ? res.hits : picks(res); if (!res.timedOut) mine += hits.length;
+      const tk = B('talk'); if (!res.timedOut && hits.includes('talk') && LIZARD.near(tk.cx + 40, tk.cy, 95)) { LIZARD.reach(tk.cx + 4, tk.cy); W(2.8); } // the invitation: he puts his nose on your tick, and looks up at you
+      if (first) { TURN(); page5(hits, res.timedOut); return; }
+      for (const i of hits) if (!done.has(i)) says(i); if (left().some(i => i !== 'lid')) tickGate(false); else lidLast(); } });
+}
+
+// ---------- 5: the ticks, written up as you tick (the sheet is shown again, small, top right, with the ticks so far) ----------
+const next = (n) => { const v = y5; y5 += 32 * (n || 1); return v; };
+function says(id) { done.add(id);
+  if (id === 'crickets') SAY('c112', ['three crickets. they were not ready.'], 62, next(), 22);
+  if (id === 'mist') { const a = next(), b = next(); SAY('c113', [['i misted him. he looked at me', 62, a], ["like i'd misted him.", 62, b]], 62, a, 22); }
+  if (id === 'talk') { const a = next(); SAY('c114', ['i told him about wood frogs.'], 62, a, 22); W(.2);
+    drawIn(parts('frog', () => frogParts(0, 0, 0)), (x, y) => [340 + x * .9, a + 4 + y * .9], { speed: 2.4, sc: .9 }); W(.2); // a wood frog, small
+    const f = y5 - 6; y5 += 70; WRITE('wood frogs freeze solid all winter.', 76, f, 17, { cps: 22, col: GRAPHITE }); W(.1); WRITE('their hearts just stop. for months.', 76, f + 23, 17, { cps: 22, col: GRAPHITE }); W(.1);
+    WRITE('then they thaw out and hop off.', 76, f + 46, 17, { cps: 22, col: GRAPHITE }); W(.6);
+    SAY('c115', ["he didn't interrupt once."], 62, next(), 22); }
+  if (id === 'lid') { lidYou = true; MUSIC('hush'); W(.9); SOUND('tap'); W(.7); SAY('c116y', ['you did the lid.'], 62, next(), 22); W(.4); MUSIC('saturday'); } // a tap, in the quiet: never the click
+  W(.5); }
+function page5(first, timedOut) {
+  MUSIC('saturday');
+  const k = SHOW_PAGE('care', 194, 92, 180, { from: [56, 80, 336, 392], rot: .04 }); W(.6); // the sheet, again: 180 wide (110 is too small a box for a finger)
+  TG = TG.map(b => { const a = k.at(b.box[0] + 5, b.box[1] + 5), c = k.at(b.box[2] - 5, b.box[3] - 5), x0 = Math.min(a[0], c[0]), x1 = Math.max(a[0], c[0]), y0 = Math.min(a[1], c[1]), y1 = Math.max(a[1], c[1]);
+    return { id: b.id, box: [x0 - 6, y0 - 6, x1 + 6, y1 + 6], cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; });
+  for (const i of first) if (!done.has(i)) says(i);
+  if (timedOut || !left().some(i => i !== 'lid')) lidLast(); else tickGate(false);
+}
+function lidLast() { SET('careTicks', mine); if (lidYou) SET('lidYou', true);
+  if (!lidYou) { MUSIC('hush'); W(.8); S('ink', tickAt(B('lid').cx, B('lid').cy, .7), pg({ speed: 1.6, gap: .1, wob: .6 })); W(.25); SOUND('tap'); W(.7); done.add('lid'); // in the quiet, a moment after her pen: tap. no click
+    const ly = next(); SAY('c116', ['lid. shut.'], 62, ly, 22); W(.3);
+    const x0 = 70 + measure('lid. shut.', 22) + 18; doodle([poly(x0, ly - 18, x0, ly + 2, x0 + 38, ly + 2, x0 + 38, ly - 18), poly(x0 - 2, ly - 18.5, x0 + 40, ly - 20.3)], { speed: 1.4, w: .9 }); } // the lid, on. nearly: a hair open at one end
+  W(2.2); TURN(); page6(); }
+
+// ---------- 6: 6pm ----------
+function page6() {
   MUSIC('saturday');
   WRITE("he's been facing the wall since otis left.", 62, 114, 21); W(.4);
   WRITE("i don't know what normal is for him.", 62, 146, 22); W(.6);
   WRITE("i've known him one day.", 62, 178, 22); W(1.8);
   WRITE("6pm. mom's working nights all break.", 62, 242, 23); W(.3);
   SAY('c117', ['she yelled up "lock the door.', 'call me if anything happens."'], 62, 274, 23); W(.5);
-  SAY('c118', ['i said ok.'], 62, 338, 23); W(1.1);
+  SAY('c118', ['i said ok.'], 62, 370, 23); W(.4);
+  const dx = 82 + measure('i said ok.', 23) + 20; doodle([poly(dx, 378, dx, 332, dx + 26, 332, dx + 26, 378), arc(dx + 20, 356, 1.8, 1.8, 0, 360, 8), poly(dx - 6, 378, dx + 32, 378)], { speed: 1.4, w: .9 }); W(.5); // the door, small
   MUSIC(null); SOUND('thud'); W(2.8); // the door. and then the house
-  TURN(); LIZARD.gone(); page4(); // and the next page's margin is empty
+  TURN(); LIZARD.gone(); page7(); // and the next page's margin is empty. it stays empty
 }
 
-// ---------- page 4: 9:34pm ----------
-function page4() {
-  BED('hum', .55); // his lamp, and the room
-  W(1.2); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
-  S('hover', poly(50, 396, 52, 400, 49, 404, 51, 399, 50, 396), pg({ speed: 1, gap: .2, min: 3.6, clean: 1 })); W(.5);
+// ---------- 7: 9:34pm ----------
+function page7() { NOSKIP(() => {
+  BED('hum', .55); W(1.2); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
+  HOVER(50, 396, 4.4); W(.5);
   WRITE('9:34pm.', 62, 114, 26); W(.5);
   MUSIC(null);
   SAY('c119', ['went to say goodnight to gary.'], 62, 146, 23); W(.2);
-  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.4); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
-  W(3);
-  SAY('c120', ['the tank is empty.'], 62, 210, 23); W(1.3);
-  // the search: quick, everywhere, crooked
-  SAY('c121', [['under the bark', 70, 268, -.04], ['under the bed', 214, 282, .05], ['in my shoes', 84, 322, .03], ["in mom's shoes", 208, 340, -.05]], 62, 268, 21); W(.1);
-  WRITE('behind the radiator', 74, 384, 21, { tilt: -.03, cps: 24 }); W(.15);
-  doodle([0, 1, 2, 3, 4].map(i => rr(258 + i * 9.5, 366, 8, 34, 3.6)).concat([poly(255, 370, 304, 370), poly(255, 396, 304, 396), poly(262, 400, 262, 406), poly(297, 400, 297, 406), poly(256, 383, 246, 383, 246, 410), arc(250, 383, 3.2, 3.2, 0, 360, 10)]), { speed: 3.4, w: .8 }); W(.2); // the radiator: fat ribs joined top and bottom, little feet, a pipe and its knob (four straight bars looked like a tally)
-  SAY('c122', [['the cricket tub', 92, 436, .02]], 62, 436, 21); W(.1);
-  SAY('c123', [['(no)', 252, 438, .04]], 62, 438, 19); W(.3);
-  WRITE('(please no)', 222, 462, 17, { cps: 16, tilt: -.03 }); W(1.6);
+  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.5); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
+  W(2.4); });
+  TURN(); page8();
+}
+
+// ---------- 8: the tank (saturday's page to itself) ----------
+function page8() {
+  BED('hum', .55); W(.7);
+  const n0 = TL.length, b = TEND; TANK(72, 438, 236, 168, { gap: 1 }); squash(n0, b, .74); // she draws it the way she found it, in silence: about nine seconds
+  W(1.3);
+  MARKSAY('c120', 'the tank is empty.', 62, 530, 1.72, { seed: 4, w: .88 });
+  W(2.6); TURN(); page9();
+}
+
+// ---------- 9: the search ----------
+function page9() {
+  BED('hum', .55); W(.5);
+  SAY('c121', [['under the bark', 66, 150, -.05], ['under the bed', 206, 196, .06], ['in my shoes', 84, 262, .03], ["in mom's shoes", 196, 300, -.06]], 62, 150, 23); W(.1);
+  WRITE('behind the radiator', 70, 366, 22, { tilt: -.03, cps: 24 }); W(.15);
+  doodle([0, 1, 2, 3, 4].map(i => rr(268 + i * 9.5, 346, 8, 34, 3.6)).concat([poly(265, 350, 314, 350), poly(265, 376, 314, 376), poly(272, 380, 272, 386), poly(307, 380, 307, 386), poly(266, 363, 256, 363, 256, 390), arc(260, 363, 3.2, 3.2, 0, 360, 10)]), { speed: 3.4, w: .8 }); W(.2); // the radiator, small
+  SAY('c122', [['the cricket tub', 96, 430, .02]], 62, 430, 23); W(.1);
+  SAY('c123', [['(no)', 262, 432, .04]], 62, 432, 20); W(.3);
+  WRITE('(please no)', 232, 458, 17, { cps: 16, tilt: -.03 }); W(1.8);
   WRITE('the lid.', 62, 530, 23); W(.8);
   doodle([poly(66, 547, 81, 547, 81, 562, 66, 562, 66, 547)], { speed: 1.6, w: .9 }); doodle([tickAt(73, 555, .8)], { speed: 1.4 }); W(.1);
   WRITE('LID. SHUT.', 90, 562, 21, { cps: 12 }); W(1.2);
   SAY('c124', ['i ticked it.'], 62, 594, 23); W(1.1);
   SAY('c125', ['i TICKED it.'], 64, 626, 19); // smaller. not louder
   W(2.4); // and then nothing. the page just stays there with it
-  // her pen goes to the margin, where he sits, and stays there
-  S('hover', poly(48, 712, 50, 716, 47, 720, 49, 715, 48, 712), pg({ speed: 1, gap: .3, min: .9, clean: 1 }));
-  const t0 = TEND; SPEAK('c126'); const d = TEND - t0; TEND = t0; S('hover', poly(48, 712, 46, 715, 49, 718, 47, 714, 48, 712), pg({ speed: 1, gap: 0, min: d + 2, clean: 1 }));
-  W(1.2); TURN(); page5(); // (from "i TICKED it." to the turn: about 7 s)
+  HOVER(48, 716, .9); // her pen goes to the margin, where he sits, and stays there
+  const t0 = TEND; SPEAK('c126'); const d = TEND - t0; TEND = t0; HOVER(48, 716, d + 2, { travel: 0 });
+  W(1.2); TURN({ crumple: 1 }); page10(); // the page she wants gone
 }
 
 // the bottom corner of the page, lifting: a page that wants turning. drawn as a PROP on the page (so it's in the picture the page turn takes, and the turn starts from it).
 // while gate g waits it lifts and breathes; once you've touched the page it stays as it was, lifted, till the page goes
 function corner(g, lift) { if (!g || !g.since) return; if (!g.done) { const w = (performance.now() - g.since) / 1000, k = sm(w, 2.2, 3.6); lift.L = k * (40 + 5 * Math.sin(Math.max(0, w - 3.6) * 1.3)); }
   const L = lift.L; if (L < .5) return;
-  const X = SHEET.x1, Y = SHEET.y1, a = [X - L, Y], b = [X, Y - L], c = [X - L * .92, Y - L * .92]; // the fold runs a to b; the corner folds over to c
-  ctx.save(); ctx.fillStyle = 'rgba(70,50,25,.16)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(X, Y); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill(); // the page underneath, in its shadow
+  const X = SHEET.x1, Y = SHEET.y1, a = [X - L, Y], b = [X, Y - L], c = [X - L * .92, Y - L * .92];
+  ctx.save(); ctx.fillStyle = 'rgba(70,50,25,.16)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(X, Y); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill();
   ctx.shadowColor = 'rgba(60,40,15,.28)'; ctx.shadowBlur = 5 * DPR * LAY.s; ctx.shadowOffsetX = -1.5 * DPR * LAY.s; ctx.shadowOffsetY = -1.5 * DPR * LAY.s; ctx.fillStyle = '#efe1c4';
-  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0] + L * .2, c[1] + L * .45, c[0], c[1]); ctx.quadraticCurveTo(c[0] + L * .45, c[1] + L * .2, b[0], b[1]); ctx.closePath(); ctx.fill(); // the back of the page, curling
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0] + L * .2, c[1] + L * .45, c[0], c[1]); ctx.quadraticCurveTo(c[0] + L * .45, c[1] + L * .2, b[0], b[1]); ctx.closePath(); ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(120,95,60,.55)'; ctx.lineWidth = .8; ctx.stroke(); ctx.restore(); }
 
-// ---------- page 5: 9:51pm ----------
-function page5() {
+// ---------- 10: 9:51pm ----------
+function page10() { NOSKIP(() => {
   BED('hum', .55);
   WRITE('9:51pm.', 62, 114, 26); W(.6);
   SAY('c127', ["he hasn't texted."], 62, 146, 22); W(.2);
   WRITE("no signal at his nana's.", 62, 178, 22); W(.2);
   WRITE("so he doesn't know.", 62, 210, 22); W(.3);
   SAY('c128', ['so nothing has happened yet.'], 62, 242, 22); W(1.2); // like it's a plan
-  // the phone
-  doodle([rr(110, 286, 136, 214, 16), poly(162, 297, 194, 297), rr(122, 310, 112, 168, 4), arc(178, 490, 4, 4, 0, 360, 10)], { speed: 2.2 }); W(.3);
+  doodle([rr(116, 292, 128, 184, 16), poly(166, 302, 194, 302), rr(126, 312, 108, 150, 4), arc(180, 468, 3.5, 3.5, 0, 360, 10)], { speed: 2.2 }); W(.3); // the phone
   SOUND('buzz'); W(.6);
-  WRITE('mom:', 130, 334, 14, { col: GRAPHITE, cps: 20 }); W(.05);
-  doodle([rr(126, 340, 104, 50, 9)], { pen: 'fine', speed: 2 }); // (inside the phone's screen: 122 to 234)
-  WRITE("how's the lizard?", 131, 362, 15, { cps: 18 }); WRITE('love, mom', 131, 382, 15, { cps: 18 }); W(1.4); // (91 wide: in its bubble, whichever way the line wobbles)
-  WRITE('me:', 188, 418, 14, { col: GRAPHITE, cps: 20 }); W(.05);
-  doodle([rr(172, 424, 52, 30, 8)], { pen: 'fine', speed: 2 });
-  SAY('c129', [['fine.', 182, 444]], 182, 444, 17); W(1.3); // in a perfectly normal voice
-  TALLY(); W(1.6); // lies: |
-  WRITE("mom's back at 8. otis is back in 8 days.", 62, 562, 22); W(.4);
-  WRITE("i'm going to find him", 62, 594, 22); W(.1); WRITE('before either of those.', 62, 626, 22); W(1);
-  SAY('c130', ["i'm leaving his sun on."], 62, 690, 22); W(.4); // (however long the line is: the note comes after it)
+  WRITE('mom:', 132, 332, 14, { col: GRAPHITE, cps: 20 }); W(.05);
+  doodle([rr(128, 338, 104, 50, 9)], { pen: 'fine', speed: 2 });
+  WRITE("how's the lizard?", 133, 360, 15, { cps: 18 }); WRITE('love, mom', 133, 380, 15, { cps: 18 }); W(1.4);
+  WRITE('me:', 186, 414, 14, { col: GRAPHITE, cps: 20 }); W(.05);
+  doodle([rr(172, 420, 52, 30, 8)], { pen: 'fine', speed: 2 });
+  SAY('c129', [['fine.', 182, 440]], 182, 440, 17); W(1.3); // in a perfectly normal voice
+  TALLY(); W(1.8); }); // lies: |
+  TURN(); page11();
+}
+
+// ---------- 11: his sun ----------
+function page11() {
+  BED('hum', .55);
+  WRITE("mom's back at 8. otis is back in 8 days.", 62, 114, 22); W(.4);
+  WRITE("i'm going to find him", 62, 146, 22); W(.1); WRITE('before either of those.', 62, 178, 22); W(1);
+  MARKSAY('c130', "i'm leaving his sun on.", 62, 242, 1.25, { seed: 9 }); W(.4); // (second size: it's a whisper, and it's long)
   MUSIC('night'); BED('hum', .8); // one note, held
-  doodle([bez(298, 676, 302, 660, 334, 660, 338, 676, 8), poly(296, 676, 340, 676)], { speed: 1.4 }); doodle([poly(306, 682, 302, 692), poly(318, 682, 318, 694), poly(330, 682, 334, 692)], { pen: 'fine', speed: 1.6 }); // his sun
+  doodle([bez(180, 330, 184, 312, 220, 312, 224, 330, 8), poly(176, 330, 228, 330)], { speed: 1.4 }); W(.2); // his sun
+  for (const [a, l] of [[-.5, 22], [-.25, 32], [0, 36], [.25, 32], [.5, 22]]) P_('pencil', poly(202 + Math.sin(a) * 14, 338, 202 + Math.sin(a) * (14 + l), 338 + Math.cos(a) * l), { w: 1.3, speed: 2 });
   W(2.6);
-  // and the page stays open until you turn it. she keeps her pen (there's nothing to write). after a beat the corner of the page lifts a little: a tap, or a swipe, and it turns. or it turns itself, in a while
+  // and the page stays open until you turn it. after a beat the corner of the page lifts a little: a tap, or a swipe, and it turns. or it turns itself, in a while
   const lift = { L: 0 }; let lg = null; PROP(() => corner(lg, lift), { z: 'over' });
   lg = GATE({ id: 'leave', kind: 'mark', targets: [{ id: 'page', box: [0, 0, 390, 780] }], pen: false, taps: true, aside: null, aside2: null, arrow: false, timeout: 20, waitMusic: null, settle: 0,
     auto(g, res) { res.hits = ['page']; res.target = 'page'; res.path = []; },

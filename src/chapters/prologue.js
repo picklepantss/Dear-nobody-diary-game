@@ -1,122 +1,160 @@
-// the prologue. friday, the last day before february break (design/game-bible.md, part D3: P01-P26).
-// page 1: dear nobody, day eleven, her, beanpole (the gate: cross it out). page 2: the wrong boy, ok., the wings, otis and the lizard.
-// page 3: dean, february break, pamela, trust. she draws gary in the margin and he blinks. i said ok.
+// the prologue. friday, the last day before february break (design/game-bible.md, part D3: P01-P26). laid out by the rulebook (its appendix): seven pages.
+// P1 dear nobody, and her, small. P2 beanpole (the gate: cross it out), crumpled. P3 the wrong boy. P4 the wings, a page to themselves.
+// P5 otis and the lizard; dean walks past. P6 february break, maine, pamela (boxed in). P7 she draws gary, big, and he goes to live in the margin. i said ok.
 (() => {
-const strike = (it, o) => { const w = measure(it.s, it.size), x0 = it.x - 4, x1 = it.x + w + 4, y = it.y - it.size * .28; o = o || {};
-  return o.hard ? poly(x0, y + 1, x1, y - 3, x0 + 6, y + 4, x1 - 2, y) : poly(x0, y, x1, y - 2); };
-const OKB = { x: 300, y: 504, w: 62, h: 36, s: 'ok.', tip: [318, 556] };
-const FLYP4 = [[222, 600], [222, 600], [186, 616], [134, 640], [80, 616], [50, 536], [44, 420], [58, 300], [104, 200], [190, 156], [282, 166], [342, 232], [356, 318], [330, 382], [262, 408], [176, 412], [120, 448], [118, 530], [140, 596], [180, 622], [214, 622], [230, 618], [230, 618]]; // the loop: low, round the page, back in to land where she stood
+const strikeBox = (x0, x1, y, hard) => hard ? poly(x0, y + 1, x1, y - 3, x0 + 6, y + 4, x1 - 2, y) : poly(x0, y, x1, y - 2);
+const strike = (it, o) => { const w = measure(it.s, it.size); return strikeBox(it.x - 4, it.x + w + 4, it.y - it.size * .28, o && o.hard); };
+const P_ = (pen, pts, o) => S(pen, pts, pg(Object.assign({ gap: .05, speed: 3 }, o || {})));
+// pamela, sitting on the line at (x, y), looking straight at you: round, very still, very round eyes. one line, no fill. she has killed before
+function CAT(x, y, s, o) { const I = (P, q) => P_('ink', P.map((v, i) => i % 2 ? y + v * s : x + v * s), Object.assign({ wob: .9, speed: 1.4 }, o, q)), F = (P, q) => I(P, Object.assign({ w: .65 }, q));
+  I(join(bez(-13, -30, -20, -18, -21, -6, -17, 0, 10), poly(-17, 0, 17, 0), bez(17, 0, 21, -6, 20, -18, 13, -30, 10)));
+  I(smooth([-15, -34, -17, -50, -8, -44, 0, -46, 8, -44, 17, -50, 15, -34, 13, -27, 0, -24, -13, -27], true));
+  F(arc(-6, -36, 3.4, 3.4, 0, 360, 12)); F(arc(6, -36, 3.4, 3.4, 0, 360, 12)); P_('fill', [x - 6 * s, y - 35.6 * s, x - 6 * s + .4, y - 35.6 * s], { w: 1.4, wob: 0, speed: 1 }); P_('fill', [x + 6 * s, y - 35.6 * s, x + 6 * s + .4, y - 35.6 * s], { w: 1.4, wob: 0, speed: 1 }); // the eyes. round. not blinking
+  F(poly(-1.5, -30.5, 1.5, -30.5, 0, -29, -1.5, -30.5)); F(poly(-12, -31, -24, -33)); F(poly(-12, -29.5, -24, -28)); F(poly(12, -31, 24, -33)); F(poly(12, -29.5, 24, -28));
+  F(poly(-5, -14, -5, 0)); F(poly(5, -14, 5, 0)); F(arc(-7, 0, 4, 2.4, 180, 360, 6)); F(arc(7, 0, 4, 2.4, 180, 360, 6));
+  I(bez(17, -3, 34, -2, 38, 14, 28, 22, 12), { w: .9 }); }
+// dean: a hood and two eyebrows (the rulebook: that's all he is). feet at 0, about 130 tall at 1, facing left. ph, st: his walk
+function deanParts(ph, st) { const out = [], A = (id, P, e) => out.push(Object.assign({ id: 36000 + id, P }, e)), PAP = { fill: PAPER }, BLK = { fill: INK };
+  [[-1, 0], [1, Math.PI]].forEach(([sg, p0], i) => { const fx = -2 + sg * 0 + 7 * Math.sin(ph + p0) * st, fy = -4 * Math.max(0, Math.cos(ph + p0)) * st; // feet take turns
+    A(1 + i * 2, sleeve(line(sg * 4, -48, fx, fy - 6), 3.4), BLK); A(2 + i * 2, smooth(poly(fx + 4, fy - 6, fx + 4, fy + 1, fx - 12, fy + 1, fx - 11, fy - 3, fx - 3, fy - 7), true), PAP); });
+  A(10, join(bez(-14, -98, -17, -84, -17, -64, -15, -46, 10), line(-15, -46, 15, -46), bez(15, -46, 17, -64, 17, -84, 13, -98, 10), bez(13, -98, 6, -101, -6, -101, -14, -98, 6)), PAP); // the hoodie
+  A(11, bez(-11, -62, -4, -59, 4, -59, 11, -62, 6), { pen: 'fine' }); A(12, line(-5, -98, -6, -86), { pen: 'fine', w: .8 }); A(13, line(1, -98, 0, -87), { pen: 'fine', w: .8 }); // the pocket, the strings
+  A(14, join(bez(-3, -96, -24, -98, -26, -126, -10, -137, 12), bez(-10, -137, 6, -144, 20, -132, 17, -112, 12), bez(17, -112, 16, -102, 10, -97, 4, -96, 8)), PAP); // the hood, up
+  A(15, smooth(poly(-17, -118, -16, -128, -8, -132, 0, -126, 0, -112, -4, -104, -13, -105), true), PAP); // his face, in it
+  A(16, poly(-15.5, -121, -9.5, -119.2, -9.5, -117.4, -15.5, -118.8), BLK); A(17, poly(-7, -118.8, -1.4, -121.2, -1.2, -119, -7, -117.2), BLK); // two eyebrows
+  return out; }
+const GT = (() => { const A = [-27, -2.6, -35, -1.6, -42, -2.4, -48, -6, -50, -12, -46, -17, -40, -17, -37, -13, -39, -9.5, -42, -10.5], B = [-27, 2.6, -36, 3, -45, 1.4, -52, -4, -54.5, -12, -51, -19, -44, -22, -37, -20, -33.5, -14.5, -35.5, -8.5, -40, -6.5, -42, -10.5];
+  const m = P => { const q = []; for (let i = 0; i < P.length; i += 2) q.push(-24 + P[i + 1] * 1.1, -58 - (P[i] + 27) * 1.1); return q; }; return [{ id: 36050, P: smooth(m(A)), w: .8 }, { id: 36051, P: smooth(m(B)), w: .8 }]; })(); // gary's tail, hanging out of the bottom of the backpack (otis's own units)
+const OTIS0 = { arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 };
 
 CHAPTER('prologue', { title: 'friday', build() {
-  // ---------- page 1: dear nobody ----------
+  // ---------- P1: dear nobody ----------
   TXT('dear diary,', 64, 113, 30, { mute: 1 }); W(.6);
   S('red', poly(60, 106, 176, 101, 64, 110, 178, 105), pg({ speed: 2.6, gap: .1, wob: .8 })); W(.5); // the diary's own red pen. no.
   SAY('p01', ['dear nobody,'], 60, 147, 40); W(.7);
   MUSIC('prologue');
-  SAY('p02', ['mom gave me this on day one.', '"because you hold things in."'], 62, 178, 23); W(.5);
-  SAY('p03', ["it's day eleven."], 62, 242, 23); W(.6);
-  SAY('p04', ['so. this is me holding things out.'], 62, 274, 23); W(.8);
-  DRAW_BEA(344, 530, .52, { look: [-.3, .3], head: .04 }, { wake: true, sp: 2.1, gp: .4 }); // small. she always draws herself small
-  W(2.3); const t5 = TEND; SPEAK('p05'); W(.4); const t6 = TEND; SPEAK('p06'); W(.9);
-  WRITE('pens: black (everything).', 58, 700, 15, { col: GRAPHITE, cps: 22 }); W(.15);
-  WRITE('blue (water only).', 88, 718, 15, { col: BLUE, cps: 22 }); W(.15); // tried out in the blue
-  WRITE('nobody needs a green.', 70, 736, 15, { col: GRAPHITE, cps: 22 }); W(.9);
-  WRITE('new town. new school.', 62, 338, 23); W(.1);
-  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23) + 6, 338], ['"fresh start" like it\'s a prize.', 64, 370]], 62, 338, 23); W(.9);
-  const t8 = TEND; SAY('p08', ['first day, a boy behind me said it.'], 62, 402, 23); W(1.1);
-  MUSIC(null); W(.4); // the music goes out before the word
-  const bp = TXT('beanpole', 64, 466, 34, { mute: 1, cps: 6 }); W(.1); TXT('beanpole', 64.8, 466.5, 34, { mute: 1, cps: 11 }).seed = bp.seed; // and again, harder, over the same letters
-  const tBp = TEND; W(1.2);
-  SPEAK('p09'); W(3);
+  SAY('p02', ['mom gave me this on day one.', '"because you hold things in."'], 62, 210, 23); W(.5);
+  SAY('p03', ["it's day eleven."], 62, 274, 23); W(.6);
+  SAY('p04', ['so. this is me holding things out.'], 62, 338, 23); W(.8);
+  DRAW_BEA(196, 722, .47, { look: [-.3, .3], head: .04 }, { wake: true, sp: 1.9, gp: .4 }); // 100 tall, on the last line. she always draws herself small
+  W(2.3); const t5 = TEND; SPEAK('p05'); W(.4); const t6 = TEND; SPEAK('p06'); W(1.6);
   ACT((q, t) => {
     const k5 = t - t5; if (k5 > 0 && t < t6) { q.look = [.15, .1]; q.mouth = 0; } // that's me. (at you)
     const k6 = t - t6; if (k6 > 0 && k6 < 2.4) { const e = sm(k6, .15, .45) * (1 - sm(k6, 1.6, 2.1)); q.y = -5 * e; q.fL = [0, 0, .7 * e]; q.fR = [0, 0, .7 * e]; q.armL = lerpA(q.armL, [-.04, 0], e); q.armR = lerpA(q.armR, [0, .04], e); q.head = -.06 * e; q.look = [.15, .1]; } // taller. in real life
-    if (t > t8 && t < tBp + 4) { q.look = [-1, .35]; q.head = .07; q.mouth = 0; q.lean = .01; } // she doesn't look at you for this bit
   });
-  GATE({ id: 'beanpole', kind: 'cross', targets: [{ id: 'word', text: bp }], penAt: [196, 592], aside: '(you do it.)', aside2: '(cross it out.)', save: 'prologueStroke', waitMusic: null, // the music is out on purpose: it stays out while she waits
-    auto(g, res) { SAY('p10x', ["fine. i'll do it."], 62, 530, 22); W(.3); // no self-pity
-      const P = strike(bp, { hard: 1 }); S('ink', P, pg({ speed: 1.3, gap: .1, wob: 1.6 })); W(.3);
-      res.hits = ['word']; res.target = 'word'; res.path = [P.map(v => Math.round(v))]; },
-    react: {
-      cross: ['p10', ['thanks.'], 248, 498, 22, { col: GRAPHITE }], _: ['p10', ['thanks.'], 248, 498, 22, { col: GRAPHITE }],
-      tick: () => { SAY('p10t', ['you ticked it.', "like it's correct?"], 62, 530, 22); W(.6); S('ink', strike(bp, { hard: 1 }), pg({ speed: 1.5, gap: .1, wob: 1.4 })); W(.4); }, // once only
-      timeout: () => {} },
-    then(res) { SET('prologueMark', res.kind); W(2); TURN(); page2(); } });
+  TURN(); page2();
 } });
 
-// ---------- page 2: the wrong boy ----------
+// ---------- P2: beanpole ----------
 function page2() {
-  const A = { x: 230, y: GY, s: 1.12 }, OT = 322;
   MUSIC('prologue');
-  DRAW_BEA(A.x, A.y, A.s, { x: -100, lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 4.6, gp: .08, wob: .9, min: .02 }); W(.3); // quick and sure: she has drawn herself a hundred times
-  SAY('p11', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 114, 23); W(.3);
-  const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT - A.s * x, GY + A.s * y], { speed: 3.4, gap: .035, min: .03, sc: A.s });
-  const tOt = TEND; ot.forEach(it => { it.off = tOt; }); W(.35);
-  const tWalk = TEND; SAY('p12', ['so at lunch i walked up and said', ['"yeah. beanpole. that\'s me."', 64, 210]], 62, 178, 23); W(1.5); // a full beat
-  SAY('p13', ['it was the wrong boy.'], 62, 242, 23); W(.5);
-  const tOk = TEND; W(2.3);
-  SAY('p14', ['he said "ok."'], 62, 274, 23); W(.5);
-  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23) + 6, 274], ['like it was never a big deal.', 62, 306, .02]], 62, 274, 23); W(.8); // the moment the name stops hurting
-  FLY({ land: 1, path: FLYP4, dur: 8.6 }); // (the wings bring their own music, and it stays out after) ★ her drawing takes the pen, draws herself wings, and goes round the whole page
-  TXT('i did NOT draw that.', 40, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
-  const tHuh = TEND; SPEAK('p16'); W(1.3);
-  MUSIC('prologue');
-  SAY('p17', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 338, 23); W(.15);
-  const lz = drawIn(parts('liz', lizParts), (x, y) => [OT - A.s * (1.45 * (x + 12) - 12), GY + A.s * (1.45 * (y + 98) - 98)], { speed: 1.25, sc: A.s * 1.45 }); W(.15);
-  const tLiz = TEND; lz.forEach(it => { it.off = tLiz; }); W(.6);
-  const tNot = TEND; SAY('p18', ['i did not ask about the lizard.'], 62, 402, 23); W(1.4);
-  const one = TXT('i asked one question', 64, 434, 23, { mute: 1 }); W(.35); S('ink', strike(one), pg({ speed: 1.6, gap: .1, wob: 1 })); W(.3);
-  const tAsk = TEND; SAY('p19', ['...i asked eleven questions.'], 62, 466, 23); W(2.6);
-  // her, once she's drawn: scheming, then right up to him. (after the flight, ACT's second half: she's landed)
-  ACT((q, t) => {
-    const w = t - tOt; if (t < tWalk && w > -3) { q.mouth = 2; q.look = [.3, -1]; q.armR = CHIN; q.hip = bounce(t, 2.6, 2); if (t > LN("it's not an insult") + 1.2) { q.armR = [-.38, 1.04]; q.armL = [.44, -.74]; q.head = -.1; q.lean = -.04; q.look = [.3, -.2]; q.hip = 0; } } // scheming. she bobs when she schemes. then, hands on hips: a brand
-    const k = t - tWalk; if (k > 0) { q.x = -100 + 100 * sm(k, .2, 1.5); q.mouth = 2; q.look = [1, .5]; q.hip = 0; stride(q, q.x + 100, 100, { S: 50, lift: 10, arms: .5, lean: 1.8 }); if (k >= 1.5) { q.lean = -.07; q.head = -.07; q.armR = SELF; q.armL = [.2, .5]; } } else q.x = -100; // right up to him. hand on heart
-    const ye = t - LN('"yeah'); if (ye > .1 && t < tOk + .5) { const e = sm(ye, .1, .4), pat = Math.abs(Math.sin((ye - .3) * 9)) * sm(ye, .3, .4) * (1 - sm(ye, 1.1, 1.5)); q.lean = -.13 * e; q.head = -.17 * e; q.armR = reach(7 + 7 * pat, -141); q.armL = lerpA(q.armL, [.44, -.74], e); q.hip = 0; q.mouth = 2; q.look = [1, .2]; if (ye > .6) q.blink = 1; } // yeah. beanpole. that's me. chin up, pat pat
-    const wr = t - LN('it was the wrong'); if (wr > 0 && t < tOk + .5) { q.mouth = 0; q.look = [.15, .1]; q.head = 0; q.lean = 0; q.armR = base(0).armR; q.armL = base(0).armL; } // to you. it was the wrong boy
-    const o = t - tOk; if (o > .5) { q.lean = 0; q.head = 0; q.mouth = 0; q.armR = base(0).armR; q.armL = base(0).armL; q.look = [1, .6]; q.hip = 2.5; if (o > 1.4) { q.head = -.11; q.mouth = 3; } if (o > 2.6) { q.mouth = 0; if ((o > 2.7 && o < 2.8) || (o > 2.95 && o < 3.05)) q.blink = 1; } } // ...ok? she had a whole speech
-    if (t > LN("that's it. just") + .2) { q.look = [.15, .1]; q.head = 0; } // to you. just ok.
-    const bd = t - LN('like it was never'); if (bd > .3 && bd < 2.4) { const e = sm(bd, .3, .6) * (1 - sm(bd, 1.8, 2.4)); q.armR = lerpA(q.armR, [.15, 1.25], e); q.armL = lerpA(q.armL, [-.1, -1.25], e); q.head = .1 * e; q.hip = 2.5 + 2 * e; } // a shrug. no big deal. apparently
-  }, (q, t) => { // landed
-    const h = t - tHuh; if (h > -.6 && t < tLiz) { q.look = [-.4, -1]; q.head = -.07; if (h > .15) { q.mouth = 2; q.hip = bounce(h - .15, 8, 2.5) * Math.max(0, 1 - (h - .15) * .8); } if (h > 2.6) { q.look = [1, .3]; q.head = 0; } } // huh. (the loop. she's not displeased)
-    const l = t - tLiz; if (l > .5) { q.head = .06; q.lean = .05; q.hip = 2; q.look = [1, .3]; q.mouth = 0; } // she is not interested in the lizard
-    const n = t - tNot; if (n > .2 && t < tAsk) { const e = sm(n, .2, .5); q.head = -.16; q.lean = -.04; q.blink = 1; q.look = [-.4, -.3]; q.mouth = 0; q.armR = lerpA(q.armR, reach(-1, -134), e); q.armL = lerpA(q.armL, reach(16, -131, 1), e); } // she did not. arms folded. nose up
-    const a = t - tAsk; if (a > 0) { const dn = sm(a, 0, .6) * (1 - sm(a, 3.2, 3.8)); q.lean = .09 * dn; q.hip = 9 * dn + bounce(a, 6, 2) * dn; q.head = .1 * dn; q.look = [1, .4]; q.mouth = a < 3.2 ? (Math.floor(a * 7) % 2 ? 3 : 0) : 2; if (dn > .05) { q.armR = lerpA(q.armR, [.75 + Math.sin(a * 5) * .2, 1.5 + Math.sin(a * 5 + 1) * .25], dn); q.armL = lerpA(q.armL, [-.5 - Math.sin(a * 5 + 2) * .15, -1.2], dn); } } // eleven. both hands
-  });
-  // otis: drawn in, and then alive. he has to look a long way up
-  PROP(boil => { if (T < tOt) return; const o = T - tOk, hop = o > .6 && o < 1.2 ? 4 * Math.sin((o - .6) / .6 * Math.PI) : 0, k = T - tWalk, l = T - tLiz, a = T - tAsk;
-    const st = { flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0] };
-    if (k > 1.3) { st.look = [1, -1]; st.brow = 'up'; st.mouth = 'flat'; }
-    if (o > .6) { st.brow = 'none'; if (o < 2.6) { st.arm = 'shrug'; st.mouth = 'flat'; st.brow = 'up'; } else st.mouth = 'smile'; } // ok.
-    if (a > .4) { const go = a < 3.6; st.mouth = go ? (Math.floor(a * 5) % 2 ? 'laugh' : 'grin') : 'grin'; st.brow = 'up'; st.arm = go ? 'talk' : 'idle'; } // somebody asked about the lizard. finally
-    const pe = l > 0 ? sm(l, .3, .55) * (1 - sm(l, 1.9, 2.3)) : 0; if (pe > .3) st.look = [-1, -.6]; // he comes up out of the bag for a look round
-    const fz = T - M.grab; if (FLCUR && fz > 1.9 && T < M.fly + FLYD + 1.5) { const F = T > M.fly ? flyState(Math.min(T - M.fly, FLYD)).c : [VI.x + 20, VI.y - 150 * A.s], ex = OT - 6 * A.s, ey = GY - 128 * A.s; st.look = [clamp(-(F[0] - ex) / 60, -1, 1), clamp((F[1] - ey) / 60, -1, 1)]; st.brow = 'up'; st.mouth = T > M.fly + .4 ? 'grin' : 'flat'; } // and he watches her go. all the way round
-    drawOtis(OT, hop, st, boil, l >= 0 ? 1 + pe : 0);
-    if (o > .6 && o < 4.2) drawBub(OKB, 7, boil, tOk + .6);
-  });
-  TURN(); page3();
+  WRITE('new town. new school.', 62, 114, 23); W(.1);
+  SAY('p07', [['mom says', 62 + measure('new town. new school. ', 23) + 6, 114], ['"fresh start" like it\'s a prize.', 64, 146]], 62, 114, 23); W(.9);
+  const t8 = TEND; SAY('p08', ['first day, a boy behind me said it.'], 62, 210, 23); W(1.1);
+  DRAW_BEA(318, 498, .47, { look: [-1, .35], head: .07 }, { sp: 3, gp: .3 }); W(.4); // little her, beside where it'll go. she doesn't look at it
+  MUSIC(null); W(.4); // the music goes out before the word
+  const BY = 402, bp = MARK('beanpole', 62, BY, 1.72, { seed: 3, cps: 5 }), BX1 = 62 + bp.w; // heavy, alone, mid-page. slower than her pen
+  const tBp = TEND; W(1.2);
+  SPEAK('p09'); W(3);
+  ACT((q, t) => { if (t > t8 && t < tBp + 4) { q.look = [-1, .35]; q.head = .07; q.mouth = 0; q.lean = .01; } }); // she doesn't look at it, or you, for this bit
+  GATE({ id: 'beanpole', kind: 'cross', targets: [{ id: 'word', box: [58, BY - 22, BX1 + 4, BY + 6] }], penAt: [214, 560], aside: '(you do it.)', aside2: '(cross it out.)', save: 'prologueStroke', waitMusic: null, // the music is out on purpose: it stays out while she waits
+    auto(g, res) { SAY('p10x', ["fine. i'll do it."], 62, 466, 22); W(.3); // no self-pity
+      const P = strikeBox(58, BX1 + 4, BY - 7, true); S('ink', P, pg({ speed: 1.3, gap: .1, wob: 1.6 })); W(.3);
+      res.hits = ['word']; res.target = 'word'; res.path = [P.map(v => Math.round(v))]; },
+    react: {
+      cross: ['p10', ['thanks.'], 62, 466, 19, { col: GRAPHITE }], _: ['p10', ['thanks.'], 62, 466, 19, { col: GRAPHITE }],
+      tick: () => { SAY('p10t', ['you ticked it.', "like it's correct?"], 62, 466, 22); W(.6); S('ink', strikeBox(58, BX1 + 4, BY - 7, true), pg({ speed: 1.5, gap: .1, wob: 1.4 })); W(.4); }, // once only
+      timeout: () => {} },
+    then(res) { SET('prologueMark', res.kind); W(2); TURN({ crumple: 1 }); page3(); } }); // the one page she wants gone
 }
 
-// ---------- page 3: february break ----------
+// ---------- P3: the wrong boy ----------
 function page3() {
   MUSIC('prologue');
-  WRITE('the beanpole boy (dean) went past', 62, 114, 22); W(.1);
-  WRITE('and said "still got him then."', 62, 146, 22); W(.6);
-  WRITE("otis didn't say anything.", 62, 178, 22); W(.5);
-  WRITE('boys are weird.', 62, 210, 22); W(1.4);
-  WRITE('today was the last day before', 62, 274, 22); W(.05);
-  WRITE('february break.', 62, 306, 22); W(.3);
-  SAY('p20', ["otis has to go to his nana's in maine"], 62, 338, 23); W(.1);
-  WRITE('for 9 days. the top part.', 62, 370, 22); W(.25);
-  WRITE("it's mostly trees.", 62, 402, 22); W(.7);
-  SAY('p21', ['his nana has a cat named pamela.'], 62, 434, 23); W(.5);
-  SAY('p22', ['pamela has killed before.'], 62, 466, 23); W(1.4);
-  WRITE("so he asked if i'd mind gary.", 62, 530, 23); W(.6);
-  SAY('p23', ["he said i'm the only person he trusts."], 62, 562, 23); W(.7);
-  SAY('p24', ["he's known me eleven days."], 62, 594, 23); W(1.4);
-  NOSKIP(() => { // the first time you see him: big, in the space at the bottom, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
-    LIZARD.draw({ x: 218, y: 700, a: Math.PI, scale: 2.1, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
-    LIZARD.path([[218, 700], [150, 703], [95, 710], [62, 711], [49, 703], [47, 694]], 2.6, { ease: true, scaleTo: 1 }); W(2.8); LIZARD.home(694); W(.8); }); // and off to the margin, getting small: that's where he lives now. (and if your finger comes near, he edges toward it)
-  MUSIC(null); SAY('p26', ['i said ok.'], 62, 658, 23); W(2.2); // and the music goes out with it
+  SAY('p11', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 114, 23); W(.5);
+  SAY('p12', ['so at lunch i walked up and said', ['"yeah. beanpole. that\'s me."', 64, 210]], 62, 178, 23); W(1.5); // a full beat
+  SAY('p13', ['it was the wrong boy.'], 62, 274, 23); W(.4);
+  const OX = 70 + measure('it was the wrong boy.', 23) + 40, OY = 278, OS = .44; // otis, small, at the end of the line: he arrives here
+  const ot = drawIn(parts('otisP3', () => otisParts(Object.assign({}, OTIS0, { flip: -1, mouth: 'flat' }))), (x, y) => [OX - OS * x, OY + OS * y], { speed: 2.6, gap: .03, min: .03, sc: OS });
+  const tOt = TEND; ot.forEach(it => { it.off = tOt; }); W(1.2);
+  SAY('p14', ['he said "ok."'], 62, 338, 23); W(.5);
+  SAY('p15', [["that's it. just ok.", 64 + measure('he said "ok." ', 23) + 6, 338], ['like it was never a big deal.', 62, 370, .02]], 62, 338, 23); W(.8); // the moment the name stops hurting
+  const tOk = LN('he said "ok."');
+  PROP(boil => { if (T < tOt) return; const o = T - tOk, st = Object.assign({}, OTIS0, { mouth: 'flat' }); if (o > 0 && o < 2.2) { st.arm = 'shrug'; st.brow = 'up'; } if (o > 3.4) st.mouth = 'smile';
+    st.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0; drawParts(parts('otis3' + st.arm + st.mouth + st.brow + st.blink, () => otisParts(st)), OX, OY, OS, -1, boil); });
+  W(1.4); TURN(); page4();
+}
+
+// ---------- P4: the wings (the prologue's page to itself) ----------
+const FLYP4 = [[200, 600], [200, 600], [164, 560], [108, 470], [80, 380], [100, 290], [160, 228], [250, 212], [326, 246], [352, 326], [334, 400], [268, 456], [196, 470], [136, 520], [128, 596], [160, 640], [200, 640]];
+function page4() {
+  MUSIC(null); W(.6);
+  DRAW_BEA(200, 722, 1.42, { look: [.15, .1] }, { sp: .95, gp: .7, wob: 1 }); // she draws herself big, in silence (about nine seconds)
+  W(1.3);
+  FLY({ land: 1, path: FLYP4, dur: 8.6 }); // ★ her drawing takes the pen, draws herself wings, and goes once round the whole page. (the wings bring their own music)
+  TXT('i did NOT draw that.', 62, 146, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
+  const tHuh = TEND; SPEAK('p16'); W(2.5);
+  ACT(() => {}, (q, t) => { const h = t - tHuh; if (h > -.6) { q.look = [-.4, -1]; q.head = -.07; if (h > .15) { q.mouth = 2; q.hip = bounce(h - .15, 8, 2.5) * Math.max(0, 1 - (h - .15) * .8); } } }); // huh. (the loop. she's not displeased)
+  TURN(); page5();
+}
+
+// ---------- P5: otis and the lizard. dean ----------
+function page5() {
+  MUSIC('prologue');
+  SAY('p17', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 114, 23); W(.3);
+  const OX = 128, OY = 722, OS = .72;
+  const ot = drawIn(parts('otisP5', () => otisParts(Object.assign({}, OTIS0))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 3, gap: .03, min: .03, sc: OS }); W(.1);
+  const tl = drawIn(parts('gtail', () => GT.map(e => Object.assign({ pen: 'ink' }, e))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 1.4, sc: OS }); // and his tail, out of the bottom of it
+  const tOt = TEND; ot.concat(tl).forEach(it => { it.off = tOt; }); W(.6);
+  SAY('p18', ['i did not ask about the lizard.'], 62, 210, 23); W(1.4);
+  const one = TXT('i asked one question', 64, 274, 23, { mute: 1 }); W(.35); S('ink', strike(one), pg({ speed: 1.6, gap: .1, wob: 1 })); W(.3);
+  const tAsk = TEND; SAY('p19', ['...i asked eleven questions.'], 62, 306, 23); W(1.6);
+  // dean: in along the last line, behind otis, from the right. he stops. "still got him then." the tail goes in. otis's face does nothing. dean walks off the edge
+  const tD = TEND, DS = .78, X0 = 440, XS = 236, X1 = -70, tStop = tD + 2.6, tBub = tStop + .5, tTail = tBub + 1.1, tGo = tBub + 3.4, tOff = tGo + 3.2; W(tOff - tD + .4);
+  const dx = t => t < tStop ? lerp(X0, XS, sm(t, tD, tStop) * .25 + (t - tD) / (tStop - tD) * .75) : t < tGo ? XS : lerp(XS, X1, Math.min(1, (t - tGo) / (tOff - tGo)));
+  const BUB = { x: 196, y: 512, w: 178, h: 44, s: 'still got him then.', tip: [246, 590] };
+  PROP(boil => { if (T < tD || T > tOff + .2) return; const x = dx(T), d = Math.abs(x - X0), walking = (T < tStop || T > tGo) ? 1 : 0; drawParts(partsNow(deanParts(d / 9, walking)), x, OY, DS, 1, boil); });
+  PROP(boil => { if (T < tOt) return; const st = Object.assign({}, OTIS0), a = T - tAsk; if (a > .3 && a < 3) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally
+      if (T > tD + 1) { st.mouth = 'flat'; st.brow = 'none'; st.arm = 'idle'; st.look = [0, 0]; } // nothing. his face does nothing
+      st.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0; drawParts(parts('otis5' + st.arm + st.mouth + st.brow + st.blink, () => otisParts(st)), OX, OY, OS, 1, boil);
+      const k = sm(T, tTail, tTail + .9); if (k < 1) { ctx.save(); ctx.translate(OX, OY); ctx.scale(OS, OS); ctx.beginPath(); ctx.rect(-70, -56.5, 70, 80); ctx.clip(); ctx.translate(0, -52 * k); drawParts(parts('gtail', () => GT.map(e => Object.assign({ pen: 'ink' }, e))), 0, 0, 1, 1, boil); ctx.restore(); } // slides back in
+      if (T > tBub && T < tGo + .6) drawBub(BUB, 9, boil, tBub); }, { z: 'over' });
+  WRITE("otis didn't say anything.", 62, 370, 23); W(.5);
+  WRITE('boys are weird.', 62, 402, 23); W(1.6);
+  TURN(); page6();
+}
+
+// ---------- P6: february break. maine. pamela ----------
+function page6() {
+  MUSIC('prologue');
+  WRITE('today was the last day before', 62, 114, 23); W(.05);
+  WRITE('february break.', 62, 146, 23); W(.3);
+  SAY('p20', ["otis has to go to his nana's in maine"], 62, 210, 23); W(.1);
+  const mx = 62 + measure("otis has to go to his nana's in ", 23) + measure('maine', 23) / 2;
+  P_('pencil', smooth([mx, 190, mx - 6, 160, mx - 30, 128, mx - 62, 96, mx - 84, 58]), { speed: 1.4, wob: 1.2, w: 1.2 }); P_('pencil', poly(mx - 90, 72, mx - 84, 57, mx - 70, 66), { speed: 1.4, wob: .8, w: 1.2 }); // ↑ off the top of the page
+  WRITE('maine (far)', mx - 96 - measure('maine (far)', 17), 80, 17, { col: GRAPHITE, cps: 16 }); W(.2);
+  WRITE('for 9 days. the top part.', 62, 242, 23); W(.1);
+  WRITE("it's mostly trees.", 62, 274, 23); W(.7);
+  SAY('p21', ['his nana has a cat named pamela.'], 62, 338, 23); W(.3);
+  CAT(290, 530, 1.6); W(.3); // on the line. round. very still
+  SAY('p22', ['pamela has killed before.'], 62, 402, 23); W(1);
+  P_('ink', poly(244, 436, 342, 434, 344, 534, 242, 536, 244, 434), { speed: 1.5, wob: 1 }); W(.2); // a box round her
+  WRITE('(in maine)', 252, 562, 19, { cps: 12 }); W(1.1);
+  P_('ink', poly(242, 433, 345, 431, 347, 537, 240, 539, 243, 430), { speed: 1.9, wob: 1.4, w: 1.15 }); W(1.6); // and again. harder
+  TURN(); page7();
+}
+
+// ---------- P7: gary. i said ok. ----------
+function page7() {
+  MUSIC('prologue');
+  LIZARD.shy(); // in the prologue he only edges toward a finger. he can't reach you till saturday
+  WRITE("so he asked if i'd mind gary.", 62, 114, 23); W(.6);
+  SAY('p23', ["he said i'm the only person he trusts."], 62, 146, 23); W(.7);
+  SAY('p24', ["he's known me eleven days."], 62, 178, 23); W(1.4);
+  NOSKIP(() => { // the first time you see him: big, in the middle of the page, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
+    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
+    LIZARD.path([[232, 330], [176, 340], [118, 372], [74, 400], [52, 404], [47, 406]], 3, { ease: true, scaleTo: 1 }); W(3.2); LIZARD.home(406); W(.8); }); // and off to the margin, getting small: that's where he lives now
+  MUSIC(null); MARKSAY('p26', 'i said ok.', 62, 498, 1.72, { seed: 6 }); W(2.5); // under where he was. and the music goes out with it
   CORNER(cornerText()); END_CHAPTER();
 }
 })();
