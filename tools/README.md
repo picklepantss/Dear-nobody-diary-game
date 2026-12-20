@@ -10,9 +10,23 @@
 
 ## Testing (headless Chromium, nothing to install)
 
+**Before anything is shown to anyone: `tools/check.sh` must pass.** It runs everything below that checks something
+(build and voice table up to date, the classifier, save/resume, six screens, the whole game as a first read, every
+chapter on its own with and without a stray mark, and every authored test route), prints a summary, and exits
+non-zero if anything failed. About 10 minutes; `--quick` leaves out the full first read (about 5). It stops
+everything it started (by pid, through a marker in their environment) when it's done or interrupted.
+
+The build itself refuses code hidden behind a mid-line `//` note, and sound or voice names that don't exist
+(docs/ENGINE.md, "Scope" and "The build refuses"). The same mid-line check runs over the tools' own JavaScript
+(`python3 tools/jscheck.py tools/*.js`, part of the release check): it caught one in perf.js that had silently turned
+off the CPU slow-down.
+
 | what | command |
 | --- | --- |
-| play it all, drawing each gate's mark | `node tools/play.js --out /tmp/play` (`--ch ch2`, `--flags lies:2`, `--miss`) |
+| **the release check** | `tools/check.sh` (`--quick`, `-j 2`) |
+| play it all, drawing each gate's mark | `node tools/play.js --out /tmp/play` (`--ch ch2`, `--flags lies:2`, `--miss`, `--route deans` (a gate's test route; `none`: she does it), `--seen` (skip as on a replay), `--one` (stop when the chapter ends)) |
+| how it runs on a slow phone (CPU slowed 4x, 6x) | `node tools/perf.js --rates 1,4,6` (`--only flight,chase`; `--net` for the first load and voice over slow connections) |
+| where the time goes in one moment | `node tools/profile.js --moment chase --rate 4` |
 | save, resume, `?ch=`, hold-to-skip rule, voice loading | `node tools/save-test.js` |
 | the mark classifier | `node tools/classify-test.js` |
 | phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate, flight | `node tools/devices.js --out /tmp/devices` |

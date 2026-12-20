@@ -4,6 +4,7 @@
 // and when the real one goes, so does he: the margin is just empty. docs/ENGINE.md ("Doodle Gary") has the API: everything is LIZARD.* (GARY is the engine's: the lizard on the cover label at the end).
 // he is drawn every frame by a LAYERS hook (under her strokes and her writing), on whatever page is open, on the wall clock, so he is
 // alive at a gate while her clock is stopped. scripted things (where he runs, when he's gone) are on the timeline, like everything else.
+// export: LIZARD   (the build gives every module and chapter its own scope: this is the one name the chapters get from here)
 const LIZARD = (() => {
   const LINE = 47, SLOTS = [214, 310, 406, 502, 598, 694], UP = -Math.PI / 2, HOME = 406, CAP = 6;
   const G = { bn: -1 };
