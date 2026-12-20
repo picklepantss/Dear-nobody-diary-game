@@ -17,12 +17,14 @@ const DEV = { phone: [390, 844, 3, 1], small: [360, 640, 2, 1], land: [844, 390,
     await ev('T = 12'); await page.waitForTimeout(200); const d0 = await ev('T'), w0 = Date.now(), b = scr(60, 560); await (touch ? touchScribble(page, b[0], b[1], 200 * L.s, 90 * L.s) : scribble(page, b[0], b[1], 200 * L.s, 90 * L.s)); // drawing during the story: pencil on the page, no skip
     const d1 = await ev('[T, PL.filter(s => s.doodle).length, fast]'); r.doodle = d1[1] && !d1[2] ? `pencil, time x${((d1[0] - d0) / ((Date.now() - w0) / 1000)).toFixed(1)}` : 'no pencil'; await shot('a0-doodle');
     await ev('T = 6'); await page.waitForTimeout(250); await shot('a-writing');
-    for (const f of [2.6, 4.6, 5.6]) { await ev(`T = M.fly + ${f}`); await page.waitForTimeout(150); await shot('b-fly' + f); }
-    await ev('T = M.grab + 1.8'); await page.waitForTimeout(150); await shot('c-hand');
     const sb = scr(340, 32), on0 = await ev('Snd.on'); await tap(sb[0], sb[1]); await page.waitForTimeout(150); const on1 = await ev('Snd.on'); await tap(sb[0], sb[1]); await page.waitForTimeout(150); r.soundSwitch = on0 !== on1 && on0 === (await ev('Snd.on'));
-    await ev('T = GATE ? GATE.t0 - .5 : 176'); for (let i = 0; i < 20 && !(await ev('DRAWMODE')); i++) await page.waitForTimeout(250); await page.waitForTimeout(300);
+    await ev('T = GATE ? GATE.t0 - .5 : 176'); await page.waitForTimeout(250); // (a frame first: DRAWMODE is last frame's, and the game may still be sitting at the gate from before)
+    for (let i = 0; i < 40 && !(await ev('DRAWMODE && GATE && T >= GATE.t0')); i++) await page.waitForTimeout(250); await page.waitForTimeout(300);
     const a = scr(30, 440); await (touch ? touchScribble(page, a[0], a[1], 180 * L.s, 120 * L.s) : scribble(page, a[0], a[1], 180 * L.s, 120 * L.s)); await shot('d-gate');
-    const st = await ev('PL.length ? PL[PL.length - 1].raw.slice(0, 2) : null'); r.inkUnderFinger = st ? `${Math.hypot(st[0] - 30, st[1] - 440).toFixed(1)} units off` : 'no ink';
-    await page.waitForTimeout(8500); r.gateOpened = await ev('!!(GATE && GATE.open)'); r.errors = g.errors.length ? g.errors.slice(0, 3) : 'none';
+    const st = await ev('(() => { const s = PL.find(s => !s.doodle && s.page === CURPAGE); return s && s.raw.slice(0, 2); })()'); // the first stroke of the gate pen on this page, not the last thing in PL (doodles are in there too)
+    r.inkUnderFinger = st ? `${Math.hypot(st[0] - 30, st[1] - 440).toFixed(1)} units off` : 'no ink';
+    await page.waitForTimeout(8500); r.gateOpened = await ev('!!(GATE && GATE.open)');
+    for (let i = 0; i < 12 && !(await ev("!!(GATE && GATE.open && GATE.kind === 'blank')")); i++) { await ev('T = Math.max(T, TEND - .05)'); await page.waitForTimeout(150); if (await ev('!!(GATE && !GATE.open)')) { await ev('INKLEN = 100; openGate()'); await page.waitForTimeout(150); } } // through both gates, to the finale
+    if (await ev("typeof M.fly === 'number'")) { await ev('T = M.grab + 1.8'); await page.waitForTimeout(150); await shot('c-hand'); for (const f of [2.6, 4.6, 5.6]) { await ev(`T = M.fly + ${f}`); await page.waitForTimeout(150); await shot('e-fly' + f); } } else r.flight = 'not reached'; r.errors = g.errors.length ? g.errors.slice(0, 3) : 'none';
     await sheet(g.browser, shots, `${out}/${name}.png`, shots.length, w > h ? 300 : 170); await g.close(); rows.push(r); console.log(JSON.stringify(r)); }
   console.log('sheets in', out); })();
