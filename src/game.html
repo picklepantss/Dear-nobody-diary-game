@@ -796,8 +796,8 @@ const SEC = {
   draw: { s: .44, p: 'air', lv: .5, mel: .45, loop: 1, bars: [BAR('C', 'G4 - - - - - - -'), BAR('Am7'), BAR('F9', '- - - - A4 - G4 -'), BAR('G')] }, // she draws herself. someone is idly picking at a uke
   alive: { s: .31, p: 'pick', lv: .8, mel: .8, sw: .12, hit: 1, loop: 1, bars: THEME },
   moving: { s: .32, p: 'pick', lv: .7, mel: .6, sw: .1, loop: 1, bars: [BAR('Am', 'E5 - - D5 C5 - A4 -'), BAR('F', 'C5 - - - A4 - G4 -'), BAR('C', 'G4 - C5 - E5 - D5 -'), BAR('G', 'D5 - - - B4 - - -'), BAR('Am', 'E5 - - D5 C5 - A4 -'), BAR('F', 'A4 - C5 - F5 - E5 -'), BAR('Dm', 'D5 - - - F5 - E5 D5'), BAR('Gs|G', 'D5 - - - - - - -')] },
-  rise: { s: .16, p: 'rise', lv: 1.35, mel: .7, gl: .8, hit: 1, bars: [BAR('F9', '- - - - C5 - E5 -'), BAR('G', 'G5 - - - B5 - - -')] }, // she draws wings, and this time the four notes come without stopping, over the climb
-  fly: { s: .215, p: 'strum', lv: .9, mel: 1.3, gl: .75, hit: 1, top: 84, bars: [THEME[0], THEME[5], THEME[6], BAR('C', 'C5 - - - - - - -', 'hold')] }, // top: the fifth note, the one she held back in entry 1. her feet leave the ground on it
+  rise: { s: .16, p: 'rise', lv: 1.35, mel: .7, gl: .8, hit: 1, bars: [BAR('F9', '- - - - - - C5 -'), BAR('G', 'E5 - G5 - B5 - - -')] }, // she draws wings, and this time the four notes come without stopping, over the climb
+  fly: { s: .215, p: 'strum', lv: .9, mel: 1.3, gl: .75, hit: 1, top: 84, bars: [THEME[0], THEME[1], THEME[2], THEME[5], THEME[6], BAR('C', 'C5 - - - - - - -', 'hold')] }, // top: the fifth note, the one she held back in entry 1. her feet leave the ground on it. (s is set so the last chord lands when she does)
   plan: { s: .3, p: 'chop', lv: .7, sw: .15, loop: 1, bars: [BAR('Am'), BAR('AmG'), BAR('F'), BAR('E7')] }, // she's thought about it
   old: { s: .36, p: 'sparse', lv: .6, mel: .55, loop: 1, bars: THEME.slice(0, 4) }, // the old her
   newme: { s: .3, p: 'chop', lv: .62, mel: .5, sw: .15, loop: 1, bars: [BAR('Am'), BAR('AmG', 'E4 - - D#4 E4 - - -'), BAR('F'), BAR('E7', 'G#4 - A4 - B4 - - -')] },
@@ -840,7 +840,7 @@ function tuneTick(want) { // follows the story: a new section starts on the next
   if (!MZ.sec && MZ.pend && MZ.pend !== '-') { go(MZ.pend); MZ.next = now + .04; }
   if (!MZ.sec) return; if (MZ.next < now - .25) MZ.next = now + .04; // the tab was asleep
   while (MZ.next < now + .2) { const at = MZ.next - now;
-    if (MZ.pend === '-' && !(MZ.i & 1)) { outro(SEC[MZ.sec], MZ.i, at); MZ.sec = MZ.pend = null; return; }
+    if (MZ.pend === '-' && !(MZ.i & 1)) { const S = SEC[MZ.sec]; if (S.loop || MZ.i < (S.bars.length - 1) * 8) outro(S, MZ.i, at); MZ.sec = MZ.pend = null; return; } // (a last bar that's already the ending just rings)
     if (MZ.pend && !(MZ.i & 7)) go(MZ.pend);
     const S = SEC[MZ.sec]; if (!S.loop && MZ.i >= S.bars.length * 8) { MZ.sec = null; return; }
     step(S, MZ.i, at + (MZ.i & 1 ? S.s * (S.sw || 0) : 0) + (Math.random() - .5) * .014, MZ.fi && MZ.i < 8 ? .4 + .6 * MZ.i / 8 : 1); MZ.i++; MZ.next += S.s; }
@@ -877,7 +877,7 @@ function musAt(cur) { // which bit of the score goes with this moment
   if (cur === PLAN) return quiet(cur) ? null : T < N.old ? 'plan' : T < N.newme ? 'old' : T < N.frog ? 'newme' : T < N.wood ? 'hush' : 'wood'; // the frog gets silence
   if (cur === DAY) { if (GATE && GATE.kind === 'bub' && GATE.since && !GATE.mz && performance.now() - GATE.since > 14000 && !PRESS && INKLEN < 40) GATE.mz = 1; // 'go on.' came at 7 s. if you still haven't started by 14, a bare loop, so you know it hasn't stopped
     return quiet(cur) ? null : T < N3.enter + 2.05 ? 'monday' : T < N3.after ? (GATE && GATE.kind === 'bub' && GATE.mz ? 'more3' : 'cut') : T < N3.calm ? 'relief' : T < DONE_T - .4 ? 'calm' : T < DONE_T + 4 ? 'fin' : null; } // she trips: the walk stops with her. from 'beanpole' to the gate, only the pens
-  if (cur === TUE && FPG === cur && T > M.kend) { const g = T - M.grab, tau = T - M.fly; return g < 3.3 ? null : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), 'rise') : tau < FLYD + .3 ? 'fly' : T < DONE2 - .4 ? null : T < DONE2 + 5 ? 'fin2' : null; } // she scribbles the cloud out in silence. the wings bring the music back. then the red pen gets the quiet, and the signature its two chords
+  if (cur === TUE && FPG === cur && T > M.kend) { const g = T - M.grab, tau = T - M.fly; return g < 3.3 ? null : tau < 0 ? (SEC.rise.s = clamp((M.fly - M.grab - 3.3) / 16, .14, .22), SEC.fly.s = clamp((FLYD - .1) / 40, .19, .25), 'rise') : tau < FLYD + 1 ? 'fly' : T < DONE2 - .4 ? null : T < DONE2 + 5 ? 'fin2' : null; } // she scribbles the cloud out in silence. the wings bring the music back. then the red pen gets the quiet, and the signature its two chords
   if (cur === TUE) return quiet(cur) ? null : T < N4.walk ? 'tues' : T < N4.ok ? 'walk' : T < N4.just + .3 ? 'cut' : T < N4.blank ? 'otis' : T < N4.after ? 'blank' : null; // after what you wrote: nothing under 'huh.' and 'i'm not crossing that out.'
   return null; }
 const TURN1 = () => (TL.find(i => i.k === 'turn') || { t0: 1e9 }).t0, ROOM = .007;
@@ -898,7 +898,7 @@ function soundScript(cur, waiting) {
   if (cur === TUE) { cue('ok', N4.ok + .6, () => { SFX.pop(0, .85); playVo('k3', .8); }); cue('liz', N4.liz, () => { SFX.pop(0, 1.1); bell(83, .35, .08, Snd.fx); bell(88, .3, .16, Snd.fx); });
     if (T > DONE2) { const ps = TL.find(i => i.k === 'text' && i.page === cur && i.t0 > DONE2 && /gary/.test(i.s)); if (ps) cue('ps', ps.t0 + ps.dur + .25, () => { bell(79, .35, 0, Snd.fx); bell(84, .28, .2, Snd.fx); }); } } // the p.s.: two small notes, like a wink
   if (Snd.rain) Snd.rain.gain.setTargetAtTime(Snd.on && cur === 0 && T > M.rain && T < TURN1() + .2 ? .018 : 0, now, .35); // and under the drops, a little hiss. the page takes it with it
-  if (cur === 0 && M.wings0 < 1e9) { const w0 = M.wings0, w1 = Math.max(w0 + 1.4, M.wings1 < 1e9 ? M.wings1 : w0 + 2.2); WINGN.forEach((n, j) => cue('wing' + j, w0 + (w1 - w0) * [.04, .3, .57, .88][j], () => wingNote(j, j === 3))); if (M.wingsx < 1e9) cue('wingx', M.wingsx, () => choke(Snd.a.currentTime, .4)); } // the wings she doesn't finish: four notes, and the fifth never comes. scribbling them out puts a hand on the last one
+  if (cur === 0 && M.wg < 1e9) { const w0 = M.wg + WG.ws, d = (WG.stop - WG.ws) / 3; WINGN.forEach((n, j) => cue('wing' + j, w0 + d * j, () => wingNote(j, j === 3))); cue('wingx', M.wg + WG.red, () => choke(Snd.a.currentTime, .4)); } // the wing she doesn't finish: a note a stroke, C E G B, and the pen stops on the B. the C never comes. the red pen puts a hand on it
   if (T > ENDT + 2.3 && !GARY) cue('gary', ENDT + 2.3, garyPen); // a lizard on the label, in pen
   if (Snd.room) Snd.room.gain.setTargetAtTime(Snd.on && started && T < ENDT + 1.3 ? ROOM : 0, now, T > ENDT ? 1.1 : .6); // the room she's writing in. you only notice it when everything else stops
   tuneTick(musAt(cur));
