@@ -856,9 +856,11 @@ const CHAPTERS = [], CHAP = {}, CHSPAN = [];
 function CHAPTER(id, o) { if (CHAP[id]) throw new Error('chapter ' + id + ' registered twice'); o = Object.assign({ id, tally: CHAPTERS.length > 0 }, o); CHAPTERS.push(o); CHAP[id] = o; }
 const SAVEKEY = 'dearnobody.v1', QS = new URLSearchParams(location.search), NOSAVE = QS.has('nosave');
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVEKEY)); return s && typeof s === 'object' ? s : null; } catch (_) { return null; } }
-function writeSave() { if (NOSAVE) return; try { localStorage.setItem(SAVEKEY, JSON.stringify(SAVE)); } catch (_) {} }
+function writeSave() { if (NOSAVE || REPLAYING) return; try { localStorage.setItem(SAVEKEY, JSON.stringify(SAVE)); } catch (_) {} }
 if (QS.has('fresh')) try { localStorage.removeItem(SAVEKEY); } catch (_) {}
-const SAVE = Object.assign({ ch: null, flags: {}, kept: {}, seen: [], finished: false }, loadSave() || {});
+const SAVE = Object.assign({ ch: null, flags: {}, kept: {}, seen: [], finished: false, contents: false, snaps: {} }, loadSave() || {}); if (!SAVE.snaps) SAVE.snaps = {};
+// contents: the slice is finished and the book is open at the contents page (it reopens there). snaps: each chapter's flags and kept strokes as it began, the first time (what a replay starts from)
+let REPLAYING = null; // the chapter being read again from the contents page: nothing is saved till it's back there
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 function parseFlags(s) { const o = {}; for (const kv of (s || '').split(',')) { if (!kv) continue; const i = kv.indexOf(':'), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? 'true' : kv.slice(i + 1);
   o[k] = v.includes('|') ? v.split('|').filter(Boolean) : v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(+v) ? +v : v; } return o; } // ?flags=lies:3,routePlaces:chip|pond,foundFrog
@@ -870,7 +872,7 @@ function startChapter(id) { const C = CHAP[id]; CURCH = id; const snap = { flags
   CALL(() => chapterBegins(id, snap));
   if (C.corner) CORNER(C.corner); // first thing on a new day: the countdown
   try { C.build(); } catch (e) { console.error('chapter ' + id + ':', e); } }
-function chapterBegins(id, snap) { Object.assign(SAVE, { ch: id, flags: snap.flags, kept: snap.kept, finished: false }); writeSave(); prune();
+function chapterBegins(id, snap) { if (!REPLAYING) { Object.assign(SAVE, { ch: id, flags: snap.flags, kept: snap.kept, finished: false, contents: false }); SAVE.snaps[id] = clone(snap); writeSave(); } prune();
   const i = CHAPTERS.findIndex(c => c.id === id); voChapter(id); if (CHAPTERS[i + 1]) voChapter(CHAPTERS[i + 1].id); voForget([id, CHAPTERS[i + 1] && CHAPTERS[i + 1].id]); } // this chapter's voice first, then the next one's while you play
 // decoded lines take about 0.45 MB each (a chapter's are 10-15 MB): the ones from chapters behind you are let go, or a whole game's would be too much for a phone.
 // (the prologue's come back from inside the page, and any other chapter's from the network, if you go back)
@@ -879,11 +881,32 @@ function voForget(keep) { const busy = new Set(VOP.map(v => v.k)); for (let i = 
   for (const k in VOEL) if (!keep.includes(VO[k].ch) && !busy.has(k)) { try { VOEL[k].removeAttribute('src'); VOEL[k].load(); } catch (_) {} delete VOEL[k]; } }
 // END_CHAPTER(): the page turns over to the next chapter (or, after the last one, she closes the book)
 function END_CHAPTER(o) { o = o || {}; const id = CURCH, i = CHAPTERS.findIndex(c => c.id === id), next = CHAPTERS[i + 1];
-  W(o.wait == null ? 1.4 : o.wait); CALL(() => { if (!SAVE.seen.includes(id)) SAVE.seen.push(id); writeSave(); });
+  W(o.wait == null ? 1.4 : o.wait); CALL(() => { if (REPLAYING) return; if (!SAVE.seen.includes(id)) SAVE.seen.push(id); writeSave(); });
+  if (REPLAYING) { TURN(); W(.4); return contentsPage(); } // a replay ends back at the contents page
   if (!next) return THE_END(o);
   TURN({ leaf: true }); W(.4); startChapter(next.id); }
 // THE_END(o): she takes the pen, leaves the page open a while, and shuts the book. o.gary: and doodle gary walks along the label
 function THE_END(o) { o = o || {}; W(.4); LEAVE(); W(o.hold == null ? 4 : o.hold); CALL(() => { ENDT = T; ENDGARY = !!o.gary; musicFadeOut(2.6); Object.assign(SAVE, { ch: null, flags: {}, kept: {}, finished: true }); writeSave(); }); W(5); }
+// ---------- the contents page: the end of the slice (docs/ENGINE.md, "The contents page") ----------
+// CONTENTS(fn): the contents page's builder, registered at the top of a chapter file (so a reload can open the book there). fn() draws the page and
+// ends in its gate (pen: false, taps: true); the gate's then() calls REPLAY(id) for a day you can read again.
+// CONTENTS_END(fn, o): in place of END_CHAPTER at the end of the slice: the chapter is marked read, the leaf turns, and the book stays open on the
+// contents page (fn, or the one registered). The save says so ({ contents: true, finished: true }) and keeps the flags and strokes: it is not cleared.
+let CONTENTS_FN = null;
+function CONTENTS(fn) { CONTENTS_FN = fn; }
+function CONTENTS_END(fn, o) { o = o || {}; if (typeof fn === 'function') CONTENTS_FN = fn; if (!CONTENTS_FN) throw new Error('CONTENTS_END: no contents page (CONTENTS(fn) at the top of the chapter file)');
+  const id = CURCH; W(o.wait == null ? 1.4 : o.wait); CALL(() => { if (!REPLAYING && !SAVE.seen.includes(id)) SAVE.seen.push(id); });
+  TURN(); W(.4); contentsPage(); }
+function contentsPage() { CURCH = SAVE.ch || CURCH; // (back from a replay, the book is as it was from the moment the page turns: the CALL below. the page itself should read SAVE, not FLAGS)
+  CHSPAN.push({ id: null, t0: TEND, page: PAGE, contents: 1 }); const P = PI_(PAGE); P.tally = false; P.corner = null;
+  for (const b in BEDS) if (b !== 'room') BED(b, 0); BED('room', 1);
+  CALL(() => { if (REPLAYING) { REPLAYING = null; FLAGS = clone(SAVE.flags); KEPT = clone(SAVE.kept); } else { Object.assign(SAVE, { flags: clone(FLAGS), kept: clone(KEPT), finished: true, contents: true }); writeSave(); } prune(); });
+  const g0 = GATES.length; try { CONTENTS_FN(); } catch (e) { console.error('contents:', e); } for (let i = g0; i < GATES.length; i++) GATES[i].contents = 1; }
+// REPLAY(id): from the contents page's gate: chapter id again, from its start, with the flags and strokes it began with the first time. nothing is
+// saved (what you draw in it isn't kept), holding skips as on any replay, and at its END_CHAPTER the book comes back to the contents page
+function REPLAY(id) { if (!CHAP[id]) throw new Error('REPLAY: no chapter ' + id); const sn = SAVE.snaps[id] || { flags: SAVE.flags, kept: SAVE.kept };
+  REPLAYING = id; if (!SAVE.seen.includes(id)) SAVE.seen.push(id); FLAGS = clone(sn.flags); KEPT = clone(sn.kept); TURN(); W(.4); startChapter(id); voEarly(id); }
+const atContents = () => !!(GA && GA.contents && DRAWMODE); // waiting at the contents page: the slice is over (the tools stop here)
 function prune() { let cur = PAGE0; for (const it of TL) if (it.k === 'turn' && T >= it.t0 + it.dur) cur = it.page + 1; // the pages before this one are gone: forget them
   const keep = TL.filter(it => it.page >= cur || (it.k === 'call' && !it.done)); TL.length = 0; TL.push(...keep);
   for (let i = PL.length - 1; i >= 0; i--) if (PL[i].page < cur - 1) PL.splice(i, 1); for (let i = NOTES.length - 1; i >= 0; i--) if (NOTES[i].page < cur) NOTES.splice(i, 1);
@@ -891,14 +914,17 @@ function prune() { let cur = PAGE0; for (const it of TL) if (it.k === 'turn' && 
   for (let i = GATES.length - 1; i >= 0; i--) if (GATES[i].done) GATES.splice(i, 1); for (const k in LNC) delete LNC[k]; PAGE0 = cur; }
 // the whole diary from nothing: where to start (a ?ch= to jump, or the save), with what flags
 let BOOTN = 0;
-function resetAll() { NOTES.length = 0; for (const k in KEEPS) delete KEEPS[k]; TL.length = 0; TEND = 0; SID = 0; PAGE = 0; PAGE0 = 0; LASTPEN = null; LOCK = null; HUSH.length = 0; NOSK.length = 0; GATES.length = 0; GA = null; CHSPAN.length = 0; CURCH = null;
+function resetAll() { NOTES.length = 0; for (const k in KEEPS) delete KEEPS[k]; TL.length = 0; TEND = 0; SID = 0; PAGE = 0; PAGE0 = 0; LASTPEN = null; LOCK = null; HUSH.length = 0; NOSK.length = 0; GATES.length = 0; GA = null; CHSPAN.length = 0; CURCH = null; REPLAYING = null;
   for (const o of [DRAWN, PAGES, FLIGHTS, CUES, FADES, RIGP, PENB, LNC]) for (const k in o) delete o[k]; FLCUR = undefined; useFlight(-1);
   ENDT = 1e9; ENDED = 0; ENDGARY = false; jt = 0; INKLEN = 0; PL.length = 0; LY = [150, 452]; SPR.pg = -1; FLAGS = {}; KEPT = {}; soundReset(); }
 function boot() { resetAll(); const first = !BOOTN++; let id = CHAPTERS.length ? CHAPTERS[0].id : null;
   if (first && QS.get('seen') === 'all') SAVE.seen = CHAPTERS.map(c => c.id);
   if (first && CHAP[QS.get('ch')]) id = QS.get('ch');
   else if (SAVE.ch && CHAP[SAVE.ch] && !SAVE.finished) { id = SAVE.ch; FLAGS = clone(SAVE.flags); KEPT = clone(SAVE.kept); }
+  const toC = CONTENTS_FN && (first && QS.get('ch') === 'contents' || !(first && CHAP[QS.get('ch')]) && SAVE.contents && SAVE.finished); // the slice was finished: the book opens at the contents page
+  if (toC) { FLAGS = clone(SAVE.flags); KEPT = clone(SAVE.kept); }
   if (first && QS.has('flags')) Object.assign(FLAGS, parseFlags(QS.get('flags')));
+  if (toC) { CURCH = SAVE.ch; PI_(0); W(.25); contentsPage(); return; }
   if (!id) return; CURCH = id; PI_(0); GRAB(LY[0], LY[1]); W(.25); startChapter(id); voEarly(id); }
 
 // ---------- sound: the pen is paper noise through a filter. it scratches harder when the nib is really moving ----------
@@ -1568,7 +1594,7 @@ function draw(now) {
   const boil = RM ? 0 : Math.floor(BT() * 6);
   if (!started) { // the diary, shut, and an invitation, in pencil on the cover
     drawCover(1); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
-    if (SAVE.ch && !SAVE.finished && !ENDED) { ctx.fillStyle = '#8e2430'; ctx.beginPath(); ctx.moveTo(300, SHEET.y0); ctx.lineTo(316, SHEET.y0); ctx.lineTo(316, 168); ctx.lineTo(308, 160); ctx.lineTo(300, 168); ctx.closePath(); ctx.fill(); } // the ribbon: where you got to
+    if ((SAVE.ch && !SAVE.finished || SAVE.contents && CONTENTS_FN) && !ENDED) { ctx.fillStyle = '#8e2430'; ctx.beginPath(); ctx.moveTo(300, SHEET.y0); ctx.lineTo(316, SHEET.y0); ctx.lineTo(316, 168); ctx.lineTo(308, 160); ctx.lineTo(300, 168); ctx.closePath(); ctx.fill(); } // the ribbon: where you got to
     const fa = ENDED ? clamp((now - ENDED) / 1800, 0, 1) : 1; ctx.font = '25px ' + FONT; ctx.fillStyle = '#e6dac4'; ctx.textAlign = 'center'; ctx.globalAlpha = (.45 + .25 * Math.sin(now / 520)) * fa; ctx.fillText(fontsReady ? "(sound on. it's better.)" : '...', PW / 2, PH * .58); ctx.globalAlpha = 1;
     if (fontsReady && W_ > H_ * 1.2 && H_ < 600 && COARSE) { ctx.font = '23px ' + FONT; ctx.globalAlpha = .5 * fa; ctx.fillText('(better the other way up.)', PW / 2 + 4, PH * .58 + 44); ctx.globalAlpha = 1; } // a phone on its side: a page this tall is small that way. she says so, quietly
     ctx.textAlign = 'left';

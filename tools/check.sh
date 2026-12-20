@@ -7,7 +7,7 @@
 #   build --check, vo-measure --check                       index.html and the voice table are up to date with src/ and vo/ (and the build's own checks pass)
 #   jscheck.py tools/*.js                                    no // note in the middle of a line has swallowed code in the test tools either
 #   classify-test.js, save-test.js, devices.js               the mark classifier; save, resume, skip and voice loading; six screens
-#   engine-test.js                                           the marker, the pen alone, leaf turns, taped pieces, kept pages, notes, gate hooks, rings, doodle gary
+#   engine-test.js                                           the marker, the pen alone, leaf turns, taped pieces, kept pages, notes, gate hooks, rings, doodle gary, contents page
 #   play.js (the whole game, a first read)                   every gate drawn the way it asks, her lines never skipped
 #   play.js --seen --one --ch <each chapter> [--miss]        each chapter alone, with a stray mark first at every gate and without
 #   play.js --seen --one --ch <chapter> --route <each>       every authored test route at a gate that has them (TRIES in the chapter), and none

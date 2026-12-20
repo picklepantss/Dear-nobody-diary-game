@@ -17,7 +17,8 @@ async function drawPath(page, P) { await page.mouse.move(P[0][0], P[0][1]); awai
   const before = await timeline(page); console.log('scheduled up to the first gate:', JSON.stringify({ TEND: before.TEND, gate: before.gate, chapters: before.chapters }));
   let held = false, reached = false; const hold = async on => { if (on !== held && fast) { held = on; await (on ? page.keyboard.down('Space') : page.keyboard.up('Space')); } };
   await hold(true); let lastPage = -1, lastCh = null, gates = 0, stuck = 0, lastT = -1; const t0 = Date.now(), wall = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
-  for (let i = 0; i < 4000; i++) { await page.waitForTimeout(250); const s = await page.evaluate(`({ T: +T.toFixed(1), p: CURPAGE, d: DRAWMODE, ch: DBG.chapter(), soon: !!GA && T > GA.t0 - 1.2, started, ended: ENDT < 1e8 })`);
+  for (let i = 0; i < 4000; i++) { await page.waitForTimeout(250); const s = await page.evaluate(`({ T: +T.toFixed(1), p: CURPAGE, d: DRAWMODE, ch: DBG.chapter(), soon: !!GA && T > GA.t0 - 1.2, started, ended: ENDT < 1e8, contents: typeof atContents === 'function' && atContents() })`);
+    if (s.contents) { console.log(`the end: waiting at the contents page at T=${s.T} (wall ${wall()})`); reached = true; break; } // the slice ends with the book open there
     if (s.ch !== lastCh) { if (has('one') && firstCh && s.ch !== firstCh) { console.log(`chapter ${firstCh} done: ${s.ch} starts at T=${s.T} (wall ${wall()})`); reached = true; break; } console.log(`chapter ${s.ch} at T=${s.T} (wall ${wall()})`); lastCh = s.ch; firstCh = firstCh || s.ch; }
     if (s.p !== lastPage) { await page.screenshot({ path: `${out}/page${s.p}-start.png` }); lastPage = s.p; }
     await hold(!s.soon && !s.d && !s.ended); // let go before a gate: Space held into a gate is your pen

@@ -1,7 +1,8 @@
 // The engine's newer pieces, checked one by one in the real page (on pages built just for the test, after the game has loaded):
 // the marker (MARK, MARKSAY), the pen on its own (HOVER, the waiting pen, put down and picked up), the leaf turn and beds across it, taped pieces
 // (they cover old ink and lie under new), pages that stay (SHOW_PAGE), pencil notes, gates (hit, closeGate, until, help: false), the ring test
-// for the circle search (the play spec's 1.7 marks), and doodle gary's companion rules (a resting finger, a pen tip at a gate, hold-to-skip).
+// for the circle search (the play spec's 1.7 marks), doodle gary's companion rules (a resting finger, a pen tip at a gate, hold-to-skip), and the
+// contents page (CONTENTS_END, a reload opening there, REPLAY saving nothing), with a little test chapter of its own.
 //   node tools/engine-test.js        prints a line per check, exits 1 if any fails
 const { open } = require('./lib');
 const checks = []; const ok = (name, pass, info) => { checks.push(!!pass); console.log((pass ? 'ok   ' : 'FAIL ') + name + (info !== undefined ? '  ' + JSON.stringify(info) : '')); };
@@ -116,5 +117,22 @@ const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (
   ok('gary: the first time he reaches you, trust + 1 and her pencil says so', gs.trust === 1 && gs.note.includes('(he likes you. rude.)'), gs);
   ok('gary: the dot that called him is not a mark and not a stray', gs.marks === 0 && gs.misses === 0, gs);
   ok('no errors (gary)', !h.errors.length, h.errors.slice(0, 3)); await h.close();
+  // ---- the contents page: the slice ends open there; a reload opens there; a replay saves nothing and comes back ----
+  const reg = `CHAPTER('zz', { title: 'a test day', build() { WRITE('a test day', 62, 146, 23); W(3); CALL(() => { FLAGS.inzz = (FLAGS.inzz || 0) + 1; KEPT.zz = [[1, 2, 3, 4]]; }); W(1); CONTENTS_END(); } });
+    CONTENTS(() => { WRITE('contents', 62, 146, 23); const a = TXT('a test day', 80, 300, 23, { mute: 1 }); GATE({ id: 'contents', kind: 'mark', pen: false, taps: true, targets: [{ id: 'zz', text: a }], aside: null, aside2: null, timeout: 1e6, waitMusic: null, then(res) { REPLAY(res.target || 'zz'); } }); });`;
+  const c = await open({ query: 'fresh&ch=zz', w: 390, h: 844, dpr: 1, start: false }), p3 = c.page; await p3.evaluate(reg); await p3.mouse.click(195, 330);
+  const save = () => p3.evaluate("localStorage.getItem('dearnobody.v1')");
+  const end1 = await until(p3, 'atContents()', 30000), s1 = JSON.parse(await save() || '{}');
+  ok('CONTENTS_END: the slice ends waiting at the contents page; the save says so and keeps the flags and strokes', end1 && s1.contents && s1.finished && s1.flags.inzz === 1 && s1.kept.zz && s1.seen.includes('zz') && s1.snaps.zz && !s1.snaps.zz.flags.inzz, { end1, contents: s1.contents, flags: s1.flags, seen: s1.seen });
+  const raw1 = await save(), tp = await p3.evaluate('(() => { const t = GA.targets[0].box; return [LAY.x + (t[0] + t[2]) / 2 * LAY.s, LAY.y + (t[1] + t[3]) / 2 * LAY.s]; })()'); await p3.mouse.click(tp[0], tp[1]);
+  const inR = await until(p3, 'REPLAYING === "zz" && DBG.chapter() === "zz"', 8000); await p3.waitForTimeout(300);
+  const rs = await p3.evaluate('({ inzz: FLAGS.inzz || 0, skip: skipOK() })');
+  ok('REPLAY(id): the chapter again from its start, with the flags it began with, and holding skips', inR && rs.inzz === 0 && rs.skip, rs);
+  const back = await until(p3, 'atContents() && !REPLAYING', 30000), rb = await p3.evaluate('({ inzz: FLAGS.inzz, kept: !!KEPT.zz })');
+  ok('a replay ends back at the contents page, with the book as it was, and nothing saved', back && rb.inzz === 1 && rb.kept && await save() === raw1, rb);
+  await p3.evaluate("location.search = '?again=1'"); await p3.waitForTimeout(1500); await p3.evaluate(reg); await p3.mouse.click(195, 330);
+  const re = await until(p3, 'atContents()', 10000), rr = await p3.evaluate('({ chs: CHSPAN.map(s => s.id), inzz: FLAGS.inzz, T: +T.toFixed(1) })');
+  ok('after a reload the cover opens straight to the contents page', re && rr.chs.length === 1 && rr.chs[0] === null && rr.inzz === 1 && rr.T < 5, rr);
+  ok('no errors (contents)', !c.errors.length, c.errors.slice(0, 3)); await c.close();
   const failed = checks.filter(c => !c).length; console.log(failed ? `${failed} of ${checks.length} checks FAILED` : `all ${checks.length} checks passed`); process.exit(failed ? 1 : 0);
 })();

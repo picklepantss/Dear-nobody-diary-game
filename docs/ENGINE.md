@@ -86,13 +86,29 @@ CHAPTER('ch3', { title: 'monday', days: 6, build() {
 
 ### The save
 
-`localStorage['dearnobody.v1'] = { ch, flags, kept, seen, finished }`, written when each chapter **starts**
+`localStorage['dearnobody.v1'] = { ch, flags, kept, seen, finished, contents, snaps }`, written when each chapter **starts**
 (with the flags as they were then). Quitting mid-chapter and coming back opens at that chapter's start, with
-those flags. The cover shows a red ribbon when there's a chapter to go back to. Chapters are added to `seen` when
-they end. After the last chapter the save is cleared and the next open starts again from the prologue.
+those flags. The cover shows a red ribbon when there's a chapter (or the contents page) to go back to. Chapters are added to `seen` when
+they end. `snaps[id]`: each chapter's flags and kept strokes as it began, the first time (a replay starts from them).
+After `THE_END` the save is cleared and the next open starts again from the prologue; after `CONTENTS_END` it is
+kept (`contents: true, finished: true`) and the next open is the contents page (below). A replay writes nothing.
 
 URL parameters, for testing: `?ch=ch2` (start there), `?flags=lies:3,routePlaces:chip|pond,foundFrog`
-(numbers, `true`/`false`, `a|b` lists), `?fresh` (forget the save), `?nosave`, `?seen=all` (hold-to-skip as on a replay).
+(numbers, `true`/`false`, `a|b` lists), `?fresh` (forget the save), `?nosave`, `?seen=all` (hold-to-skip as on a replay), `?ch=contents` (open at the contents page, if one is registered).
+
+### The contents page
+
+The slice ends with the book left open on its contents page, not closed.
+
+| call | what |
+| --- | --- |
+| `CONTENTS(fn)` | Registers the contents page: call it at the **top level** of the chapter file, so a reload can open the book there without playing the chapter. `fn()` draws the page and ends in its gate (`pen: false, taps: true, timeout` large, `aside: null, waitMusic: null`); the gate's `then(res)` calls `REPLAY(id)` for a ticked day. The page should read `SAVE.seen` (and `SAVE.flags`), not `FLAGS`, for what to show. |
+| `CONTENTS_END(fn, o)` | In place of `END_CHAPTER()` at the end of the slice: the chapter is marked read, the leaf turns, and the contents page is built (`fn`, or the registered one; `o.wait` 1.4 s first). As the page turns the save becomes `{ contents: true, finished: true }`, keeping the flags and strokes. |
+| `REPLAY(id)` | From the contents gate's `then`: chapter `id` again from its start, with the flags and kept strokes it began with the first time (`SAVE.snaps`). Nothing is saved while it plays (marks made in it aren't kept), holding skips as on any replay, and its `END_CHAPTER()` (or `CONTENTS_END()`) brings the book back to the contents page, with the flags as they were. |
+| `atContents()` | True while the contents gate is waiting: the end of a run for `tools/play.js`. |
+
+After a reload with that save, the cover opens straight to the contents page. `node tools/engine-test.js` plays all
+of this with a small test chapter of its own.
 
 ## Timeline helpers
 
@@ -439,7 +455,7 @@ cut the page to about 345 KB, at the cost of her first lines arriving over the n
 | `node tools/devices.js --out /tmp/devices` | phones, tablet, desktop: fit, tap to open, hold to skip and let go, pencil doodle, sound switch, the first gate by touch, the flight. |
 | `node tools/save-test.js` | save at each chapter, resume after reload, `?ch=`/`?flags=`, the hold-to-skip rule, voice fetched over http and from disk. |
 | `node tools/classify-test.js` | the mark classifier, 40 hand-made marks of each kind. |
-| `node tools/engine-test.js` | the engine's pieces on pages built for the test: the marker's timing, the pen on its own, leaf turns and beds, piece layering (by pixel), kept pages, notes, `hit`/`until`/`closeGate`/`help`, the ring cases of the play spec, and doodle Gary's companion rules. |
+| `node tools/engine-test.js` | the engine's pieces on pages built for the test: the marker's timing, the pen on its own, leaf turns and beds, piece layering (by pixel), kept pages, notes, `hit`/`until`/`closeGate`/`help`, the ring cases of the play spec, doodle Gary's companion rules, and the contents page (`CONTENTS_END`, reopening there, `REPLAY`). |
 | `node tools/record-audio.js --ch ch1 --open-gates 1 --from "..." --secs 20 --out /tmp/rec` then `python3 tools/audio-report.py /tmp/rec` | what you'd hear. |
 | `node tools/filmstrip.js --from "FLIGHTS[CURPAGE].fly" ...` | frames of a moment. |
 
