@@ -128,8 +128,6 @@ function mapAct(q, t) { const b = beaWalk(t), p = pAt(b.pa, b.d), a = pAt(b.pa, 
   const G = garyAt(t); if (G && t > C.tLeap) { const hx = p[0], hy = p[1] - 150 * A.s; q.look = [clamp((G.x - hx) / 30 * q.flip, -1, 1), clamp((G.y - hy) / 30, -1, 1)]; q.lean = -.03; q.head = clamp((G.y - hy) / 400, -.1, .12); q.armR = lerpA(UPARM, LOWARM, sm(t, C.tLeap + .6, C.tLeap + 1.2)); } }
 let PAGES_MAP = -1;
 
-// the chapter's music: the score's 'map' section where it runs (the sound owner's), and until that exists, the nearest thing there is
-const MAPMUS = () => (SEC.map ? 'map' : 'walk');
 
 // ---------- the chapter ----------
 CHAPTER('ch2', { title: 'sunday', days: 7, build() {
@@ -151,12 +149,12 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
 
   // ---- the town goes up ----
   const st = (P, o) => S('fine', P, pg(Object.assign({ speed: 2.2, gap: .12, wob: .9 }, o)));
+  MUSIC('map'); // the town goes up, and the one music in the slice that runs
   for (const [x0, y0, x1, y1] of STREETS) st(line(x0, y0, x1, y1)); W(.3);
   const house = (x, y) => { S('ink', poly(x - 3, y - 19, x + 17, y - 32, x + 37, y - 19), pg({ speed: 1.5, gap: .2, wob: .7 })); S('ink', poly(x + 1, y - 21, x + 1, y, x + 33, y, x + 33, y - 21), pg({ speed: 1.5, gap: .05, wob: .7 })); S('fine', poly(x + 13, y, x + 13, y - 10, x + 21, y - 10, x + 21, y), pg({ speed: 1.2, gap: .05, wob: .3 })); };
   const label = (s, x, y, o) => WRITE(s, x, y, (o && o.size) || 16, Object.assign({ cps: 17 }, o));
   const L = L_ = {};
   house(56, 334); L.house = label('OUR HOUSE', 52, 357); W(.3);
-  MUSIC(null); // she holds this one in: the music steps out
   const banks = [-5.5, 5.5].map(o => offset(CANAL.P, o)); C.canal = banks.map((P, i) => S('blue', P, pg({ speed: 1.25, gap: i ? .1 : .3, wob: .9 }))); W(.2);
   L.canal = label('CANAL (NO)', 56, 423, { col: BLUE }); SPEAK('c203'); W(.5);
   house(290, 470); L.deans = label("DEAN'S (NO NO NO)", 270, 494, { cps: 14, size: 15 }); W(.2); SPEAK('c204'); W(.8); SPEAK('c205'); W(.7);
@@ -181,7 +179,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
 
   // ---- [GATE: route] ----
   const g = GATE({ id: 'route', kind: 'route', targets: [{ id: 'start', box: [100, 268, 140, 342] }, { id: 'map', box: MAPBOX }], places: PLACES, penAt: [200, 470],
-    aside: '(where first.)', aside2: '(anywhere.)', asideAt: [168, 276], arrow: false, save: 'routeStroke', music: null, settle: 1.3,
+    aside: '(where first.)', aside2: '(anywhere.)', asideAt: [168, 276], arrow: false, save: 'routeStroke', settle: 1.3, // the map's music waits with you (it thins down on its own)
     auto(g, res) { SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
       res.hits = ['map']; res.target = 'map'; res.places = ['house', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
     react: { timeout: () => {}, _: res => { if (res.strays && ONCE('worse')) SPEAK('c212'); } },
@@ -204,7 +202,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
     C.tUp = TEND; W(.9);                                                         // she holds it up to look
     C.tApp = TEND; W(.9);                                                        // ...and he's on it
     SPEAK('c206'); W(.5);                                                        // ...i didn't draw that.
-    C.tLeap = TEND; MUSIC(MAPMUS());                                             // he goes. so does the music
+    C.tLeap = TEND; MUSIC('chase');                                              // he goes, and the music goes after him
     const rib = S('ink', makeRibbon(C.tr), pg({ gap: LEAP / .8, speed: 1, wob: 1.5, w: 1.3, min: 4.6 })); C.rib = rib;
     { const want = clamp(C.tr.L / 155, 4.8, 6.4); rib.dur = want; TEND = rib.t0 + rib.dur; } // one long stroke, as fast as she can
     { const n = rib.pts.length / 2, pw = []; for (let i = 0; i < n; i++) { const a = 2 * Math.max(0, i - 3), b = 2 * Math.min(n - 1, i + 3), m = 2 * i, x1 = rib.pts[m] - rib.pts[a], y1 = rib.pts[m + 1] - rib.pts[a + 1], x2 = rib.pts[b] - rib.pts[m], y2 = rib.pts[b + 1] - rib.pts[m + 1], tn = Math.abs(Math.atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2)); pw.push(.72 + 1.1 * Math.min(1, tn * 1.6) + .12 * Math.sin(i * .11)); } rib.pw = pw; } // she bears down on the turns
@@ -221,7 +219,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
           C.knocks.push({ it, t: rib.t0 + u * rib.dur, a: (hash(it.seed * 7) < .5 ? -1 : 1) * (.09 + .05 * hash(it.seed)), dx: (p1[0] - p0[0]) / dl * 3, dy: 1 + (p1[1] - p0[1]) / dl * 2 }); break; } } }
     garyRun(rib); W(.05);
   });
-  MUSIC('cut');                                                                  // he's sitting there. a hand on the strings
+  MUSIC('cut');                                                                  // he's sitting there. dead stop
   KEPT.garyRibbon = [C.rib.pts.filter((v, i) => (i >> 1) % 2 === 0 || i >= C.rib.pts.length - 2).map(v => Math.round(v))];
   W(1.7); SPEAK('c207'); W(1.3);                                                 // ...he's on the bus.
   SPEAK('c208'); W(1.1);                                                         // the drawing is on the bus.
