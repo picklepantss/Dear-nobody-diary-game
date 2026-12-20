@@ -8,7 +8,7 @@ const LIZARD = (() => {
   const LINE = 47, SLOTS = [214, 310, 406, 502, 598, 694], UP = -Math.PI / 2, HOME = 406, CAP = 6;
   const G = { bn: -1 };
   const wall = () => performance.now() / 1000;
-  function reset() { Object.assign(G, { bn: BOOTN, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
+  function reset() { Object.assign(G, { bn: BOOTN, sc: 1, leaveTo: null, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
     act: 'rest', go: true, gt: 0, blinkAt: 0, blinkTo: 0, look: 0, touchT: 0, trusted: {}, stopN: 30, still: 0, flee: null, penAway: 0, sulk: 0, sulkAt: null, path: null,
     ink: null, seen: new WeakSet(), freeze: 0, idle: 0, lastF: 0, savedCh: SAVE.ch, born: 0 }); }
   // ---- his shape: an anole from above, the way you'd doodle one: pointed head, eyes on the sides, four bent legs with toes, a long tail. facing +x, about 58 long ----
@@ -30,17 +30,18 @@ const LIZARD = (() => {
     return ps; }
   // a point of his (his own space) on the page
   const toW = (lx, ly, g) => { g = g || G; const c = Math.cos(g.a), s = Math.sin(g.a); return [g.x + lx * c - ly * s, g.y + lx * s + ly * c]; };
-  const center = () => toW(0, 0), nose = () => toW(NOSE, 0);
+  const center = () => toW(0, 0), nose = () => toW(NOSE * G.sc, 0);
+  const CALM = () => ({ flee: null, penAway: 0, sulk: 0, sulkAt: null, touchT: 0, leaveTo: null }); // nothing left over from before: no flight from a pen that's gone, no sulk
   // ---- where he sits: on the margin line, head up, between two holes; never where something's written ----
   function busy(cur, y) { for (const it of TL) { if (it.page !== cur) continue; let b = null;
       if (it.k === 'text') b = [it.x - 4, it.y - it.size * .8, it.x + measure(it.s, it.size) + 4, it.y + it.size * .3];
-      else if (it.k === 'stroke' && it.layer === 'page' && it.pts) { b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < it.pts.length; i += 2) { b[0] = Math.min(b[0], it.pts[i]); b[1] = Math.min(b[1], it.pts[i + 1]); b[2] = Math.max(b[2], it.pts[i]); b[3] = Math.max(b[3], it.pts[i + 1]); } }
-      if (b && b[0] < LINE + 10 && b[2] > LINE - 26 && b[1] < y + 30 && b[3] > y - 30) return true; } return false; }
+      else if (it.k === 'stroke' && it.layer === 'page' && it.pts && !it.gary && it.p.al > 0) { b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < it.pts.length; i += 2) { b[0] = Math.min(b[0], it.pts[i]); b[1] = Math.min(b[1], it.pts[i + 1]); b[2] = Math.max(b[2], it.pts[i]); b[3] = Math.max(b[3], it.pts[i + 1]); } }
+      if (b && b[0] < LINE + 16 && b[2] > LINE - 26 && b[1] < y + 26 && b[3] > y - 26) return true; } return false; } // (writing that starts at the margin, beside him, counts)
   const slot = (cur, want) => [...SLOTS].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)).find(y => !busy(cur, y)) || want;
   function homeAt(cur) { if (G.pin) return G.pin; return { x: LINE, y: G.hy != null && G.hyPage === cur ? G.hy : (G.hyPage = cur, G.hy = slot(cur, G.homeY)), a: UP, my: 1 }; }
   // a new page: he isn't on it until it's there. then he comes in from the binding, the way he went out of the last one
   function arrive(cur) { let te = T; for (const it of TL) if (it.k === 'turn' && it.page === cur - 1) te = it.t0 + it.dur;
-    const h = (G.pin = null, homeAt(cur)); Object.assign(G, { page: cur, enter: { t: Math.max(te, T) + .6 }, x: -36, y: h.y + 44, a: -.55, my: 1, myT: 1, v: 0, act: 'enter', flee: null, sulk: 0, path: null, touchT: 0, stopN: 30 }); }
+    const h = (G.pin = null, homeAt(cur)); Object.assign(G, { page: cur, enter: { t: Math.max(te, T) + .6 }, x: -36, y: h.y + 44, a: -.55, my: 1, myT: 1, v: 0, act: 'enter', path: null, stopN: 30, sc: 1 }, CALM()); }
   // ---- your finger (or a mouse over the page) ----
   const F = { down: false, hover: false, p: null, mt: 0, v: 0, gary: false };
   const nearMe = (p, r) => { if (!p || !visible()) return false; const c = center(); return Math.hypot(p[0] - c[0], p[1] - c[1]) < r; };
@@ -61,7 +62,7 @@ const LIZARD = (() => {
       if (d < 7) { G.x += dx / d * moved; G.y += dy / d * moved; } else { G.x += Math.cos(G.a) * moved; G.y += Math.sin(G.a) * moved; }
       if (Math.abs(Math.cos(G.a)) > .3) G.myT = Math.sign(Math.cos(G.a)); }
     else { G.v = lerp(G.v, 0, 1 - Math.exp(-dt * 14)); if (t.a != null) { turnTo(t.a, dt, 3.2); if (t.my) G.myT = t.my; } }
-    G.ph += moved / 4.2; G.step = lerp(G.step, clamp(G.v / 22, 0, 1), 1 - Math.exp(-dt * 12)); return d; }
+    G.ph += moved / (4.2 * G.sc); G.step = lerp(G.step, clamp(G.v / 22, 0, 1), 1 - Math.exp(-dt * 12)); return d; }
   // ---- trust ----
   const trust = () => clamp(+FLAG('garyTrust') || 0, 0, CAP);
   const setTrust = n => { FLAGS.garyTrust = clamp(n, 0, CAP); };
@@ -70,15 +71,16 @@ const LIZARD = (() => {
     if (F.down && F.gary) holdOff();
     if (G.act === 'path') return runPath();
     if (G.act === 'enter') { if (T < G.enter.t) return false; const h = homeAt(cur); if (moveTo(h, 52, true, dt) < 1.5 && Math.abs(angd(G.a, h.a)) < .05) { G.act = 'rest'; G.enter = null; } return true; }
-    if (G.act === 'leave') { if (moveTo({ x: -40, y: G.y + 30 }, 60, false, dt) < 3) { G.mode = 'gone'; return false; } return true; }
+    if (G.act === 'leave') { const L = G.leaveTo || (G.leaveTo = { x: -44, y: G.y + 30 }); if (moveTo(L, 90, false, dt) < 3 || G.x < -34) { G.mode = 'gone'; G.leaveTo = null; return false; } return true; } // off the side, and gone
+    if (G.pin && G.pin.stay) { G.touchT = 0; moveTo(G.pin, 46, false, dt); return true; } // told to stay: he sits where he is put, and doesn't come to anyone
     // scribbled on: off behind the nearest word, back turned, and he trusts you a bit less
     for (const s of PL) if (s.page === cur && !G.seen.has(s) && (s !== PL[PL.length - 1] || (!PRESS && !DOODLE))) { G.seen.add(s); let n = 0; for (let i = 2; i < s.pts.length; i += 2) if (Math.hypot(s.pts[i] - c[0], s.pts[i + 1] - c[1]) < 22) n += Math.hypot(s.pts[i] - s.pts[i - 2], s.pts[i + 1] - s.pts[i - 1]);
       if (n > 34) { G.sulk = now + 7; G.sulkAt = hideSpot(cur, c); if (n > 90) setTrust(tr - 1); G.touchT = 0; } }
     // her pen: out of its way. he never goes to her pen
-    const pen = PENXY && !(FLCUR && T > M.kend) ? PENXY : null, dp = pen ? Math.hypot(pen[0] - c[0], pen[1] - c[1]) : 1e9;
-    if (dp < 42 && !G.flee) { const inM = Math.abs(G.x - LINE) < 9; let y = G.y; if (inM) y = SLOTS.filter(v => Math.abs(v - pen[1]) > 76 && !busy(cur, v)).sort((a, b) => Math.abs(a - G.y) - Math.abs(b - G.y))[0] || G.y;
-      G.flee = inM ? { x: LINE, y, a: UP, my: 1 } : { x: clamp(G.x + (c[0] - pen[0]) / dp * 80, 30, 370), y: clamp(G.y + (c[1] - pen[1]) / dp * 80, 100, 740) }; }
-    if (G.flee) { G.penAway = dp > 90 ? G.penAway + dt : 0; moveTo(G.flee, 200, false, dt); if (G.penAway > 1.6) G.flee = null; else return true; }
+    const pen = PENXY && !(FLCUR && T > M.kend) && now > G.born + 2.5 ? PENXY : null, dp = pen ? Math.hypot(pen[0] - c[0], pen[1] - c[1]) : 1e9;
+    if (dp < 42 && !G.flee) { const inM = Math.abs(G.x - LINE) < 9, dir = G.y >= pen[1] ? 1 : -1, ok = v => v > 110 && v < 744, y1 = G.y + dir * 84, y = ok(y1) ? y1 : G.y - dir * 84; // a short scurry along the line, away from it
+      G.flee = inM ? { x: LINE, y, a: UP, my: 1 } : { x: clamp(G.x + (c[0] - pen[0]) / dp * 70, 30, 370), y: clamp(G.y + (c[1] - pen[1]) / dp * 70, 100, 740) }; }
+    if (G.flee) { G.penAway = dp > 64 ? G.penAway + dt : 0; moveTo(G.flee, 200, false, dt); if (G.penAway > .9) { G.flee = null; G.hy = null; } else return true; } // (and then home: or the nearest clear bit of it)
     if (G.sulk > now) { moveTo(G.sulkAt, 140, false, dt); return true; }
     // your finger: he comes. how close, and how quick, is how much he trusts you
     const reach = 130 + 30 * tr; let df = 1e9; if (f) df = Math.hypot(f[0] - c[0], f[1] - c[1]);
@@ -86,7 +88,7 @@ const LIZARD = (() => {
       if (G.act !== 'approach') { G.act = 'approach'; G.stopN = [30, 22, 14, 8][Math.min(3, tr)]; G.still = 0; }
       const nn = nose(), dn = Math.hypot(f[0] - nn[0], f[1] - nn[1]); G.still = F.v < 40 ? G.still + dt : 0;
       if (dn < G.stopN + 3 && G.still > Math.max(.5, 1.8 - .45 * tr) && G.stopN > 3) { G.stopN = Math.max(3, G.stopN - 7); G.still = 0; } // and then, if you stay still, a bit closer
-      const th = Math.atan2(f[1] - c[1], f[0] - c[0]), my = Math.cos(th) >= 0 ? 1 : -1, g = { x: 0, y: 0, a: th, my }, o = toW(NOSE, 0, g), tx = f[0] - Math.cos(th) * G.stopN - o[0], ty = f[1] - Math.sin(th) * G.stopN - o[1];
+      const th = Math.atan2(f[1] - c[1], f[0] - c[0]), my = Math.cos(th) >= 0 ? 1 : -1, g = { x: 0, y: 0, a: th, my }, o = toW(NOSE * G.sc, 0, g), tx = f[0] - Math.cos(th) * G.stopN - o[0], ty = f[1] - Math.sin(th) * G.stopN - o[1];
       moveTo({ x: tx, y: ty, a: th, my }, 30 + 16 * tr, tr < 3, dt); if (dn > G.stopN + 6) turnTo(th, dt, 2);
       if (dn < 9 && F.v < 60) { G.touchT += dt; if (G.touchT > .9 && !G.trusted[cur]) { G.trusted[cur] = 1; setTrust(tr + 1); FLAGS.garyMet = (+FLAGS.garyMet || 0) + 1; } } else G.touchT = 0;
       return true; }
@@ -99,8 +101,8 @@ const LIZARD = (() => {
   function runPath() { const R = G.path, u = clamp((T - R.t0) / R.dur, 0, 1), e = R.ease ? sm(u, 0, 1) : u, s = e * R.L; let i = 1; while (i < R.cum.length - 1 && R.cum[i] < s) i++;
     const k = (s - R.cum[i - 1]) / Math.max(1e-6, R.cum[i] - R.cum[i - 1]), P = R.P, x = lerp(P[2 * i - 2], P[2 * i], k), y = lerp(P[2 * i - 1], P[2 * i + 1], k);
     const j0 = Math.max(0, i - 3), j1 = Math.min(P.length / 2 - 1, i + 2), a = Math.atan2(P[2 * j1 + 1] - P[2 * j0 + 1], P[2 * j1] - P[2 * j0]);
-    const moved = Math.hypot(x - G.x, y - G.y); G.x = x; G.y = y; G.a = G.a + angd(G.a, a) * .5; if (Math.abs(Math.cos(a)) > .3) G.myT = Math.sign(Math.cos(a)); G.ph += moved / 4.2; G.step = u < 1 ? 1 : lerp(G.step, 0, .2); G.v = moved * 60;
-    if (u >= 1) { G.act = 'rest'; G.pin = { x, y, a: G.a, my: G.myT, stay: R.stay }; } return true; }
+    const moved = Math.hypot(x - G.x, y - G.y); G.x = x; G.y = y; G.a = G.a + angd(G.a, a) * .5; if (Math.abs(Math.cos(a)) > .3) G.myT = Math.sign(Math.cos(a)); G.ph += moved / (4.2 * G.sc); G.step = u < 1 ? 1 : lerp(G.step, 0, .2); G.v = moved * 60;
+    if (u >= 1) { G.act = 'rest'; G.pin = { x, y, a: G.a, my: G.myT, stay: R.stay }; Object.assign(G, CALM()); } return true; }
   // the save keeps what he thinks of you at the start of each chapter (you can win him over between the chapter's start and its save)
   function savePatch() { if (SAVE.ch !== G.savedCh) { G.savedCh = SAVE.ch; if (SAVE.ch && FLAGS.garyTrust != null) { SAVE.flags.garyTrust = FLAGS.garyTrust; if (FLAGS.garyMet) SAVE.flags.garyMet = FLAGS.garyMet; writeSave(); } } }
   const visible = () => G.mode === 'live' && G.page === CURPAGE && !(G.act === 'enter' && T < G.enter.t);
@@ -108,7 +110,7 @@ const LIZARD = (() => {
     const f = finger(), lk = f && G.act === 'approach' ? clamp(angd(G.a, Math.atan2(f[1] - G.y, f[0] - G.x)), -.55, .55) : Math.sin(now * .31) * Math.sin(now * .17 + 1) * .3 * id; G.look = lerp(G.look || 0, lk, 1 - Math.exp(-(G.dt || .016) * 7)); // he looks at things
     const ps = parts({ ph: G.ph, step: G.step, bl: now < G.blinkTo || (G.touchT > .5 && G.touchT < .85), tw: (Math.sin(now * 1.15) * .35 + (G.touchT > .3 ? Math.sin(now * 9) * .5 : 0)) * id, look: G.look, br: Math.sin(now * 2.1) * id });
     let tot = 0, left = 1e9; if (G.ink) { for (const e of ps) tot += e.pts ? e.pts.length : 8; left = clamp((now - G.ink.t) / G.ink.d, 0, 1) * tot; }
-    ctx.save(); ctx.translate(G.x, G.y); ctx.rotate(G.a);
+    ctx.save(); ctx.translate(G.x, G.y); ctx.rotate(G.a); if (G.sc !== 1) ctx.scale(G.sc, G.sc);
     for (const e of ps) { const n = e.pts ? e.pts.length : 8, fr = clamp(left / n, 0, 1); left -= n; if (fr <= 0) break;
       if (e.dot) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(e.dot[0], e.dot[1], e.dot[2], 0, TAU); ctx.fill(); continue; }
       if (e.fill && fr >= 1) { ctx.fillStyle = e.fill; ctx.beginPath(); ctx.moveTo(e.pts[0], e.pts[1]); for (let i = 2; i < e.pts.length; i += 2) ctx.lineTo(e.pts[i], e.pts[i + 1]); ctx.closePath(); ctx.fill(); }
@@ -127,27 +129,27 @@ const LIZARD = (() => {
     // moves the timeline on by the drawing (about 2 s). returns { t: when he comes alive, strokes }
     draw(o) { o = o || {}; const X = o.x || LINE, Y = o.y || HOME, A = o.a == null ? UP : o.a, c = Math.cos(A), s = Math.sin(A);
       const ps = parts({}).map(e => e.dot ? e : Object.assign({}, e, { fill: e.fill })), its = drawIn(ps, (x, y) => [X + x * c - y * s, Y + x * s + y * c], { speed: o.speed || 1, sc: 1 });
-      W(.12); const t = TEND; its.forEach(it => { it.off = t; });
-      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x: X, y: Y, a: A, my: 1, myT: 1, act: 'rest', enter: null, homeY: o.x ? G.homeY : Y, hy: null, pin: o.x ? { x: X, y: Y, a: A, my: 1 } : null, idle: 0, blinkAt: wall() + (o.blink || .6), v: 0, step: 0 }); });
+      W(.12); const t = TEND; its.forEach(it => { it.off = t; it.gary = 1; }); // (his own lines don't count as something written in his spot)
+      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x: X, y: Y, a: A, my: 1, myT: 1, act: 'rest', enter: null, homeY: o.x ? G.homeY : Y, hy: o.x ? null : Y, hyPage: CURPAGE, pin: o.x ? { x: X, y: Y, a: A, my: 1 } : null, idle: 0, blinkAt: wall() + (o.blink || .6), v: 0, step: 0, born: wall(), sc: 1 }, CALM()); });
       return { t, strokes: its }; },
     // he's in the book from now on: if he isn't on this page yet he walks in (o.now: he's just there, on his line)
-    show(o) { o = o || {}; at(() => { if (G.mode === 'live' && G.page === CURPAGE) return; G.mode = 'live'; G.pin = null;
+    show(o) { o = o || {}; at(() => { if (G.mode === 'live' && G.page === CURPAGE) return; G.mode = 'live'; G.pin = null; Object.assign(G, CALM(), { sc: 1 });
       if (o.now) Object.assign(G, { page: CURPAGE, x: LINE, y: slot(CURPAGE, G.homeY), a: UP, my: 1, myT: 1, act: 'rest', enter: null }); else G.page = -1; }); },
     // he's gone: from now on he isn't on any page (o.walk: he walks off the side of this one first)
-    gone(o) { at(() => { if (o && o.walk && visible()) G.act = 'leave'; else G.mode = 'gone'; }); },
+    gone(o) { at(() => { Object.assign(G, CALM()); if (o && o.walk && visible()) { G.act = 'leave'; G.pin = null; G.path = null; } else G.mode = 'gone'; }); },
     // where he sits from now on: a slot on the margin line (y), or anywhere on this page ({ x, y, a }: a his heading, -PI/2 is head up; my: 1 feet to his right of travel, -1 the other side; stay: he doesn't come to your finger)
-    home(h) { at(() => { if (typeof h === 'number') { G.homeY = h; G.hy = null; G.pin = null; } else G.pin = Object.assign({ a: UP, my: 1 }, h); }); },
-    // he's just there, at (x, y) heading a (o.ink: he inks himself in, no hand, over about a second, with the scratch of a pen; o.stay: he stays put)
-    at(x, y, a, o) { o = o || {}; at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x, y, a: a == null ? 0 : a, my: o.my || 1, myT: o.my || 1, act: 'rest', enter: null, pin: { x, y, a: a == null ? 0 : a, my: o.my || 1, stay: o.stay }, v: 0, idle: 1, blinkAt: wall() + 1 });
+    home(h) { at(() => { Object.assign(G, CALM()); if (G.act === 'path') G.act = 'rest'; if (typeof h === 'number') { G.homeY = h; G.hy = null; G.pin = null; } else G.pin = Object.assign({ a: UP, my: 1 }, h); }); },
+    // he's just there, at (x, y) heading a (o.ink: he inks himself in, no hand, over about a second, with the scratch of a pen; o.stay: he stays put, and doesn't come to your finger; o.scale: his size, 1 is the margin's, about 58 long. a new page puts him back to 1)
+    at(x, y, a, o) { o = o || {}; at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x, y, a: a == null ? 0 : a, my: o.my || 1, myT: o.my || 1, act: 'rest', enter: null, pin: { x, y, a: a == null ? 0 : a, my: o.my || 1, stay: !!o.stay }, v: 0, idle: 1, blinkAt: wall() + 1, sc: o.scale || 1, path: null }, CALM());
       if (o.ink) { G.ink = { t: wall(), d: o.inkd || .9 }; if (Snd.a && !fast) swell(0, G.ink.d, 2900, 3300, .9, .05); } }); },
     // he runs along a path (points [x, y, ...] or [[x, y], ...]) from now, over dur seconds of the page's time, and stays where it ends.
-    // o.ease (start and stop gently), o.stay (and then sits still there), o.wait (the timeline waits for him)
+    // o.ease (start and stop gently), o.stay (and then sits still there), o.wait (the timeline waits for him), o.scale (his size from now on; left out, it stays as it was)
     path(pts, dur, o) { o = o || {}; const P = resample(flat(pts), 2), cum = [0]; for (let i = 2; i < P.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]));
-      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, act: 'path', enter: null, pin: null, path: { P, cum, L: cum[cum.length - 1], t0: T, dur, ease: !!o.ease, stay: !!o.stay } }); G.x = P[0]; G.y = P[1]; G.a = Math.atan2(P[3] - P[1], P[2] - P[0]); });
+      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, act: 'path', enter: null, pin: null, path: { P, cum, L: cum[cum.length - 1], t0: T, dur, ease: !!o.ease, stay: !!o.stay } }, CALM()); if (o.scale != null) G.sc = o.scale; G.x = P[0]; G.y = P[1]; G.a = Math.atan2(P[3] - P[1], P[2] - P[0]); });
       if (o.wait) W(dur); },
     trust(n) { at(() => setTrust(trust() + (n == null ? 1 : n))); },  // garyTrust + n, at this moment
     // looking (any time, e.g. in a PROP or CALL): where he is now, and whether you can see him
-    state: () => ({ mode: G.mode, act: G.act, page: G.page, visible: visible(), x: G.x, y: G.y, a: G.a, center: center(), nose: nose(), trust: trust() }),
+    state: () => ({ mode: G.mode, act: G.act, page: G.page, visible: visible(), x: G.x, y: G.y, a: G.a, center: center(), nose: nose(), trust: trust(), scale: G.sc }),
     near: (x, y, r) => nearMe([x, y], r || 30),
     parts };
 })();
