@@ -34,7 +34,7 @@ const LIZARD = (() => {
   // ---- where he sits: on the margin line, head up, between two holes; never where something's written ----
   function busy(cur, y) { for (const it of TL) { if (it.page !== cur) continue; let b = null;
       if (it.k === 'text') b = [it.x - 4, it.y - it.size * .8, it.x + measure(it.s, it.size) + 4, it.y + it.size * .3];
-      else if (it.k === 'stroke' && it.layer === 'page' && it.pts) { b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < it.pts.length; i += 2) { b[0] = Math.min(b[0], it.pts[i]); b[1] = Math.min(b[1], it.pts[i + 1]); b[2] = Math.max(b[2], it.pts[i]); b[3] = Math.max(b[3], it.pts[i + 1]); } }
+      else if (it.k === 'stroke' && it.layer === 'page' && it.pts && !it.gary && it.p.al > 0) { b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < it.pts.length; i += 2) { b[0] = Math.min(b[0], it.pts[i]); b[1] = Math.min(b[1], it.pts[i + 1]); b[2] = Math.max(b[2], it.pts[i]); b[3] = Math.max(b[3], it.pts[i + 1]); } }
       if (b && b[0] < LINE + 10 && b[2] > LINE - 26 && b[1] < y + 30 && b[3] > y - 30) return true; } return false; }
   const slot = (cur, want) => [...SLOTS].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)).find(y => !busy(cur, y)) || want;
   function homeAt(cur) { if (G.pin) return G.pin; return { x: LINE, y: G.hy != null && G.hyPage === cur ? G.hy : (G.hyPage = cur, G.hy = slot(cur, G.homeY)), a: UP, my: 1 }; }
@@ -75,7 +75,7 @@ const LIZARD = (() => {
     for (const s of PL) if (s.page === cur && !G.seen.has(s) && (s !== PL[PL.length - 1] || (!PRESS && !DOODLE))) { G.seen.add(s); let n = 0; for (let i = 2; i < s.pts.length; i += 2) if (Math.hypot(s.pts[i] - c[0], s.pts[i + 1] - c[1]) < 22) n += Math.hypot(s.pts[i] - s.pts[i - 2], s.pts[i + 1] - s.pts[i - 1]);
       if (n > 34) { G.sulk = now + 7; G.sulkAt = hideSpot(cur, c); if (n > 90) setTrust(tr - 1); G.touchT = 0; } }
     // her pen: out of its way. he never goes to her pen
-    const pen = PENXY && !(FLCUR && T > M.kend) ? PENXY : null, dp = pen ? Math.hypot(pen[0] - c[0], pen[1] - c[1]) : 1e9;
+    const pen = PENXY && !(FLCUR && T > M.kend) && now > G.born + 2.5 ? PENXY : null, dp = pen ? Math.hypot(pen[0] - c[0], pen[1] - c[1]) : 1e9;
     if (dp < 42 && !G.flee) { const inM = Math.abs(G.x - LINE) < 9; let y = G.y; if (inM) y = SLOTS.filter(v => Math.abs(v - pen[1]) > 76 && !busy(cur, v)).sort((a, b) => Math.abs(a - G.y) - Math.abs(b - G.y))[0] || G.y;
       G.flee = inM ? { x: LINE, y, a: UP, my: 1 } : { x: clamp(G.x + (c[0] - pen[0]) / dp * 80, 30, 370), y: clamp(G.y + (c[1] - pen[1]) / dp * 80, 100, 740) }; }
     if (G.flee) { G.penAway = dp > 90 ? G.penAway + dt : 0; moveTo(G.flee, 200, false, dt); if (G.penAway > 1.6) G.flee = null; else return true; }
@@ -127,8 +127,8 @@ const LIZARD = (() => {
     // moves the timeline on by the drawing (about 2 s). returns { t: when he comes alive, strokes }
     draw(o) { o = o || {}; const X = o.x || LINE, Y = o.y || HOME, A = o.a == null ? UP : o.a, c = Math.cos(A), s = Math.sin(A);
       const ps = parts({}).map(e => e.dot ? e : Object.assign({}, e, { fill: e.fill })), its = drawIn(ps, (x, y) => [X + x * c - y * s, Y + x * s + y * c], { speed: o.speed || 1, sc: 1 });
-      W(.12); const t = TEND; its.forEach(it => { it.off = t; });
-      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x: X, y: Y, a: A, my: 1, myT: 1, act: 'rest', enter: null, homeY: o.x ? G.homeY : Y, hy: null, pin: o.x ? { x: X, y: Y, a: A, my: 1 } : null, idle: 0, blinkAt: wall() + (o.blink || .6), v: 0, step: 0 }); });
+      W(.12); const t = TEND; its.forEach(it => { it.off = t; it.gary = 1; }); // (his own lines don't count as something written in his spot)
+      at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x: X, y: Y, a: A, my: 1, myT: 1, act: 'rest', enter: null, homeY: o.x ? G.homeY : Y, hy: null, pin: o.x ? { x: X, y: Y, a: A, my: 1 } : null, idle: 0, blinkAt: wall() + (o.blink || .6), v: 0, step: 0, born: wall() }); });
       return { t, strokes: its }; },
     // he's in the book from now on: if he isn't on this page yet he walks in (o.now: he's just there, on his line)
     show(o) { o = o || {}; at(() => { if (G.mode === 'live' && G.page === CURPAGE) return; G.mode = 'live'; G.pin = null;
