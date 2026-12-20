@@ -188,7 +188,7 @@ let PAGES_MAP = -1;
 // ---------- the chapter ----------
 CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   C = {}; Object.assign(WK, { path: null, d: 0, m: 0, now: 0, n: -1, flip: 1 }); window.CH2 = C;
-  LIZARD.show(); // he's in the book: on each page he walks in to the margin
+  LIZARD.gone(); // the margin stays empty, as it has been since saturday night: the next time she sees him is on her glass
 
   // ---- 8am. the second lie ----
   W(.3); WRITE("8am. mom's home from nights.", 60, 114, 26); W(.7);
@@ -221,7 +221,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
     S('fine', line(x + 72, y + 6, x + 72, y + h - 2), pg({ speed: 1.4, gap: .04, wob: .2 })); for (const wx of [x + 17, x + 69]) { const wl = S('ink', arc(wx, y + h, 6, 6, -90, 270, 14), pg({ speed: 1.3, gap: .05, wob: .25 })); wl.under = wl.pts; } }
   L.bus = label('BUS STATION', 286, 664); W(.3);
   { const cx = 374 - measure(cornerText(7), 17) - 17, cy = 761; S('ink', arc(cx, cy, 9, 9, -90, 275, 18), pg({ speed: 1.2, gap: .2, wob: .4 })); S('fine', poly(cx, cy - 6.5, cx, cy, cx + .4, cy + 6), pg({ speed: .8, gap: .05, wob: .1, clean: true })); } // the clock goes in the corner: 6:00
-  W(2.0); LIZARD.gone({ walk: 1 }); W(.6); // the town. a breath. and he's off the page (he'll be back)
+  W(2.6); // the town. a breath
 
   // ---- doodle bea, at our house, with a magnifying glass ----
   const q0 = { armR: LOWARM, look: [.7, .45] }, dw = DRAW_BEA(BEA0[0], BEA0[1], BEAS, q0, { sp: 4.6, gp: .22, wob: 1 }); PAGES_MAP = PAGE;
