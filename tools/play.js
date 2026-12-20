@@ -1,12 +1,13 @@
 // Plays the whole game through like a player: at every gate it draws the mark the gate asks for (a tick, a strike, a route...) with the mouse,
 // one mark at a time, and reports errors, chapters, gates and where the time goes.
-//   node tools/play.js [--html path] [--speed fast|real] [--out dir] [--ch ch2] [--flags lies:2] [--miss]
+//   node tools/play.js [--html path] [--speed fast|real] [--out dir] [--ch ch2] [--flags lies:2] [--miss] [--route name]
 // fast: holds Space (hold-to-skip, x3.2, which on a first read waits out her lines) except at gates. real: real time.
 // --miss: draws one mark off target first at every gate (it should be kept as a stray, and not count).
+// --route name: at a gate that offers test marks (GA.tries, page units), draws that one instead of the gate's own mark. 'none' draws nothing: she does it herself.
 const { open, timeline } = require('./lib'); const fs = require('fs');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes('--' + k);
 // the gate's own mark (DBG.gatePath), in screen pixels
-const PATHS = `(() => { const L = LAY; return DBG.gatePath(GA).map(P => { const o = []; for (let i = 0; i < P.length; i += 2) o.push([P[i] * L.s + L.x, P[i + 1] * L.s + L.y]); return o; }); })()`;
+const PATHS = `(() => { const L = LAY, R = ${JSON.stringify(arg('route') || '')}; if (R === 'none') return []; const T = R && GA.tries && GA.tries[R]; return (T ? [resample([].concat(...T), 2.4)] : DBG.gatePath(GA)).map(P => { const o = []; for (let i = 0; i < P.length; i += 2) o.push([P[i] * L.s + L.x, P[i + 1] * L.s + L.y]); return o; }); })()`;
 async function drawPath(page, P) { await page.mouse.move(P[0][0], P[0][1]); await page.mouse.down(); for (let i = 1; i < P.length; i += 2) await page.mouse.move(P[i][0], P[i][1], { steps: 1 }); await page.mouse.move(P[P.length - 1][0], P[P.length - 1][1]); await page.mouse.up(); }
 (async () => { const out = arg('out', '/tmp/play'); fs.mkdirSync(out, { recursive: true }); const q = [arg('ch') && 'ch=' + arg('ch'), arg('flags') && 'flags=' + arg('flags')].filter(Boolean).join('&');
   const g = await open({ html: arg('html'), query: q }); const { page } = g, fast = arg('speed', 'fast') === 'fast';
@@ -20,7 +21,7 @@ async function drawPath(page, P) { await page.mouse.move(P[0][0], P[0][1]); awai
     if (s.d) { gates++; const gi = await page.evaluate('({ id: GA.id, kind: GA.kind, targets: GA.targets.length, need: GA.need })'); await page.screenshot({ path: `${out}/gate${gates}-${gi.id}.png` });
       if (has('miss')) { await drawPath(page, [[60 * 1, 745], [90, 748], [120, 744]]); await page.waitForTimeout(1100); }
       const paths = await page.evaluate(PATHS); for (const P of paths) { await drawPath(page, P); await page.waitForTimeout(1000); } // a second between marks: each is its own mark
-      for (let k = 0; k < 40 && await page.evaluate('DRAWMODE'); k++) await page.waitForTimeout(250);
+      for (let k = 0; k < (paths.length ? 40 : 260) && await page.evaluate('DRAWMODE'); k++) await page.waitForTimeout(250); // (nothing drawn: wait for her to do it herself)
       const res = await page.evaluate('(() => { const g = GATES.find(g => g.done && g.res && !g.logged); if (!g) return null; g.logged = 1; const r = g.res; return { kind: r.kind, hits: r.hits, places: r.places, strays: r.strays, timedOut: r.timedOut }; })()');
       console.log(`gate ${gi.id} (${gi.kind}, ${gi.targets} targets, need ${gi.need}) at T=${s.T}: drew ${paths.length} mark(s) -> ${JSON.stringify(res)}`); await page.screenshot({ path: `${out}/gate${gates}-${gi.id}-after.png` }); }
     if (!s.started || (s.ended && i > 0 && await page.evaluate('T > ENDT + 4'))) { console.log(`the end at T=${s.T} (wall ${wall()})`); break; }
