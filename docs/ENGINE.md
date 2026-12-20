@@ -64,7 +64,7 @@ CHAPTER('ch3', { title: 'monday', days: 6, build() {
     react: { cross: ['c305', null, 62, 466, 23], tick: ['c306', null, 62, 466, 23], _: ['c305', null, 62, 466, 23] },
     then(res) {
       SET('fakeMark', res.kind);
-      TURN();                                         // a new page (the old one is screwed up and thrown away)
+      TURN();                                         // a new page (the leaf turns over; TURN({ crumple: 1 }) screws it up)
       SAY(...VAR('lies', { 0: ['c310', null, 60, 114, 24], _: ['c311', null, 60, 114, 24] }));
       TALLY();
       END_CHAPTER();                                  // turns the page to the next chapter (or closes the book)
@@ -109,14 +109,19 @@ Everything is placed on one clock. Each helper adds at the end (`TEND`) and move
 | `DRAW_BEA(x, y, s, q, o)` | The pen draws her, feet at page (x, y), size `s` (1.12 usual, 1.22 big). `q`: the pose she's drawn in (fields of `base()`: `look [x, y]`, `head`, `lean`, `armL`/`armR` [shoulder, elbow], `hip`, `mouth` 0..3, `blink`, `fL`/`fR`). `o.sp` speed, `o.gp` pause between lines, `o.wob`, `o.stop: { strokeIndex: seconds }`, `o.wake: 1` (the ink wakes up: crouch, jump, arms out, reads). Once drawn she breathes and blinks; at a gate she watches you. |
 | `ACT(fn, post)` | How she acts on this page: `fn(q, t, w)` changes pose `q` at game time `t` (`w`: seconds since she was finished). Use `LN('words')` (when the line starting with those words starts) to hang acting off her lines, and `sm(t, a, b)` to ease. Poses spring: set targets, she eases into them. `post(q, t, w)`: the same, but after a flight's own posing, so it still acts once she's landed (arms folded after `FLY({ land: 1 })`). Another `ACT` on the same page replaces both. |
 | `FLY(o)` | On a page she's drawn on: her drawing takes the pen, (scribbles over `o.scribble` first,) draws herself wings, tries them, and flies. `o.path` (points her middle passes through, page units; default up, round the page and away), `o.dur` (seconds in the air, 7), `o.land: 1` (comes back down where she started), `o.from` (where the pen is). Music `rise` then `wings` (her four notes and the flight, ending on the B that doesn't resolve; `MUSIC('fly')` just before `FLY()` for the one that comes home to C, kept for ch8) and the wing noises come with it; after the flight it's quiet until a `MUSIC()` after the `FLY()`; letters she passes get knocked a little crooked, about one on every other line, and drift most of the way back (`o.scatter: 1` for the old way: a few a line, some right off the page). Takes about 6 + dur seconds. |
-| `TURN()` | She screws the page up and throws it away; the next page is underneath. Music stops (let it ring) until the next `MUSIC()`. |
-| `DROP(x, y)` / `GRAB(x, y, d)` / `LEAVE()` | Her hand puts the pen down / comes back for it / goes, keeping it. (`GATE` does the drop and the grab for you.) |
+| `TURN(o)` | The leaf turns over (1.5 s); the next page is underneath. `TURN({ crumple: 1 })`: she screws the page up and throws it away instead (1.3 s). Music stops (let it ring) until the next `MUSIC()`. Beds (`BED('hum')`) carry on across either. |
+| `DROP(x, y)` / `GRAB(x, y, d)` / `LEAVE()` | The pen is put down (it lies on the page) / stands up again where it lay / she keeps it, and it moves off the line it wrote and waits. (`GATE` does the drop and the grab for you.) See "The pen on its own". |
+| `HOVER(x, y, secs, o)` | The pen goes to (x, y) and holds there for the whole of `secs`, with its small wobble (waiting is acting: the empty margin where he'd be). The trip there is extra time before the hold: `o.travel` seconds, by default from how far it is (0.3 to 1.1). |
+| `MARK(str, x, y, s, o)` / `MARKSAY(key, str, ...)` | The marker: the one phrase a page. See "The marker". |
+| `PIECE(o)`, `ON(piece, text, u, v)`, `ONS(piece, pen, P)` | Other people's paper, taped in, and writing on it in their hand. See "Pieces". |
+| `KEEP_PAGE(name)` / `SHOW_PAGE(name, x, y, w, o)` | A page that stays. See "Pages that stay". |
+| `NOTE(text, x, y, o)` / `noteAt(...)` | A pencil note outside a gate. See "Notes". |
 | `CALL(fn)` | Run `fn(T)` at this moment (for anything the helpers don't cover). |
 | `NOSKIP(seconds or fn)` | What `fn` writes (or the next `seconds`) can't be skipped on a first read. For Gary's moments. |
 | `PROP(fn, o)` | Draw something on this page every frame: `fn(boil, T, now)`, `o.z: 'under'` (default) or `'over'` her strokes. `ctx` is set to page units. |
 | `LAYERS.push(fn)` | Something that lives in the book, not on one page (doodle Gary): `fn(boil, T, now, cur, turn)` is drawn on every page, every frame, under her strokes and over the page's `PROP`s. `now` is the wall clock in ms (alive while a gate stops hers), `cur` the page showing, `turn` the page turn in progress (or null). Errors are caught and logged. |
 | `drawIn(parts, map, o)` | The pen draws a parts-list drawing (Otis, Gary, the frog...) stroke by stroke, where `map(x, y)` puts it on the page. Returns the strokes; set `it.off = t` on them to hide them when a `PROP` takes over and makes it move. |
-| `TAPED(o)` | Somebody else's paper taped onto the page (the care sheet). `o: { x, y, w, h, rot, size, lines: [[text, x, y, size]], boxes: [{ id, x, y, label }], box (the tick boxes' size, 15), fold, tape: 2 or 4 }` (lines and boxes in the sheet's own units). The tape is pencil-hatched. Returns `{ boxes: [{ id, box, cx, cy }] }`: ready-made gate targets. |
+| `TAPED(o)` | The care sheet: a `PIECE` with its old defaults (cream paper, a folded corner). `o: { x, y, w, h, rot, size, lines: [[text, x, y, size]], boxes: [{ id, x, y, label }], box (the tick boxes' size, 15), fold, tape: 2 or 4 }` (lines and boxes in the sheet's own units). Returns `{ it, boxes: [{ id, box, cx, cy }], piece }`: the boxes are ready-made gate targets; `piece` is for `ON`. |
 | `TALLY()` | One more lie: a black-pen mark in the top margin (she writes `lies:` the first time). Silent. Five-bar gates. Never a number. Every later page shows the marks so far. `FLAGS.lies` is the count. |
 | `CORNER(text)` | She writes the countdown in the corner now (`cornerText(days)` makes the words; `cornerText()` is just `OTIS BACK: SUN 6PM`). Chapters with `days` do this themselves on their first page. |
 | `MUSIC(name)` | The score from now on: a section name (below), `null` (let it ring out at the end of the bar), `'cut'` (a hand on the strings, at once) or `'hush'` (about a second). |
@@ -126,7 +131,7 @@ Everything is placed on one clock. Each helper adds at the end (`TEND`) and move
 ## Gates
 
 ```js
-GATE({ id, kind, targets, places, need, penAt, aside, aside2, asideAt, timeout, react, then, save, settle, music, waitMusic, auto, draw, onMark })
+GATE({ id, kind, targets, places, need, penAt, aside, aside2, asideAt, timeout, react, then, save, settle, music, waitMusic, auto, draw, onMark, hit, until, help })
 ```
 
 At a gate she puts the pen down and the page waits; the pen is yours. Her clock stops (she still breathes,
@@ -154,6 +159,24 @@ fail states: any mark that lands on a target counts**, whatever kind it is.
 | `auto(g, res)` | build what she does on a timeout, instead of her drawing the mark herself. |
 | `draw(g, now)`, `onMark(mark, g)` | hooks: every frame while waiting; every finished mark. |
 | `read` | she reads along what you write (on for `write`). |
+| `hit(mark, g)` | the gate's own test of what a mark landed on, in place of "30% of its ink on a target box": return a list of ids (targets or places). `mark = { kind, strokes, pts, box, hit, places }`. `RING.hit(places)` makes one for a search (below). |
+| `until(g, now)` | the gate ends when this returns true (checked every frame while waiting): as `closeGate`. |
+| `help` | `false`: a stray brings no aside forward and no line goes under the target (a search: a wrong guess is an answer, not a mistake). |
+
+`closeGate(g, o)` (from a `CALL`, a `PROP`, a hook): the chapter ends a waiting gate (her voice ran out, the lie went).
+At the next frame it opens as if you'd left it: her `auto` runs, `res.closed` and `res.timedOut` are set. `o.auto: false`:
+nothing is done for you, she just goes on (`res.closed`, not `timedOut`). A gate that isn't waiting yet closes the moment it starts.
+
+**Rings (the circle search).** `RING.hit(places)` is a `hit` for a gate where you ring places on a map.
+`places: [{ id, box, anchors: [[x, y], ...], weak }]` (the anchors: the label and the drawing). What a mark takes in:
+every place it rings: 13 or more of 18 sectors (20 degrees each) round any anchor hold ink between 10 and 110 away
+(or at any distance: a big loop round several places takes in each). A loop with a 100 degree gap always fills 13; one with
+a 150 degree gap, a half circle and a straight line past a place don't. If it rings nothing: every place with 40% of its ink
+on it (a cross, a scribble); if none: the place a straight line (40+ long, straightness 0.6+) ends on. `weak` places
+(the canal's water points) count only when nothing else is taken in. A mark under 24 across takes in nothing. Ids come
+nearest the middle of the mark first; `m.ring` is set when it was a ring. `RING.round(pts, a, r1)`, `RING.on(pts, box)`,
+`RING.lineTo(strokes, box)` are the three tests. A gate's strokes are only its own: the route and her ribbon on the
+same page never confuse it.
 
 `res = { id, kind, target, hits, places, marks, strays, timedOut, path, ms }`: `kind` is the kind of the last
 mark that counted (`timedOut`: the gate's kind), `hits` the target ids marked, `strays` how many marks missed,
@@ -259,15 +282,84 @@ about 0.45 MB each, and only this chapter's and the next one's are kept.
   `hatch(P, gap, ang, seed, mess)` (colouring in), `wob`, `loops`, `rr` (rounded box), `resample`.
 - Colours: `INK`, `RED`, `BLUE`, `GREEN`, `GRAPHITE`, `PAPER`; `FONT` (her handwriting).
 
+## The marker
+
+The one phrase a page, in her thick marker, drawn letter by letter from a stroke alphabet (lower case, digits,
+`. , ' ! ? - : ; " + ( ) /`; a capital is its lower case drawn taller). Pens: `marker` (4.0 wide, the full size)
+and `mk2` (3.3, the second size, used below size 1.5).
+
+| call | what |
+| --- | --- |
+| `MARK(str, x, y, s, o)` | She writes it silently at about 6 letters a second. `x, y`: where it starts, on a ruled line. `s`: size (`MARKO.s` 1.72: small letters 17 tall; `MARKO.s2` 1.25). `o.pen`, `o.cps`, `o.min` (seconds at least), `o.rot`, `o.slant` (.1), `o.wob` (.5), `o.w`, `o.seed`. Returns `{ strokes, w, t0, t1 }`. |
+| `MARKSAY(key, str, x, y, s, o)` | The same with her voice: each letter lands as she says it. The pen starts `o.lead` (0.3 s) before her voice and finishes `o.tail` (0.45 s) after; `o.min` makes it take at least that long (the tail grows). `str` can be the whole line or its end (`"it's a brand."` of p11): then the marker takes that part of the line's time and the voice starts before the pen. Times are worked out when it's built (nothing is re-timed later). Returns `{ strokes, w, t0, t1, voice }`. The build checks `key`. |
+| `MARKW(str, s)` | How wide a phrase will be. |
+| `MARKO` | The defaults: `{ s, s2, cps: 6, lead: .3, tail: .45, min: 0 }`. Change them for the whole book; pass `o` for one phrase. |
+
+## The pen on its own
+
+The default: no hand. The pen is drawn alone, at a fixed lean; where the hand would be empty, nothing is drawn
+(`?hand=1` brings the old hand back, for comparison). `DROP`: the pen goes to the spot and lies down there. `GRAB`:
+it stands up where it lay. `LEAVE`: she keeps it; it moves off the line it wrote and waits there (58 below the line's
+end, or in the margin). After writing, and in any pause over 1.6 s, the waiting pen moves off the last line too, and
+comes back for the next. `HOVER` holds for the full time asked; the trip there is added before it. Gary's gate dot and
+the chase still read: the pen lies at `penAt`, and doodle Gary gets out of the way of the waiting pen as of the writing one.
+
+## Pieces
+
+`PIECE(o)`: a piece of flat paper held on with masking tape. It lies on top of everything already on its page, and
+under anything added after it (the page is drawn in layers, cut at each piece). One type covers them all:
+
+| option | |
+| --- | --- |
+| `x, y, w, h, rot` | its top-left corner on the page, its size, a tilt (.02 to .09; default .03) |
+| `col` | the paper (default `#f1dfbf`) |
+| `rule`, `gap`, `top` | a colour for printed rules (or `null`), their spacing (14), the first rule (30) |
+| `margin: 'legal'` | the double red line |
+| `torn` | `'top'`, `'bottom'`, `'left'`, `'right'`, or a list: ragged where it came off |
+| `tape` | `[[u, v, angle, length], ...]`; default two strips at the top corners; `[]` for none |
+| `fold` | a turned corner, its size |
+| `print(ctx, piece)` | draw its printed content, in its own units, clipped to it |
+| `lines` | `[[text, u, v, size, 'print' or 'hand']]` (`print`: a typewriter face) |
+| `boxes`, `box` | tick boxes `[{ id, x, y, label }]` and their size (15) |
+| `size`, `ink`, `sound` | the lines' size, what they're printed in, the noise it makes going on (`'paper'`; `null`) |
+
+Returns `{ it, at(u, v), box(u0, v0, u1, v1), boxes, rot, o }`: `at` puts a point of the piece on the page, `box` a
+part of it (a gate target), `boxes` the tick boxes as gate targets. Writing on it in its owner's hand: `ON(piece,
+text, u, v, s, o)` is `MARK` in Otis's soft pencil (`o.pen`) on the piece's tilt; `ONS(piece, pen, P, o)` is a stroke
+in its units. `TAPED` is a piece with the care sheet's defaults.
+
+## Pages that stay
+
+`KEEP_PAGE(name)` on a page marks it as one that can be seen again. `SHOW_PAGE(name, x, y, w, o)` on a later page
+shows it small (`w` wide, tilted `o.rot` .04, the part `o.from` [0, 60, PW, PH - 40]), live: what was on it and
+anything added since (the care sheet's ticks so far). Returns `{ at(x, y), box(b) }`: a point or box of the kept page on
+this one, for a gate target. A page drawn on across several actions (the map's afternoon) simply stays open: draw,
+gate, draw again; nothing turns until `TURN`. (Turning back to a kept page in a later session is not built.)
+
+## Notes
+
+`noteAt(text, x, y, o)`: a note in her pencil, written in now on the wall clock (no hand, like a gate's aside), on
+the page that's open; it stays until the page goes. `o.near: [x, y]` places it within about 30 of the point, on clear
+paper, never over her writing (x, y ignored). `o.size` (20), `o.delay` (seconds), `o.rot`. `NOTE(...)` is the same on
+the timeline.
+
 ## Doodle Gary
 
 `src/gary.js` (built in before the chapters). The lizard she drew in her margin. He lives in the book, not on one
 page: on every new page he walks in from the binding (just after the turn) and sits on the red margin line, head up,
 between two holes, clear of anything written there. He blinks, looks about, breathes. He comes to your finger
 (or a mouse resting on the page): slowly, in wary little bursts, stopping short at first, closer if you keep still,
-quicker and closer the more he trusts you. A quick finger makes him freeze. Hold your finger on him for about a
-second and he blinks at you: `garyTrust` goes up by one (once a page, at most 6) and `garyMet` counts it. A finger
-held near him doesn't skip and doesn't draw. He gets out of the way of her pen (to another gap on the line), and
+quicker and closer the more he trusts you. A quick finger makes him freeze.
+
+**Companion rules.** A finger (or a mouse, or at a gate a pen tip) held still (moving under 40 a second): at 0.35 s
+he notices (a blink, his head turns), at 0.8 s he sets off, in little bursts, along the nearest word if there is one
+within 70, to stop with his nose just short of it. If it moves he stops and watches; still again for 0.4 s and he goes
+on. Reaching you: a slow blink, his tail curls, two small pats; `garyTrust` + 1 (once a page, at most 6) and `garyMet`
+counts it; the first time in the game her pencil writes `(he likes you. rude.)` beside him (after her voice line, if
+she's talking). He stays 2.5 s after you lift. At a gate, the dot your held pen tip made is not a mark and not a
+stray. Her pen within 60 of him: he tucks under the nearest "gary" she's written (or along the margin), peeks after
+0.9 s and comes out after 2.1 s. In pauses he does small things on his own every 4 to 7 s. On a first read, a resting
+finger while he's on the page is calling him, not skipping (`SKIPBLOCK`). A finger held near him doesn't draw. He gets out of the way of her pen (to another gap on the line), and
 comes back when it's gone. Scribble on him and he runs to the nearest word and sits there with his back to you for a
 while; a big scribble costs a point of `garyTrust`. He's drawn under her strokes, on the wall clock (alive while a
 gate has stopped hers). `garyTrust`/`garyMet` are saved with the chapter.
@@ -284,14 +376,17 @@ timeline like `SAY` (they happen when `T` gets there):
 | `LIZARD.at(x, y, a, o)` | He's just there now, at (x, y) heading `a` (radians, 0 = facing right), and sits there (and comes back there after your finger). `o.ink`: he draws himself in (no hand), with the scratch of a pen. `o.stay`: as in `home`. `o.scale`: his size (1, the margin's, about 62 long; e.g. .6 on the map). |
 | `LIZARD.path(pts, dur, o)` | He runs along a line (`[x, y, ...]` or `[[x, y], ...]`, e.g. the player's route stroke) over `dur` seconds of game time, then sits where it ends. `o.ease`, `o.stay` (sits still there after, as in `home`), `o.wait` (the timeline waits for him), `o.scale` (his size from now on; left out, it stays what it was), `o.scaleTo` (he grows or shrinks to this along the way). |
 | `LIZARD.trust(n)` | `garyTrust` + n (default 1) at this moment. |
+| `LIZARD.shy(on)` | He only edges toward a finger (60 at most, stopping 30 short) and can't reach you (the prologue). `shy(false)`: the full rules. |
+| `LIZARD.visit(to, o)` | On his own he leaves the margin for a word or a place and sits there: `to` a `TXT`/`SAY` item (with `o.word`: that word) or `{ x, y, a }`. `o.via: [{ x, y, hold }]` stops on the way, `o.speed` (70), `o.dur` (then he goes home). |
+| `LIZARD.reach(x, y)` | He steps over to (x, y), puts his nose on it and looks up at you: that counts as reaching you (the care sheet's tick). |
 
 To look (any time, e.g. inside a `PROP`, `CALL` or a gate's `then`): `LIZARD.state()` gives `{ mode: 'off'|'live'|'gone',
-act: 'rest'|'enter'|'approach'|'leave'|'path', visible, x, y, a, center, nose, trust }`; `LIZARD.near(x, y, r)` is
+act: 'rest'|'enter'|'come'|'by'|'visit'|'leave'|'path', visible, x, y, a, center, nose, trust }`; `LIZARD.near(x, y, r)` is
 whether he's within `r` (30) of a point; `LIZARD.parts(o)` is his drawing as a parts list (`drawIn`-ready; `o.ph`,
 `o.step` 0..1 walking, `o.bl` blink, `o.tw` tail, `o.look` head turn), facing +x, centred on his middle, about 62 long.
 
 Engine hooks he uses (`src/game.html`): `LAYERS`, a list of `fn(boil, T, now, cur, turn)` drawn on every page every
-frame under her strokes.
+frame under her strokes; `SKIPBLOCK`, a list of functions: while any returns true, holding doesn't skip; `noteAt`.
 
 Every call above clears what he was in the middle of (a scurry from her pen, a sulk, a walk off). A new page always puts
 him back to scale 1, on the margin. `LIZARD.state().scale` is his size now.
@@ -344,6 +439,7 @@ cut the page to about 345 KB, at the cost of her first lines arriving over the n
 | `node tools/devices.js --out /tmp/devices` | phones, tablet, desktop: fit, tap to open, hold to skip and let go, pencil doodle, sound switch, the first gate by touch, the flight. |
 | `node tools/save-test.js` | save at each chapter, resume after reload, `?ch=`/`?flags=`, the hold-to-skip rule, voice fetched over http and from disk. |
 | `node tools/classify-test.js` | the mark classifier, 40 hand-made marks of each kind. |
+| `node tools/engine-test.js` | the engine's pieces on pages built for the test: the marker's timing, the pen on its own, leaf turns and beds, piece layering (by pixel), kept pages, notes, `hit`/`until`/`closeGate`/`help`, the ring cases of the play spec, and doodle Gary's companion rules. |
 | `node tools/record-audio.js --ch ch1 --open-gates 1 --from "..." --secs 20 --out /tmp/rec` then `python3 tools/audio-report.py /tmp/rec` | what you'd hear. |
 | `node tools/filmstrip.js --from "FLIGHTS[CURPAGE].fly" ...` | frames of a moment. |
 

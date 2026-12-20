@@ -29,6 +29,7 @@ off the CPU slow-down.
 | where the time goes in one moment | `node tools/profile.js --moment chase --rate 4` |
 | save, resume, `?ch=`, hold-to-skip rule, voice loading | `node tools/save-test.js` |
 | the mark classifier | `node tools/classify-test.js` |
+| the engine's pieces (marker, pen alone, leaf turn, pieces, kept pages, notes, gate hooks, rings, doodle gary) | `node tools/engine-test.js` |
 | phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate, flight | `node tools/devices.js --out /tmp/devices` |
 | frames of a moment | `node tools/filmstrip.js --from "GA.t0 - 2" --n 16 --every 300 --out /tmp/s.png` |
 | record the sound | `node tools/record-audio.js --ch ch1 --open-gates 1 --secs 30 --out /tmp/rec` |

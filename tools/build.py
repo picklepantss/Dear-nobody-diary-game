@@ -20,7 +20,7 @@ engine or another chapter. A module that has to give the chapters something says
 The build fails (and writes nothing) when:
   - a // note sits in the middle of a code line and what follows it reads like code (it would be silently commented out)
   - a chapter or module names a MUSIC, SOUND or BED that the engine doesn't have (SEC/DAMP, SFX, BEDS), or a GATE music/waitMusic that isn't a section
-  - a SAY or SPEAK names a voice line that isn't in vo/lines.tsv
+  - a SAY, SPEAK or MARKSAY names a voice line that isn't in vo/lines.tsv
 Every other chapter's voice stays beside the page in vo/<chapter>/ and is fetched while you play (the next chapter's
 during the one before). Opened straight from disk (file://) fetch isn't allowed, so the page plays those lines through
 an <audio> element instead, and if even that fails she babbles them (the same as with the sound switched off).
@@ -62,8 +62,8 @@ def check(src, engine, files):
             if jscheck.looks_like_code(com): out.append(f'{path}:{ln}: a // note in the middle of a line, with code after it (it never runs): //{com.strip()[:90]}')
     sec, damp, sfx, beds = (jscheck.top_keys(engine, k) for k in ('SEC', 'DAMP', 'SFX', 'BEDS'))
     ids = {l.split('\t')[0] for l in open(os.path.join(ROOT, 'vo/lines.tsv'), encoding='utf-8').read().splitlines()[1:] if l.strip()}
-    known = {'MUSIC': sec | damp, 'SOUND': sfx, 'BED': set(beds), 'SAY': ids, 'SPEAK': ids}
-    what = {'MUSIC': 'section of the score (SEC) or MUSIC(\'cut\'/\'hush\')', 'SOUND': 'noise (SFX)', 'BED': 'bed (BEDS)', 'SAY': 'voice line in vo/lines.tsv', 'SPEAK': 'voice line in vo/lines.tsv'}
+    known = {'MUSIC': sec | damp, 'SOUND': sfx, 'BED': set(beds), 'SAY': ids, 'SPEAK': ids, 'MARKSAY': ids}
+    what = {'MUSIC': 'section of the score (SEC) or MUSIC(\'cut\'/\'hush\')', 'SOUND': 'noise (SFX)', 'BED': 'bed (BEDS)', 'SAY': 'voice line in vo/lines.tsv', 'SPEAK': 'voice line in vo/lines.tsv', 'MARKSAY': 'voice line in vo/lines.tsv'}
     for f in files:
         rel, js = os.path.relpath(f, ROOT), open(f, encoding='utf-8').read()
         for ln, fn, name in jscheck.string_calls(js, list(known)):
