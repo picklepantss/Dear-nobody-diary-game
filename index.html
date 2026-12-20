@@ -2314,31 +2314,50 @@ function page5() {
 })();
 // ---------- src/chapters/ch2.js (its own scope) ----------
 (() => {
-// chapter 2, sunday: the map ★ (design/game-bible.md, Part C ch2; her lines C201-C212).
-// mom's question and the second lie. then the plan, and the whole town drawn stroke by stroke. you draw the route; doodle bea walks it
-// a beat behind your finger. about halfway along, doodle gary is on her magnifying glass. he leaves your line and runs his own: along
-// the canal, past dean's, and onto the bus. her pen chases him in one long stroke that stays on the page. then the afternoon, along your route.
-// remembered: routePlaces (the places your line passed, in order), KEPT.routeStroke (your line), KEPT.garyRibbon (her chase, for ch8).
+// chapter 2, sunday: the map ★ (design/game-bible.md v3, Part C ch2 and D3; the look: the art director's rulebook, appendix "Chapter 2").
+// four sheets. 8am: mom's question and the second lie (crumpled). the plan, in marker. the map: the town goes up, you draw the route, doodle
+// bea walks it; about halfway doodle gary is on her magnifying glass, and he runs: past the canal, by dean's, onto the bus. her pen chases him in
+// one long stroke that stays. the punchline goes on the map. the afternoon is on the same sheet: you ring places and she goes and looks, and
+// each finding is taped over the map (she won't go to the canal or dean's). 8pm on the next page, her phone. then (as the slice's last
+// chapter) the contents page.
+// remembered: routePlaces, KEPT.routeStroke, KEPT.garyRibbon (her chase, for ch8), searchPlaces, searchRefused.
 (() => {
 // ---------- the town, in page units ----------
-const BEA0 = [134, 342], BEAS = .32;                                  // doodle bea: her feet, by our house (under the street, clear of the writing). her size on the map
-const MAPBOX = [48, 256, 388, 716];                                   // where a route can be
-const STREETS = [[50, 306, 386, 305], [50, 498, 386, 499], [153, 306, 154, 600], [268, 306, 267, 600]]; // the town goes up along the ruled lines
-const CANALC = [[46, 358], [130, 355], [210, 359], [280, 356], [320, 360], [344, 378], [358, 404], [372, 430], [388, 456], [400, 468]];
-const BUS = [276, 606, 88, 34], PERCH = [320, 597];                  // the bus (x, y, w, h), and where gary sits on its roof
-const STOP = [266, 530];                                              // where he stops, and looks back at her pen
-const PLACES = [ // what your route can pass. their order is also the order the keyboard pen and the test tools draw them in
-  { id: 'house', box: [52, 264, 130, 314] }, { id: 'canal', box: [50, 357, 304, 358] }, { id: 'deans', box: [282, 400, 330, 468] },
-  { id: 'wing', box: [52, 456, 104, 526] }, { id: 'pond', box: [174, 544, 236, 616] }, { id: 'bus', box: [272, 598, 368, 664] }];
+// the top five ruled lines (114 to 242, and 274/306 in the afternoon) are for writing: the pens note, then the afternoon. the map starts under them
+const HY = 352, ST1 = 356, ST2 = 516;                                // the houses' base line, the top street, the second street
+const BEA0 = [134, 386], BEAS = .32;                                  // doodle bea: her feet, by our house (under the street). her size on the map
+const MAPBOX = [48, 316, 388, 750];                                   // where a route can be
+const STREETS = [[50, ST1, 386, ST1 - 1], [50, ST2, 386, ST2 + 1], [153, ST1, 154, ST2], [268, ST1, 267, ST2]];
+const CANALC = [[46, 402], [130, 399], [210, 403], [280, 400], [316, 404], [338, 418], [352, 440], [366, 464], [382, 490], [398, 506]];
+const BUS = [282, 536, 84, 32], PERCH = [324, 527];                  // the bus (x, y, w, h), and where gary sits on its roof
+const STOP = [268, 468], DEAN = [292, 426];                           // where he stops and looks back at her pen; where her nib nearly has him, over dean's roof
+const HOUSES = { house: [56, HY], otis: [344, HY], deans: [290, 470], wing: [58, 512] }; // house(x, y): its left wall at x + 1, its base at y
+const BUILDINGS = [[53, 320, 93, 352], [341, 320, 381, 352], [287, 438, 327, 470], [55, 480, 95, 512], [282, 536, 366, 574]];
+const PLACES = [ // what your route can pass (routePlaces). their order is the order the test tools draw them in
+  { id: 'house', box: [52, 318, 124, 380] }, { id: 'otis', box: [296, 318, 388, 380] }, { id: 'canal', box: [50, 401, 304, 402] }, { id: 'deans', box: [282, 434, 332, 510] },
+  { id: 'wing', box: [52, 476, 150, 540] }, { id: 'pond', box: [174, 550, 242, 616] }, { id: 'bus', box: [278, 528, 370, 600] }];
 const VW = 40, VG = 70, LAG = 24;                                     // her walking speed after the gate, her top speed behind your finger, how far behind it she stays
 const GSC = 1.1, TAIL = 40;                                           // gary's size on the map (1 is the margin's); how far his tail reaches behind his middle there
 // the routes the test tools can draw (tools/play.js --route name), and the keyboard pen's (hold space at the gate)
 const TRIES = {
-  deans: [[134, 344], [190, 320], [262, 378], [296, 430], [300, 468], [240, 528], [196, 568]],
-  nocanal: [[134, 344], [180, 330], [250, 324], [320, 324], [374, 316]],
-  short: [[136, 344], [156, 336], [176, 330]],
-  wing: [[134, 344], [150, 376], [120, 438], [92, 474], [150, 528], [204, 568], [230, 618]] };
-const AUTO = [[134, 344], [146, 374], [124, 438], [98, 476], [150, 516], [196, 564], [168, 608], [120, 578], [100, 528]]; // hers, when you leave it: the wing place first, then the pond, and back round
+  deans: [[134, 386], [190, 368], [262, 420], [296, 478], [300, 506], [240, 540], [196, 568]],
+  nocanal: [[134, 386], [180, 374], [250, 370], [320, 372], [374, 366]],
+  short: [[136, 386], [156, 378], [176, 372]],
+  wing: [[134, 386], [150, 420], [120, 470], [104, 522], [150, 548], [204, 572], [230, 600]] };
+const AUTO = [[134, 386], [146, 420], [124, 470], [106, 522], [150, 546], [196, 570], [168, 606], [120, 590], [100, 548]]; // hers, when you leave it: the wing place first, then the pond, and back round
+// the afternoon: where each place is for a ring (its drawing and its label), where she stands to look, and what she won't do
+const SPOTS = {
+  house: { anchors: [[73, 336], [86, 370]], box: [50, 318, 124, 380], at: [106, 358] },
+  otis: { anchors: [[361, 336], [334, 370]], box: [296, 318, 388, 380], at: [330, 358] },
+  wing: { anchors: [[75, 496], [100, 531]], box: [50, 476, 152, 540], at: [108, 516] },
+  pond: { anchors: [[210, 572], [214, 609]], box: [172, 550, 244, 616], at: [166, 560] },
+  bus: { anchors: [[324, 555], [322, 589]], box: [278, 526, 370, 596], at: [272, 576] },
+  deans: { anchors: [[307, 454], [310, 496]], box: [282, 434, 352, 510], no: 1 },
+  canal: { anchors: [[92, 427]], box: [50, 414, 140, 434], no: 1 } };
+const GOES = ['wing', 'pond', 'bus', 'otis', 'house'];               // the places she'll go to, in the order the test tools ring them
+// the streets she walks in the afternoon (the canal only on the two bridges, where the streets at x 153 and 268 cross it)
+const RN = [[50, ST1], [153, ST1], [268, ST1], [386, ST1], [50, ST2], [153, ST2], [268, ST2], [386, ST2]], RE = [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [1, 5], [2, 6]];
+
 
 // ---------- small geometry ----------
 const flat = A => [].concat(...A);
@@ -2359,15 +2378,28 @@ function mono(X, Y) { const n = X.length, d = [], m = []; for (let i = 0; i < n 
   for (let i = 0; i < n - 1; i++) { if (!d[i]) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
   return x => { if (x <= X[0]) return Y[0]; if (x >= X[n - 1]) return Y[n - 1]; let i = 0; while (x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t;
     return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * Y[i + 1] + (t3 - t2) * h * m[i + 1]; }; }
+
 const CANAL = mkPath(cat(CANALC, 4));
 // round the bend the water is on a slant, so it's a chain of small boxes along it (a route has to come within a few px of the banks to count)
-for (let u = nearD(CANAL, 312, 359), k = 3; u < CANAL.L; u += 12) { const q = pAt(CANAL, u); PLACES.splice(k++, 0, { id: 'canal', box: [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2] }); }
+for (let u = nearD(CANAL, 312, 403), k = 3; u < CANAL.L; u += 12) { const q = pAt(CANAL, u); PLACES.splice(k++, 0, { id: 'canal', box: [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2] }); }
+// for a ring round the canal: its water, a point every 40 (weak: they only count when nothing else is taken in)
+const WATER = []; for (let u = 20; u < CANAL.L - 10; u += 40) { const q = pAt(CANAL, u); WATER.push({ id: 'canal', weak: 1, box: [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6], anchors: [[q[0], q[1]]] }); }
 // her feet never on a building: on a roof or inside one, she's put beside it, or in front of it on the street
-const BUILDINGS = [[53, 270, 93, 302], [287, 406, 327, 438], [55, 462, 95, 494], [276, 606, 364, 646]];
 const offRoof = p => { for (const [x0, y0, x1, y1] of BUILDINGS) if (p[0] > x0 - 9 && p[0] < x1 + 9 && p[1] > y0 - 6 && p[1] < y1 + 6) {
     const o = [[x0 - 9, p[1], p[0] - x0 + 9], [x1 + 9, p[1], x1 + 9 - p[0]], [p[0], y1 + 6, y1 + 6 - p[1]]].sort((a, b) => a[2] - b[2])[0]; return [o[0], o[1], p[2], p[3]]; }
   return p; };
-const UD = nearD(CANAL, 362, 420);                                    // the bit of canal that runs past dean's
+const UD = nearD(CANAL, 336, 414);                                    // where the canal starts to bend, by dean's
+// the way along the streets from a to b: onto the nearest street, along the streets, and off it to b
+function roadPath(a, b) { const N = RN.map(p => p.slice()), E = RE.map(e => e.slice());
+  const proj = p => { let best = null; RE.forEach(([i, j], e) => { const A = RN[i], B = RN[j], dx = B[0] - A[0], dy = B[1] - A[1], t = clamp(((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / (dx * dx + dy * dy), 0, 1), q = [A[0] + dx * t, A[1] + dy * t], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (!best || d < best.d) best = { e, q, d }; }); return best; };
+  const pa = proj(a), pb = proj(b), ia = N.push(pa.q) - 1, ib = N.push(pb.q) - 1; for (const [P, i] of [[pa, ia], [pb, ib]]) { const [u, v] = RE[P.e]; E.push([i, u], [i, v]); }
+  if (pa.e === pb.e) E.push([ia, ib]);
+  const dist = N.map(() => 1e9), prev = N.map(() => -1), done = N.map(() => false); dist[ia] = 0;
+  for (;;) { let u = -1; N.forEach((_, i) => { if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i; }); if (u < 0 || dist[u] >= 1e9) break; done[u] = true; if (u === ib) break;
+    for (const [x, y] of E) { const v = x === u ? y : y === u ? x : -1; if (v < 0) continue; const d = dist[u] + Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]); if (d < dist[v]) { dist[v] = d; prev[v] = u; } } }
+  const chain = []; for (let v = ib; v >= 0; v = prev[v]) chain.unshift(N[v]); const P = [a[0], a[1]];
+  for (const q of chain) if (Math.hypot(q[0] - P[P.length - 2], q[1] - P[P.length - 1]) > 1) P.push(q[0], q[1]); P.push(b[0], b[1]); return mkPath(resample(P, 2)); }
+
 
 // ---------- what happens on the map page: filled in as it's written (C is reset whenever the chapter starts) ----------
 let C = {}, L_ = {};
@@ -2379,7 +2411,9 @@ function walkLive() { const now = performance.now(); if (now === WK.now) return;
   const go = PRESS || now - LASTUP < 300, tgt = Math.min(WK.path.L - LAG, .45 * WK.path.L); let v = 0; // (never past where gary will be)
   if (go && WK.d < tgt) { const nd = Math.min(tgt, WK.d + VG * dt); v = (nd - WK.d) / Math.max(dt, 1e-3); WK.d = nd; }
   WK.m = lerp(WK.m, v > 4 ? 1 : 0, 1 - Math.exp(-dt * 9)); }
-function beaWalk(t) { if (!C.walk) { walkLive(); return { pa: WK.path, d: WK.d, m: WK.m, dd: WK.d, D: 1e6 }; }
+function beaWalk(t) { const aw = C.walks && C.walks.filter(w => t >= w.t0).pop(); // the afternoon: along the streets to where you rang
+  if (aw) { const k = clamp((t - aw.t0) / Math.max(.01, aw.t1 - aw.t0), 0, 1), d = aw.pa.L * k; return { pa: aw.pa, d, m: k > 0 && k < 1 ? 1 : 0, dd: d, D: aw.pa.L, aft: 1, look: C.lookAt && t >= C.lookAt.t0 && t < C.lookAt.t1 ? C.lookAt.p : null, back: C.backTo && t >= C.backTo.t0 && t < C.backTo.t1 ? C.backTo.p : null }; }
+  if (!C.walk) { walkLive(); return { pa: WK.path, d: WK.d, m: WK.m, dd: WK.d, D: 1e6 }; }
   const w = C.walk, sg = w.segs.find(g => t < g.t1) || w.segs[w.segs.length - 1], k = clamp((t - sg.t0) / Math.max(.01, sg.t1 - sg.t0), 0, 1), d = lerp(sg.d0, sg.d1, k);
   const m = sg.look ? Math.max(1 - sm(t, sg.t0, sg.t0 + .25), sm(t, sg.t1 - .25, sg.t1)) : 1; return { pa: C.path, d, m, dd: d - w.d0, D: Math.max(.01, w.d1 - w.d0), look: sg.look }; }
 const LOWARM = reach(22, -124), UPARM = reach(12, -129);              // the magnifying glass held out in front of her, and up to her eye
@@ -2393,16 +2427,16 @@ const handPage = () => RIGP.hand && CURA ? [CURA.x + RIGP.hand[0] * CURA.s, CURA
 
 // ---------- the chase ----------
 // gary's way off the map: from where he leaves your line onto the canal, and along the top of the water with a long start on her (she's
-// slow to believe it); round the bend and back along under dean's house, where her nib nearly has him; down the street to where her hand
-// stops, and so does he (and looks back at it, and she jabs at him, and he doesn't move); then he's off, down the street and up onto the bus,
-// long before her. her hand is to the right of her nib, so the close calls are where he's left of it or below it, where you can see him.
+// slow to believe it); to the bend, and back over dean's roof, where her nib nearly has him; down the street to where her pen stops, and so
+// does he (and looks back at it, and she jabs at him, and he doesn't move); then he's off, down the street and up onto the bus, long before her.
+// her pen leans up and to the right of its nib, so the close calls are where he's left of it or below it, where you can see him.
 const top = u => { const p = pAt(CANAL, u); return [p[0] + p[3] * 2.5, p[1] - p[2] * 2.5]; };
-const DEAN = [304, 450];
+
 function makeChase(B) { let uJ = Math.min(nearD(CANAL, B[0], B[1]), UD - 130); uJ = clamp(uJ, 12, CANAL.L - 12);
   const J = top(uJ), dx = J[0] - B[0], dy = J[1] - B[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, land = [B[0] + ux * Math.min(22, l * .4), B[1] + uy * Math.min(22, l * .4)];
   const pts = [land]; if (l > 70) pts.push([(land[0] + J[0]) / 2 - uy * 16, (land[1] + J[1]) / 2 + ux * 16]);
   for (let u = uJ + 8; u < UD; u += 20) pts.push(top(u)); const BEND = top(UD - 30);
-  pts.push(top(UD), [354, 436], [330, 448], DEAN, [282, 455], [262, 468], [258, 492], [262, 512], STOP, [266, 556], [268, 578], [284, 592], PERCH);
+  pts.push(top(UD), [332, 424], [312, 424], DEAN, [276, 431], [268, 446], STOP, [268, 488], [271, 508], [286, 517], [304, 522], PERCH);
   const tr = mkPath(cat(pts, 2.5)), m = {}; let d = 0;
   for (const [k, q] of [['bend', BEND], ['dean', DEAN], ['stop', STOP]]) d = m[k] = nearD(tr, q[0], q[1], d, d + 400);
   return { tr, m }; }
@@ -2423,7 +2457,7 @@ const along_ = (R, x, y) => { const P = R.pts; let b = 1e9, bi = 0; for (let i =
 const nibAll = t => { const R1 = C.R1, R2 = C.R2; if (!R1 || t < R1.t0) return null; if (t <= R1.t0 + R1.dur || t < R2.t0) return t >= C.J.t0 && t < C.J.t0 + C.J.dur ? nibAt(C.J, t) : nibAt(R1, t); return nibAt(R2, t); };
 
 // where gary is at time t, on the schedule (null: not there). LIZARD runs this schedule; this is for what reacts to him
-function garyAt(t) { const K = C.K; if (!C.tApp || t < C.tApp) return null;
+function garyAt(t) { const K = C.K; if (!C.tApp || t < C.tApp || (C.tAft && t > C.tAft)) return null;
   if (t < C.tLeap) return { x: C.gl.c[0], y: C.gl.c[1], glass: 1 };
   if (t < K.land) { const k = clamp((t - C.tLeap) / (K.land - C.tLeap), 0, 1), b = pAt(C.tr, 0); return { x: lerp(C.gl.c[0], b[0], k), y: lerp(C.gl.c[1], b[1], k) - 16 * Math.sin(k * Math.PI), leap: 1 }; }
   let s; if (t < K.stop) s = K.sA(t); else if (t < K.bolt) return { x: STOP[0], y: STOP[1], still: 1 }; else if (t < K.sit) s = K.sB(t); else return { x: C.sit[0], y: C.sit[1], sit: 1 };
@@ -2475,9 +2509,9 @@ function chase() { const keep0 = TEND, tr = C.tr, m = C.m, rb = makeRibbons(tr, 
 // the chapter's props on the map page: the route in her pencil, the canal that wobbles, labels knocked crooked, the glass, gary
 const ROUTEPEN = PENS.route = { col: '#786a59', w: 1.45, al: 1, jit: .7, speed: 300, hz: 1500, vol: .5 }; // her pencil, for planning
 function mapUnder(T) { if (C.gate) for (const s of PL) if (s.gate === C.gate && !s.c2) { s.c2 = 1; s.p = ROUTEPEN; } // the pen is yours, but what you plan a route with is her pencil
-  const G = garyAt(T), on = G && !G.sit && !G.glass && !G.still && C.rib && T < C.rib.t0 + C.rib.dur;
+  const G0 = garyAt(T), onG = G0 && !G0.sit && !G0.glass && !G0.still && C.rib && T < C.rib.t0 + C.rib.dur, onB = C.walks && C.bp && C.bp[2] > .5, on = onG || onB, G = onG ? G0 : { x: C.bp && C.bp[0], y: C.bp && C.bp[1] }; // (her steps on a bridge too, a little)
   for (const it of [...(C.canal || []), ...(C.pond || [])]) { if (!it.base) it.base = it.pts.slice(); // the water wobbles where he runs
-    if (!on) { if (it.wob) { it.pts = it.base.slice(); it.wob = 0; } continue; } it.wob = 1; const P = it.base, Q = P.slice(), amp = C.pond.includes(it) ? 1.8 : 2.6;
+    if (!on) { if (it.wob) { it.pts = it.base.slice(); it.wob = 0; } continue; } it.wob = 1; const P = it.base, Q = P.slice(), amp = onG ? (C.pond.includes(it) ? 1.8 : 2.6) : 1.5;
     for (let i = 2; i < P.length - 2; i += 2) { const d = Math.hypot(P[i] - G.x, P[i + 1] - G.y); if (d > 60) continue; const a = amp * Math.exp(-d * d / 700) * Math.sin(i * .3 - T * 22), dx = P[i + 2] - P[i - 2], dy = P[i + 3] - P[i - 1], l = Math.hypot(dx, dy) || 1; Q[i] -= dy / l * a; Q[i + 1] += dx / l * a; }
     it.pts = Q; }
   for (const k of C.knocks || []) { const it = k.it, w = T - k.t; if (k.x0 == null) { k.x0 = it.x; k.y0 = it.y; k.a0 = it.tilt || 0; } // knocked crooked, and it stays that way
@@ -2487,7 +2521,7 @@ function mapOver(T) { const h = handPage(); if (h && T >= C.glassOff) { const up
 
 // how she acts on the map: walks the route, holds the glass, sees him, watches him go
 function mapAct(q, t) { const b = beaWalk(t), p = offRoof(pAt(b.pa, b.d)), a = pAt(b.pa, b.d - 9), c = pAt(b.pa, b.d + 9), A = DRAWN[PAGES_MAP].A;
-  if (Math.abs(c[0] - a[0]) > 5 && b.m > .3) WK.flip = c[0] > a[0] ? 1 : -1;
+  if (Math.abs(c[0] - a[0]) > 5 && b.m > .3) WK.flip = c[0] > a[0] ? 1 : -1; C.bp = [p[0], p[1], b.m];
   q.x = (p[0] - A.x) / A.s; q.y = (p[1] - A.y) / A.s; q.flip = WK.flip; q.armR = LOWARM; q.look = [.7, .45];
   if (b.d > 0 || b.m > .01) { stride(q, b.dd / A.s, b.D / A.s, { S: 40, lift: 9, arms: 0 }); if (b.m < 1) { q.fL = q.fL.map(v => v * b.m); q.fR = q.fR.map(v => v * b.m); }
     const mv = b.m * (b.dd > 0 && b.dd < b.D ? 1 : 0); q.armL = [-.14 - .35 * mv * Math.sin(b.dd / A.s / 40 * Math.PI), -.1]; }
@@ -2495,52 +2529,73 @@ function mapAct(q, t) { const b = beaWalk(t), p = offRoof(pAt(b.pa, b.d)), a = p
   else if (C.walk && t < C.walk.t1) q.look = [.7 + .25 * Math.sin(t * 1.1), .3 + .3 * Math.sin(t * .8)];     // and looks about as she goes
   else if (!C.walk && b.d > 0) { let best = null, bd = 64; for (const pl of PLACES) { if (pl.id === 'house') continue; const c = [(pl.box[0] + pl.box[2]) / 2, (pl.box[1] + pl.box[3]) / 2], d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < bd) { bd = d; best = c; } }
     if (best) { const hy = p[1] - 150 * A.s; q.look = [clamp((best[0] - p[0]) / 40 * q.flip, -1, 1), clamp((best[1] - hy) / 40, -1, 1)]; } } // (behind your pen she glances at what she's passing)
+  if (b.aft) { const hy = p[1] - 150 * A.s, at = (x, y) => [clamp((x - p[0]) / 40 * q.flip, -1, 1), clamp((y - hy) / 40, -1, 1)];
+    if (b.m > .5) { const w = CANAL.P, n = nearD(CANAL, p[0], p[1]), c0 = pAt(CANAL, n); if (Math.hypot(c0[0] - p[0], c0[1] - p[1]) < 16) q.look = [-.9, -.3]; } // on a bridge: her head turned away from the water
+    else if (b.look) { if (Math.abs(b.look[0] - p[0]) > 10) q.flip = b.look[0] > p[0] ? 1 : -1; q.look = at(b.look[0], b.look[1]); q.lean = .06; q.head = .08; } // she has a look
+    else if (b.back) { q.flip = b.back[0] > p[0] ? -1 : 1; q.look = [-.6, .1]; q.head = -.02; }                                                // her back to it
+    else q.look = [.35 * Math.sin(t * .7), -.2 + .25 * Math.sin(t * .45)];                                                                    // out at you, and round the places
+    return; }
   if (C.tUp && t > C.tUp) { const k = sm(t, C.tUp, C.tUp + .35); q.armR = lerpA(LOWARM, UPARM, k); q.look = [1, -.1]; q.head = -.04 * k; }
   if (C.tApp && t > C.tApp + .25) { q.lean = -.07; q.look = [.9, -.45]; q.mouth = t < C.tLeap ? 3 : 0; q.head = -.1; }                 // there's something on it
   const G = garyAt(t); if (G && t > C.tLeap) { const hx = p[0], hy = p[1] - 150 * A.s; q.look = [clamp((G.x - hx) / 30 * q.flip, -1, 1), clamp((G.y - hy) / 30, -1, 1)]; q.lean = -.03; q.head = clamp((G.y - hy) / 400, -.1, .12); q.armR = lerpA(UPARM, LOWARM, sm(t, C.tLeap + .6, C.tLeap + 1.2)); } }
 let PAGES_MAP = -1;
 
 
+
+
+const PEN_ = { col: GRAPHITE };                                       // her pencil, for asides and notes she isn't sure of
+const label = (s, x, y, o) => WRITE(s, x, y, (o && o.size) || 15, Object.assign({ cps: 17 }, o));
+const house = (x, y) => { S('ink', poly(x - 3, y - 19, x + 17, y - 32, x + 37, y - 19), pg({ speed: 1.5, gap: .2, wob: .7 })); S('ink', poly(x + 1, y - 21, x + 1, y, x + 33, y, x + 33, y - 21), pg({ speed: 1.5, gap: .05, wob: .7 })); S('fine', poly(x + 13, y, x + 13, y - 10, x + 21, y - 10, x + 21, y), pg({ speed: 1.2, gap: .05, wob: .3 })); };
+
 // ---------- the chapter ----------
 CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   C = {}; Object.assign(WK, { path: null, d: 0, m: 0, now: 0, n: -1, flip: 1 }); window.CH2 = C;
   LIZARD.gone(); // the margin stays empty, as it has been since saturday night: the next time she sees him is on her glass
 
-  // ---- 8am. the second lie ----
-  W(.3); WRITE("8am. mom's home from nights.", 60, 114, 26); W(.7);
-  WRITE('mom: is the lizard still alive?', 62, 178, 24); W(.25);
-  SAY('c201', ['me: very.'], 62, 210, 24); W(.5); TALLY(); W(1.9);
+  // ---- 8am. the second lie (the page she wants gone) ----
+  W(.3); WRITE("8am. mom's home from nights.", 62, 114, 26); W(.7);
+  WRITE('mom: is the lizard still alive?', 62, 178, 23); W(.25);
+  SAY('c201', ['me: very.'], 62, 210, 23); W(.5); TALLY(); W(1.9);
+  TURN({ crumple: 1 });
+
+  // ---- the plan: the marker phrase, the list, and a lizard thinking (hers, bad on purpose) ----
+  W(.4); MUSIC('plan'); MARK('SUNDAY. PLAN.', 62, 146, MARKO.s2); W(.5);
+  WRITE('1. think like a lizard', 62, 210, 23); W(.4);
+  { const P = (pts, o) => S('pencil', pts, pg(Object.assign({ speed: 1.3, gap: .08, wob: 1.1 }, o))), x = 268, y = 200;
+    P(arc(x, y, 16, 6, 0, 360, 18)); P(arc(x + 20, y - 2, 6, 5, 0, 360, 12)); P(bez(x - 16, y, x - 30, y + 2, x - 36, y + 14, x - 26, y + 16, 10));
+    for (const [a, b, c, d] of [[x - 8, y + 4, x - 12, y + 12], [x + 8, y + 4, x + 12, y + 12], [x - 8, y - 4, x - 12, y - 12], [x + 8, y - 4, x + 12, y - 12]]) P(line(a, b, c, d), { gap: .03 });
+    for (const [cx, cy, r] of [[x + 32, y - 14, 2], [x + 40, y - 24, 3]]) P(arc(cx, cy, r, r, 0, 360, 10), { gap: .1 });
+    P(arc(x + 60, y - 42, 22, 13, 0, 360, 22), { gap: .1 }); P(line(x + 50, y - 42, x + 70, y - 42), { gap: .1 }); } // a bubble with nothing much in it
+  W(.4);
+  const two = WRITE('2. eat a cricket', 62, 242, 23); W(.7); { const x0 = two.x + measure('2. ', 23) - 2, x1 = two.x + measure('2. eat a cricket', 23) + 3; S('ink', poly(x0, 236, x1, 233), pg({ speed: 1.6, gap: .2, wob: .6 })); } W(.6);
+  WRITE('3. draw the whole town and look at it', 62, 274, 23); WRITE('until something happens.', 86, 306, 23); W(.3);
+  SPEAK('c202'); W(1.4);
   TURN();
 
-  // ---- the plan ----
-  W(.4); MUSIC('plan'); WRITE('SUNDAY. PLAN.', 60, 114, 32); W(.5);
-  WRITE('1. think like a lizard', 64, 150, 24); W(.6);
-  const two = WRITE('2. eat a cricket', 64, 182, 24); W(.7); { const x0 = two.x + measure('2. ', 24) - 2, x1 = two.x + measure('2. eat a cricket', 24) + 3; S('ink', poly(x0, 176, x1, 173), pg({ speed: 1.6, gap: .2, wob: .6 })); } W(.6);
-  WRITE('3. draw the whole town and look at it', 64, 214, 24); WRITE('until something happens.', 88, 246, 24); W(.3);
-  SPEAK('c202'); W(.6);
-
-  // ---- the town goes up ----
+  // ---- the map: the town goes up ----
   const st = (P, o) => S('fine', P, pg(Object.assign({ speed: 2.2, gap: .12, wob: .9 }, o)));
-  MUSIC('map'); // the town goes up, and the one music in the slice that runs
+  KEEP_PAGE('map'); W(.3); MUSIC('map'); // the town goes up, and the one music in the slice that runs
   for (const [x0, y0, x1, y1] of STREETS) st(line(x0, y0, x1, y1)); W(.3);
-  const house = (x, y) => { S('ink', poly(x - 3, y - 19, x + 17, y - 32, x + 37, y - 19), pg({ speed: 1.5, gap: .2, wob: .7 })); S('ink', poly(x + 1, y - 21, x + 1, y, x + 33, y, x + 33, y - 21), pg({ speed: 1.5, gap: .05, wob: .7 })); S('fine', poly(x + 13, y, x + 13, y - 10, x + 21, y - 10, x + 21, y), pg({ speed: 1.2, gap: .05, wob: .3 })); };
-  const label = (s, x, y, o) => WRITE(s, x, y, (o && o.size) || 16, Object.assign({ cps: 17 }, o));
   const L = L_ = {};
-  house(56, 302); L.house = label('OUR HOUSE', 52, 325); W(.3);
+  house(...HOUSES.house); L.house = label('OUR HOUSE', 52, 375); W(.3);
+  house(...HOUSES.otis); L.otis = label("OTIS'S", 292, 375); WRITE('(empty)', 329, 375, 16, { cps: 14 }); W(.3);
+  house(...HOUSES.wing); L.wing = label('THE WING PLACE', 50, 536); W(.3);
+  C.pond = [[198, 570, 13, 8, -100], [222, 561, 11, 7, 160], [214, 586, 12, 7, 20]].map(([x, y, rx, ry, a]) => S('ink', arc(x, y, rx, ry, a, a + 350, 16), pg({ speed: 1.2, gap: .08, wob: .6 })));
+  L.pond = label('THE POND', 184, 612); W(.3);
+  { const [x, y, w, h] = BUS; S('ink', rr(x, y, w, h, 7), pg({ speed: 1.4, gap: .15, wob: .6 })); for (const wx of [x + 8, x + 25, x + 42]) S('fine', rr(wx, y + 6, 13, 9, 2), pg({ speed: 1.6, gap: .04, wob: .3 }));
+    S('fine', line(x + 69, y + 6, x + 69, y + h - 2), pg({ speed: 1.4, gap: .04, wob: .2 })); for (const wx of [x + 16, x + 66]) { const wl = S('ink', arc(wx, y + h, 6, 6, -90, 270, 14), pg({ speed: 1.3, gap: .05, wob: .25 })); wl.under = wl.pts; } }
+  L.bus = label('BUS STATION', 288, 593); W(.5);
+  // the blue pen: a note about the pens, in pencil, on the top line, and the one rule said out loud
+  WRITE('pens: black (everything). blue (water only).', 62, 114, 17, PEN_); W(.3);
+  SAY('c213', ['nobody needs a green.'], 62, 146, 21); W(.3);
   const banks = [-5.5, 5.5].map(o => offset(CANAL.P, o)); C.canal = banks.map((P, i) => S('blue', P, pg({ speed: 1.25, gap: i ? .1 : .3, wob: .9 }))); W(.2);
-  L.canal = label('CANAL (NO)', 56, 391, { col: BLUE }); SPEAK('c203'); W(.5);
-  house(290, 438); L.deans = label("DEAN'S (NO NO NO)", 274, 482, { cps: 14, size: 14 }); W(.2); SPEAK('c204'); W(.8); SPEAK('c205'); W(.7);
-  house(58, 494); L.wing = label('THE WING PLACE', 50, 520); W(.3);
-  C.pond = [[198, 566, 13, 8, -100], [222, 557, 11, 7, 160], [214, 582, 12, 7, 20]].map(([x, y, rx, ry, a]) => S('ink', arc(x, y, rx, ry, a, a + 350, 16), pg({ speed: 1.2, gap: .08, wob: .6 })));
-  L.pond = label('THE POND', 184, 613); W(.3);
-  { const [x, y, w, h] = BUS; S('ink', rr(x, y, w, h, 7), pg({ speed: 1.4, gap: .15, wob: .6 })); for (const wx of [x + 8, x + 26, x + 44]) S('fine', rr(wx, y + 6, 14, 10, 2), pg({ speed: 1.6, gap: .04, wob: .3 }));
-    S('fine', line(x + 72, y + 6, x + 72, y + h - 2), pg({ speed: 1.4, gap: .04, wob: .2 })); for (const wx of [x + 17, x + 69]) { const wl = S('ink', arc(wx, y + h, 6, 6, -90, 270, 14), pg({ speed: 1.3, gap: .05, wob: .25 })); wl.under = wl.pts; } }
-  L.bus = label('BUS STATION', 286, 664); W(.3);
+  L.canal = label('CANAL (NO)', 56, 432, { col: BLUE }); SPEAK('c203'); W(.5);
+  house(...HOUSES.deans); L.deans = label("DEAN'S", 290, 489, { cps: 14 }); L.deans2 = label('(NO NO NO)', 282, 505, { cps: 14 }); W(.2); SPEAK('c204'); W(.8); SPEAK('c205'); W(.7);
   { const cx = 374 - measure(cornerText(7), 17) - 17, cy = 761; S('ink', arc(cx, cy, 9, 9, -90, 275, 18), pg({ speed: 1.2, gap: .2, wob: .4 })); S('fine', poly(cx, cy - 6.5, cx, cy, cx + .4, cy + 6), pg({ speed: .8, gap: .05, wob: .1, clean: true })); } // the clock goes in the corner: 6:00
   W(2.6); // the town. a breath
 
   // ---- doodle bea, at our house, with a magnifying glass ----
-  const q0 = { armR: LOWARM, look: [.7, .45] }, dw = DRAW_BEA(BEA0[0], BEA0[1], BEAS, q0, { sp: 4.6, gp: .22, wob: 1 }); PAGES_MAP = PAGE;
+  const q0 = { armR: LOWARM, look: [.7, .45] }; DRAW_BEA(BEA0[0], BEA0[1], BEAS, q0, { sp: 4.6, gp: .22, wob: 1 }); PAGES_MAP = PAGE;
   for (const it of TL) if (it.page === PAGE && it.rig != null) it.w *= 1.85; // a small drawing in the same pen: the line stays the pen's width
   { const R = rig(Object.assign(base(0), q0)), h = [BEA0[0] + R.hand[0] * BEAS, BEA0[1] + R.hand[1] * BEAS], G = glassAt(h, 1, false);
     const gl = [S('ink', line(G.h[0], G.h[1], G.e[0], G.e[1]), pg({ speed: .8, gap: .2, wob: .2, w: .5 })), S('ink', arc(G.c[0], G.c[1], G.r, G.r, -60, 300, 16), pg({ speed: .9, gap: .05, wob: .2, w: .37 }))];
@@ -2550,11 +2605,11 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   W(1.2); // she looks at it all, before the pen comes to you
 
   // ---- [GATE: route] ----
-  const g = GATE({ id: 'route', kind: 'route', targets: [{ id: 'start', box: [104, 270, 166, 352] }, { id: 'map', box: MAPBOX }], places: PLACES, penAt: [200, 438],
-    aside: '(where first.)', aside2: '(anywhere.)', asideAt: [186, 290], arrow: false, save: 'routeStroke', settle: 1.3, // (clear paper, between the list and the first street.) the map's music waits with you (it thins down on its own)
-    auto(g, res) { SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
-      res.hits = ['map']; res.target = 'map'; res.places = ['house', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
-    react: { timeout: () => {}, _: res => { if (res.strays && ONCE('worse')) SPEAK('c212'); } },
+  const g = GATE({ id: 'route', kind: 'route', targets: [{ id: 'start', box: [104, 330, 166, 394] }, { id: 'map', box: MAPBOX }], places: PLACES, penAt: [210, 462],
+    aside: '(where first.)', aside2: '(anywhere.)', asideAt: [186, 242], arrow: false, save: 'routeStroke', settle: 1.3, // (on the empty lines over the map.) the map's music waits with you (it thins down on its own)
+    auto(g, res) { if (ONCE('c211')) SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
+      res.hits = ['map']; res.target = 'map'; res.places = ['house', 'canal', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
+    react: { timeout: () => {}, _: res => { C.strays = res.strays; if (res.strays && ONCE('worse')) SPEAK('c212'); } },
     then: res => afterRoute(res) });
   C.gate = g; g.tries = TRIES; g.kp = { S: [resample(cat(TRIES.wing, 3), 2.4)], s: 0, i: 0 }; // the keyboard pen's route (hold space): the wing place, the pond
 } });
@@ -2562,9 +2617,10 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
 // ---------- after the route ----------
 function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   SET('routePlaces', res.places.filter(p => p !== 'house'));
+  if (res.places.includes('deans') && ONCE('c210')) { W(.3); SPEAK('c210'); W(.3); } // i said NO NO NO. (your line went past dean's. only here, and only once)
   // the way she walks: the line she was already walking (or hers, if she drew it)
   const auto = !!res.auto, path = auto ? mkPath([BEA0[0], BEA0[1], ...res.auto]) : mkPath(liveRoute(C.gate).P), d0 = auto ? 0 : Math.min(WK.d, path.L);
-  C.path = path; const dG = path.L < 12 ? path.L : clamp(Math.max(.45 * path.L, d0 + 10), 0, path.L), tw = auto ? TEND + .2 : tOpen + .5;
+  C.path = path; const dG = path.L < 12 ? path.L : clamp(Math.max(.45 * path.L, d0 + 10), 0, path.L), tw = auto ? TEND + .2 : Math.max(tOpen + .5, TEND);
   // she takes her time: at each place she passes she stops and has a look at it
   const segs = [], stops = [], had = {}; for (const pl of PLACES) { if (pl.id === 'house' || had[pl.id]) continue; const c = [(pl.box[0] + pl.box[2]) / 2, (pl.box[1] + pl.box[3]) / 2], d = nearD(path, c[0], c[1], d0, dG), q = pAt(path, d);
     if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 70 && d > d0 + 10 && d < dG - 6) { had[pl.id] = 1; stops.push({ d, c }); } }
@@ -2573,7 +2629,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   segs.push({ t0: tt, t1: tt + Math.max(.01, dG - dd) / VW, d0: dd, d1: dG });
   C.walk = { t0: tw, t1: segs[segs.length - 1].t1, d0, d1: dG, segs }; W(Math.max(0, C.walk.t1 + .5 - TEND));
   // where she stops, and where her glass will be when she holds it up
-  const B = offRoof(pAt(path, dG)), a = pAt(path, dG - 9), c = pAt(path, dG + 9), flip = Math.abs(c[0] - a[0]) > 5 ? (c[0] > a[0] ? 1 : -1) : (path.L > 12 ? WK.flip : 1); C.flip = flip;
+  const B = offRoof(pAt(path, dG)), a = pAt(path, dG - 9), c = pAt(path, dG + 9), flip = Math.abs(c[0] - a[0]) > 5 ? (c[0] > a[0] ? 1 : -1) : (path.L > 12 ? WK.flip : 1); C.flip = flip; C.pos = [B[0], B[1]];
   { const q = Object.assign(base(0), { x: (B[0] - A.x) / A.s, y: (B[1] - A.y) / A.s, flip, armR: UPARM }), R = rig(q); C.gl = glassAt([A.x + R.hand[0] * A.s, A.y + R.hand[1] * A.s], flip, true); }
   { const ch = makeChase([C.gl.c[0], B[1] - 8]); C.tr = ch.tr; C.m = ch.m; }
   NOSKIP(() => {
@@ -2583,30 +2639,123 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
     C.tLeap = TEND; MUSIC('chase');                                              // he goes, and the music goes after him
     chase(); W(.05);
   });
-  MUSIC('cut');                                                                  // he's sitting there. dead stop. her hand comes away
-  W(1.9); SAY('c207', ["...he's on the bus."], 56, 664, 30); W(1.5);           // she writes it, big, by the bus
-  SAY('c208', ['the drawing is on the bus.'], 56, 712, 28); W(1.3);              // slower, as it sinks in
-  SAY('c209', ['this means nothing. i drew a bus.'], 60, 738, 16); W(1.1);      // small, underneath
-  WRITE('(bus station — check?)', 256, 680, 14); W(3.3);                         // and the page, as it is
-  TURN();
-
-  // ---- afternoon, the real search: a list along your route ----
-  W(.4); WRITE('afternoon. the real search.', 60, 114, 26); W(.6);
-  let y = 162; const item = (s, o) => { const ls = wrapText(s, 22, 290); ls.forEach((ln, i) => WRITE(ln, i ? 86 : 70, y + i * 30, 22, Object.assign({ cps: 19 }, o))); y += 30 * ls.length + 6; W(.55); };
-  const seen = []; for (const p of FLAG('routePlaces', [])) if (!seen.includes(p)) seen.push(p);
-  let any = false;
-  for (const p of seen) {
-    if (p === 'wing') { item("wing place (the guy said he's seen a lot of things in that fryer. not a lizard.)"); any = true; }
-    if (p === 'pond') { item('pond.'); any = true; }
-    if (p === 'deans') { const it = WRITE("dean's", 70, y, 22); W(.4); S('ink', poly(66, y - 7, 70 + measure("dean's", 22) + 5, y - 9), pg({ speed: 1.4, gap: .1, wob: .5 })); W(.5); SPEAK('c210'); y += 36; W(.6); any = true; } // i said NO NO NO.
-  }
-  if (!any) item('the way you drew it. nothing.');
-  item('bus station (why).'); W(1.2);
-  MUSIC('close');                                                                // (a soft held chord, through the crumple, till the book shuts)
-  WRITE('8pm.', 60, Math.max(y + 34, 434), 24); W(.5); WRITE("maybe maine doesn't have phones.", 62, Math.max(y + 66, 466), 24); W(1.8);
-  // the page crumples. (as the slice's last chapter, the book then closes; otherwise the next chapter is under it)
-  if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') { TURN(); W(.2); END_CHAPTER({ wait: .2, hold: 1.4 }); } else END_CHAPTER({ wait: 1.2 });
+  MUSIC('cut');                                                                  // he's sitting there. dead stop. her pen comes away
+  W(1.9); SAY('c207', ["...he's on the bus."], 62, 658, 24); W(1.5);           // she writes it under the town
+  SAY('c208', ['the drawing is on the bus.'], 62, 690, 23); W(1.3);              // slower, as it sinks in
+  SAY('c209', ['this means nothing. i drew a bus.'], 62, 722, 21); W(1.1);      // smaller, underneath
+  WRITE('(bus station', 290, 618, 16); WRITE('— check?)', 298, 636, 16); W(3.3); // and the page, as it is (the timetable covers this later)
+  afternoon();
 }
+
+// ---------- the afternoon, on the same sheet: you ring places, she goes and looks ----------
+const LINES = [[62, 210], [62, 242], [62, 274], [62, 306], [98, 338]];      // where the afternoon's writing goes: the free lines over the map, and the gap between the houses
+const pieceTo = (P, u, v) => P.at(u, v);
+function afternoon() {
+  C.looks = 0; C.searched = []; C.repeat = {}; C.walks = [{ t0: TEND, t1: TEND, pa: mkPath([C.pos[0], C.pos[1], C.pos[0] + .5, C.pos[1]]) }]; C.ln = 0; C.gates = 0;
+  // gary drops off the far side of the bus and off the edge of the page as her pen starts "afternoon"
+  C.tAft = TEND + 1.2; LIZARD.path([PERCH[0], PERCH[1], 352, 534, 376, 548, 404, 556], .8, { scale: GSC }); W(.05);
+  { const t = TEND; TEND = C.tAft + .2; LIZARD.gone(); TEND = t; }
+  WRITE('afternoon. the real search.', 62, 178, 23); W(.9);
+  searchGate();
+}
+function nextLine(n, w) { const i = C.ln; if (n === 1 && w > 250 && i === 4) return null; C.ln += n; return LINES.slice(i, i + n); }
+// the places for a ring, in the order the key pen and the test tools try them: the ones she'll go to and hasn't, then the rest
+function searchPlaces() { const ids = GOES.filter(id => !C.searched.includes(id)).concat(GOES.filter(id => C.searched.includes(id)), ['canal', 'deans']);
+  return ids.map(id => ({ id, box: SPOTS[id].box, anchors: SPOTS[id].anchors })); }
+function searchGate() { const first = !C.gates++, places = searchPlaces();
+  GATE({ id: 'search' + C.gates, kind: 'circle', targets: places.map(p => ({ id: p.id, box: p.box })), hit: RING.hit(places.concat(WATER)), penAt: [100, 456], arrow: false,
+    aside: first ? '(circle one.)' : null, aside2: first ? '(draw round it.)' : null, asideAt: [196, 242], timeout: first ? 45 : 15, help: first ? undefined : false, waitMusic: null,
+    auto() {}, then: res => afterRing(res, first) }); }
+function afterRing(res, first) {
+  if (res.strays) C.strays = (C.strays || 0) + res.strays;
+  if (res.timedOut) { if (!first) return endDay(); if (ONCE('c211')) SPEAK('c211'); W(.2); ringHer('wing'); return look('wing'); } // fine. wing place first. (or, said already, she just does it)
+  const m = res.marks.filter(k => k.hit.length).pop(), ids = m.hit.slice(), span = Math.max(m.box[2] - m.box[0], m.box[3] - m.box[1]);
+  let id; const open = ids.filter(i => GOES.includes(i) && !C.searched.includes(i));
+  if (ids.filter(i => i !== 'canal' || ids.length === 1).length >= 4 || span > 220) { const p = C.pos, free = GOES.filter(i => !C.searched.includes(i)).sort((a, b) => Math.hypot(SPOTS[a].at[0] - p[0], SPOTS[a].at[1] - p[1]) - Math.hypot(SPOTS[b].at[0] - p[0], SPOTS[b].at[1] - p[1])); id = free[0] || ids[0]; }
+  else id = open[0] || ids[0];
+  if (SPOTS[id].no) return refuse(id, m);
+  if (C.searched.includes(id)) return again(id);
+  if (!m.ring) ringHer(id);
+  return look(id); }
+// she rings it herself, a little wobbly (any other mark on a place: a tick, a cross, a line to it)
+function ringHer(id) { const b = SPOTS[id].box, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; S('ink', arc(cx, cy, (b[2] - b[0]) / 2 + 6, (b[3] - b[1]) / 2 + 5, -110, 285, 26), pg({ speed: 1.6, gap: .15, wob: 2, min: .6 })); W(.2); }
+// she won't go: one hard line through your ring, and her back to it
+function refuse(id, m) { const b = m.box, y0 = (b[1] + b[3]) / 2 - 6, st = S('ink', line(b[0] - 10, y0, b[2] + 10, y0 + 9), pg({ gap: .1, wob: .3, w: 1.6, speed: 3, min: .08 }));
+  const a = SPOTS[id].anchors[0]; C.backTo = { t0: TEND - .2, t1: TEND + 60, p: a };
+  if (ONCE('c210')) { W(.3); SPEAK('c210'); } W(.6); // i said NO NO NO. (the first time only)
+  const r = FLAG('searchRefused', []).slice(); if (r.length < 6) { r.push(id); SET('searchRefused', r); }
+  searchGate(); }
+// a place she's already looked at: she turns to it, once, and its finding does its one thing again
+function again(id) { if (!C.repeat[id]) { C.repeat[id] = 1; const a = SPOTS[id].anchors[0]; C.lookAt = { t0: TEND, t1: TEND + 1.5, p: a }; C.backTo = null; if (id === 'pond') { W(.5); SOUND('tap'); W(1); } else W(1.5); } searchGate(); }
+// she walks there along the streets and looks; the finding is taped over the map beside it
+function look(id) { C.backTo = null; const to = SPOTS[id].at, pa = roadPath(C.pos, to), dur = clamp(pa.L / 100, 1.4, 4); W(.3);
+  C.walks.push({ t0: TEND, t1: TEND + dur, pa }); W(dur + .4); C.pos = to.slice(); C.lookAt = { t0: TEND - .1, t1: TEND + 60, p: SPOTS[id].anchors[0] };
+  C.searched.push(id); SET('searchPlaces', C.searched.slice()); C.looks++;
+  FIND[id](); W(.8);
+  if (C.strays >= 3 && ONCE('worse')) { SPEAK('c212'); W(.6); } // you're worse than gary.
+  if (C.looks >= 3) return endDay();
+  searchGate(); }
+const FIND = {
+  // the wing place: a sheet of their basket paper, and the fryer guy on it (enormous, a paper hat), shaking his head
+  wing() { const P = PIECE({ x: 54, y: 546, w: 90, h: 76, rot: -.04, col: '#f6eedb', torn: 'top', tape: [[45, 1, .05, 40]], print(c) { c.fillStyle = 'rgba(200,44,50,.5)'; for (let u = 0; u < 100; u += 16) c.fillRect(u, -4, 8, 90); for (let v = 4; v < 90; v += 16) c.fillRect(0, v, 100, 8);
+      c.fillStyle = 'rgba(160,120,40,.14)'; c.beginPath(); c.ellipse(62, 54, 15, 11, .4, 0, TAU); c.fill(); } });
+    const I = (Q, o) => ONS(P, 'ink', Q, Object.assign({ speed: 1.5, gap: .06, wob: .7 }, o));
+    I(poly(30, 30, 33, 14, 45, 9, 57, 14, 60, 30)); I(line(32, 30, 58, 30));                       // the hat
+    const head = arc(45, 42, 12, 11, 0, 360, 20); I(head); I(poly(41, 40, 41.5, 41)); I(poly(49, 40, 49.5, 41)); I(line(41, 47, 49, 47), { w: .7 }); // him: flat
+    I(bez(22, 76, 24, 58, 34, 54, 45, 54, 10)); I(bez(45, 54, 56, 54, 66, 58, 68, 76, 10));        // shoulders, filling the paper
+    W(.3);
+    const ls = nextLine(2); SAY('c214', [["the guy said he's seen a lot of things", ...ls[0]], ['in that fryer. not a lizard.', ...ls[1]]], 62, 210, 20); },
+  // the pond: a corner torn off her own page, with the pond on it: blue ice, and a wood frog under it, not moving. she knocks on the ice
+  pond() { const P = PIECE({ x: 158, y: 412, w: 104, h: 98, rot: .03, col: '#f1dfbf', torn: 'top', rule: 'rgba(150,125,90,.5)', gap: 32, top: 26, tape: [[52, 1, -.04, 40]] });
+    for (const [a, b, v] of [[12, 46, 14], [38, 82, 20], [8, 34, 46], [52, 88, 48]]) ONS(P, 'blue', line(a, v, b, v - 1.2), { speed: 1.6, gap: .05, wob: .4, w: .8 }); // the ice
+    const I = Q => ONS(P, 'ink', Q, { speed: 1.4, gap: .05, wob: .6, w: .7 });
+    I(bez(30, 36, 34, 24, 54, 22, 64, 31, 10)); I(bez(64, 31, 66, 37, 58, 39, 30, 36, 10)); I(arc(56, 29, 1.3, 1.3, 0, 360, 8));
+    I(poly(36, 37, 26, 42, 36, 43)); I(poly(58, 37, 68, 41, 58, 43));                              // legs out
+    W(.3); SOUND('tap'); W(.5); SOUND('tap'); W(.7);                                               // she knocks. nothing
+    const ls = nextLine(2); WRITE("frozen. there's a wood frog under the ice.", ls[0][0], ls[0][1], 20); WRITE('not moving.', ls[1][0], ls[1][1], 20); W(.4);
+    const at = (u, v) => [...pieceTo(P, u, v), P.rot]; SAY('c215', [["that's normal.", ...at(8, 66)], ["that's what", ...at(8, 80)], ['they do.', ...at(8, 94)]], 0, 0, 16); },
+  // the bus station: the timetable off the rack, MAINE → HERE. she rings sunday's arrival
+  bus() { const P = PIECE({ x: 284, y: 598, w: 96, h: 88, rot: .04, col: '#eaa890', tape: [[14, 2, -.5, 30], [80, 2, .5, 30]], print(c) { c.fillStyle = 'rgba(40,36,34,.85)'; c.fillRect(0, 0, 92, 15); c.fillStyle = '#eaa890'; c.font = 'bold 8.5px Arial, Helvetica, sans-serif'; c.fillText('MAINE \u2192 HERE', 8, 11);
+      c.fillStyle = 'rgba(40,36,34,.85)'; c.font = '8.5px "Courier New", monospace'; [['', 'DEP', 'ARR'], ['SAT', '8:15A', '4:40P'], ['SUN', '9:30A', '5:40P'], ['MON', '8:15A', '4:40P']].forEach((r, i) => { const v = 30 + i * 15; c.fillText(r[0], 7, v); c.fillText(r[1], 33, v); c.fillText(r[2], 63, v); }); } });
+    W(.4); ONS(P, 'ink', arc(75, 57, 16, 8, -150, 230, 24), { speed: .9, gap: .1, wob: .5, w: .75 }); SPEAK('c216'); W(.5); // five forty.
+    const ls = nextLine(1, 200), l = ls ? ls[0] : [98, 338]; WRITE('(why)', l[0], l[1], 16); W(.6); WRITE("(because he'll be on it.)", l[0] + measure('(why) ', 16), l[1], 16); },
+  otis() { W(1.2); const ls = nextLine(1, 249); const l = ls ? ls[0] : [62, 338]; WRITE('(empty. i knew that. i just wanted to look.)', l[0], l[1], 16); },
+  house() { W(1.2); const ls = nextLine(1, 103); const l = ls ? ls[0] : [160, 338]; WRITE('(looked. 40 times.)', l[0] === 98 ? 160 : l[0], l[1], 16); } };
+
+// ---------- 8pm, and the end of the slice ----------
+function endDay() {
+  W(2); TURN(); // the map is never crumpled: it turns over like a leaf (chapters 7 and 8 come back to it)
+  W(.4); MUSIC('close');                                                         // (a soft held chord, through the turns, till the book shuts)
+  WRITE('8pm.', 62, 114, 23); W(.5); WRITE("maybe maine doesn't have phones.", 62, 146, 23); W(.8);
+  // her phone, face up, the screen empty. the pen taps the glass once. nothing
+  { const x = 150, y = 214, w = 80, h = 150; S('ink', rr(x, y, w, h, 13), pg({ speed: 1.3, gap: .2, wob: .7 })); S('fine', rr(x + 7, y + 18, w - 14, h - 38, 4), pg({ speed: 1.4, gap: .08, wob: .4 }));
+    S('fine', line(x + 32, y + 9, x + 48, y + 9), pg({ speed: 1.2, gap: .05, wob: .2 })); S('fine', arc(x + 40, y + h - 10, 4, 4, 0, 360, 12), pg({ speed: 1.2, gap: .05, wob: .2 }));
+    W(.6); HOVER(x + 46, y + 70, 1.6); SOUND('tap'); HOVER(x + 46, y + 72, 1.4); }
+  W(2.5);
+  if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') return contents();
+  END_CHAPTER({ wait: 1.2 });
+}
+// the contents page, inside the front: the break, day by day. friday, saturday and sunday ticked, a ribbon at monday
+const DAYS = [['fri', 'fri (before)', 'prologue'], ['sat', 'sat', 'ch1'], ['sun', 'sun', 'ch2'], ['mon', 'mon'], ['tue', 'tue'], ['wed', 'wed'], ['thu', 'thu'], ['fri2', 'fri'], ['sat2', 'sat'], ['sun2', 'sun — 6pm']];
+function contents() {
+  TURN(); W(.3);
+  const rowY = i => 226 + (i % 5) * 64, colX = i => i < 5 ? 78 : 228, tgt = [];
+  WRITE('FEBRUARY BREAK. 9 DAYS. 1 LIZARD.', 62, 146, 23, { cps: 80 });
+  DAYS.forEach(([id, s, ch], i) => { const x = colX(i), y = rowY(i); WRITE(s, x, y, 23, { cps: 80 }); tgt.push({ id, box: [x - 18, y - 30, x + 122, y + 14], ch });
+    if (ch && id !== 'sun') S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg({ speed: 4, gap: .02, wob: .4 })); });
+  W(.8); { const x = colX(2), y = rowY(2); S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg({ speed: 1.2, gap: .2, wob: .6 })); } W(.6); // sunday, ticked now
+  // the ribbon, across monday: a real thing lying in the book (it has a shadow)
+  { const y = rowY(3) - 8; PROP(() => { const sh = DPR * LAY.s; ctx.save(); ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 4 * sh; ctx.shadowOffsetY = 2 * sh; ctx.fillStyle = '#8e2430';
+    ctx.beginPath(); ctx.moveTo(30, y - 6); ctx.lineTo(206, y - 4); ctx.lineTo(196, y + 2); ctx.lineTo(206, y + 8); ctx.lineTo(30, y + 6); ctx.closePath(); ctx.fill(); ctx.restore(); }, { z: 'over' }); }
+  W(1); contentsGate(tgt);
+}
+function contentsGate(tgt) { const order = ['sun', 'sat', 'fri', 'mon', 'tue', 'wed', 'thu', 'fri2', 'sat2', 'sun2'].map(id => tgt.find(t => t.id === id));
+  GATE({ id: 'contents', kind: 'mark', pen: false, taps: true, targets: order.map(t => ({ id: t.id, box: t.box })), aside: null, aside2: null, timeout: 1e9, help: false, waitMusic: null, arrow: false,
+    draw(g, now) { if (!g.faded && now - g.since > 20000) { g.faded = 1; try { musicFadeOut(4); } catch (_) {} } }, // the one held note goes, after a while, to the room
+    auto() {}, then(res) { const t = order.find(o => o.id === res.target);
+      if (t && t.ch) { if (typeof REPLAY === 'function') { CALL(() => REPLAY(t.ch)); return; } return END_CHAPTER({ wait: .6, hold: 1.4 }); } // a ticked day: read it again (until the engine can, the book shuts)
+      if (!C.notYet) { C.notYet = 1; const m = order.find(o => o.id === 'mon').box; NOTE('(not yet.)', m[2] - 30, m[3] - 14, { size: 20, rot: -.03 }); W(.8); }
+      contentsGate(tgt); } }); }
 })();
 
 })();
