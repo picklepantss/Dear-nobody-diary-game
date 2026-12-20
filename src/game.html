@@ -589,7 +589,7 @@ function build() {
   TURN(); PLAN = PAGE;
   // entry two
   SAY('p2a', ['ok. i thought about it.'], 60, 114, 32); W(.4);
-  buildViAt(-22, { armR: CHIN, look: [.3, -1], head: -.06 }, { sp: 2.8, gp: .3, min: .04, stop: { 9: .45, 24: .3 } }); W(.3); // thinking about it: she stops, and starts again
+  buildViAt(-22, { armR: CHIN, look: [.3, -1], head: -.06 }, { sp: 4.2, gp: .16, min: .03, stop: { 9: .3, 24: .2 } }); W(.25); // thinking about it: she stops, and starts again. quicker than the first time: she knows the shape of herself now
   N.enter = TEND - 2.4; W(.4);
   SAY('p2b', ['nobody at the new school', 'has ever met me.'], 62, 146, 24); N.any = TEND; W(1.5); // (cut: "so i could be anyone." her face says it)
   N.old = TEND; SAY('p2d', ['at my old school i was the girl', ['who ran for the bus every morning', 62, 242, .012], 'and talked about frogs.'], 62, 210, 24); N.no = TEND; W(1.7); // (cut: "i'm not doing that again." her hands say it)
@@ -602,7 +602,7 @@ function build() {
   TURN(); DAY = PAGE;
   // entry three
   SAY('p3a', ['monday.'], 60, 114, 38); W(.4);
-  buildViAt(-55, { lean: .06, head: .13, hip: 4, look: [.2, .9], armR: [.12, .2], armL: [-.03, -.05], mouth: 1 }, { sp: 3.8, gp: .12, wob: 1.7, min: .02 }); W(.5); // monday: quick, small, hunched. get it over with
+  buildViAt(-55, { lean: .06, head: .13, hip: 4, look: [.2, .9], armR: [.12, .2], armL: [-.03, -.05], mouth: 1 }, { sp: 5, gp: .07, wob: 1.7, min: .02 }); W(.35); // monday: quick, small, hunched. get it over with
   SAY('p3b', ["i didn't run. i walked in slow,", "like i'd been there for years."], 62, 146, 23);
   N3.enter = TEND - .6; W(2.6);
   SAY('p3c', ['my shoe disagreed.'], 64, 209, 23); W(1.8);
@@ -633,9 +633,9 @@ function buildAfter(lx, ly) {
 function buildTuesday() {
   TURN(); TUE = PAGE;
   SAY('p4a', ['tuesday.'], 60, 114, 38); W(.4);
-  buildViAt(0, { lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 3.2, gp: .14, wob: .9, min: .03 }); W(.2); drawCloud(CLOUD4[0], CLOUD4[1]); N4.enter = TEND - 2.2; W(.5); // tuesday: sure, hardly a lift of the pen. and the cloud: still there. it isn't raining. it just comes with her
-  SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.7);
-  { const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT4 - BEA2.s * x, GY + BEA2.s * y], { speed: 1.6, sc: BEA2.s }); OTDRAWN = TEND; ot.forEach(it => { it.off = OTDRAWN; }); } W(.6); // and then him
+  buildViAt(0, { lean: -.03, head: -.07, look: [.3, -.2], mouth: 2 }, { sp: 4.6, gp: .08, wob: .9, min: .02 }); W(.1); drawCloud(CLOUD4[0], CLOUD4[1]); N4.enter = TEND - 2.2; W(.3); // tuesday: sure, hardly a lift of the pen. and the cloud: still there. it isn't raining. it just comes with her
+  SAY('p4b', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 146, 23); W(.3);
+  { const ot = drawIn(parts('otisdrawn', () => otisParts({ flip: -1, arm: 'idle', mouth: 'smile', brow: 'none', look: [0, 0], arms: null, step: 0, blink: 0 })), (x, y) => [OT4 - BEA2.s * x, GY + BEA2.s * y], { speed: 3.4, gap: .035, min: .03, sc: BEA2.s }); OTDRAWN = TEND; ot.forEach(it => { it.off = OTDRAWN; }); } W(.35); // and then him, the minute he comes into it: she's already telling it
   N4.walk = TEND; SAY('p4c', ['so i walked right up to him and said', ['"yeah. beanpole. that\'s me."', 64, 241]], 62, 210, 23);
   W(.3); N4.ok = TEND; W(2.4);
   SAY('p4d', ['he said "ok."'], 62, 274, 23); W(.5); N4.just = TEND;
@@ -1023,12 +1023,14 @@ function drawText(it, t) {
   if (it.vo && !it.vp) { it.vp = 1; if (k < .4) it.g.voiced = playVo(it.vo); }
   if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.mute && !(it.g && it.g.voiced)) say(it.s[n - 1], 'bea'); it.vn = n; } // she says it as she writes it
   ctx.font = it.size + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = it.col;
-  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = it.page === FPG && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */ if (kn && !it.hit) it.hit = [];
+  let x = it.x + (hash(it.seed * 2.3 + 1) - .5) * 7; const boil = RM ? 0 : Math.floor(BT() * 5), kn = it.page === FPG && T > M.fly && it.t0 < M.fly && it.y > 160; /* she leaves the top of the page alone */
+  if (kn && !it.hit) { it.hit = []; const c = []; let px = x; for (let i = 0; i < it.s.length; i++) { const w = ctx.measureText(it.s[i]).width, H = it.y < 395 && it.s[i] !== ' ' ? flyHit(px + w / 2, it.y - it.size * .3) : [1e9, 0, 0]; it.hit[i] = [1e9, 0, 0]; if (H[0] < 1e8) c.push([hash(it.seed + i * 13), i, H]); px += w; }
+    c.sort((u, v) => u[0] - v[0]); let m = 1 + Math.floor(hash(it.seed * 3.1) * 2.4); for (const [, i, H] of c) { if (!m) break; if (it.hit.some((g, j) => g[0] < 1e8 && Math.abs(j - i) < 6)) continue; it.hit[i] = H.concat(hash(it.seed + i * 19) < .4 ? 1 : 0); m--; } } // a brush, not a blast: a letter or two a line, never two in one word, and nothing from the lizard down (that's the bit she needs you to read)
   ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(tAng(it)); ctx.translate(-it.x, -it.y); // no two lines at quite the same angle, or starting in quite the same place
   for (let i = 0; i < n; i++) { const ch = it.s[i], w = ctx.measureText(ch).width, age = k - i * it.dur / it.s.length, a = clamp(age / .07, 0, 1); // each letter lands, then settles
     const jy = (hash(it.seed + i * 7 + boil * 31) - .5) * 1.1, rot = (hash(it.seed + i * 3) - .5) * .09;
-    let fx = 0, fy = 0, fr = 0; if (kn) { if (it.hit[i] == null) it.hit[i] = ch === ' ' ? [1e9, 0, 0] : flyHit(x + w / 2, it.y - it.size * .3); const H = it.hit[i], dt = T - H[0]; if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
-      const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < (FPG ? .07 : .16), fl = (st ? 776 - h2 * 5 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
+    let fx = 0, fy = 0, fr = 0; if (kn) { const H = it.hit[i], dt = T - H[0]; if (dt > 0 && !H[3]) { const e = 1 - Math.exp(-dt * 9), h = hash(it.seed + i * 11) - .5; fx = (H[1] * 7 + h * 4) * e; fy = (H[2] * 6 + 2.5) * e; fr = h * .9 * e; } else if (dt > 0) { if (dt < .05 && hash(it.seed + i) < .4) tick(.02, 900 + hash(it.seed + i * 3) * 1400);
+      const h = hash(it.seed + i * 11) - .5, h2 = hash(it.seed + i * 5), st = hash(it.seed + i * 23) < (FPG ? .3 : .16), fl = (st ? 776 - h2 * 5 : 930) - it.y, vx = H[1] * 90 + h * 80 + (st ? (hash(it.seed + i * 29) - .35) * 420 : 0), vy = H[2] * 90 - 120 - h2 * 70, td = Math.min(dt, (-vy + Math.sqrt(vy * vy + 1300 * fl)) / 650);
       fy = vy * td + 325 * td * td; fx = clamp(x + vx * (1 - Math.exp(-2.2 * td)) / 2.2 + Math.sin(td * 8 + h * 20) * 5, 36, 370) - x; fr = h * 9 * td; } } // knocked off its line the way she was going. a few stay where they land; the rest fall right off the page
     const sz = 1 + (hash(it.seed + i * 17) - .5) * .12; ctx.save(); ctx.translate(x + fx, it.y + fy + (hash(it.seed + i) - .5) * 3.2 + jy * .5); ctx.rotate(rot * 1.5 + fr); ctx.scale(sz, sz); ctx.globalAlpha = it.al * a; ctx.fillText(ch, 0, 0); ctx.restore(); x += w; }
   ctx.restore(); ctx.globalAlpha = 1; return n < it.s.length ? tRot(it, x + 2, it.y - it.size * .22) : null;
@@ -1145,8 +1147,8 @@ function draw(now) {
   }
   if (cur === PLAN) drawPlanProps(boil);
   drawYou(); // your scribbles go on top of everything
-  if (cur === 0 && T > M.rain && T < M.grab + 2.9) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4) * (1 - sm(T, M.grab + 2.3, M.grab + 2.85)); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 1.9;
-    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 22 + i * 5.6 + hash(i) * 3, y = y0 + ph * 50; ctx.globalAlpha = on * Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 9); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (cur === 0 && T > M.rain && T < M.grab + 2.9) { const x0 = VI.x + 10 + cloudX, y0 = VI.y - 240 * VI.s + 14, on = sm(T, M.rain, M.rain + .4) * (1 - sm(T, M.grab + 2.3, M.grab + 2.85)); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
+    for (let i = 0; i < 9; i++) { const ph = (T * 1.7 + hash(i * 7) * 3) % 1, x = x0 - 24 + i * 6.2 + hash(i) * 3, y = y0 + ph * 58, d = 13 + hash(i * 5) * 4; ctx.globalAlpha = on * Math.min(1, 1.7 * Math.sin(ph * Math.PI)); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2.6, y + d); ctx.stroke(); } ctx.globalAlpha = 1; } // proper pen dashes: still a doodle, but you can see it's raining on her
   // her handwriting
   for (const it of TL) if (it.k === 'text' && it.page === cur) { const a0 = it.al; it.al = a0 * fade(it); const p = it.al > 0 ? drawText(it, T) : null; it.al = a0; if (p) { pen = [p[0], p[1], 0]; penCol = it.col === GRAPHITE ? '#8a7c6a' : it.col; const beat = hash(Math.floor(T * 11)); level = .05 + .1 * beat; hz = 2700 + beat * 900; } }
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; it.fn(T); }
