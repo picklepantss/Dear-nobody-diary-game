@@ -525,7 +525,21 @@ function smudge(x, edges, o) { o = o || {}; const r = rng(o.seed || 9), n = o.n 
     y.strokeStyle = 'rgba(62,52,40,' + (.04 + r() * .04 * (.5 + lift)).toFixed(3) + ')'; y.lineWidth = .8 + r() * .6; y.beginPath(); y.moveTo(px - Math.cos(a) * l / 2, py - Math.sin(a) * l / 2); y.lineTo(px + Math.cos(a) * l / 2, py + Math.sin(a) * l / 2); y.stroke(); }
   y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'destination-out'; y.globalAlpha = .5; y.fillStyle = y.createPattern(grainTile(), 'repeat'); y.fillRect(0, 0, c.width, c.height);
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0); x.restore(); }
-const TAPE = 'rgba(236,224,190,.78)';
+// tape: yellowed masking tape (2003), see-through (multiplied over what's under it), the ends torn in 7 uneven teeth, a few bands of sheen, a wrinkle or two,
+// a thin dark line along its lower edge. 30 to 46 long, 13 wide; no two on a piece at the same angle. tapeOf(u, v, angle, length, seed) -> a tape; drawTape(t) in the current units
+const TAPE = 'rgba(222,196,128,.55)';
+function tapeOf(u, v, a, L, seed) { const r = rng(seed), H = 13; L = clamp(L || 40, 30, 46); const P = [], end = (x0, dir) => { const ys = [0]; for (let i = 1; i < 7; i++) ys.push(i / 7 + (r() - .5) * .07); ys.push(1);
+    const q = ys.map((y, i) => [x0 + dir * (i % 2 ? .6 + r() * 2 : r() * .5), -H / 2 + y * H]); return dir > 0 ? q : q.reverse(); };
+  for (let i = 0; i < 6; i++) P.push([-L / 2 + i * L / 6, -H / 2 + (r() - .5) * .6]); P.push(...end(L / 2, 1)); for (let i = 6; i > 0; i--) P.push([-L / 2 + i * L / 6, H / 2 + (r() - .5) * .6]); P.push(...end(-L / 2, -1));
+  const bands = []; for (let i = 0; i < 5; i++) bands.push([-L / 2 + r() * L * .9, 2 + r() * 8, .10 + r() * .14, (r() - .5) * 2]);
+  const wr = []; for (let i = 0, n = 1 + (r() < .5); i < n; i++) { const x0 = -L / 4 + r() * L / 2; wr.push([x0, -H / 2, x0 + (r() - .5) * 6, H / 2]); }
+  return { u, v, a: a || 0, L, H, P, bands, wr, low: P.filter(p => p[1] > 0 && Math.abs(p[0]) < L / 2) }; }
+function tapesOf(list, seed) { const out = []; for (const [u, v, a, L] of list) { let an = a || 0; while (out.some(t => Math.abs(t.a - an) < .05)) an += .07; out.push(tapeOf(u, v, an, L, seed + out.length * 101 + Math.round(u * 3 + v))); } return out; }
+function drawTape(t) { ctx.save(); ctx.translate(t.u, t.v); ctx.rotate(t.a); const path = () => polyPath(t.P);
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = TAPE; path(); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  ctx.save(); path(); ctx.clip(); for (const [x, w, al, sk] of t.bands) { ctx.fillStyle = 'rgba(255,253,238,' + al.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(x, -t.H); ctx.lineTo(x + w, -t.H); ctx.lineTo(x + w + sk, t.H); ctx.lineTo(x + sk, t.H); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(120,96,50,.22)'; ctx.lineWidth = .5; for (const w of t.wr) { ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.lineTo((w[0] + w[2]) / 2 + .8, 0); ctx.lineTo(w[2], w[3]); ctx.stroke(); } ctx.restore();
+  ctx.strokeStyle = 'rgba(90,70,35,.32)'; ctx.lineWidth = .6; ctx.beginPath(); t.low.forEach((p, i) => i ? ctx.lineTo(p[0], p[1] + .2) : ctx.moveTo(p[0], p[1] + .2)); ctx.stroke(); ctx.restore(); }
 function PIECE(o) { o = Object.assign({ torn: 'top', rot: .03, col: '#f1dfbf', rule: null, gap: 14, top: 30, lines: [], boxes: [], size: 18, box: 15, ink: '#2a2521', sound: 'paper', dur: .45 }, o);
   if (!o.tape) o.tape = [[o.w * .14, -2, -.5, 40], [o.w * .86, -2, .45, 38]]; lockCheck();
   const c = Math.cos(o.rot), s = Math.sin(o.rot), at = (u, v) => [o.x + u * c - v * s, o.y + u * s + v * c], r = rng(Math.round(o.x * 7 + o.y * 3 + o.w)), torn = [].concat(o.torn || []);
@@ -535,7 +549,7 @@ function PIECE(o) { o = Object.assign({ torn: 'top', rot: .03, col: '#f1dfbf', r
       E.push(name === 'top' || name === 'bottom' ? [x + al, y + j] : [x + j, y + al]); } };
   side('top', [0, 0], [o.w, 0]); side('right', [o.w, 0], [o.w, o.h]); side('bottom', [o.w, o.h], [0, o.h]); side('left', [0, o.h], [0, 0]);
   const bend = o.fold === 0 ? 0 : o.fold || Math.round(Math.min(16, Math.min(o.w, o.h) * .14));
-  TEND += .2; const it = { k: 'piece', t0: TEND, dur: o.dur, o, edge: E, bend, seed: Math.round(o.x * 13 + o.y * 7 + o.w * 3 + o.h), page: PAGE }; TL.push(it); if (o.sound) SOUND(o.sound); TEND += o.dur;
+  TEND += .2; const it = { k: 'piece', t0: TEND, dur: o.dur, o, edge: E, bend, tapes: tapesOf(o.tape, Math.round(o.x * 5 + o.y)), seed: Math.round(o.x * 13 + o.y * 7 + o.w * 3 + o.h), page: PAGE }; TL.push(it); if (o.sound) SOUND(o.sound); TEND += o.dur;
   const bx = (u0, v0, u1, v1) => { const q = [at(u0, v0), at(u1, v0), at(u0, v1), at(u1, v1)], xs = q.map(p => p[0]), ys = q.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   const boxes = o.boxes.map(b => { const B = bx(b.x, b.y, b.x + o.box, b.y + o.box); return { id: b.id, box: [B[0] - 5, B[1] - 5, B[2] + 5, B[3] + 5], cx: (B[0] + B[2]) / 2, cy: (B[1] + B[3]) / 2 }; });
   return { it, at, box: bx, boxes, rot: o.rot, o }; }
@@ -567,8 +581,7 @@ function drawPiece(it) { const o = it.o, k0 = clamp((T - it.t0) / it.dur, 0, 1);
   ctx.fillStyle = o.ink; for (const [t, u, v, sz, st] of o.lines) { ctx.font = (sz || o.size) + 'px ' + (st === 'print' ? '"Courier New", monospace' : FONT); ctx.fillText(t, u, v); }
   ctx.strokeStyle = o.ink; ctx.lineWidth = 1.3; ctx.font = o.size + 'px ' + FONT; for (const b of o.boxes) { const q = rng(b.x * 7 + b.y), z = o.box; ctx.beginPath(); ctx.moveTo(b.x + q(), b.y); ctx.lineTo(b.x + z, b.y + q()); ctx.lineTo(b.x + z - q(), b.y + z); ctx.lineTo(b.x, b.y + z - q()); ctx.closePath(); ctx.stroke(); if (b.label) ctx.fillText(b.label, b.x + z + 7, b.y + z - 2); }
   ctx.restore();
-  for (const [u, v, a, len] of o.tape) { ctx.save(); ctx.translate(u, v); ctx.rotate(a || 0); const L = len || 40, tr = rng(Math.round(u * 3 + v + 7)); ctx.fillStyle = TAPE;
-    ctx.beginPath(); ctx.moveTo(-L / 2, -7); for (let i = 0; i <= 6; i++) ctx.lineTo(L / 2 + (i % 2 ? 1.6 : 0) + tr() * .8, -7 + i * 14 / 6); for (let i = 6; i >= 0; i--) ctx.lineTo(-L / 2 - (i % 2 ? 1.6 : 0) - tr() * .8, -7 + i * 14 / 6); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  for (const t of it.tapes) drawTape(t);
   ctx.restore(); }
 // writing on a piece in its owner's hand: ON(piece, text, u, v, s, o) is MARK in that hand (otis's pencil by default: o.pen), on the piece's tilt. ONS(piece, pen, points, o): a stroke in its units
 function ON(piece, str, u, v, s, o) { const p = piece.at(u, v); return MARK(str, p[0], p[1], s || .95, Object.assign({ pen: 'otis', rot: piece.rot, slant: 0, wob: .25, cps: 9 }, o)); }
