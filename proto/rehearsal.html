@@ -110,7 +110,7 @@ async function draw(list, o) { o = o || {}; const sp = o.speed || 260;
 // her handwriting. the font is the shape; the pen still has to travel along it, and each word sits a little off the line.
 function textItem(s, x, y, o) { const it = Object.assign({ kind: 'text', s, x, y, size: 24, col: INK, t0: 1e9, dur: 0, id: SID++, rot: (hash(SID * 9) - .5) * .025 }, o); ITEMS.push(it); return it; }
 async function write(s, x, y, o) { o = o || {}; const it = textItem(s, x, y, o); ctx.font = it.size + 'px ' + FONT; const w = ctx.measureText(s).width;
-  await penTo(x, y - 2); SFX.scratchOn(o.pen === 'pencil' ? .5 : 1); it.w = w; it.dur = s.length / (o.cps || 13); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); await wait(o.after == null ? .35 : o.after); return it; }
+  await penTo(x, y - 2); SFX.scratchOn(o.pen === 'pencil' ? .5 : 1); it.w = w; const vd = speak(s); it.dur = Math.max(s.length / (o.cps || 13) * (vd ? .6 : 1), vd * .85); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); await wait(Math.max(o.after == null ? .35 : o.after, vd - it.dur + .25)); return it; }
 function drawText(it) { const f = fracOf(it); if (f <= 0) return; ctx.save(); ctx.font = it.size + 'px ' + FONT; ctx.fillStyle = it.col; ctx.globalAlpha = it.al == null ? 1 : it.al;
   // word by word, each with its own tiny tilt and bob, boiling with everything else
   const words = it.s.split(' '); let x = it.x, shown = Math.floor(it.s.length * f), c = 0; const b = boilN();
@@ -240,9 +240,13 @@ function readFace(strokes) {
   return { mood, F, score, onBea }; }
 
 // ---------- sound (all made here: no files) ----------
+// her voice (Leda). the bundle (proto/bundle.py) fills these in; the unbundled page is silent.
+const VO_SRC = /*VO*/{}/*VO*/, VOMAP = /*VOMAP*/{}/*VOMAP*/, VOBUF = {};
+function speak(s) { const id = VOMAP[s], b = id && VOBUF[id]; if (!b || !AC) return 0; const src = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1.15; src.buffer = b; src.connect(g).connect(AC.destination); src.start(); return b.duration; }
 let AC = null; const SFX = { scratchOn() {}, scratchOff() {}, scratchSpeed() {}, ring() {}, tape() {}, shout() {} };
 function audioStart() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   const sr = AC.sampleRate, nb = AC.createBuffer(1, sr * 2, sr), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  for (const id in VO_SRC) { const bin = atob(VO_SRC[id]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); AC.decodeAudioData(u.buffer).then(b => { VOBUF[id] = b; }, () => {}); }
   const master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
   // the room: a house at night, a radiator somewhere
   const room = AC.createBufferSource(); room.buffer = nb; room.loop = true; const rl = AC.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 220; const rg = AC.createGain(); rg.gain.value = .05; room.connect(rl).connect(rg).connect(master); room.start();
