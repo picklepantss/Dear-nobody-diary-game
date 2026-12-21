@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dear Nobody — rehearsal (test moment)</title>
+<style>
+@font-face{font-family:"Nanum Pen Script";src:url(data:font/woff2;base64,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) format("woff2")}
+html,body{height:100%;margin:0;background:#3a2f26;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Bea's rig and the pen helpers, copied unchanged from src/game.html for the drawing-together prototype. Don't edit here.
+
+const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(n) { n = Math.imul(n ^ 61 ^ (n >>> 16), 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
+
+const PAPER = '#ecd6b3', INK = '#1d1a19', GRAPHITE = '#93836f', RED = '#cf3840', RULE = '#b9a283';
+const FONT = '"Nanum Pen Script","Bradley Hand","Comic Sans MS",cursive';
+const PW = 390, PH = 780; // the page, in design units. it is scaled to fit the screen.
+const RM = false;
+
+// ---------- geometry helpers: everything returns a flat [x,y,x,y...] list ----------
+const line = (x1, y1, x2, y2) => [x1, y1, x2, y2];
+function bez(x0, y0, x1, y1, x2, y2, x3, y3, n) { const o = []; n = n || 18; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3); } return o; }
+function arc(cx, cy, rx, ry, a0, a1, n) { const o = []; n = n || Math.max(8, Math.ceil(Math.abs(a1 - a0) * (rx + ry) / 14)); for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry); } return o; }
+const join = (...p) => { const o = []; for (const a of p) { if (o.length && Math.hypot(o[o.length - 2] - a[0], o[o.length - 1] - a[1]) < .01) o.push(...a.slice(2)); else o.push(...a); } return o; };
+const poly = (...p) => p;
+// colouring in: one continuous back-and-forth scribble across a shape, the way you fill something with a pen
+function hatch(P, gap, ang, seed, mess) { mess = mess == null ? 1.5 : mess;
+  const r = rng(seed || 1), ca = Math.cos(ang), sa = Math.sin(ang), Q = [];
+  for (let i = 0; i < P.length; i += 2) Q.push(P[i] * ca + P[i + 1] * sa, -P[i] * sa + P[i + 1] * ca); // rotate so scanlines are horizontal
+  let y0 = 1e9, y1 = -1e9; for (let i = 1; i < Q.length; i += 2) { y0 = Math.min(y0, Q[i]); y1 = Math.max(y1, Q[i]); }
+  const o = []; let flip = false;
+  for (let y = y0 + gap * .5; y < y1; y += gap * (mess > 2 ? .45 + r() * 1.2 : .8 + r() * .4)) {
+    const xs = []; for (let i = 0, n = Q.length / 2; i < n; i++) { const ax = Q[i * 2], ay = Q[i * 2 + 1], bx = Q[((i + 1) % n) * 2], by = Q[((i + 1) % n) * 2 + 1]; if ((ay <= y && by > y) || (by <= y && ay > y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax)); }
+    if (xs.length < 2) continue; xs.sort((a, b) => a - b);
+    let xa = xs[0] + (r() - .7) * mess, xb = xs[xs.length - 1] + (r() - .3) * mess; y += (r() - .5) * mess * .3; if (flip) [xa, xb] = [xb, xa]; flip = !flip;
+    for (const x of [xa, xb]) o.push(x * ca - y * sa, x * sa + y * ca);
+  }
+  return o;
+}
+// nobody draws a straight line. this bends a path the way a hand does: slow lumps, never the same twice, ends that overshoot.
+function wob(P, amt, seed, tidy) {
+  const r = rng(seed), Q = resample(P, 4), ph = [r() * 9, r() * 9, r() * 9, r() * 9], f1 = .035 + r() * .03, f2 = .09 + r() * .05; let d = 0;
+  const o = []; for (let i = 0; i < Q.length; i += 2) { if (i) d += Math.hypot(Q[i] - Q[i - 2], Q[i + 1] - Q[i - 1]); o.push(Q[i] + amt * (Math.sin(d * f1 + ph[0]) + .5 * Math.sin(d * f2 + ph[1])), Q[i + 1] + amt * (Math.sin(d * f1 * 1.1 + ph[2]) + .5 * Math.sin(d * f2 * .9 + ph[3]))); }
+  const n = o.length; if (!tidy && n >= 4 && d > 14) { const dx = o[n - 2] - o[n - 4], dy = o[n - 1] - o[n - 3], l = Math.hypot(dx, dy) || 1, e = 1.5 + r() * 4; o.push(o[n - 2] + dx / l * e, o[n - 1] + dy / l * e); }
+  return o;
+}
+// a tangle: the pen going round and round without thinking
+function loops(cx, cy, rx, ry, turns, seed) { const r = rng(seed), o = [], n = Math.ceil(turns * 14), p1 = r() * 6, p2 = r() * 6; for (let i = 0; i <= n; i++) { const a = i / 14 * TAU, k = .45 + .55 * Math.abs(Math.sin(a * .37 + p1)); o.push(cx + Math.cos(a + Math.sin(a * .21 + p2)) * rx * k + (r() - .5) * rx * .25, cy + Math.sin(a) * ry * k + (r() - .5) * ry * .25); } return o; }
+// evenly spaced points along a path, with the corners softened: this is what gets drawn
+function resample(P, step) {
+  const o = [P[0], P[1]]; let px = P[0], py = P[1], need = step;
+  for (let i = 2; i < P.length; i += 2) {
+    let dx = P[i] - px, dy = P[i + 1] - py, d = Math.hypot(dx, dy);
+    while (d >= need) { px += dx / d * need; py += dy / d * need; o.push(px, py); dx = P[i] - px; dy = P[i + 1] - py; d = Math.hypot(dx, dy); need = step; }
+    need -= d; px = P[i]; py = P[i + 1];
+  }
+  o.push(P[P.length - 2], P[P.length - 1]); return o;
+}
+
+// ---------- bea ----------
+// drawn in her own space: feet at (0,0), up is negative. about 213 units tall, and half of that is leg.
+// this is how she draws herself: a ponytail, glasses too big for her face, a long striped top,
+// black jeans that go on forever, big trainers. and, later, her own personal rain cloud.
+const mir = P => P.map((v, i) => i % 2 ? v : -v);
+// she is a puppet made of pen lines: the same handful of strokes every frame, re-posed. that's what lets the drawing get up and walk.
+// rig(q) returns her strokes for a pose, in drawing order. feet at (0,0), up is negative, about 156 tall.
+const sm = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+// a soft closed shape (or open curve) through a few points: how you'd draw a bean
+function smooth(p, closed) { const n = p.length / 2, o = [], q = (ax, ay, cx, cy, bx, by) => { for (let k = 0; k < 6; k++) { const t = k / 6, u = 1 - t; o.push(u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by); } };
+  if (closed) { for (let i = 0; i < n; i++) { const h = (i + n - 1) % n, j = (i + 1) % n; q((p[2 * h] + p[2 * i]) / 2, (p[2 * h + 1] + p[2 * i + 1]) / 2, p[2 * i], p[2 * i + 1], (p[2 * i] + p[2 * j]) / 2, (p[2 * i + 1] + p[2 * j + 1]) / 2); } o.push(o[0], o[1]); }
+  else { o.push(p[0], p[1]); for (let i = 1; i < n - 1; i++) q(i === 1 ? p[0] : (p[2 * i - 2] + p[2 * i]) / 2, i === 1 ? p[1] : (p[2 * i - 1] + p[2 * i + 1]) / 2, p[2 * i], p[2 * i + 1], i === n - 2 ? p[2 * n - 2] : (p[2 * i] + p[2 * i + 2]) / 2, i === n - 2 ? p[2 * n - 1] : (p[2 * i + 1] + p[2 * i + 3]) / 2); o.push(p[2 * n - 2], p[2 * n - 1]); }
+  return o; }
+// she is turned a little to her left (our right): all leg, a long neck, a head pushed out in front, a back like a question mark. a beanpole.
+// each stroke has a z: the order the pen draws things is not the order they sit on top of each other.
+const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 27, SHX = [3.5, -6]; // hips, leg, shoulders (far one, near one), and where her head sits on her neck
+const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
+const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
+const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
+const spanAt = (P, y) => { let a = 1e9, b = -1e9; for (let i = 0; i + 3 < P.length; i += 2) { const y0 = P[i + 1], y1 = P[i + 3]; if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) { const x = P[i] + (y - y0) / (y1 - y0) * (P[i + 2] - P[i]); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
+const STRIPES = [-149, -141, -133, -125, -117, -109].map(y => { const [l, r] = spanAt(TORSO, y); return bez(l, y, l + 5, y + 1.8, r - 5, y + 1.8, r, y - .4, 8); });
+// the two angles that put a hand on a point (in her space). the elbow hangs below the line, like an elbow.
+function reach(tx, ty, far) { const sg = far ? -1 : 1, u = sg * (tx - SHX[far ? 0 : 1]), v = ty - SHY, D = Math.min(ARM * 2 - .5, Math.hypot(u, v)), phi = Math.atan2(u, v), b = Math.acos(D / (ARM * 2)); return far ? [phi + b, -2 * b] : [phi - b, 2 * b]; }
+const lerpA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const PUSH = reach(22, -181), CHIN = reach(13, -168), SELF = reach(8, -138), FACE = reach(17, -184), TOP = reach(13, -199); // glasses, chin, chest, face, the top of her head
+const PERCH = [-4.5, -15.3, -.3]; // where her glasses end up when they're not on her nose
+// her wings, as she draws them: a top edge, three fat feathers, and a line down the middle. the far one is the same wing, smaller, peeking out behind.
+const WINGS = (() => { const edge = join(bez(0, 0, -8, -30, -42, -50, -68, -30, 16), bez(-68, -30, -67, -15, -57, -10, -50, -15, 8), bez(-50, -15, -50, -1, -40, 3, -34, -3, 8), bez(-34, -3, -34, 9, -24, 12, -18, 6, 8), bez(-18, 6, -11, 9, -4, 7, 0, 0, 6)), bone = bez(-10, -7, -26, -24, -44, -30, -58, -25, 10);
+  return [{ P: edge, pen: 'ink', fill: 1, t0: 0, t1: .4 }, { P: bone, pen: 'fine', t0: .41, t1: .5 }, { P: edge, pen: 'ink', fill: 1, t0: .57, t1: .9 }, { P: bone, pen: 'fine', t0: .91, t1: 1 }]; })();
+function wingP(k, fl) { const far = k > 1, ax = far ? -5 : -9, ay = far ? -150 : -146, sc = far ? .86 : 1, sq = 1 - .25 * Math.max(0, -fl); return rot(WINGS[k].P.map((v, i) => i % 2 ? v * sc * sq + ay : v * sc + ax), (far ? .34 : 0) + fl * (far ? .6 : .7), ax, ay); } // fl: 1 is up, -1 is down
+function wingTip(wn) { let tip = null; WINGS.forEach((w, k) => { const f = clamp((wn - w.t0) / (w.t1 - w.t0), 0, 1); if (f > 0 || !tip) { const P = wingP(k, 0), n = Math.max(1, Math.round(P.length / 2 * f)) * 2; tip = [P[n - 2], P[n - 1]]; } }); return tip; }
+const penArm = (tip, front) => { const sx = SHX[1], dx = sx - tip[0], dy = SHY - tip[1], d = Math.hypot(dx, dy) || 1, k = Math.min(34, d - 3) / d, a = reach(tip[0] + dx * k, tip[1] + dy * k); if (front && a[0] < 0) a[0] += TAU; return a; }; // where her arm goes to put the pen's tip on a point
+function rig(q, withHatch) {
+  const out = [];
+  let sink = q.hip; // when her knees bend, everything above them comes down too
+  const place = P => { const R = rot(sink ? P.map((v, i) => i % 2 ? v + sink : v) : P, q.lean, 0, 0); for (let i = 0; i < R.length; i += 2) { R[i] = q.x + (q.flip || 1) * R[i]; R[i + 1] += q.y; } return R; };
+  const hs = P => rot(P.map((v, i) => i % 2 ? NKY + (v - NK0) * HK - q.br : v * HK), q.head, 0, NKY);
+  const B = (pen, P, o) => { const e = Object.assign({ pen, P: place(P) }, o); if (e.under) e.under = e.P; out.push(e); }, H = (pen, P, o) => B(pen, hs(P), o);
+  const G = (pen, P, o) => { if (!q.gl) return H(pen, P, o); const c = hs([11, -149]); B(pen, rot(hs(P), q.gl[2], c[0], c[1]).map((v, i) => v + q.gl[i % 2]), o); }; // her glasses can leave her face
+  const F = (put, P, seed, o) => { put('ink', P, o); const Q = put === H ? hs(P) : P; out.push({ pen: 'fill', poly: place(Q), P: withHatch ? place(hatch(Q, 1.9, 1.2, seed, 1)) : [0, 0, 1, 1], gap: .05, z: o.z }); }; // outline, then coloured in solid black
+  // head: small, and out in front of her shoulders
+  H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
+  F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
+  F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
+  // a long neck, a long striped top on a bent back
+  B('ink', line(-4.5, -156, -2, -176), { gap: .25, z: .5 }); B('ink', line(1.5, -156, 3.5, -176), { gap: .05, z: .5 });
+  B('ink', TORSO, { under: true, z: 0 });
+  STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 }));
+  // arms that hang from shoulders. the far one goes behind her, the near one in front.
+  const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * ARM, ey = SHY + Math.cos(a[0]) * ARM, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * ARM, hy = ey + dy * ARM;
+    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), 2.3), { z, gap, under: true }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
+  arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
+  // wings. she doesn't have any until she draws them on herself.
+  { const wn = q.wing || 0; WINGS.forEach((w, k) => { const P = wingP(k, q.flap || 0), f = clamp((wn - w.t0) / (w.t1 - w.t0), 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
+    B(w.pen, P.slice(0, n), { gap: .02, z: (k > 1 ? -3.3 : -3.1) + (k % 2) * .01, hide: f <= 0, under: !!w.fill && f >= 1 }); if (f > 0 && f < 1) out.wtip = place(P.slice(n - 2, n)); }); }
+  // black jeans, all leg, and big trainers pointing the way she's facing
+  sink = 0;
+  [[-5.3, q.fL, -1.2], [5.3, q.fR, -1]].forEach(([hx, f, z], i) => { const hy = HIP + q.hip, dx = f[0], dy = -8 - f[1] - hy, d0 = Math.hypot(dx, dy), d = Math.min(LEG - .05, d0), ux = dx / d0, uy = dy / d0, ex = hx + ux * d, ey = hy + uy * d, h = Math.sqrt(LEG * LEG / 4 - d * d / 4), kx = hx + ux * d / 2 + uy * h * 1.25, ky = hy + uy * d / 2 - ux * h * 1.25; // hip, knee, ankle: the knee goes wherever it has to
+    F(B, sleeve(bez(hx, hy - 1.5, kx, ky, kx, ky, ex, ey, 14), 3.1), 15 + i, { gap: i ? .1 : .25, z });
+    B('ink', rot(smooth(poly(ex - 6, ey, ex - 6, ey + 8, ex + 17, ey + 8, ex + 15, ey + 2, ex + 5, ey - 1), true), f[2], ex, ey + 4), { gap: .12, under: true, z: z + .05 }); });
+  sink = q.hip;
+  // face: glasses too big for it, two dots, a nose that leads the way
+  G('ink', arc(2.2, -149, 8.2, 8.2, -80, 300, 18), { speed: .7, gap: .5, w: 1.2, under: true, z: 3 }); G('ink', arc(19.6, -148.7, 7, 7.3, -80, 300, 16), { speed: .7, gap: .1, w: 1.2, under: true, z: 3 });
+  G('ink', bez(10.2, -150.6, 11, -152.6, 12, -152.6, 12.8, -150.4, 6), { gap: .06, speed: .5, w: 1.1, clean: true, z: 3 }); G('ink', line(-5.8, -150.4, -13, -152), { gap: .06, speed: .5, w: 1.1, z: 2.5 });   // a bridge over the nose, and an arm back to her ear
+  [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r, py = -148.4 + q.look[1] * 3.4; H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py, 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1 }); });
+  H('ink', join(line(11.3, -143.8, 11.6, -140.6), bez(11.6, -140.6, 11.8, -138, 9.4, -137.7, 8.6, -139.5, 10)), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a little J of a nose, between her eyes
+  H('ink', [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)][q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
+  { const ty = (q.mouth === 2 ? -135.2 : -135.9) + 1.4; H('fine', poly(10, ty, 10, ty + 2.3, 13.4, ty + 2.3, 13.4, ty), { speed: .5, gap: .08, clean: true, hide: q.mouth !== 2, under: true, z: 3.2 }); } // front teeth: only when she grins
+  return out;
+}
+// standing there: the far hand peeks out in front, the near arm hangs at her side. feet are [how far forward, how far off the ground, toe up or down]; hip is how far her knees have let her sink.
+const base = x => ({ x, y: 0, lean: 0, head: 0, look: [0, 0], blink: 0, mouth: 0, armL: [-.14, -.1], armR: [-.03, .13], fL: [0, 0, 0], fR: [0, 0, 0], hip: 0, tail: 0, br: 0, flip: 1, spin: 0, gl: null });
+// walking. d is how far she has come and D how far she is going. every footfall is worked out from those two, so a planted foot stays exactly where it landed:
+// she starts with her feet together, steps off, and the last step brings the back foot up beside the front one. her arms go the other way.
+function stride(q, d, D, o) { o = o || {}; const S = o.S || 46, lift = o.lift || 7, sw = o.arms == null ? .34 : o.arms, dd = clamp(d, 0, D);
+  const n = Math.max(1, Math.round(D / S)), L = D / n, I = D / (n + 1), k = Math.min(n, Math.floor(dd / I)), e = clamp((dd - k * I) / I, 0, 1), act = dd > 0 && dd < D ? 1 : 0;
+  const land = j => j < 0 ? 0 : Math.min(D, (Math.min(j, n - 1) + 1) * L), from = land(k - 2), to = land(k), e2 = e * e * (3 - 2 * e), lk = Math.min(1, Math.abs(to - from) / (1.2 * L));
+  const sw0 = [lerp(from, to, e2) - dd, Math.sin(e * Math.PI) * lift * lk * act, act * (.08 + .37 * Math.cos(e * Math.PI)) * lk * Math.min(1, k ? 1 : e * 5, k < n ? 1 : (1 - e) * 5)], pl = [land(k - 1) - dd, 0, act * (k ? -.3 * Math.max(0, 1 - e * 5) : 0) + (k < n ? .45 * act * Math.max(0, (e - .75) / .25) : 0)];
+  const L0 = k % 2 ? pl : sw0, R0 = k % 2 ? sw0 : pl; q.fL = L0; q.fR = R0; const spread = Math.abs(L0[0] - R0[0]) / Math.max(1, L);
+  q.hip += act * (1.2 + S * S / 800 * clamp(spread, 0, 1.2)); q.lean += .035 * act * (o.lean == null ? 1 : o.lean); // she dips when her feet are apart and rises over the planted one
+  q.armR = [q.armR[0] + sw * act * clamp(L0[0] / (S / 2), -1.3, 1.3), q.armR[1] + (sw ? .25 : 0) * act * Math.max(0, L0[0] / (S / 2))]; q.armL = [q.armL[0] - sw * act * clamp(R0[0] / (S / 2), -1.3, 1.3), q.armL[1]]; }
+const blinks = t => ((t + .7) % 3.4) < .11 || ((t + 2.2) % 7.3) < .1 ? 1 : 0, sway = t => Math.sin(t * .9) * .006; // nobody stands perfectly still
+const bounce = (t, hz, amt) => Math.abs(Math.sin(t * hz)) * amt; // a little bob on her knees: this is how she talks when she cares
+
+</script>
+<script>
+// A test of the new direction: one moment, start to finish. Wednesday night: Bea rehearses telling Otis.
+// She draws him with no face and asks you to be him. Whatever face you draw is his answer, and she answers that.
+// Reading the face is plain geometry (brows, mouth, tears, an open mouth): no AI needed here.
+'use strict';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const LAY = { s: 1, x: 0, y: 0 }; let DPR = 1;
+function fit() { DPR = Math.min(3, window.devicePixelRatio || 1); const W = innerWidth, H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  LAY.s = Math.min(W / PW, H / PH) * (W < H ? 1.0 : .98); if (W < H) LAY.s = Math.max(LAY.s, Math.min(W / 360, H / PH)); LAY.x = (W - PW * LAY.s) / 2; LAY.y = (H - PH * LAY.s) / 2; paperCache = null; }
+addEventListener('resize', fit);
+
+// ---------- time ----------
+let NOW = 0; const T0 = performance.now(); const now = () => (performance.now() - T0) / 1000;
+const wait = s => new Promise(r => { const end = now() + s; const f = () => now() >= end ? r() : requestAnimationFrame(f); f(); });
+const BOIL_HZ = 12; // drawings change twelve times a second: on twos
+const boilN = () => Math.floor(NOW * BOIL_HZ / 1.5); // the line boil changes about 8 times a second, calmer than the motion
+
+// ---------- paper ----------
+let paperCache = null;
+function makePaper() {
+  const c = document.createElement('canvas'), k = LAY.s * DPR; c.width = Math.ceil(PW * k); c.height = Math.ceil(PH * k); const x = c.getContext('2d');
+  x.scale(k, k); x.fillStyle = PAPER; x.fillRect(0, 0, PW, PH);
+  const r = rng(7);
+  // fibres and speckle: cheap paper, a few years in a backpack
+  for (let i = 0; i < 2600; i++) { const px = r() * PW, py = r() * PH, l = 1 + r() * 5, a = r() * TAU; x.strokeStyle = r() < .5 ? 'rgba(120,90,50,.05)' : 'rgba(255,248,230,.07)'; x.lineWidth = .4 + r() * .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(90,60,30,' + (.03 + r() * .05) + ')'; x.fillRect(r() * PW, r() * PH, .6 + r(), .6 + r()); }
+  // blotches where the light and the years got to it (no gradients: overlapping soft stains drawn as many faint discs)
+  for (let i = 0; i < 0; i++) { const cx = r() * PW, cy = r() * PH, R = 50 + r() * 110; for (let j = 0; j < 24; j++) { x.fillStyle = 'rgba(150,110,60,.0035)'; x.beginPath(); x.arc(cx + (r() - .5) * 20, cy + (r() - .5) * 20, R * (1 - j * .035), 0, TAU); x.fill(); } }
+  // the rules, printed a little unevenly, and the margin
+  for (let y = 82; y < PH; y += 32) { x.strokeStyle = 'rgba(155,130,95,.55)'; x.lineWidth = .7; x.beginPath(); for (let px = 0; px <= PW; px += 13) x.lineTo(px, y + Math.sin(px * .013 + y) * .25); x.stroke(); }
+  x.strokeStyle = 'rgba(207,56,64,.38)'; x.lineWidth = .8; x.beginPath(); x.moveTo(46, 0); x.lineTo(46.4, PH); x.stroke();
+  // the binding side: punched holes
+  for (const hy of [92, 390, 688]) { x.fillStyle = '#2d241c'; x.beginPath(); x.arc(14, hy, 5.2, 0, TAU); x.fill(); x.strokeStyle = 'rgba(120,90,50,.35)'; x.lineWidth = .8; x.beginPath(); x.arc(14, hy, 5.8, 0, TAU); x.stroke(); }
+  // two soft creases
+  for (const [a, b] of [[[0, 260], [390, 300]], [[120, 780], [390, 560]]]) { x.strokeStyle = 'rgba(255,250,235,.18)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.strokeStyle = 'rgba(110,80,40,.07)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(a[0], a[1] + 1.4); x.lineTo(b[0], b[1] + 1.4); x.stroke(); }
+  return c;
+}
+
+// ---------- ink ----------
+// a ballpoint line: pressure that comes and goes, a heavier start where the ball sat, a taper off the end,
+// a faint second pass in places (ballpoints double up), and the whole line boiling slightly, held on twos.
+const PENW = { ink: 2.2, fine: 1.3, pencil: 1.1, you: 1.9, otis: 1.6 };
+const PCOL = { ink: INK, fine: INK, pencil: 'rgba(110,98,82,.62)', you: '#22201f', otis: '#3d3a37' };
+function boilPts(P, id, amt) { if (!amt) return P; const b = boilN(), o = new Array(P.length);
+  for (let i = 0; i < P.length; i += 2) { const q = Math.floor(i / 10), f = (i % 10) / 10, sd = id * 131 + b * 977;
+    o[i] = P[i] + lerp(hash(sd + q * 2) - .5, hash(sd + q * 2 + 2) - .5, f) * 2 * amt; o[i + 1] = P[i + 1] + lerp(hash(sd + q * 2 + 1001) - .5, hash(sd + q * 2 + 1003) - .5, f) * 2 * amt; }
+  return o; }
+function inkStroke(P, o) { // P in page units, already placed. o: pen, w, id, frac, boil, al
+  const n = P.length / 2; if (n < 2) return null;
+  if (o.pen === 'you') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); } if (x1 - x0 < 3 && y1 - y0 < 3) { ctx.fillStyle = PCOL.you; ctx.beginPath(); ctx.arc((x0 + x1) / 2, (y0 + y1) / 2, 2.3, 0, TAU); ctx.fill(); return null; } } // a tap is a dot const m = Math.max(2, Math.ceil(n * (o.frac == null ? 1 : o.frac))); if (o.frac <= 0) return null;
+  const Q = boilPts(P, o.id || 1, o.boil == null ? .55 : o.boil), w0 = (PENW[o.pen] || 2) * (o.w || 1), col = o.col || PCOL[o.pen] || INK;
+  ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = o.al == null ? 1 : o.al;
+  // pressure in runs of a few points, so it reads as a hand and not as noise
+  let i = 0; while (i < m - 1) { const run = 4 + Math.floor(hash(o.id * 7 + i) * 5), j = Math.min(m - 1, i + run), u = i / (n - 1), u2 = j / (n - 1);
+    const taper = Math.min(1, u * 7 + .45) * Math.min(1, (1 - u2) * 5 + .35), press = .78 + .4 * hash(o.id * 17 + i), start = i === 0 ? 1.18 : 1;
+    ctx.lineWidth = Math.max(.35, w0 * taper * press * start); ctx.beginPath(); ctx.moveTo(Q[i * 2], Q[i * 2 + 1]); for (let k = i + 1; k <= j; k++) ctx.lineTo(Q[k * 2], Q[k * 2 + 1]); ctx.stroke(); i = j; }
+  if (o.pen === 'ink' && !o.noGhost && n > 8) { ctx.globalAlpha = (o.al == null ? 1 : o.al) * .22; ctx.lineWidth = w0 * .45; ctx.beginPath(); const a = Math.floor(n * hash(o.id * 3) * .5), b = Math.min(m, a + Math.floor(n * .35)); for (let k = a; k < b; k++) ctx.lineTo(Q[k * 2] + .9, Q[k * 2 + 1] + .6); ctx.stroke(); }
+  ctx.globalAlpha = 1; return [Q[(m - 1) * 2], Q[(m - 1) * 2 + 1]]; }
+function fillPoly(P, col, al) { ctx.globalAlpha = al == null ? 1 : al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+
+// ---------- the pen (hers, and yours when she gives it to you) ----------
+const PEN = { x: 330, y: 700, lift: 1, flat: 0, owner: 'bea', vis: 1, speed: 0 };
+function drawPen() { if (!PEN.vis) return; const a = lerp(-.95, -.05, PEN.flat), L = 74, h = PEN.lift * 7;
+  const tx = PEN.x, ty = PEN.y - h, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L;
+  // its shadow on the paper: a smudge, offset down-right, further when it's lifted
+  ctx.save(); ctx.globalAlpha = .13; ctx.strokeStyle = '#3a2a18'; ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(PEN.x + 2 + h * .6, PEN.y + 2 + h * .3); ctx.lineTo(PEN.x + Math.cos(a) * L + 6 + h * 1.2, PEN.y + Math.sin(a) * L + 7 + h * .8); ctx.stroke(); ctx.restore();
+  const nx = -Math.sin(a), ny = Math.cos(a), r = 3.6, b = boilN();
+  const J = k => (hash(b * 31 + k) - .5) * .5;
+  const body = [tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, ex + nx * r + J(1), ey + ny * r + J(2), ex - nx * r + J(3), ey - ny * r + J(4), tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r];
+  fillPoly(body, '#f3e9d6'); fillPoly([tx + J(5), ty + J(6), tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r], '#f3e9d6');
+  inkStroke([tx, ty, tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, ex + nx * r, ey + ny * r, ex - nx * r, ey - ny * r, tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r, tx, ty], { pen: 'fine', id: 801, boil: .3, noGhost: 1 });
+  // the cap end and clip
+  const cx0 = tx + Math.cos(a) * (L - 16), cy0 = ty + Math.sin(a) * (L - 16);
+  fillPoly([cx0 + nx * r, cy0 + ny * r, ex + nx * r, ey + ny * r, ex - nx * r, ey - ny * r, cx0 - nx * r, cy0 - ny * r], INK, .9);
+  inkStroke([cx0 + nx * (r + 1.6), cy0 + ny * (r + 1.6), cx0 + Math.cos(a) * 13 + nx * (r + 1.6), cy0 + Math.sin(a) * 13 + ny * (r + 1.6)], { pen: 'fine', id: 802, boil: .3 });
+  fillPoly([tx - 1, ty - 1, tx + 1.2, ty - 1, tx + 1, ty + 1.2], INK);
+}
+let PEN_JOB = null; // what the pen is doing right now, so the tip can follow it
+async function penTo(x, y, dur) { const x0 = PEN.x, y0 = PEN.y, t0 = now(); dur = dur || clamp(Math.hypot(x - x0, y - y0) / 520, .12, .55);
+  await new Promise(r => { const f = () => { const k = clamp((now() - t0) / dur, 0, 1), e = ease(k); PEN.x = lerp(x0, x, e); PEN.y = lerp(y0, y, e); PEN.lift = Math.sin(k * Math.PI) * 1 + (1 - k) * 0; if (k >= 1) { PEN.lift = 0; r(); } else requestAnimationFrame(f); }; f(); }); }
+
+// ---------- what is on the page ----------
+const ITEMS = []; // { kind: 'stroke' | 'text' | 'patch' | 'fill', ..., t0, dur }
+let SID = 100;
+function strokeItem(P, o) { const it = Object.assign({ kind: 'stroke', P: resample(P, 2.6), id: SID++, t0: 1e9, dur: 0, pen: 'ink', made: now() }, o); ITEMS.push(it); return it; }
+function fracOf(it) { return it.dur <= 0 ? (NOW >= it.t0 ? 1 : 0) : clamp((NOW - it.t0) / it.dur, 0, 1); }
+// she draws a list of strokes, one after another, the pen going from one to the next
+async function draw(list, o) { o = o || {}; const sp = o.speed || 260;
+  for (const it of list) { const P = it.P; if (o.sound !== false) SFX.scratchOn(); await penTo(P[0], P[1]); let L = 0; for (let i = 2; i < P.length; i += 2) L += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]);
+    it.dur = Math.max(.08, L / sp * (it.slow || 1)); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); if (it.gap) await wait(it.gap); else await wait(.04 + hash(it.id) * .08); } }
+
+// her handwriting. the font is the shape; the pen still has to travel along it, and each word sits a little off the line.
+function textItem(s, x, y, o) { const it = Object.assign({ kind: 'text', s, x, y, size: 24, col: INK, t0: 1e9, dur: 0, id: SID++, rot: (hash(SID * 9) - .5) * .025 }, o); ITEMS.push(it); return it; }
+async function write(s, x, y, o) { o = o || {}; const it = textItem(s, x, y, o); ctx.font = it.size + 'px ' + FONT; const w = ctx.measureText(s).width;
+  await penTo(x, y - 2); SFX.scratchOn(o.pen === 'pencil' ? .5 : 1); it.w = w; it.dur = s.length / (o.cps || 13); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); await wait(o.after == null ? .35 : o.after); return it; }
+function drawText(it) { const f = fracOf(it); if (f <= 0) return; ctx.save(); ctx.font = it.size + 'px ' + FONT; ctx.fillStyle = it.col; ctx.globalAlpha = it.al == null ? 1 : it.al;
+  // word by word, each with its own tiny tilt and bob, boiling with everything else
+  const words = it.s.split(' '); let x = it.x, shown = Math.floor(it.s.length * f), c = 0; const b = boilN();
+  for (let wi = 0; wi < words.length; wi++) { const wd = words[wi], ww = ctx.measureText(wd + ' ').width; if (c >= shown) break; const vis = wd.slice(0, Math.max(0, shown - c));
+    ctx.save(); ctx.translate(x, it.y + (hash(it.id * 13 + wi) - .5) * 2.4 + (hash(b * 7 + wi + it.id) - .5) * .5); ctx.rotate(it.rot + (hash(it.id * 5 + wi) - .5) * .05); ctx.fillText(vis, 0, 0);
+    if (it.pen === 'ink' || !it.pen) { ctx.globalAlpha *= .18; ctx.fillText(vis, .5, .3); } ctx.restore(); x += ww; c += wd.length + 1; }
+  if (it.strike && it.strike.t0 < NOW) { const k = clamp((NOW - it.strike.t0) / .35, 0, 1); inkStroke(wob(line(it.x - 3, it.y - 7, it.x + it.w * k + 3, it.y - 8), .8, it.id), { pen: 'ink', id: it.id + 5, w: 1.1 }); }
+  ctx.restore(); }
+function textTip(it) { const f = fracOf(it); return [it.x + (it.w || 0) * f, it.y - 3 + Math.sin(NOW * 40) * 1.5]; }
+
+// ---------- Bea ----------
+const BEA = { x: 90, y: 742, s: 1.5, drawn: 0, n: 0, t0: 1e9, dur: 0, pose: 'idle', poseT: 0, prev: null, vis: 0, flipT: 0 };
+const POSES = {
+  idle: { look: [.25, 0], head: 0, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  otis: { look: [1, .1], head: .06, lean: .02, armL: [-.2, -.2], armR: [.15, .5], mouth: 0 },
+  you: { look: [.15, -.35], head: -.04, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  say: { look: [1, .05], head: .1, lean: .05, armL: [-.4, -.6], armR: [.3, 1.6], mouth: 3 },
+  flinch: { look: [1, .3], head: -.14, lean: -.1, hip: 4, armL: [-.6, -1.5], armR: [.5, 2.1], mouth: 0 },
+  away: { look: [-1, .2], head: -.12, lean: -.05, armL: [-.1, -.1], armR: [0, .1], mouth: 0, flip: -1 },
+  deadpan: { look: [.1, -.4], head: 0, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0, slow: 1 },
+  small: { look: [.6, .5], head: -.2, lean: .03, hip: 10, armL: [-.05, -.05], armR: [.02, .05], mouth: 0 },
+  grin: { look: [.2, -.3], head: .06, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 2 },
+  down: { look: [.2, 1], head: .1, lean: .03, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  frozen: { look: [0, 1], head: -.05, lean: -.03, hip: 0, armL: [-.4, -.9], armR: [.4, 1.1], mouth: 3 },
+};
+function setPose(p) { if (BEA.pose === p) return; BEA.prev = curPoseVals(); BEA.pose = p; BEA.poseT = NOW; }
+function curPoseVals() { return BEA.cur ? JSON.parse(JSON.stringify(BEA.cur)) : Object.assign({}, POSES.idle); }
+const lerpV = (a, b, k) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], k)) : lerp(a || 0, b || 0, k);
+function beaQ() {
+  const tgt = POSES[BEA.pose], prv = BEA.prev || tgt, el = NOW - BEA.poseT;
+  // a hand-drawn change of pose: an anticipation drawing, a drawing past it, and the pose. held on twos.
+  const fr = Math.floor(el * BOIL_HZ), k = fr <= 0 ? -.12 : fr === 1 ? .55 : fr === 2 ? 1.12 : 1;
+  const kk = tgt.slow ? clamp(el / .9, 0, 1) : k;
+  const v = {}; for (const key of ['look', 'head', 'lean', 'armL', 'armR', 'hip']) v[key] = lerpV(prv[key] != null ? prv[key] : (key === 'hip' ? 0 : POSES.idle[key]), tgt[key] != null ? tgt[key] : (key === 'hip' ? 0 : POSES.idle[key]), kk);
+  BEA.cur = Object.assign({}, v, { mouth: tgt.mouth, flip: tgt.flip || 1 });
+  const q = base(0); Object.assign(q, v); q.mouth = fr >= 2 ? tgt.mouth : (prv.mouth || 0); q.flip = (fr >= 1 ? tgt.flip : prv.flip) || 1;
+  // alive: breathing, blinking, the ponytail; all stepped on twos
+  const tb = Math.floor(NOW * BOIL_HZ) / BOIL_HZ; q.br = Math.sin(tb * 1.9) * .9; q.blink = ((tb + .7) % 3.7) < .12 ? 1 : 0; q.tail = Math.sin(tb * 1.3) * .03 + q.lean * -.5; q.hip = Math.max(0, q.hip || 0);
+  return q; }
+function beaStrokes() { const q = beaQ(), R = rig(q, false), s = BEA.s; return R.map((e, i) => { const P = []; for (let j = 0; j < e.P.length; j += 2) P.push(BEA.x + e.P[j] * s, BEA.y + e.P[j + 1] * s); const o = { pen: e.pen, P, i, z: e.z || 0, hide: e.hide, under: e.under, w: e.w };
+  if (e.poly) { o.poly = []; for (let j = 0; j < e.poly.length; j += 2) o.poly.push(BEA.x + e.poly[j] * s, BEA.y + e.poly[j + 1] * s); } return o; }); }
+function drawBea() { if (!BEA.vis) return; const L = beaStrokes(), drawingIn = BEA.drawn < L.length; const order = L.slice().sort((a, b) => a.z - b.z);
+  const curIdx = BEA.drawing ? BEA.drawing.i : -1;
+  for (const e of order) { if (e.hide) continue; const done = e.i < BEA.drawn, active = e.i === curIdx; if (!done && !active) continue; const f = active ? clamp((NOW - BEA.drawing.t0) / BEA.drawing.dur, 0, 1) : 1;
+    if (e.under && done) fillPoly(e.P, PAPER);
+    if (e.pen === 'fill') { if (done) fillPoly(e.poly, INK, .94); continue; }
+    inkStroke(e.P, { pen: e.pen, id: 5000 + e.i, frac: f, w: (e.w || 1) * 1.25, boil: .5 }); } }
+async function drawBeaIn(sp) { BEA.vis = 1; BEA.drawn = 0; const L = beaStrokes();
+  for (let i = 0; i < L.length; i++) { const e = beaStrokes()[i]; if (e.hide) { BEA.drawn = i + 1; continue; } if (e.pen === 'fill') { await wait(.12); BEA.drawn = i + 1; continue; }
+    await penTo(e.P[0], e.P[1]); let len = 0; for (let j = 2; j < e.P.length; j += 2) len += Math.hypot(e.P[j] - e.P[j - 2], e.P[j + 1] - e.P[j - 1]);
+    SFX.scratchOn(); BEA.drawing = { i, t0: now(), dur: Math.max(.06, len / (sp || 300)) }; PEN_JOB = { bea: 1 }; await wait(BEA.drawing.dur); SFX.scratchOff(); PEN_JOB = null; BEA.drawing = null; BEA.drawn = i + 1; await wait(.03); } }
+function beaTip() { if (!BEA.drawing) return null; const e = beaStrokes()[BEA.drawing.i]; const f = clamp((NOW - BEA.drawing.t0) / BEA.drawing.dur, 0, 1), n = e.P.length / 2, k = Math.min(n - 1, Math.floor(f * (n - 1))); return [e.P[k * 2], e.P[k * 2 + 1]]; }
+
+// ---------- Otis, at his front door, as she remembers him. no face: she can't picture it. ----------
+const OY = 26, OFACE = { x: 283, y: 520 + OY, r: 54 };
+const shiftO = P => P.map((v, i) => i % 2 ? v + OY * (1 - clamp((v - 600) / 142, 0, 1)) : v);
+function otisDrawing() { const L = [], A = (P, o) => L.push(strokeItem(wob(shiftO(P), o && o.wob != null ? o.wob : .9, SID * 3 + 1), o));
+  // the door frame, drawn fast and leaning a little, and the dark of the hall behind him in pencil
+  A(line(196, 742, 201, 404), { speed: 1, slow: .6 }); A(line(199, 404, 372, 398)); A(line(370, 398, 374, 742), { slow: .6 });
+  A(line(207, 742, 210, 414), { pen: 'fine' }); A(line(210, 414, 362, 409), { pen: 'fine' }); A(line(362, 409, 364, 742), { pen: 'fine' });
+  const torso = shiftO(poly(268, 573, 266, 598, 238, 604, 222, 612, 214, 650, 213, 742, 356, 742, 354, 650, 346, 612, 330, 604, 301, 598, 299, 573)), head = shiftO(arc(283, 520, 54 * .96, 54, 0, 360, 36));
+  // the head: an outline with nothing in it
+  A(arc(283, 520, OFACE.r * .96, OFACE.r, -80, 285, 40), { slow: 1.6 }); const headIt = L[L.length - 1]; ITEMS.push({ kind: 'paper', P: head, link: headIt, id: SID++ }, { kind: 'paper', P: torso, link: headIt, id: SID++ });
+  // hair that has never met a comb, filled in
+  const hair = poly(226, 513, 224, 487, 232, 466, 246, 454, 241, 440, 259, 446, 266, 432, 279, 443, 291, 428, 300, 444, 316, 436, 315, 452, 330, 452, 324, 466, 336, 478, 330, 486, 338, 503, 328, 498, 318, 478, 300, 470, 283, 476, 265, 470, 248, 480, 238, 498, 230, 514);
+  const hs = shiftO(hair); L.push(Object.assign(strokeItem(wob(hs, .5, 77), { gap: .1 }), { hairFill: hs }));
+  // ears, neck, shoulders, a t-shirt, the backpack strap that never comes off
+  A(bez(229, 512, 216, 510, 216, 536, 231, 538, 8), { pen: 'fine' }); A(bez(337, 510, 350, 508, 351, 534, 336, 537, 8), { pen: 'fine' });
+  A(line(268, 573, 266, 600)); A(line(299, 573, 301, 600));
+  A(bez(266, 598, 238, 604, 222, 612, 214, 650, 12)); A(bez(301, 598, 330, 604, 346, 612, 354, 650, 12));
+  A(bez(266, 598, 274, 612, 292, 612, 301, 598, 8), { pen: 'fine' });
+  A(bez(214, 650, 212, 690, 214, 720, 213, 742, 10)); A(bez(354, 650, 357, 690, 355, 720, 356, 742, 10));
+  A(bez(320, 604, 327, 650, 326, 690, 322, 742, 10), { pen: 'fine' }); A(bez(332, 605, 339, 650, 338, 690, 333, 742, 10), { pen: 'fine' });
+  // a lizard on the shirt, in his own drawing. (it's his favourite shirt.)
+  A(join(bez(254, 668, 262, 660, 276, 662, 284, 670, 8), bez(284, 670, 292, 676, 298, 674, 300, 668, 6)), { pen: 'fine' }); A(arc(250, 667, 4.5, 3.6, 0, 360, 10), { pen: 'fine' });
+  A(line(262, 664, 258, 656), { pen: 'fine' }); A(line(276, 664, 280, 656), { pen: 'fine' }); A(line(264, 672, 260, 680), { pen: 'fine' }); A(line(277, 673, 281, 681), { pen: 'fine' });
+  return L; }
+function hallHatch() { return strokeItem(hatch(shiftO(poly(214, 420, 358, 414, 360, 740, 214, 740)), 11, .95, 41, 3.2), { pen: 'pencil', w: .9, gap: .1, behind: 1 }); }
+
+// a fresh bit of paper over his face, cut with scissors, taped on: "again."
+const PATCHES = [];
+function patchShape(seed) { const r = rng(seed), P = []; for (let a = 0; a < 360; a += 24) { const R = OFACE.r * (.9 + r() * .1); P.push(OFACE.x + Math.cos(a * Math.PI / 180) * R * 1.02 + (r() - .5) * 3, OFACE.y + 6 + Math.sin(a * Math.PI / 180) * R * .86 + (r() - .5) * 3); } return P; }
+function drawPatch(p) { const el = NOW - p.t0; if (el < 0) return; const fr = Math.floor(el * BOIL_HZ), sc = fr === 0 ? 1.1 : fr === 1 ? 1.03 : 1, rot = p.rot * (fr === 0 ? 2 : 1);
+  ctx.save(); ctx.translate(OFACE.x, OFACE.y + 6); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-OFACE.x, -OFACE.y - 6);
+  const P = p.P; ctx.save(); ctx.translate(1.8, 2.2); fillPoly(P, 'rgba(70,45,20,.16)'); ctx.restore(); // its shadow
+  fillPoly(P, '#f2e1c1'); inkStroke(P.concat(P.slice(0, 2)), { pen: 'pencil', id: p.id, boil: .25, w: .8 });
+  // tape: two torn strips, see-through
+  for (const [tx, ty, a] of p.tape) { ctx.save(); ctx.translate(tx, ty); ctx.rotate(a); const T = poly(-18, -6, -14, -7.5, 17, -6.5, 19, -3, 16.5, 6.5, -16, 7, -19, 3); fillPoly(T, 'rgba(236,224,190,.72)'); inkStroke(T.concat(T.slice(0, 2)), { pen: 'pencil', id: p.id + 9, boil: .2, w: .5, al: .5 }); ctx.restore(); }
+  for (const s of p.marks) inkStroke(s.P, { pen: 'you', id: s.id, boil: .5 });
+  ctx.restore(); }
+
+// ---------- you ----------
+let YOUR_TURN = false, LIVE = null; const YOURS = []; let lastLift = 0, lastTouch = 0;
+function toPage(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
+cv.addEventListener('pointerdown', e => { audioStart(); if (STATE === 'cover') { begin(); return; } if (STATE === 'end') { location.reload(); return; } if (!YOUR_TURN) return; cv.setPointerCapture(e.pointerId); const [x, y] = toPage(e); LIVE = { P: [x, y], id: SID++ }; PEN.owner = 'you'; PEN.flat = 0; PEN.x = x; PEN.y = y; PEN.lift = 0; lastTouch = now(); SFX.scratchOn(.8); });
+cv.addEventListener('pointermove', e => { if (!LIVE) return; const [x, y] = toPage(e), P = LIVE.P; if (Math.hypot(x - P[P.length - 2], y - P[P.length - 1]) > 1.2) { P.push(x, y); PEN.x = x; PEN.y = y; SFX.scratchSpeed(1); } lastTouch = now(); });
+const up = () => { if (!LIVE) return; if (LIVE.P.length >= 4 || true) { if (LIVE.P.length < 4) LIVE.P.push(LIVE.P[0] + .6, LIVE.P[1] + .6); YOURS.push(LIVE); } LIVE = null; lastLift = now(); SFX.scratchOff(); PEN.lift = 1; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+// reading the face you drew. eyes are dots, brows are short lines up top, the mouth is the wide thing low down.
+function readFace(strokes) {
+  const C = OFACE, R = C.r, F = { eyes: 0, angry: 0, sad: 0, smile: 0, frown: 0, flat: 0, open: 0, tears: 0, wobbly: 0, scribble: 0, inFace: 0, outside: 0 };
+  for (const s of strokes) { const P = s.P; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, L = 0, rev = 0, ldy = 0;
+    for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); if (i) { L += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]); const dy = P[i + 1] - P[i - 1]; if (Math.abs(dy) > .8) { if (ldy && Math.sign(dy) !== Math.sign(ldy)) rev++; ldy = dy; } } }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, d = Math.max(w, h), nx = (cx - C.x) / R, ny = (cy - C.y) / R;
+    if (Math.hypot(nx, ny * .9) > 1.35) { F.outside++; continue; } F.inFace++;
+    const closed = Math.hypot(P[0] - P[P.length - 2], P[1] - P[P.length - 1]) < Math.max(4, d * .35) && L > d * 2.2;
+    if (L > d * 5 && d > R * .35 || rev > 9 && d > R * .5) { F.scribble++; continue; }
+    if (d < R * .2 || (closed && d < R * .3 && ny < .2)) { if (ny < .25) F.eyes++; else if (closed) F.open += .5; continue; }
+    if (h > w * 2 && ny > -.25 && d < R * .55 && Math.abs(nx) > .12) { F.tears++; continue; }
+    if (closed && ny > .05) { F.open++; continue; }
+    if (ny < .02 && w > h * 1.6) { // a brow: which end is nearer the middle of the face, and is it lower or higher
+      const left = P[0] < P[P.length - 2] ? 0 : P.length - 2, right = left ? 0 : P.length - 2; const inner = cx < C.x ? right : left, outer = inner === left ? right : left;
+      const dy = (P[inner + 1] - P[outer + 1]) / R; if (dy > .07) F.angry++; else if (dy < -.07) F.sad++; continue; }
+    if (ny > .05 && w > R * .3) { // a mouth: is the middle lower than the ends (a smile) or higher (a frown)
+      let ex = (P[1] + P[P.length - 1]) / 2, mid = 0, nn = 0; for (let i = 0; i < P.length; i += 2) if (Math.abs(P[i] - cx) < w * .2) { mid += P[i + 1]; nn++; } mid = nn ? mid / nn : cy; const k = (mid - ex) / w;
+      if (rev >= 4) F.wobbly++; else if (k > .1) F.smile++; else if (k < -.1) F.frown++; else F.flat++; continue; }
+  }
+  const score = { angry: F.angry * 2 + F.frown * (F.angry ? 1 : .6) + (F.open && F.angry ? 1.5 : 0), sad: F.sad * 2 + F.tears * 2.5 + F.wobbly * 2 + F.frown * (F.sad || F.tears ? 1 : .8), happy: F.smile * 2.2 - F.sad - F.angry * .5, shock: F.open * 2.1 - F.angry, flat: F.flat * 1.9 + (F.eyes && !F.smile && !F.frown && !F.open && !F.flat && !F.angry && !F.sad ? 1.6 : 0) };
+  let mood = 'weird', best = .9; for (const k of ['angry', 'sad', 'shock', 'happy', 'flat']) if (score[k] > best) { best = score[k]; mood = k; }
+  if (F.scribble && F.scribble >= F.inFace / 2) mood = 'weird';
+  if (!F.inFace) mood = F.outside ? 'missed' : 'none';
+  return { mood, F, score }; }
+
+// ---------- sound (all made here: no files) ----------
+let AC = null; const SFX = { scratchOn() {}, scratchOff() {}, scratchSpeed() {}, ring() {}, tape() {}, shout() {} };
+function audioStart() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const sr = AC.sampleRate, nb = AC.createBuffer(1, sr * 2, sr), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+  // the room: a house at night, a radiator somewhere
+  const room = AC.createBufferSource(); room.buffer = nb; room.loop = true; const rl = AC.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 220; const rg = AC.createGain(); rg.gain.value = .05; room.connect(rl).connect(rg).connect(master); room.start();
+  // the pen on paper: filtered noise whose level follows the pen
+  const sc = AC.createBufferSource(); sc.buffer = nb; sc.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .8; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const sg = AC.createGain(); sg.gain.value = 0; sc.connect(bp).connect(hp).connect(sg).connect(master); sc.start();
+  let lvl = 1; SFX.scratchOn = k => { lvl = k || 1; sg.gain.setTargetAtTime(.11 * lvl * (.7 + Math.random() * .5), AC.currentTime, .02); bp.frequency.setTargetAtTime(2200 + Math.random() * 900, AC.currentTime, .05); };
+  SFX.scratchOff = () => sg.gain.setTargetAtTime(0, AC.currentTime, .03); SFX.scratchSpeed = () => { sg.gain.setTargetAtTime(.08 + Math.random() * .06, AC.currentTime, .015); bp.frequency.setTargetAtTime(2000 + Math.random() * 1400, AC.currentTime, .03); };
+  // the kitchen phone, downstairs, through a floor: two tones, a bell's warble, muffled
+  SFX.ring = (dur) => { const t = AC.currentTime, g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.value = 0; g.connect(lp).connect(master);
+    for (const f of [440, 480, 1320]) { const o = AC.createOscillator(); o.type = f > 1000 ? 'triangle' : 'sine'; o.frequency.value = f; const og = AC.createGain(); og.gain.value = f > 1000 ? .25 : 1; o.connect(og).connect(g); o.start(t); o.stop(t + dur + .1); }
+    const am = AC.createOscillator(), amg = AC.createGain(); am.frequency.value = 18; amg.gain.value = .05; am.connect(amg).connect(g.gain); am.start(t); am.stop(t + dur + .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .03); g.gain.setValueAtTime(.07, t + dur - .05); g.gain.linearRampToValueAtTime(0, t + dur); };
+  SFX.tape = () => { const t = AC.currentTime, s = AC.createBufferSource(); s.buffer = nb; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(900, t + .35); const g = AC.createGain(); g.gain.setValueAtTime(.0, t); g.gain.linearRampToValueAtTime(.14, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + .45); };
+  SFX.thump = () => { const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(50, t + .15); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(master); o.start(t); o.stop(t + .3); };
+}
+
+// ---------- the scene ----------
+let STATE = 'cover';
+const MOM = []; // what comes up the stairs
+async function begin() { STATE = 'play'; await wait(.6);
+  await write('wednesday. 11:40pm.', 62, 114, { size: 26, after: .7 });
+  await write('sunday 6pm i have to tell him.', 62, 146, { after: .5 });
+  await write('times i have said it out loud: 0', 62, 178, { after: .7 });
+  
+  // she draws him first, then herself, at the door, the way it'll be on sunday
+  await draw([hallHatch()], { speed: 900 }); const O = otisDrawing(); await draw(O, { speed: 300 });
+  await drawBeaIn(340); setPose('idle'); await wait(.6);
+  setPose('otis'); await wait(.9);
+  await write('(practice.)', 282, 210, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 10, after: .6 }); await write('me: otis. i lost gary.', 62, 210, { after: .5 }); setPose('say'); await wait(1.0); setPose('otis'); await wait(.5);
+  // the blank. she looks at the face she can't draw, then at you
+  await write('otis:', 214, 418, { after: .6 }); await penTo(OFACE.x, OFACE.y + 4, .5); await wait(1.4); setPose('you'); await wait(.9);
+  await yourTurns(); }
+
+const SLOTS = [[62, 242], [62, 306], [62, 370]]; // where she has room to write, round by round
+const SAID = {};
+async function yourTurns() {
+  for (let round = 0; round < 3; round++) {
+    // the pen rolls to you and lies down
+    await penTo(330, 760, .6); PEN.flat = 1; YOUR_TURN = true; YOURS.length = 0; const t0 = now(); let r;
+    while (true) { await wait(.1); const idle = now() - Math.max(lastLift, lastTouch, t0);
+      if (!LIVE && YOURS.length && now() - lastLift > 1.8) break;
+      if (!YOURS.length && idle > 7 && BEA.pose !== 'you') setPose('you');
+      if (!YOURS.length && now() - t0 > 16) break; }
+    YOUR_TURN = false; PEN.flat = 0; const marks = YOURS.splice(0); r = readFace(marks); console.log('face', r.mood, JSON.stringify(r.F));
+    // keep what you drew: it goes on the patch (or on the face, the first time)
+    const host = PATCHES.length ? PATCHES[PATCHES.length - 1] : FACEMARKS; for (const m of marks) host.marks.push({ P: m.P, id: m.id });
+    await react(r.mood, round);
+    if (round < 2) { await again(round); }
+  }
+  await crash(); }
+
+const FACEMARKS = { marks: [] };
+async function sayIn(round, lines) { // she writes her answer wherever there's room this round
+  const [x, y] = SLOTS[round]; let yy = y; for (const [s, o] of lines) { await write(s, o && o.x != null ? o.x : x, o && o.y != null ? o.y : yy, Object.assign({ size: 22 }, o)); if (!(o && o.same)) yy += 32; } }
+async function react(mood, round) { const again2 = SAID[mood]; SAID[mood] = (SAID[mood] || 0) + 1; await wait(.5);
+  if (mood === 'angry') { setPose('flinch'); SFX.thump(); await wait(1.2); if (again2) { await sayIn(round, [['you think so too then.', {}]]); setPose('small'); await wait(1); return; }
+    await sayIn(round, [['yeah. that one.', { after: .9 }]]); setPose('small'); await write("(i've seen that one every night this week.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 14 }); return; }
+  if (mood === 'sad') { setPose('away'); await wait(1.4); if (again2) { await sayIn(round, [['stop.', {}]]); return; }
+    // she can't look at it. she scribbles his face out herself, hard
+    const sc = strokeItem(loops(OFACE.x, OFACE.y + 6, OFACE.r * .62, OFACE.r * .55, 5, 91), { pen: 'ink', w: 1.3, top: 1 }); await draw([sc], { speed: 700 });
+    await sayIn(round, [['no. not that one.', { after: .7 }]]); await write('(angry i could take.)', 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 12 }); setPose('down'); return; }
+  if (mood === 'happy') { setPose('deadpan'); await wait(2.2); if (again2) { await sayIn(round, [["you're very optimistic for a nobody.", {}]]); return; }
+    await sayIn(round, [['he would NOT look like that.', { after: .8 }]]); await wait(.8); await write("(you've never met otis.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 12, after: 1.2 });
+    setPose('grin'); await wait(.25); setPose('deadpan'); await write('(thanks though.)', 236, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 16, cps: 10 }); return; }
+  if (mood === 'shock') { setPose('otis'); await wait(.9); await sayIn(round, [['yeah. the gasp. then', { after: .4 }]]);
+    // she finishes your face for you: the brows come down
+    const b1 = strokeItem(wob(line(OFACE.x - 30, OFACE.y - 26, OFACE.x - 9, OFACE.y - 15), .6, 61), { pen: 'ink', w: 1.2, top: 1 }), b2 = strokeItem(wob(line(OFACE.x + 30, OFACE.y - 26, OFACE.x + 9, OFACE.y - 15), .6, 62), { pen: 'ink', w: 1.2, top: 1 });
+    await draw([b1, b2], { speed: 160 }); setPose('flinch'); await write('this.', 62 + 168, SLOTS[round][1], { size: 22, after: 1 }); setPose('small'); return; }
+  if (mood === 'flat') { setPose('otis'); await wait(1.6); setPose('down'); await sayIn(round, [['the flat one.', { after: 1 }]]); await write("(that's the worst one. he'd just say ok.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 13 }); return; }
+  if (mood === 'missed') { setPose('you'); await wait(1); await sayIn(round, [["his face is the round bit.", {}]]); return; }
+  if (mood === 'none') { setPose('otis'); await wait(1); await sayIn(round, [["yeah. i can't picture it either.", { after: .6 }]]); setPose('down'); return; }
+  // weird: she studies it, then you, for a long time
+  setPose('otis'); await wait(1.3); setPose('deadpan'); await wait(1.6); await sayIn(round, [['...ok.', { after: .8 }]]); await write("(if he looks like THAT, i'm running.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 13 }); }
+async function again(round) { await wait(1.4); setPose('otis');
+    // scissors, a scrap, tape. a new blank face.
+  const r = rng(300 + round); const p = { P: patchShape(400 + round), id: SID++, t0: now(), rot: (r() - .5) * .14, tape: [[OFACE.x - 44, OFACE.y - 28, -.6 + r() * .2], [OFACE.x + 46, OFACE.y + 30, -.5 + r() * .2]], marks: [] };
+  PATCHES.push(p); SFX.tape(); await wait(.5); await penTo(OFACE.x, OFACE.y + 4, .4); await wait(.8); setPose('you'); await wait(.5); }
+
+async function crash() { await wait(1.6); setPose('otis'); await wait(.8);
+  // the kitchen phone. downstairs. at 11:40 at night.
+  SFX.ring(1.6); setPose('frozen'); await wait(1.2); MOM.push({ s: 'ring.', x: 70, y: 772, t0: now(), small: 1 }); await wait(2.6); SFX.ring(1.6); await wait(2.4);
+  MOM.push({ s: 'BEA!', x: 128, y: 768, t0: now() }); await wait(1.1); MOM.push({ s: 'PHONE!', x: 214, y: 776, t0: now() }); await wait(1.6);
+  MOM.push({ s: "IT'S OTIS!", x: 200, y: 740, t0: now() }); await wait(1.8);
+  setPose('down'); await wait(.6); setPose('you'); await wait(1.6);
+  await write("i'm not", 134, 452, { size: 18, cps: 8, after: .3 }); await write('here.', 134, 474, { size: 18, cps: 8, after: 1.2 });
+  await penTo(330, 760, 1.2); PEN.flat = 1; await wait(2.5); STATE = 'end'; ENDT = now(); }
+let ENDT = 0;
+
+// ---------- every frame ----------
+function frame() { NOW = now(); const k = LAY.s * DPR; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#3a2f26'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!paperCache) paperCache = makePaper();
+  ctx.setTransform(k, 0, 0, k, LAY.x * DPR, LAY.y * DPR);
+  // the page lies on the desk: a soft shadow under it, done as offset paper-coloured sheets (no blur)
+  for (let i = 4; i >= 1; i--) { ctx.fillStyle = 'rgba(10,6,2,' + (.07) + ')'; ctx.fillRect(i * 1.5, i * 2, PW, PH); }
+  ctx.drawImage(paperCache, 0, 0, PW, PH);
+  if (STATE === 'cover') { drawCover(); requestAnimationFrame(frame); return; }
+  for (const it of ITEMS) if (it.behind) inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w, boil: .3 });
+  for (const it of ITEMS) if (it.kind === 'paper' && fracOf(it.link) > .98) fillPoly(it.P, PAPER);
+  for (const it of ITEMS) { if (it.behind || it.top || it.kind === 'paper') continue; if (it.kind === 'text') { drawText(it); continue; }
+    if (it.hairFill && fracOf(it) >= 1) fillPoly(boilPts(it.hairFill, it.id, .4), INK, .94);
+    inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w }); }
+  for (const s of FACEMARKS.marks) inkStroke(s.P, { pen: 'you', id: s.id });
+  const layer = PATCHES.map(p => ({ t: p.t0, f: () => drawPatch(p) })).concat(ITEMS.filter(it => it.top).map(it => ({ t: it.made, f: () => inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w }) }))); layer.sort((a, b) => a.t - b.t).forEach(l => l.f());
+  drawBea();
+  if (LIVE) inkStroke(LIVE.P, { pen: 'you', id: LIVE.id, boil: 0 });
+  for (const s of YOURS) inkStroke(s.P, { pen: 'you', id: s.id });
+  for (const m of MOM) { const el = NOW - m.t0, fr = Math.floor(el * BOIL_HZ); ctx.save(); ctx.translate(m.x, m.y + (fr === 0 ? 10 : fr === 1 ? -3 : 0)); ctx.rotate(-.06 + hash(m.x) * .05 + (hash(boilN() + m.x) - .5) * .01); ctx.font = (m.small ? 18 : 40) + 'px ' + FONT; ctx.fillStyle = m.small ? GRAPHITE : RED; ctx.fillText(m.s, 0, 0); ctx.restore(); }
+  // the pen's tip follows whatever it's doing
+  if (PEN_JOB) { const t = PEN_JOB.bea ? beaTip() : PEN_JOB.kind === 'text' ? textTip(PEN_JOB) : (() => { const f = fracOf(PEN_JOB), n = PEN_JOB.P.length / 2, i = Math.min(n - 1, Math.floor(f * (n - 1))); return [PEN_JOB.P[i * 2], PEN_JOB.P[i * 2 + 1]]; })(); if (t) { PEN.x = t[0]; PEN.y = t[1]; PEN.lift = 0; } }
+  else if (PEN.flat && !LIVE) { PEN.lift = 0; }
+  if (YOUR_TURN && !LIVE && PEN.flat) { /* the pen lies there, waiting for you */ }
+  drawPen();
+  if (STATE === 'end' && NOW - ENDT > 1) { ctx.globalAlpha = clamp((NOW - ENDT - 1) / 1.5, 0, 1) * .8; ctx.font = '18px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.fillText('(end of the test moment. tap to try again.)', 90, 36); ctx.globalAlpha = 1; }
+  requestAnimationFrame(frame); }
+function drawCover() { ctx.fillStyle = 'rgba(30,20,10,.55)'; ctx.fillRect(0, 0, PW, PH); ctx.save(); ctx.translate(PW / 2, PH * .42); ctx.rotate(-.02);
+  fillPoly(poly(-104, -46, 106, -48, 104, 50, -106, 48), '#efe4cf'); inkStroke(poly(-104, -46, 106, -48, 104, 50, -106, 48, -104, -46), { pen: 'fine', id: 3, boil: .3 });
+  ctx.fillStyle = INK; ctx.font = '29px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('BEA POOLE — PRIVATE', 0, -8); ctx.font = '22px ' + FONT; ctx.fillText('(otis this means you)', 0, 24); ctx.restore();
+  ctx.globalAlpha = .5 + .3 * Math.sin(NOW * 2); ctx.font = '22px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#efe4cf'; ctx.fillText("(sound on. it's better.)", PW / 2, PH * .6); ctx.textAlign = 'left'; ctx.globalAlpha = 1; }
+fit(); requestAnimationFrame(frame);
+// for tests: ?auto=angry|sad|happy|shock|flat|weird draws that face each round
+window.TEST = { readFace, OFACE, YOURS, get turn() { return YOUR_TURN; }, push(P) { YOURS.push({ P, id: SID++ }); lastLift = now(); }, begin };
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>AI test: typed answer with Universal Sentence Encoder lite</title>
+<style>body{font:14px system-ui;margin:16px;max-width:760px} input{font:inherit;width:70%} pre{white-space:pre-wrap}</style>
+<h3>Typed-answer reader (Universal Sentence Encoder lite, TF.js)</h3>
+<p><input id="q" placeholder="type Gary's friend's reaction…" disabled> <span id="out">loading…</span></p>
+<pre id="log"></pre>
+<script src="node_modules/@tensorflow/tfjs/dist/tf.min.js"></script>
+<script src="node_modules/@tensorflow/tfjs-backend-wasm/dist/tf-backend-wasm.min.js"></script>
+<script src="node_modules/@tensorflow-models/universal-sentence-encoder/dist/universal-sentence-encoder.min.js"></script>
+<script type="module">
+import { buildClassifier, runEval, wireInput } from './text-eval.js';
+const P = new URLSearchParams(location.search);
+const backend = P.get('backend') || 'wasm';    // wasm | webgl | cpu
+const log = (s) => (document.getElementById('log').textContent += s + '\n');
+const R = { model: 'USE-lite', backend };
+try {
+  tf.wasm.setWasmPaths('node_modules/@tensorflow/tfjs-backend-wasm/dist/');
+  await tf.setBackend(backend); await tf.ready();
+  const t0 = performance.now();
+  const model = await use.load({ modelUrl: 'models/use/model.json', vocabUrl: 'models/use/vocab.json' });
+  R.loadMs = performance.now() - t0;
+  const emb = async (arr) => {
+    const t = await model.embed(arr);
+    const n = tf.tidy(() => t.div(t.norm('euclidean', 1, true)));
+    const out = await n.array(); t.dispose(); n.dispose(); return out;
+  };
+  await emb(['warm up']);
+  const C = await buildClassifier(emb);
+  Object.assign(R, await runEval(emb, C));
+  log(JSON.stringify({ loadMs: R.loadMs, inferMedianMs: R.inferMedianMs }));
+  wireInput(C);
+} catch (e) { R.error = String(e && e.stack || e); log(R.error); }
+window.__results = R;
+</script>

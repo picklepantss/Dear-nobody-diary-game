@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dear Nobody — rehearsal (test moment)</title>
+<style>
+@font-face{font-family:"Nanum Pen Script";src:url(../assets/nanum-pen-script.woff2) format("woff2")}
+html,body{height:100%;margin:0;background:#3a2f26;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="bea-rig.js"></script>
+<script>
+// A test of the new direction: one moment, start to finish. Wednesday night: Bea rehearses telling Otis.
+// She draws him with no face and asks you to be him. Whatever face you draw is his answer, and she answers that.
+// Reading the face is plain geometry (brows, mouth, tears, an open mouth): no AI needed here.
+'use strict';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const LAY = { s: 1, x: 0, y: 0 }; let DPR = 1;
+function fit() { DPR = Math.min(3, window.devicePixelRatio || 1); const W = innerWidth, H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  LAY.s = Math.min(W / PW, H / PH) * (W < H ? 1.0 : .98); if (W < H) LAY.s = Math.max(LAY.s, Math.min(W / 360, H / PH)); LAY.x = (W - PW * LAY.s) / 2; LAY.y = (H - PH * LAY.s) / 2; paperCache = null; }
+addEventListener('resize', fit);
+
+// ---------- time ----------
+let NOW = 0; const T0 = performance.now(); const now = () => (performance.now() - T0) / 1000;
+const wait = s => new Promise(r => { const end = now() + s; const f = () => now() >= end ? r() : requestAnimationFrame(f); f(); });
+const BOIL_HZ = 12; // drawings change twelve times a second: on twos
+const boilN = () => Math.floor(NOW * BOIL_HZ / 1.5); // the line boil changes about 8 times a second, calmer than the motion
+
+// ---------- paper ----------
+let paperCache = null;
+function makePaper() {
+  const c = document.createElement('canvas'), k = LAY.s * DPR; c.width = Math.ceil(PW * k); c.height = Math.ceil(PH * k); const x = c.getContext('2d');
+  x.scale(k, k); x.fillStyle = PAPER; x.fillRect(0, 0, PW, PH);
+  const r = rng(7);
+  // fibres and speckle: cheap paper, a few years in a backpack
+  for (let i = 0; i < 2600; i++) { const px = r() * PW, py = r() * PH, l = 1 + r() * 5, a = r() * TAU; x.strokeStyle = r() < .5 ? 'rgba(120,90,50,.05)' : 'rgba(255,248,230,.07)'; x.lineWidth = .4 + r() * .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(90,60,30,' + (.03 + r() * .05) + ')'; x.fillRect(r() * PW, r() * PH, .6 + r(), .6 + r()); }
+  // blotches where the light and the years got to it (no gradients: overlapping soft stains drawn as many faint discs)
+  for (let i = 0; i < 0; i++) { const cx = r() * PW, cy = r() * PH, R = 50 + r() * 110; for (let j = 0; j < 24; j++) { x.fillStyle = 'rgba(150,110,60,.0035)'; x.beginPath(); x.arc(cx + (r() - .5) * 20, cy + (r() - .5) * 20, R * (1 - j * .035), 0, TAU); x.fill(); } }
+  // the rules, printed a little unevenly, and the margin
+  for (let y = 82; y < PH; y += 32) { x.strokeStyle = 'rgba(155,130,95,.55)'; x.lineWidth = .7; x.beginPath(); for (let px = 0; px <= PW; px += 13) x.lineTo(px, y + Math.sin(px * .013 + y) * .25); x.stroke(); }
+  x.strokeStyle = 'rgba(207,56,64,.38)'; x.lineWidth = .8; x.beginPath(); x.moveTo(46, 0); x.lineTo(46.4, PH); x.stroke();
+  // the binding side: punched holes
+  for (const hy of [92, 390, 688]) { x.fillStyle = '#2d241c'; x.beginPath(); x.arc(14, hy, 5.2, 0, TAU); x.fill(); x.strokeStyle = 'rgba(120,90,50,.35)'; x.lineWidth = .8; x.beginPath(); x.arc(14, hy, 5.8, 0, TAU); x.stroke(); }
+  // two soft creases
+  for (const [a, b] of [[[0, 260], [390, 300]], [[120, 780], [390, 560]]]) { x.strokeStyle = 'rgba(255,250,235,.18)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.strokeStyle = 'rgba(110,80,40,.07)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(a[0], a[1] + 1.4); x.lineTo(b[0], b[1] + 1.4); x.stroke(); }
+  return c;
+}
+
+// ---------- ink ----------
+// a ballpoint line: pressure that comes and goes, a heavier start where the ball sat, a taper off the end,
+// a faint second pass in places (ballpoints double up), and the whole line boiling slightly, held on twos.
+const PENW = { ink: 2.2, fine: 1.3, pencil: 1.1, you: 1.9, otis: 1.6 };
+const PCOL = { ink: INK, fine: INK, pencil: 'rgba(110,98,82,.62)', you: '#22201f', otis: '#3d3a37' };
+function boilPts(P, id, amt) { if (!amt) return P; const b = boilN(), o = new Array(P.length);
+  for (let i = 0; i < P.length; i += 2) { const q = Math.floor(i / 10), f = (i % 10) / 10, sd = id * 131 + b * 977;
+    o[i] = P[i] + lerp(hash(sd + q * 2) - .5, hash(sd + q * 2 + 2) - .5, f) * 2 * amt; o[i + 1] = P[i + 1] + lerp(hash(sd + q * 2 + 1001) - .5, hash(sd + q * 2 + 1003) - .5, f) * 2 * amt; }
+  return o; }
+function inkStroke(P, o) { // P in page units, already placed. o: pen, w, id, frac, boil, al
+  const n = P.length / 2; if (n < 2) return null;
+  if (o.pen === 'you') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); } if (x1 - x0 < 3 && y1 - y0 < 3) { ctx.fillStyle = PCOL.you; ctx.beginPath(); ctx.arc((x0 + x1) / 2, (y0 + y1) / 2, 2.3, 0, TAU); ctx.fill(); return null; } } // a tap is a dot const m = Math.max(2, Math.ceil(n * (o.frac == null ? 1 : o.frac))); if (o.frac <= 0) return null;
+  const Q = boilPts(P, o.id || 1, o.boil == null ? .55 : o.boil), w0 = (PENW[o.pen] || 2) * (o.w || 1), col = o.col || PCOL[o.pen] || INK;
+  ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = o.al == null ? 1 : o.al;
+  // pressure in runs of a few points, so it reads as a hand and not as noise
+  let i = 0; while (i < m - 1) { const run = 4 + Math.floor(hash(o.id * 7 + i) * 5), j = Math.min(m - 1, i + run), u = i / (n - 1), u2 = j / (n - 1);
+    const taper = Math.min(1, u * 7 + .45) * Math.min(1, (1 - u2) * 5 + .35), press = .78 + .4 * hash(o.id * 17 + i), start = i === 0 ? 1.18 : 1;
+    ctx.lineWidth = Math.max(.35, w0 * taper * press * start); ctx.beginPath(); ctx.moveTo(Q[i * 2], Q[i * 2 + 1]); for (let k = i + 1; k <= j; k++) ctx.lineTo(Q[k * 2], Q[k * 2 + 1]); ctx.stroke(); i = j; }
+  if (o.pen === 'ink' && !o.noGhost && n > 8) { ctx.globalAlpha = (o.al == null ? 1 : o.al) * .22; ctx.lineWidth = w0 * .45; ctx.beginPath(); const a = Math.floor(n * hash(o.id * 3) * .5), b = Math.min(m, a + Math.floor(n * .35)); for (let k = a; k < b; k++) ctx.lineTo(Q[k * 2] + .9, Q[k * 2 + 1] + .6); ctx.stroke(); }
+  ctx.globalAlpha = 1; return [Q[(m - 1) * 2], Q[(m - 1) * 2 + 1]]; }
+function fillPoly(P, col, al) { ctx.globalAlpha = al == null ? 1 : al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) ctx.lineTo(P[i], P[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+
+// ---------- the pen (hers, and yours when she gives it to you) ----------
+const PEN = { x: 330, y: 700, lift: 1, flat: 0, owner: 'bea', vis: 1, speed: 0 };
+function drawPen() { if (!PEN.vis) return; const a = lerp(-.95, -.05, PEN.flat), L = 74, h = PEN.lift * 7;
+  const tx = PEN.x, ty = PEN.y - h, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L;
+  // its shadow on the paper: a smudge, offset down-right, further when it's lifted
+  ctx.save(); ctx.globalAlpha = .13; ctx.strokeStyle = '#3a2a18'; ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(PEN.x + 2 + h * .6, PEN.y + 2 + h * .3); ctx.lineTo(PEN.x + Math.cos(a) * L + 6 + h * 1.2, PEN.y + Math.sin(a) * L + 7 + h * .8); ctx.stroke(); ctx.restore();
+  const nx = -Math.sin(a), ny = Math.cos(a), r = 3.6, b = boilN();
+  const J = k => (hash(b * 31 + k) - .5) * .5;
+  const body = [tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, ex + nx * r + J(1), ey + ny * r + J(2), ex - nx * r + J(3), ey - ny * r + J(4), tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r];
+  fillPoly(body, '#f3e9d6'); fillPoly([tx + J(5), ty + J(6), tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r], '#f3e9d6');
+  inkStroke([tx, ty, tx + Math.cos(a) * 9 + nx * r, ty + Math.sin(a) * 9 + ny * r, ex + nx * r, ey + ny * r, ex - nx * r, ey - ny * r, tx + Math.cos(a) * 9 - nx * r, ty + Math.sin(a) * 9 - ny * r, tx, ty], { pen: 'fine', id: 801, boil: .3, noGhost: 1 });
+  // the cap end and clip
+  const cx0 = tx + Math.cos(a) * (L - 16), cy0 = ty + Math.sin(a) * (L - 16);
+  fillPoly([cx0 + nx * r, cy0 + ny * r, ex + nx * r, ey + ny * r, ex - nx * r, ey - ny * r, cx0 - nx * r, cy0 - ny * r], INK, .9);
+  inkStroke([cx0 + nx * (r + 1.6), cy0 + ny * (r + 1.6), cx0 + Math.cos(a) * 13 + nx * (r + 1.6), cy0 + Math.sin(a) * 13 + ny * (r + 1.6)], { pen: 'fine', id: 802, boil: .3 });
+  fillPoly([tx - 1, ty - 1, tx + 1.2, ty - 1, tx + 1, ty + 1.2], INK);
+}
+let PEN_JOB = null; // what the pen is doing right now, so the tip can follow it
+async function penTo(x, y, dur) { const x0 = PEN.x, y0 = PEN.y, t0 = now(); dur = dur || clamp(Math.hypot(x - x0, y - y0) / 520, .12, .55);
+  await new Promise(r => { const f = () => { const k = clamp((now() - t0) / dur, 0, 1), e = ease(k); PEN.x = lerp(x0, x, e); PEN.y = lerp(y0, y, e); PEN.lift = Math.sin(k * Math.PI) * 1 + (1 - k) * 0; if (k >= 1) { PEN.lift = 0; r(); } else requestAnimationFrame(f); }; f(); }); }
+
+// ---------- what is on the page ----------
+const ITEMS = []; // { kind: 'stroke' | 'text' | 'patch' | 'fill', ..., t0, dur }
+let SID = 100;
+function strokeItem(P, o) { const it = Object.assign({ kind: 'stroke', P: resample(P, 2.6), id: SID++, t0: 1e9, dur: 0, pen: 'ink', made: now() }, o); ITEMS.push(it); return it; }
+function fracOf(it) { return it.dur <= 0 ? (NOW >= it.t0 ? 1 : 0) : clamp((NOW - it.t0) / it.dur, 0, 1); }
+// she draws a list of strokes, one after another, the pen going from one to the next
+async function draw(list, o) { o = o || {}; const sp = o.speed || 260;
+  for (const it of list) { const P = it.P; if (o.sound !== false) SFX.scratchOn(); await penTo(P[0], P[1]); let L = 0; for (let i = 2; i < P.length; i += 2) L += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]);
+    it.dur = Math.max(.08, L / sp * (it.slow || 1)); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); if (it.gap) await wait(it.gap); else await wait(.04 + hash(it.id) * .08); } }
+
+// her handwriting. the font is the shape; the pen still has to travel along it, and each word sits a little off the line.
+function textItem(s, x, y, o) { const it = Object.assign({ kind: 'text', s, x, y, size: 24, col: INK, t0: 1e9, dur: 0, id: SID++, rot: (hash(SID * 9) - .5) * .025 }, o); ITEMS.push(it); return it; }
+async function write(s, x, y, o) { o = o || {}; const it = textItem(s, x, y, o); ctx.font = it.size + 'px ' + FONT; const w = ctx.measureText(s).width;
+  await penTo(x, y - 2); SFX.scratchOn(o.pen === 'pencil' ? .5 : 1); it.w = w; it.dur = s.length / (o.cps || 13); it.t0 = now(); PEN_JOB = it; await wait(it.dur); PEN_JOB = null; SFX.scratchOff(); await wait(o.after == null ? .35 : o.after); return it; }
+function drawText(it) { const f = fracOf(it); if (f <= 0) return; ctx.save(); ctx.font = it.size + 'px ' + FONT; ctx.fillStyle = it.col; ctx.globalAlpha = it.al == null ? 1 : it.al;
+  // word by word, each with its own tiny tilt and bob, boiling with everything else
+  const words = it.s.split(' '); let x = it.x, shown = Math.floor(it.s.length * f), c = 0; const b = boilN();
+  for (let wi = 0; wi < words.length; wi++) { const wd = words[wi], ww = ctx.measureText(wd + ' ').width; if (c >= shown) break; const vis = wd.slice(0, Math.max(0, shown - c));
+    ctx.save(); ctx.translate(x, it.y + (hash(it.id * 13 + wi) - .5) * 2.4 + (hash(b * 7 + wi + it.id) - .5) * .5); ctx.rotate(it.rot + (hash(it.id * 5 + wi) - .5) * .05); ctx.fillText(vis, 0, 0);
+    if (it.pen === 'ink' || !it.pen) { ctx.globalAlpha *= .18; ctx.fillText(vis, .5, .3); } ctx.restore(); x += ww; c += wd.length + 1; }
+  if (it.strike && it.strike.t0 < NOW) { const k = clamp((NOW - it.strike.t0) / .35, 0, 1); inkStroke(wob(line(it.x - 3, it.y - 7, it.x + it.w * k + 3, it.y - 8), .8, it.id), { pen: 'ink', id: it.id + 5, w: 1.1 }); }
+  ctx.restore(); }
+function textTip(it) { const f = fracOf(it); return [it.x + (it.w || 0) * f, it.y - 3 + Math.sin(NOW * 40) * 1.5]; }
+
+// ---------- Bea ----------
+const BEA = { x: 90, y: 742, s: 1.5, drawn: 0, n: 0, t0: 1e9, dur: 0, pose: 'idle', poseT: 0, prev: null, vis: 0, flipT: 0 };
+const POSES = {
+  idle: { look: [.25, 0], head: 0, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  otis: { look: [1, .1], head: .06, lean: .02, armL: [-.2, -.2], armR: [.15, .5], mouth: 0 },
+  you: { look: [.15, -.35], head: -.04, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  say: { look: [1, .05], head: .1, lean: .05, armL: [-.4, -.6], armR: [.3, 1.6], mouth: 3 },
+  flinch: { look: [1, .3], head: -.14, lean: -.1, hip: 4, armL: [-.6, -1.5], armR: [.5, 2.1], mouth: 0 },
+  away: { look: [-1, .2], head: -.12, lean: -.05, armL: [-.1, -.1], armR: [0, .1], mouth: 0, flip: -1 },
+  deadpan: { look: [.1, -.4], head: 0, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0, slow: 1 },
+  small: { look: [.6, .5], head: -.2, lean: .03, hip: 10, armL: [-.05, -.05], armR: [.02, .05], mouth: 0 },
+  grin: { look: [.2, -.3], head: .06, lean: 0, armL: [-.14, -.1], armR: [-.03, .13], mouth: 2 },
+  down: { look: [.2, 1], head: .1, lean: .03, armL: [-.14, -.1], armR: [-.03, .13], mouth: 0 },
+  frozen: { look: [0, 1], head: -.05, lean: -.03, hip: 0, armL: [-.4, -.9], armR: [.4, 1.1], mouth: 3 },
+};
+function setPose(p) { if (BEA.pose === p) return; BEA.prev = curPoseVals(); BEA.pose = p; BEA.poseT = NOW; }
+function curPoseVals() { return BEA.cur ? JSON.parse(JSON.stringify(BEA.cur)) : Object.assign({}, POSES.idle); }
+const lerpV = (a, b, k) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], k)) : lerp(a || 0, b || 0, k);
+function beaQ() {
+  const tgt = POSES[BEA.pose], prv = BEA.prev || tgt, el = NOW - BEA.poseT;
+  // a hand-drawn change of pose: an anticipation drawing, a drawing past it, and the pose. held on twos.
+  const fr = Math.floor(el * BOIL_HZ), k = fr <= 0 ? -.12 : fr === 1 ? .55 : fr === 2 ? 1.12 : 1;
+  const kk = tgt.slow ? clamp(el / .9, 0, 1) : k;
+  const v = {}; for (const key of ['look', 'head', 'lean', 'armL', 'armR', 'hip']) v[key] = lerpV(prv[key] != null ? prv[key] : (key === 'hip' ? 0 : POSES.idle[key]), tgt[key] != null ? tgt[key] : (key === 'hip' ? 0 : POSES.idle[key]), kk);
+  BEA.cur = Object.assign({}, v, { mouth: tgt.mouth, flip: tgt.flip || 1 });
+  const q = base(0); Object.assign(q, v); q.mouth = fr >= 2 ? tgt.mouth : (prv.mouth || 0); q.flip = (fr >= 1 ? tgt.flip : prv.flip) || 1;
+  // alive: breathing, blinking, the ponytail; all stepped on twos
+  const tb = Math.floor(NOW * BOIL_HZ) / BOIL_HZ; q.br = Math.sin(tb * 1.9) * .9; q.blink = ((tb + .7) % 3.7) < .12 ? 1 : 0; q.tail = Math.sin(tb * 1.3) * .03 + q.lean * -.5; q.hip = Math.max(0, q.hip || 0);
+  return q; }
+function beaStrokes() { const q = beaQ(), R = rig(q, false), s = BEA.s; return R.map((e, i) => { const P = []; for (let j = 0; j < e.P.length; j += 2) P.push(BEA.x + e.P[j] * s, BEA.y + e.P[j + 1] * s); const o = { pen: e.pen, P, i, z: e.z || 0, hide: e.hide, under: e.under, w: e.w };
+  if (e.poly) { o.poly = []; for (let j = 0; j < e.poly.length; j += 2) o.poly.push(BEA.x + e.poly[j] * s, BEA.y + e.poly[j + 1] * s); } return o; }); }
+function drawBea() { if (!BEA.vis) return; const L = beaStrokes(), drawingIn = BEA.drawn < L.length; const order = L.slice().sort((a, b) => a.z - b.z);
+  const curIdx = BEA.drawing ? BEA.drawing.i : -1;
+  for (const e of order) { if (e.hide) continue; const done = e.i < BEA.drawn, active = e.i === curIdx; if (!done && !active) continue; const f = active ? clamp((NOW - BEA.drawing.t0) / BEA.drawing.dur, 0, 1) : 1;
+    if (e.under && done) fillPoly(e.P, PAPER);
+    if (e.pen === 'fill') { if (done) fillPoly(e.poly, INK, .94); continue; }
+    inkStroke(e.P, { pen: e.pen, id: 5000 + e.i, frac: f, w: (e.w || 1) * 1.25, boil: .5 }); } }
+async function drawBeaIn(sp) { BEA.vis = 1; BEA.drawn = 0; const L = beaStrokes();
+  for (let i = 0; i < L.length; i++) { const e = beaStrokes()[i]; if (e.hide) { BEA.drawn = i + 1; continue; } if (e.pen === 'fill') { await wait(.12); BEA.drawn = i + 1; continue; }
+    await penTo(e.P[0], e.P[1]); let len = 0; for (let j = 2; j < e.P.length; j += 2) len += Math.hypot(e.P[j] - e.P[j - 2], e.P[j + 1] - e.P[j - 1]);
+    SFX.scratchOn(); BEA.drawing = { i, t0: now(), dur: Math.max(.06, len / (sp || 300)) }; PEN_JOB = { bea: 1 }; await wait(BEA.drawing.dur); SFX.scratchOff(); PEN_JOB = null; BEA.drawing = null; BEA.drawn = i + 1; await wait(.03); } }
+function beaTip() { if (!BEA.drawing) return null; const e = beaStrokes()[BEA.drawing.i]; const f = clamp((NOW - BEA.drawing.t0) / BEA.drawing.dur, 0, 1), n = e.P.length / 2, k = Math.min(n - 1, Math.floor(f * (n - 1))); return [e.P[k * 2], e.P[k * 2 + 1]]; }
+
+// ---------- Otis, at his front door, as she remembers him. no face: she can't picture it. ----------
+const OY = 26, OFACE = { x: 283, y: 520 + OY, r: 54 };
+const shiftO = P => P.map((v, i) => i % 2 ? v + OY * (1 - clamp((v - 600) / 142, 0, 1)) : v);
+function otisDrawing() { const L = [], A = (P, o) => L.push(strokeItem(wob(shiftO(P), o && o.wob != null ? o.wob : .9, SID * 3 + 1), o));
+  // the door frame, drawn fast and leaning a little, and the dark of the hall behind him in pencil
+  A(line(196, 742, 201, 404), { speed: 1, slow: .6 }); A(line(199, 404, 372, 398)); A(line(370, 398, 374, 742), { slow: .6 });
+  A(line(207, 742, 210, 414), { pen: 'fine' }); A(line(210, 414, 362, 409), { pen: 'fine' }); A(line(362, 409, 364, 742), { pen: 'fine' });
+  const torso = shiftO(poly(268, 573, 266, 598, 238, 604, 222, 612, 214, 650, 213, 742, 356, 742, 354, 650, 346, 612, 330, 604, 301, 598, 299, 573)), head = shiftO(arc(283, 520, 54 * .96, 54, 0, 360, 36));
+  // the head: an outline with nothing in it
+  A(arc(283, 520, OFACE.r * .96, OFACE.r, -80, 285, 40), { slow: 1.6 }); const headIt = L[L.length - 1]; ITEMS.push({ kind: 'paper', P: head, link: headIt, id: SID++ }, { kind: 'paper', P: torso, link: headIt, id: SID++ });
+  // hair that has never met a comb, filled in
+  const hair = poly(226, 513, 224, 487, 232, 466, 246, 454, 241, 440, 259, 446, 266, 432, 279, 443, 291, 428, 300, 444, 316, 436, 315, 452, 330, 452, 324, 466, 336, 478, 330, 486, 338, 503, 328, 498, 318, 478, 300, 470, 283, 476, 265, 470, 248, 480, 238, 498, 230, 514);
+  const hs = shiftO(hair); L.push(Object.assign(strokeItem(wob(hs, .5, 77), { gap: .1 }), { hairFill: hs }));
+  // ears, neck, shoulders, a t-shirt, the backpack strap that never comes off
+  A(bez(229, 512, 216, 510, 216, 536, 231, 538, 8), { pen: 'fine' }); A(bez(337, 510, 350, 508, 351, 534, 336, 537, 8), { pen: 'fine' });
+  A(line(268, 573, 266, 600)); A(line(299, 573, 301, 600));
+  A(bez(266, 598, 238, 604, 222, 612, 214, 650, 12)); A(bez(301, 598, 330, 604, 346, 612, 354, 650, 12));
+  A(bez(266, 598, 274, 612, 292, 612, 301, 598, 8), { pen: 'fine' });
+  A(bez(214, 650, 212, 690, 214, 720, 213, 742, 10)); A(bez(354, 650, 357, 690, 355, 720, 356, 742, 10));
+  A(bez(320, 604, 327, 650, 326, 690, 322, 742, 10), { pen: 'fine' }); A(bez(332, 605, 339, 650, 338, 690, 333, 742, 10), { pen: 'fine' });
+  // a lizard on the shirt, in his own drawing. (it's his favourite shirt.)
+  A(join(bez(254, 668, 262, 660, 276, 662, 284, 670, 8), bez(284, 670, 292, 676, 298, 674, 300, 668, 6)), { pen: 'fine' }); A(arc(250, 667, 4.5, 3.6, 0, 360, 10), { pen: 'fine' });
+  A(line(262, 664, 258, 656), { pen: 'fine' }); A(line(276, 664, 280, 656), { pen: 'fine' }); A(line(264, 672, 260, 680), { pen: 'fine' }); A(line(277, 673, 281, 681), { pen: 'fine' });
+  return L; }
+function hallHatch() { return strokeItem(hatch(shiftO(poly(214, 420, 358, 414, 360, 740, 214, 740)), 11, .95, 41, 3.2), { pen: 'pencil', w: .9, gap: .1, behind: 1 }); }
+
+// a fresh bit of paper over his face, cut with scissors, taped on: "again."
+const PATCHES = [];
+function patchShape(seed) { const r = rng(seed), P = []; for (let a = 0; a < 360; a += 24) { const R = OFACE.r * (.9 + r() * .1); P.push(OFACE.x + Math.cos(a * Math.PI / 180) * R * 1.02 + (r() - .5) * 3, OFACE.y + 6 + Math.sin(a * Math.PI / 180) * R * .86 + (r() - .5) * 3); } return P; }
+function drawPatch(p) { const el = NOW - p.t0; if (el < 0) return; const fr = Math.floor(el * BOIL_HZ), sc = fr === 0 ? 1.1 : fr === 1 ? 1.03 : 1, rot = p.rot * (fr === 0 ? 2 : 1);
+  ctx.save(); ctx.translate(OFACE.x, OFACE.y + 6); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-OFACE.x, -OFACE.y - 6);
+  const P = p.P; ctx.save(); ctx.translate(1.8, 2.2); fillPoly(P, 'rgba(70,45,20,.16)'); ctx.restore(); // its shadow
+  fillPoly(P, '#f2e1c1'); inkStroke(P.concat(P.slice(0, 2)), { pen: 'pencil', id: p.id, boil: .25, w: .8 });
+  // tape: two torn strips, see-through
+  for (const [tx, ty, a] of p.tape) { ctx.save(); ctx.translate(tx, ty); ctx.rotate(a); const T = poly(-18, -6, -14, -7.5, 17, -6.5, 19, -3, 16.5, 6.5, -16, 7, -19, 3); fillPoly(T, 'rgba(236,224,190,.72)'); inkStroke(T.concat(T.slice(0, 2)), { pen: 'pencil', id: p.id + 9, boil: .2, w: .5, al: .5 }); ctx.restore(); }
+  for (const s of p.marks) inkStroke(s.P, { pen: 'you', id: s.id, boil: .5 });
+  ctx.restore(); }
+
+// ---------- you ----------
+let YOUR_TURN = false, LIVE = null; const YOURS = []; let lastLift = 0, lastTouch = 0;
+function toPage(e) { return [(e.clientX - LAY.x) / LAY.s, (e.clientY - LAY.y) / LAY.s]; }
+cv.addEventListener('pointerdown', e => { audioStart(); if (STATE === 'cover') { begin(); return; } if (STATE === 'end') { location.reload(); return; } if (!YOUR_TURN) return; cv.setPointerCapture(e.pointerId); const [x, y] = toPage(e); LIVE = { P: [x, y], id: SID++ }; PEN.owner = 'you'; PEN.flat = 0; PEN.x = x; PEN.y = y; PEN.lift = 0; lastTouch = now(); SFX.scratchOn(.8); });
+cv.addEventListener('pointermove', e => { if (!LIVE) return; const [x, y] = toPage(e), P = LIVE.P; if (Math.hypot(x - P[P.length - 2], y - P[P.length - 1]) > 1.2) { P.push(x, y); PEN.x = x; PEN.y = y; SFX.scratchSpeed(1); } lastTouch = now(); });
+const up = () => { if (!LIVE) return; if (LIVE.P.length >= 4 || true) { if (LIVE.P.length < 4) LIVE.P.push(LIVE.P[0] + .6, LIVE.P[1] + .6); YOURS.push(LIVE); } LIVE = null; lastLift = now(); SFX.scratchOff(); PEN.lift = 1; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+// reading the face you drew. eyes are dots, brows are short lines up top, the mouth is the wide thing low down.
+function readFace(strokes) {
+  const C = OFACE, R = C.r, F = { eyes: 0, angry: 0, sad: 0, smile: 0, frown: 0, flat: 0, open: 0, tears: 0, wobbly: 0, scribble: 0, inFace: 0, outside: 0 };
+  for (const s of strokes) { const P = s.P; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, L = 0, rev = 0, ldy = 0;
+    for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); if (i) { L += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]); const dy = P[i + 1] - P[i - 1]; if (Math.abs(dy) > .8) { if (ldy && Math.sign(dy) !== Math.sign(ldy)) rev++; ldy = dy; } } }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, d = Math.max(w, h), nx = (cx - C.x) / R, ny = (cy - C.y) / R;
+    if (Math.hypot(nx, ny * .9) > 1.35) { F.outside++; continue; } F.inFace++;
+    const closed = Math.hypot(P[0] - P[P.length - 2], P[1] - P[P.length - 1]) < Math.max(4, d * .35) && L > d * 2.2;
+    if (L > d * 5 && d > R * .35 || rev > 9 && d > R * .5) { F.scribble++; continue; }
+    if (d < R * .2 || (closed && d < R * .3 && ny < .2)) { if (ny < .25) F.eyes++; else if (closed) F.open += .5; continue; }
+    if (h > w * 2 && ny > -.25 && d < R * .55 && Math.abs(nx) > .12) { F.tears++; continue; }
+    if (closed && ny > .05) { F.open++; continue; }
+    if (ny < .02 && w > h * 1.6) { // a brow: which end is nearer the middle of the face, and is it lower or higher
+      const left = P[0] < P[P.length - 2] ? 0 : P.length - 2, right = left ? 0 : P.length - 2; const inner = cx < C.x ? right : left, outer = inner === left ? right : left;
+      const dy = (P[inner + 1] - P[outer + 1]) / R; if (dy > .07) F.angry++; else if (dy < -.07) F.sad++; continue; }
+    if (ny > .05 && w > R * .3) { // a mouth: is the middle lower than the ends (a smile) or higher (a frown)
+      let ex = (P[1] + P[P.length - 1]) / 2, mid = 0, nn = 0; for (let i = 0; i < P.length; i += 2) if (Math.abs(P[i] - cx) < w * .2) { mid += P[i + 1]; nn++; } mid = nn ? mid / nn : cy; const k = (mid - ex) / w;
+      if (rev >= 4) F.wobbly++; else if (k > .1) F.smile++; else if (k < -.1) F.frown++; else F.flat++; continue; }
+  }
+  const score = { angry: F.angry * 2 + F.frown * (F.angry ? 1 : .6) + (F.open && F.angry ? 1.5 : 0), sad: F.sad * 2 + F.tears * 2.5 + F.wobbly * 2 + F.frown * (F.sad || F.tears ? 1 : .8), happy: F.smile * 2.2 - F.sad - F.angry * .5, shock: F.open * 2.1 - F.angry, flat: F.flat * 1.9 + (F.eyes && !F.smile && !F.frown && !F.open && !F.flat && !F.angry && !F.sad ? 1.6 : 0) };
+  let mood = 'weird', best = .9; for (const k of ['angry', 'sad', 'shock', 'happy', 'flat']) if (score[k] > best) { best = score[k]; mood = k; }
+  if (F.scribble && F.scribble >= F.inFace / 2) mood = 'weird';
+  if (!F.inFace) mood = F.outside ? 'missed' : 'none';
+  return { mood, F, score }; }
+
+// ---------- sound (all made here: no files) ----------
+let AC = null; const SFX = { scratchOn() {}, scratchOff() {}, scratchSpeed() {}, ring() {}, tape() {}, shout() {} };
+function audioStart() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const sr = AC.sampleRate, nb = AC.createBuffer(1, sr * 2, sr), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+  // the room: a house at night, a radiator somewhere
+  const room = AC.createBufferSource(); room.buffer = nb; room.loop = true; const rl = AC.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 220; const rg = AC.createGain(); rg.gain.value = .05; room.connect(rl).connect(rg).connect(master); room.start();
+  // the pen on paper: filtered noise whose level follows the pen
+  const sc = AC.createBufferSource(); sc.buffer = nb; sc.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .8; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const sg = AC.createGain(); sg.gain.value = 0; sc.connect(bp).connect(hp).connect(sg).connect(master); sc.start();
+  let lvl = 1; SFX.scratchOn = k => { lvl = k || 1; sg.gain.setTargetAtTime(.11 * lvl * (.7 + Math.random() * .5), AC.currentTime, .02); bp.frequency.setTargetAtTime(2200 + Math.random() * 900, AC.currentTime, .05); };
+  SFX.scratchOff = () => sg.gain.setTargetAtTime(0, AC.currentTime, .03); SFX.scratchSpeed = () => { sg.gain.setTargetAtTime(.08 + Math.random() * .06, AC.currentTime, .015); bp.frequency.setTargetAtTime(2000 + Math.random() * 1400, AC.currentTime, .03); };
+  // the kitchen phone, downstairs, through a floor: two tones, a bell's warble, muffled
+  SFX.ring = (dur) => { const t = AC.currentTime, g = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.value = 0; g.connect(lp).connect(master);
+    for (const f of [440, 480, 1320]) { const o = AC.createOscillator(); o.type = f > 1000 ? 'triangle' : 'sine'; o.frequency.value = f; const og = AC.createGain(); og.gain.value = f > 1000 ? .25 : 1; o.connect(og).connect(g); o.start(t); o.stop(t + dur + .1); }
+    const am = AC.createOscillator(), amg = AC.createGain(); am.frequency.value = 18; amg.gain.value = .05; am.connect(amg).connect(g.gain); am.start(t); am.stop(t + dur + .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .03); g.gain.setValueAtTime(.07, t + dur - .05); g.gain.linearRampToValueAtTime(0, t + dur); };
+  SFX.tape = () => { const t = AC.currentTime, s = AC.createBufferSource(); s.buffer = nb; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(900, t + .35); const g = AC.createGain(); g.gain.setValueAtTime(.0, t); g.gain.linearRampToValueAtTime(.14, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + .45); };
+  SFX.thump = () => { const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(50, t + .15); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(master); o.start(t); o.stop(t + .3); };
+}
+
+// ---------- the scene ----------
+let STATE = 'cover';
+const MOM = []; // what comes up the stairs
+async function begin() { STATE = 'play'; await wait(.6);
+  await write('wednesday. 11:40pm.', 62, 114, { size: 26, after: .7 });
+  await write('sunday 6pm i have to tell him.', 62, 146, { after: .5 });
+  await write('times i have said it out loud: 0', 62, 178, { after: .7 });
+  
+  // she draws him first, then herself, at the door, the way it'll be on sunday
+  await draw([hallHatch()], { speed: 900 }); const O = otisDrawing(); await draw(O, { speed: 300 });
+  await drawBeaIn(340); setPose('idle'); await wait(.6);
+  setPose('otis'); await wait(.9);
+  await write('(practice.)', 282, 210, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 10, after: .6 }); await write('me: otis. i lost gary.', 62, 210, { after: .5 }); setPose('say'); await wait(1.0); setPose('otis'); await wait(.5);
+  // the blank. she looks at the face she can't draw, then at you
+  await write('otis:', 214, 418, { after: .6 }); await penTo(OFACE.x, OFACE.y + 4, .5); await wait(1.4); setPose('you'); await wait(.9);
+  await yourTurns(); }
+
+const SLOTS = [[62, 242], [62, 306], [62, 370]]; // where she has room to write, round by round
+const SAID = {};
+async function yourTurns() {
+  for (let round = 0; round < 3; round++) {
+    // the pen rolls to you and lies down
+    await penTo(330, 760, .6); PEN.flat = 1; YOUR_TURN = true; YOURS.length = 0; const t0 = now(); let r;
+    while (true) { await wait(.1); const idle = now() - Math.max(lastLift, lastTouch, t0);
+      if (!LIVE && YOURS.length && now() - lastLift > 1.8) break;
+      if (!YOURS.length && idle > 7 && BEA.pose !== 'you') setPose('you');
+      if (!YOURS.length && now() - t0 > 16) break; }
+    YOUR_TURN = false; PEN.flat = 0; const marks = YOURS.splice(0); r = readFace(marks); console.log('face', r.mood, JSON.stringify(r.F));
+    // keep what you drew: it goes on the patch (or on the face, the first time)
+    const host = PATCHES.length ? PATCHES[PATCHES.length - 1] : FACEMARKS; for (const m of marks) host.marks.push({ P: m.P, id: m.id });
+    await react(r.mood, round);
+    if (round < 2) { await again(round); }
+  }
+  await crash(); }
+
+const FACEMARKS = { marks: [] };
+async function sayIn(round, lines) { // she writes her answer wherever there's room this round
+  const [x, y] = SLOTS[round]; let yy = y; for (const [s, o] of lines) { await write(s, o && o.x != null ? o.x : x, o && o.y != null ? o.y : yy, Object.assign({ size: 22 }, o)); if (!(o && o.same)) yy += 32; } }
+async function react(mood, round) { const again2 = SAID[mood]; SAID[mood] = (SAID[mood] || 0) + 1; await wait(.5);
+  if (mood === 'angry') { setPose('flinch'); SFX.thump(); await wait(1.2); if (again2) { await sayIn(round, [['you think so too then.', {}]]); setPose('small'); await wait(1); return; }
+    await sayIn(round, [['yeah. that one.', { after: .9 }]]); setPose('small'); await write("(i've seen that one every night this week.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 14 }); return; }
+  if (mood === 'sad') { setPose('away'); await wait(1.4); if (again2) { await sayIn(round, [['stop.', {}]]); return; }
+    // she can't look at it. she scribbles his face out herself, hard
+    const sc = strokeItem(loops(OFACE.x, OFACE.y + 6, OFACE.r * .62, OFACE.r * .55, 5, 91), { pen: 'ink', w: 1.3, top: 1 }); await draw([sc], { speed: 700 });
+    await sayIn(round, [['no. not that one.', { after: .7 }]]); await write('(angry i could take.)', 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 12 }); setPose('down'); return; }
+  if (mood === 'happy') { setPose('deadpan'); await wait(2.2); if (again2) { await sayIn(round, [["you're very optimistic for a nobody.", {}]]); return; }
+    await sayIn(round, [['he would NOT look like that.', { after: .8 }]]); await wait(.8); await write("(you've never met otis.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 12, after: 1.2 });
+    setPose('grin'); await wait(.25); setPose('deadpan'); await write('(thanks though.)', 236, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 16, cps: 10 }); return; }
+  if (mood === 'shock') { setPose('otis'); await wait(.9); await sayIn(round, [['yeah. the gasp. then', { after: .4 }]]);
+    // she finishes your face for you: the brows come down
+    const b1 = strokeItem(wob(line(OFACE.x - 30, OFACE.y - 26, OFACE.x - 9, OFACE.y - 15), .6, 61), { pen: 'ink', w: 1.2, top: 1 }), b2 = strokeItem(wob(line(OFACE.x + 30, OFACE.y - 26, OFACE.x + 9, OFACE.y - 15), .6, 62), { pen: 'ink', w: 1.2, top: 1 });
+    await draw([b1, b2], { speed: 160 }); setPose('flinch'); await write('this.', 62 + 168, SLOTS[round][1], { size: 22, after: 1 }); setPose('small'); return; }
+  if (mood === 'flat') { setPose('otis'); await wait(1.6); setPose('down'); await sayIn(round, [['the flat one.', { after: 1 }]]); await write("(that's the worst one. he'd just say ok.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 13 }); return; }
+  if (mood === 'missed') { setPose('you'); await wait(1); await sayIn(round, [["his face is the round bit.", {}]]); return; }
+  if (mood === 'none') { setPose('otis'); await wait(1); await sayIn(round, [["yeah. i can't picture it either.", { after: .6 }]]); setPose('down'); return; }
+  // weird: she studies it, then you, for a long time
+  setPose('otis'); await wait(1.3); setPose('deadpan'); await wait(1.6); await sayIn(round, [['...ok.', { after: .8 }]]); await write("(if he looks like THAT, i'm running.)", 62, SLOTS[round][1] + 32, { pen: 'pencil', col: GRAPHITE, size: 17, cps: 13 }); }
+async function again(round) { await wait(1.4); setPose('otis');
+    // scissors, a scrap, tape. a new blank face.
+  const r = rng(300 + round); const p = { P: patchShape(400 + round), id: SID++, t0: now(), rot: (r() - .5) * .14, tape: [[OFACE.x - 44, OFACE.y - 28, -.6 + r() * .2], [OFACE.x + 46, OFACE.y + 30, -.5 + r() * .2]], marks: [] };
+  PATCHES.push(p); SFX.tape(); await wait(.5); await penTo(OFACE.x, OFACE.y + 4, .4); await wait(.8); setPose('you'); await wait(.5); }
+
+async function crash() { await wait(1.6); setPose('otis'); await wait(.8);
+  // the kitchen phone. downstairs. at 11:40 at night.
+  SFX.ring(1.6); setPose('frozen'); await wait(1.2); MOM.push({ s: 'ring.', x: 70, y: 772, t0: now(), small: 1 }); await wait(2.6); SFX.ring(1.6); await wait(2.4);
+  MOM.push({ s: 'BEA!', x: 128, y: 768, t0: now() }); await wait(1.1); MOM.push({ s: 'PHONE!', x: 214, y: 776, t0: now() }); await wait(1.6);
+  MOM.push({ s: "IT'S OTIS!", x: 200, y: 740, t0: now() }); await wait(1.8);
+  setPose('down'); await wait(.6); setPose('you'); await wait(1.6);
+  await write("i'm not", 134, 452, { size: 18, cps: 8, after: .3 }); await write('here.', 134, 474, { size: 18, cps: 8, after: 1.2 });
+  await penTo(330, 760, 1.2); PEN.flat = 1; await wait(2.5); STATE = 'end'; ENDT = now(); }
+let ENDT = 0;
+
+// ---------- every frame ----------
+function frame() { NOW = now(); const k = LAY.s * DPR; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#3a2f26'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!paperCache) paperCache = makePaper();
+  ctx.setTransform(k, 0, 0, k, LAY.x * DPR, LAY.y * DPR);
+  // the page lies on the desk: a soft shadow under it, done as offset paper-coloured sheets (no blur)
+  for (let i = 4; i >= 1; i--) { ctx.fillStyle = 'rgba(10,6,2,' + (.07) + ')'; ctx.fillRect(i * 1.5, i * 2, PW, PH); }
+  ctx.drawImage(paperCache, 0, 0, PW, PH);
+  if (STATE === 'cover') { drawCover(); requestAnimationFrame(frame); return; }
+  for (const it of ITEMS) if (it.behind) inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w, boil: .3 });
+  for (const it of ITEMS) if (it.kind === 'paper' && fracOf(it.link) > .98) fillPoly(it.P, PAPER);
+  for (const it of ITEMS) { if (it.behind || it.top || it.kind === 'paper') continue; if (it.kind === 'text') { drawText(it); continue; }
+    if (it.hairFill && fracOf(it) >= 1) fillPoly(boilPts(it.hairFill, it.id, .4), INK, .94);
+    inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w }); }
+  for (const s of FACEMARKS.marks) inkStroke(s.P, { pen: 'you', id: s.id });
+  const layer = PATCHES.map(p => ({ t: p.t0, f: () => drawPatch(p) })).concat(ITEMS.filter(it => it.top).map(it => ({ t: it.made, f: () => inkStroke(it.P, { pen: it.pen, id: it.id, frac: fracOf(it), w: it.w }) }))); layer.sort((a, b) => a.t - b.t).forEach(l => l.f());
+  drawBea();
+  if (LIVE) inkStroke(LIVE.P, { pen: 'you', id: LIVE.id, boil: 0 });
+  for (const s of YOURS) inkStroke(s.P, { pen: 'you', id: s.id });
+  for (const m of MOM) { const el = NOW - m.t0, fr = Math.floor(el * BOIL_HZ); ctx.save(); ctx.translate(m.x, m.y + (fr === 0 ? 10 : fr === 1 ? -3 : 0)); ctx.rotate(-.06 + hash(m.x) * .05 + (hash(boilN() + m.x) - .5) * .01); ctx.font = (m.small ? 18 : 40) + 'px ' + FONT; ctx.fillStyle = m.small ? GRAPHITE : RED; ctx.fillText(m.s, 0, 0); ctx.restore(); }
+  // the pen's tip follows whatever it's doing
+  if (PEN_JOB) { const t = PEN_JOB.bea ? beaTip() : PEN_JOB.kind === 'text' ? textTip(PEN_JOB) : (() => { const f = fracOf(PEN_JOB), n = PEN_JOB.P.length / 2, i = Math.min(n - 1, Math.floor(f * (n - 1))); return [PEN_JOB.P[i * 2], PEN_JOB.P[i * 2 + 1]]; })(); if (t) { PEN.x = t[0]; PEN.y = t[1]; PEN.lift = 0; } }
+  else if (PEN.flat && !LIVE) { PEN.lift = 0; }
+  if (YOUR_TURN && !LIVE && PEN.flat) { /* the pen lies there, waiting for you */ }
+  drawPen();
+  if (STATE === 'end' && NOW - ENDT > 1) { ctx.globalAlpha = clamp((NOW - ENDT - 1) / 1.5, 0, 1) * .8; ctx.font = '18px ' + FONT; ctx.fillStyle = GRAPHITE; ctx.fillText('(end of the test moment. tap to try again.)', 90, 36); ctx.globalAlpha = 1; }
+  requestAnimationFrame(frame); }
+function drawCover() { ctx.fillStyle = 'rgba(30,20,10,.55)'; ctx.fillRect(0, 0, PW, PH); ctx.save(); ctx.translate(PW / 2, PH * .42); ctx.rotate(-.02);
+  fillPoly(poly(-104, -46, 106, -48, 104, 50, -106, 48), '#efe4cf'); inkStroke(poly(-104, -46, 106, -48, 104, 50, -106, 48, -104, -46), { pen: 'fine', id: 3, boil: .3 });
+  ctx.fillStyle = INK; ctx.font = '29px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('BEA POOLE — PRIVATE', 0, -8); ctx.font = '22px ' + FONT; ctx.fillText('(otis this means you)', 0, 24); ctx.restore();
+  ctx.globalAlpha = .5 + .3 * Math.sin(NOW * 2); ctx.font = '22px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#efe4cf'; ctx.fillText("(sound on. it's better.)", PW / 2, PH * .6); ctx.textAlign = 'left'; ctx.globalAlpha = 1; }
+fit(); requestAnimationFrame(frame);
+// for tests: ?auto=angry|sad|happy|shock|flat|weird draws that face each round
+window.TEST = { readFace, OFACE, YOURS, get turn() { return YOUR_TURN; }, push(P) { YOURS.push({ P, id: SID++ }); lastLift = now(); }, begin };
+</script>
+</body>
+</html>

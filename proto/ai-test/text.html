@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>AI test: reading the player's typed answer</title>
+<script type="importmap">
+{ "imports": {
+  "onnxruntime-web/webgpu": "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs",
+  "onnxruntime-common": "./node_modules/onnxruntime-common/dist/esm/index.js"
+} }
+</script>
+<style>body{font:14px system-ui;margin:16px;max-width:760px} input{font:inherit;width:70%} pre{white-space:pre-wrap}</style>
+<h3>Typed-answer reader (all-MiniLM-L6-v2, in-browser)</h3>
+<p><input id="q" placeholder="type Gary's friend's reaction…" disabled> <span id="out">loading…</span></p>
+<pre id="log"></pre>
+<script type="module">
+import { pipeline, env } from './node_modules/@huggingface/transformers/dist/transformers.web.js';
+import { buildClassifier, runEval, wireInput } from './text-eval.js';
+
+const P = new URLSearchParams(location.search);
+const dtype = P.get('dtype') || 'q8';          // q8 (int8, 23 MB) | fp32 (90 MB)
+const device = P.get('device') || 'wasm';      // wasm | webgpu
+const log = (s) => (document.getElementById('log').textContent += s + '\n');
+
+env.allowRemoteModels = false;                 // never call Hugging Face
+env.allowLocalModels = true;
+env.localModelPath = './models/';              // must be a relative path, not a full URL
+env.backends.onnx.wasm.wasmPaths = new URL('./node_modules/onnxruntime-web/dist/', location.href).href;
+
+const R = { model: 'all-MiniLM-L6-v2', dtype, device, crossOriginIsolated, hwThreads: navigator.hardwareConcurrency };
+try {
+  R.webgpuAdapter = navigator.gpu ? await Promise.race([navigator.gpu.requestAdapter().then((a) => !!a), new Promise((r) => setTimeout(() => r('timeout'), 3000))]) : false;
+  const t0 = performance.now();
+  const embed = await pipeline('feature-extraction', 'all-MiniLM-L6-v2', { dtype, device });
+  R.loadMs = performance.now() - t0;
+  const emb = async (arr) => (await embed(arr, { pooling: 'mean', normalize: true })).tolist();
+  await emb(['warm up']);
+  const C = await buildClassifier(emb);
+  Object.assign(R, await runEval(emb, C));
+  log(JSON.stringify({ loadMs: R.loadMs, inferMedianMs: R.inferMedianMs }));
+  wireInput(C);
+} catch (e) { R.error = String(e && e.stack || e); log(R.error); }
+window.__results = R;
+</script>
