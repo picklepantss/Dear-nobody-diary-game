@@ -122,6 +122,25 @@ const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (
   tr = await toy(`LIFT('br', { timeout: 1.5, under: ctx => {}, then(res) { window.__r = res; W(1); } })`, null, { wait: 5000, settle: 3000 }); ok("LIFT: left alone, she lifts it herself (the 'none' path)", tr.done && tr.r.timedOut, tr.r);
   const kq = await page.evaluate(`(() => { ${fresh} window.__r = null; ${PC}; PEEL(P, { then(res) { window.__r = res; W(1); } }); return GATES[GATES.length - 1].t0; })()`); await page.evaluate('T = ' + kq); await until(page, 'DRAWMODE'); await page.keyboard.press('Space');
   ok('a key press at a toy: she does it for you', await until(page, '!!window.__r && __r.helped', 4000));
+  // ---- TOYS: several toys live at once, in any order ----
+  const TOYSET = `${PC}; window.__found = []; window.__fmT = []; window.__st = null; FREEMARK(m => __fmT.push(m.blob), { always: true });
+    const R = RUB.make([110, 560, 300, 680], { id: 'prints', reveal: ${PRINTS}.map(P => P.map((v, i) => i % 2 ? v + 140 : v)) }), Pe = PEEL.make(P, { id: 'note', under: ${UNDER} }), Li = LIFT.make('bl', { id: 'corner' });
+    TOYS([R, Pe, Li], { extra: [{ id: 'canal', box: [250, 120, 330, 160] }], IDLE, order: ['prints', 'note', 'corner'], onThing(id, res) { __found.push(id + (res.auto ? '*' : '')); WRITE(id, 250, 220 + __found.length * 22, 18); }, then(st) { window.__st = st.found.slice(); W(1); } })`;
+  const pathOf = async id => (await until(page, 'DRAWMODE && GA && GA.multi', 20000), await page.evaluate(`toyPath(GA, GA.multi.find(t => t.id === '${id}'))`))[0].reduce((a, v, i, A) => (i % 2 ? a : a.concat([[A[i], A[i + 1]]])), []);
+  await page.evaluate(`(() => { ${fresh} ${TOYSET.replace('IDLE', 'idle: 30')}; })()`); await page.evaluate('T = GATES[GATES.length - 1].t0'); await until(page, 'DRAWMODE');
+  await draw(await pathOf('note')); const f1 = await until(page, '__found.length === 1', 15000); const again = await until(page, 'DRAWMODE && GA && GA.multi', 20000); await shot('toys-1');
+  await draw(tap(290, 140)); const f2 = await until(page, '__found.length === 2', 15000); await until(page, 'DRAWMODE && GA && GA.multi', 20000);
+  const bl3 = []; for (let a = 0; a <= 380; a += 30) bl3.push([200 + 9 * Math.cos(a * Math.PI / 180), 300 + 8 * Math.sin(a * Math.PI / 180)]); await draw(bl3); await page.waitForTimeout(1200);
+  const fm3 = await page.evaluate('({ fm: __fmT.slice(), n: __found.length, waiting: DRAWMODE })');
+  await draw(await pathOf('corner')); await until(page, '__found.length === 3', 15000); await until(page, 'DRAWMODE && GA && GA.multi', 20000); await draw(await pathOf('prints')); const fin = await until(page, '!!window.__st', 20000); await page.waitForTimeout(1500); await shot('toys-2');
+  const ts = await page.evaluate('({ found: __found, st: __st })');
+  ok('TOYS: a press on any toy takes it at once; each find is answered and the page waits again with the rest live', f1 && again && ts.found[0] === 'note', ts);
+  ok('TOYS: a touch on an extra is a find at once', f2 && ts.found[1] === 'canal', ts);
+  ok('TOYS: a blob on empty paper is your pencil: FREEMARK hears it (gary would), and it is no find', fm3.fm.length === 1 && fm3.fm[0] === true && fm3.n === 2 && fm3.waiting, fm3);
+  ok('TOYS: done when every toy is found (in any order)', fin && ts.st.join() === 'note,canal,corner,prints', ts);
+  await page.evaluate(`(() => { ${fresh} ${TOYSET.replace('IDLE', 'idle: .8')}; })()`); await page.evaluate('T = GATES[GATES.length - 1].t0');
+  const none = await until(page, '!!window.__st', 45000), tn = await page.evaluate('({ found: __found, st: __st })');
+  ok("TOYS: left alone, she does them herself, in order, to the same end (the 'none' path)", none && tn.found.join() === 'prints*,note*,corner*', tn);
   // ---- free marks ----
   const fm0 = await page.evaluate(`(() => { ${fresh} const t = WRITE('the shoe', 62, 300, 23); THING('shoe', t); window.__fm = []; FREEMARK(m => __fm.push({ thing: m.thing, kind: m.kind, blob: m.blob, c: m.c.map(Math.round) })); W(30); return TEND; })()`);
   await page.evaluate('T = 1'); await page.waitForTimeout(300); const sc0 = (x, y) => sc(x, y);

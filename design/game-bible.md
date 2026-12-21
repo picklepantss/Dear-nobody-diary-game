@@ -1,10 +1,82 @@
-# Dear Nobody: THE GARY SITUATION. Game bible (American edition, v3)
+# Dear Nobody: THE GARY SITUATION. Game bible (American edition, v4: 2003)
 
-*Working copy of design/game-bible.md, localised to an upstate New York canal town in February. See Part A2.*
+*Localised to an upstate New York canal town in February (Part A2), and set in **February break, 2003** (v4, below). The slice's scene staging is in the director's aliveness plan.*
 
 The director's merge of the writer's story bible (bible-story.md) and the designer's play bible (bible-play.md), 20 Dec 2026. **Where this file and those two disagree, this file wins.** The writer's full prologue and chapter 1 script is carried into Part D with my edits.
 
 Everything is held to one spine. **Bea holds things in; the diary is where she lets them out. The story builds to that release, the quiet lets you feel it, and it stays light because she's funny about her own pain.** Nothing punchy, and nothing gimmicky. The voice is the soul of the game: Bea is played by **Leda** (Gemini 3.8 Flash TTS).
+
+---
+
+## v4: 2003 (the period pass, 21 Dec)
+
+The user: *"Also make the game set in the 90s or 2000s. No smartphones and add some charming old paper feel."* The producer's call is **February break, 2003**.
+
+This is a period pass, not a rewrite. Every beat, gate, flag and callback stands, and Bea's voice is unchanged. The pass is folded together with the director's aliveness plan (`scratchpad/aliveness/plan.md`), whose scene staging is authoritative. Every item that plan marks W? (writer to settle) is settled here. Exact on-page wording for the builders is in `scratchpad/period/text-changes.md`.
+
+**The year on the page.** The cover label reads `BEA POOLE — 2003 — PRIVATE (otis this means you)`. That's the only place the year is written. Everything else shows it through objects.
+
+**The phones** (rules for every chapter):
+- **Otis** has his mom's old brick phone at his nana's in Maine. He only gets one bar, on top of the snowbank. His texts are lowercase, unpunctuated T9.
+- **Bea** has no phone of her own. She has **mom's old emergency phone** from the junk drawer: gray, a stubby antenna, a green screen, prepaid. Otis has its number. So c127 "he hasn't texted." stays true.
+- **Mom** calls the **kitchen phone**, the corded one on the wall. The house has an **answering machine**.
+- **No smartphone, app, glass screen, photo message or internet anywhere.** Research comes from the family encyclopedia. The weather comes from the radio. The bus timetable is paper.
+
+**What changed:**
+
+| Where | Before | Now (2003) | Why |
+|---|---|---|---|
+| Ch1, 9:51pm, the first lie | Mom texts "how's the lizard? love, mom"; "me: fine." | **The kitchen phone rings.** She lets it ring twice, then picks up. Mom is unvoiced, in balloons from the receiver: `hi honey. how's the lizard?` c129 "fine." is said into the phone as the cord tangles round her wrist. Then the balloon `ok. love, mom.` and pencil `(she signs off phone calls.)`. The tally stroke lands on "fine." | The lie is said out loud, closer to the spine. The "love, mom" joke survives, and the cord gives physical comedy over a lie. |
+| Ch1, the sled labels (SC3) | The written "he came with:" list | Pencil labels with arrows on the frozen sled: `tank` / `his sun` / `crickets (alive) (loud)` / `care sheet (4 pages. both sides.)` / `tape. GARY, SIDE A. (otis talking to him) (private)` / `otis (for 5 min)` | The tape is new: Otis has his own "dear nobody", on cassette. It pays off in ch6 and ch7. |
+| Ch1, the phones | — | Pencil near the car pulling away: `(otis has the number of mom's old phone. it's for emergencies.)` | Sets up ch3. |
+| Ch2, 8am | "mom: is the lizard still alive?", written | A panel: Mom asleep on her feet over a coffee mug, in scrubs. Balloon: `is the lizard still alive?` Bea in the doorway: c201 "very.", aloud. | Same words; the existing take fits. |
+| Ch2, the blue pen | "pens: black (everything). blue (water only)." | Adds `(everyone else has 48 gel pens.)`, then the voiced "nobody needs a green." | A period character note. |
+| Ch2, the bus chase (SC7) | — | c217 "wait. wait wait wait.", then c218 "...it was a glove." The thing in the bus window is **a kid's dinosaur glove, drawn in ink like everything else (no green before ch8; flag for AL and AD).** Pencil on the frozen faceplant: `(a really good glove.)` That is the plan's c219, moved to pencil and not voiced. The flash photo she fires blind is kept for ch4. | Voiced, c219 would be a third beat, a rimshot (voice rule 2). As a pencil label on the frozen frame, it's exactly the punchline the scene rules ask for. |
+| Ch2, 8pm | "maybe maine doesn't have phones." and her phone | She writes `8pm. maybe maine doesn't have phones.` **and the kitchen phone rings.** After three rings the machine clicks on, and Mom's outgoing message comes out of the speaker as written words: `hi! you've reached the pooles! we're new! leave a message!` A beep. Silence on the line. Click. Dial tone. She never moves. Pencil: `(i'm not picking up.)` | The timing is the joke, and not picking up is the spine. Who called stays open overnight. |
+| Ch3, send moment 1 | "found signal. top of the snowbank. hows gary" | *"found signal. top of the snowbank. called ur house last nite. nana says long distance is 1 min. hows gary"*. Pencil, small: `(that was him.)` | Sunday's hang-up was Otis. Her not picking up cost him his one minute. |
+| Ch3, the send mechanism | Her phone, "send →" | **She drafts each reply in the diary first,** and that draft line is what you cross out. Then she thumbs it into the brick: T9 key tones, the green screen, `message sent`. | The veto is unchanged; the diary is literally the draft before the lie leaves. |
+| Ch3, send moment 1 (once only) | — | **T9 knows.** She types "he's good", and the phone offers **gone** first (4663), then **home**, then **good**. W: `he's 4663 → gone → home → good.` Pencil: `(the phone knows.)` Then: `prepaid. $4.20 left. every text is 10 cents.` / `(every lie is 10 cents.)` All silent. | The truth suggests itself, from a machine, and the lies cost something countable. |
+| Ch3, send moment 2 | Otis: "pic??"; a photo of Fake Gary | Otis: *"describe him. exactly. i miss his face"*. There were no picture messages in 2003. She builds Fake Gary **"for reference"** and describes the reference: `chubby. very calm. hasn't moved all day.` (all true of a glove). You cross out the description. If it's sent, Otis replies *"chubby?? is he ok"*, and "he's been eating a ton." stays. Pencil by Fake Gary: `(gloves are against me this week.)` | It keeps the disposable as the game's only camera, and the glove runs on from Sunday's chase. |
+| Ch3, 22:51 | One long text | It arrives as `(1/2)`, then a pause with ♪ out, then `(2/2)`. | 160 characters; the wait is the drama. |
+| Ch4, the 1-hour photo | — | At the drugstore by the library: `1 hour photo. $7.99. 24 pictures. 23 of the empty tank (evidence). 1 of the bus.` The bus frame is taped in: a blur of bus, her thumb, and far behind it, across the canal, **one small lit window.** She doesn't notice it. Silent. | The disposable's payoff (plan W? 3: yes). It's fair: the window is on the page before the storm shows it glowing. |
+| Ch5, research | "below 50 they slow down. below" | `the radio says storm. rain. 39 degrees tonight.` / `the encyclopedia (ours is from 1989): below 50 they slow down. below` and the pen stops. Pencil: `(lizards probably haven't changed.)` | Period, with a joke before the drop. |
+| Ch6, the tape | — | At the low point, silent: `i listened to ten seconds of gary's tape on my walkman. otis says "hey buddy." like a dad. i stopped.` | Otis stays unheard; Dean is still the first other voice. |
+| Ch7, after the click | — | Walkman headphones draped over the tank, the tape turning: `(side A. he's listening.)` Then she flips back to the bus photo and circles the little window: `he was THERE. sunday.` Both silent. | Gary's listener is back, and the photo clue closes. |
+| Ch7, the shoebox lid | GARY'S HOUSE in two hands | The same, plus a peeling holographic dinosaur sticker from 1997. | The boys at eight. |
+
+**Kept as they were:**
+- "he hasn't texted."
+- "maybe maine doesn't have phones." (now with a phone ringing under it)
+- "no signal at his nana's"
+- the snowbank
+- the library copy machine
+- telephone poles
+- the paper timetable
+- the flashlight
+- the wing place
+- every "ok."
+
+**Considered and left out:**
+- **Payphone, \*69, the phone book, VHS, call waiting, mixtapes as a theme:** none of them makes a beat. It must not become a 2000s theme park.
+- **A Polaroid and a battery-low beep:** superseded by the plan's disposable camera and answering machine.
+- **A Valentine's Day line** (Friday 14 Feb 2003): it brushes romance, so it's dropped.
+
+**Old paper feel** is the art director's job. Story-side, the diary is a drugstore composition notebook, and the taped-in things (care sheet, timetable, the bus photo) are real paper with tape on it.
+
+**Voice: what to record**
+- **NEW, must:**
+  - c217 "wait. wait wait wait." [Running, breathless, rising but never a shout; each "wait" a step.]
+  - c218 "...it was a glove." [FLAT. Muffled, face just out of the snow. A beat before it.]
+- **Not recorded:** c219 becomes the pencil label `(a really good glove.)`.
+- **Re-record:** none required.
+  - **C129 "fine."** keeps its words. Its new direction is "Into the kitchen phone, in a perfectly normal voice. That's what's awful." Check the existing take by ear, and re-record only if it sounds typed.
+  - **c201 "very."** is now said aloud to Mom. The existing take fits.
+- **Lines for ch3–8 (not yet recorded):** none change.
+
+**Engine and SFX** (D2):
+- **Phones:** both drawn by hand, the kitchen wall phone with its coiled cord and mom's brick. The smartphone drawings in the built ch1 (9:51) and ch2 (8pm) are replaced.
+- **New sounds:** T9 key beeps, the brick's buzz, a Walkman click.
+- **Already in the aliveness plan's sound list:** the landline bell and pick-up clunk, the answering-machine click and beep, the dial tone, the disposable's flash and wind-on.
 
 ---
 
@@ -89,7 +161,7 @@ The user made Bea American. This is a localisation, not a rewrite: every beat, g
 
 | British | American | Note |
 |---|---|---|
-| mum | mom | Her texts are signed "love, mom", the way moms do. That's silent, and it's a joke on the page right before Bea's first lie. |
+| mum | mom | On the phone she signs off "love, mom", the way moms do (v4: a kitchen-phone call, not a text). That's silent, and it's a joke on the page right before Bea's first lie. |
 | nan, in Scotland | **nana, in Maine** ("the top part. it's mostly trees.") | "maybe maine doesn't have phones." |
 | Otis on a wheelie bin for signal | **Otis on top of the plowed snowbank at the end of his nana's driveway** | It's the same image: a tiny boy up high, holding a phone to one bar. "he's on a snowbank." / "not answering a boy on a snowbank." / "you don't tell someone this on a snowbank." / "i lied to your face. well. to your snowbank." / OTIS: "i was on a snowbank all week." |
 | half-term | February break | Also on the contents page: "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." |
@@ -152,7 +224,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 
 | # | Question | Decision | Why |
 |---|---|---|---|
-| 1 | Mom's Saturday lie | **Writer.** A deliberate "fine." texted to Mom at work, drawn on the page. | Mom is on nights, so she can't be calling up the stairs. And a typed lie is a *chosen* lie we can see her make. That is the spine: honest on the page, shut in her mouth. |
+| 1 | Mom's Saturday lie | **Writer.** A deliberate "fine." said to Mom on the kitchen phone, her side in balloons (v4; it was a text). | Mom is on nights, so she can't be calling up the stairs. And a typed lie is a *chosen* lie we can see her make. That is the spine: honest on the page, shut in her mouth. |
 | 2 | The lid in ch1 | **Writer.** The lid never clicks, whoever ticks LID. If you tick it, she still sets it down: tap, no click. The click returns in ch7. | The player must never be at fault. A game that blames you for the loss is the "manipulative twist" we already rejected. And a sound that's missing for six chapters makes the ch7 click the quietest payoff in the game. |
 | 3 | The second flashlight on the towpath (ch5) | **Writer.** Kept, with ten seconds of rain and no answer. | It earns Dean's turn without a single line, and it's the strongest silence in the game. It costs one authored light. |
 | 4 | Second voices | **Writer.** Mom is never heard. Dean has 8 lines (ch7 only; v3 adds "your string was wrong."). Otis has 8 (ch8 only). The designer's 15 Otis lines are cut. | For seven chapters every voice is Bea doing other people badly. The first real other voice is the wrong person, and Otis's "hi." lands because we've waited 35 minutes for it. It's also cheaper to cast. |
@@ -182,7 +254,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 - **Twelve posters** at 15 cents each. The page shows six; "the other six are already up".
 - **The frog.** If you found it in ch5, it sits in the ch8 margin under "the frogs wake up in march", a small green frog. If not, there is no frog.
 - **The prologue tick-joke:** the designer's idea in the writer's words, "you ticked it. like it's correct?", once only.
-- **The cover label:** "BEA POOLE — PRIVATE (otis this means you)" (the writer's). The designer's "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." moves inside the cover as the contents page, which she wrote later.
+- **The cover label:** "BEA POOLE — 2003 — PRIVATE (otis this means you)" (v4) (the writer's). The designer's "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." moves inside the cover as the contents page, which she wrote later.
 
 **v3, the director's slice review:** see "What changed in v3" at the top. The writer's disagreements are in D5.
 
@@ -221,7 +293,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 - `suspect` (optional, ch5)
 
 **Fixed lies (4):**
-1. Sat: "fine." texted to Mom.
+1. Sat: "fine." to Mom on the kitchen phone.
 2. Sun: "very." to Mom.
 3. Tue: "it's my cat." to Dean.
 4. Wed: "just taking out the trash." to Mom.
@@ -286,7 +358,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 4. **6pm.** Mom leaves for her night shift: "call me if anything happens." "i said ok."
 5. **The empty margin,** shown silently, one page before the empty tank. The thing you've been playing with is gone.
 6. **9:34pm**, ♪ out. The tank is empty. The search is a run of frantic vignettes. "i ticked it." twice, the second one smaller. Then "...you too?" to the empty margin.
-7. **"fine."** texted to Mom. `lies: |` appears in the top margin, unexplained.
+7. **"fine."** to Mom, who calls the kitchen phone from work (v4: the cord round her wrist). `lies: |` appears in the top margin, unexplained.
 8. **"i'm leaving his sun on."** One held note. The page stays open like a lamp left on.
 
 **The margin stays empty from 9:34pm until doodle Gary appears on her magnifying glass in ch2. Nothing else draws him in between.**
@@ -296,14 +368,14 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 
 ![ch2: the Map, with your route in pencil and Gary's escape in ink](stills/ch2-route-map.png)
 
-1. **Morning.** Mom is home from nights. W: *mom: is the lizard still alive?* Fixed lie 2.
+1. **Morning.** Mom is home from nights. Mom, in scrubs, over a coffee mug, asks it in a balloon: *is the lizard still alive?* (v4: in person, not a text). Fixed lie 2.
    - S: "very." [TOO QUICK. Deadpan.] The tally gets a mark.
    - **The margin is still empty.** (v3: the built reappearance is cut.)
 2. **The plan.** W: "SUNDAY. PLAN. 1. think like a lizard / 2. ~~eat a cricket~~ / 3. draw the whole town and look at it until something happens."
    - S: "step three is a real step. detectives do it." [TOO QUICK. Reassuring herself.]
 3. **The town goes up** along the ruled lines.
    - **The blue pen (v3).** Her hand puts down the black and picks up the blue.
-     - In pencil beside it, at reading size: "pens: black (everything). blue (water only)."
+     - In pencil beside it, at reading size: "pens: black (everything). blue (water only). (everyone else has 48 gel pens.)"
      - Then W and S: "nobody needs a green." [UNDER. A house rule, said in passing as she uncaps it.] (c213, new)
    - W: "CANAL (NO)" in the blue pen.
      - S: "he's not in the canal." [TOO QUICK. Closing the subject.]
@@ -339,7 +411,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - The two places she won't search are exactly where Gary is. That's the mystery, made fair: a returning player sees it.
    - Each refusal is remembered (`searchRefused`) and pays off in ch7, when she circles the canal on this map: "he went PAST the canal."
    - **Timeout (about 45 s, nothing circled):** she circles the wing place herself. S: "fine. wing place first." [FLAT] (c211, reused). It plays once a chapter, at whichever gate times out first.
-   - **The end:** after three looks, or about 40 s after the first, W: "8pm. maybe maine doesn't have phones." The page crumples.
+   - **The end:** after three looks, or about 40 s after the first, W: "8pm. maybe maine doesn't have phones." **v4:** the kitchen phone rings. The answering machine picks up (`hi! you've reached the pooles! we're new! leave a message!`), then a beep, silence, a click, a dial tone. Pencil: "(i'm not picking up.)" (It was Otis; see ch3.) The page crumples.
 8. **The slice ends on the contents page** (v3): see Part D3. In the full game, ch3 follows.
 
 - **Remembered:** `routeStroke`, `routePlaces`, `searchPlaces`, `searchRefused`.
@@ -349,7 +421,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 **Verb: veto** (v3). Three of the game's five send moments are today.
 
 **The send moment, every time:**
-1. She copies Otis's text into the diary as a drawn phone bubble.
+1. She copies Otis's text into the diary off the green screen of mom's old emergency phone (v4). She drafts every reply in the diary before she thumbs it in, and the draft is what you can cross out.
 2. Under it she writes the truth first, tiny, and crosses it out herself before anything else: ~~i lost him~~. That one is hers, and it stays on the page.
 3. She writes her reply, the lie, with a drawn **send →** at the end of the line.
 4. The pen rolls to you, and her hand starts drifting toward **send →**. It's unhurried, about 5 s, and no timer is ever shown.
@@ -366,27 +438,29 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 
 **Never stage two send moments the same way:**
 1. a text
-2. a photo of a glove
+2. a description of a glove
 3. late at night, with her hand drifting slower
 4. on the night she builds the trap
 5. after the storm, in wet, running ink
 
 **The moments:**
-1. **9:14.** W: *"found signal. top of the snowbank. hows gary"*, with a tiny Otis standing on a huge plowed snowbank, phone held up to one bar.
+1. **9:14.** W: *"found signal. top of the snowbank. called ur house last nite. nana says long distance is 1 min. hows gary"*. Pencil: `(that was him.)`, with a tiny Otis standing on a huge plowed snowbank, phone held up to one bar.
    - S: "he's on a snowbank." [CRACK ON 'snowbank'. Fond.]
+   - **T9 (v4, once only).** She types "he's good"; the phone offers `gone`, then `home`, then `good`. W: `he's 4663 → gone → home → good.` Pencil: `(the phone knows.)` Then: `prepaid. $4.20 left. every text is 10 cents.` / `(every lie is 10 cents.)`
    - **Send moment 1:** ~~i lost him~~ / "thriving!! send →"
      - Sent: *"nice. tell him i said hi"*
      - Crossed out: 9:31, *"??"*, and the tiny Otis on the snowbank lowers his phone and waits.
 2. **Lizard logic.** "warm. dark. small." The basement by the furnace, the toaster (no), Mom's slipper.
    - Doodle Gary hides in the bowl of the "g" in "gary", and finding him is optional. If you do: S: "traitor." [UNDER. Fond.] `garyTrust` +1.
    - Don't make the house search a hidden-object hunt.
-3. **13:40.** *"pic??"*
+3. **13:40.** *"describe him. exactly. i miss his face"* (v4: there were no picture messages)
    - **Fake Gary** is drawn as a labelled diagram: a brown glove finger, two peppercorns, a pipe-cleaner tail, *(do not look directly at him)*.
-   - She photographs him. The photo is drawn on the page, blurry, under the bark, with ~~i lost him~~ as a caption she has crossed out.
-   - **Send moment 2: the thing you cross out is the photo.**
-     - Sent: Otis texts *"he looks puffy"*. S: "he's been eating a ton." [BRIGHT-FALSE.] It's part of the same lie, so no extra mark.
+   - She built him **"for reference"**. Pencil: `(gloves are against me this week.)` Under him: ~~i lost him~~, crossed out by her.
+   - Her draft, all true of a glove: `chubby. very calm. hasn't moved all day. → send`
+   - **Send moment 2: the thing you cross out is the description.**
+     - Sent: Otis texts *"chubby?? is he ok"*. S: "he's been eating a ton." [BRIGHT-FALSE.] It's part of the same lie, so no extra mark.
      - Crossed out: 13:58, *"bea?"*. W, under the diagram: "(fake gary is retired.)"
-4. **22:51.** ♪ out before it. W, copying it carefully: *"sorry for texting so much. gary's the one i talk to. he doesn't leave. its a lizard thing"*.
+4. **22:51.** ♪ out before it. It arrives as `(1/2)`, a pause, then `(2/2)`. W, copying it carefully: *"sorry for texting so much. gary's the one i talk to. he doesn't leave. its a lizard thing"*.
    - S: "gary's the one i talk to. he doesn't leave." [READING. Slowly, her voice going careful.]
    - W: "gary doesn't leave." Then, smaller: "gary left."
    - **Send moment 3:** ~~i lost him~~ / "he's fine!! night send →". Her hand drifts slower, about 8 s.
@@ -395,7 +469,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 5. **The bottom corner, alone.** Doodle Bea draws one wing on herself, looks at it, and rubs it out. No words. ♪ stays out.
 6. **From now on** the tally sits in the top margin of every page.
 
-- **Sound:** a phone buzz, drawn as three tiny lines. ♪ is a soft pluck pattern for the house search, and silence for 22:51.
+- **Sound:** the brick's buzz, drawn as three tiny lines, and T9 key beeps. ♪ is a soft pluck pattern for the house search, and silence for 22:51.
 
 ## CH4. Tuesday, posters and the trap (about 5 min)
 **Verbs: draw** (the poster), **draw the string** (the trap), and the day's send moment.
@@ -410,7 +484,8 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - normal: S: "that's actually him." [CRACK ON 'him'. Quiet, surprised.]
    - wild: S: "good. he looks dangerous. people will call." [FLAT. Approving.]
    - Timeout: she sticks her hot dog back up, and there's no line.
-5. **The library copy machine.** Your drawing, six times on the page, with tear-off strips. W: "12 copies. 15 cents each. it ate one. it's keeping one for itself. fair."
+5. **The 1-hour photo (v4).** At the drugstore by the library, the disposable from Sunday: `1 hour photo. $7.99. 24 pictures. 23 of the empty tank (evidence). 1 of the bus.` The bus frame is taped in: a blur of bus, her thumb, and far behind, across the canal, one small lit window. She doesn't notice it. Silent.
+6. **The library copy machine.** Your drawing, six times on the page, with tear-off strips. W: "12 copies. 15 cents each. it ate one. it's keeping one for itself. fair."
 6. **Up they go** along your Sunday route. W: "not near dean's. obviously."
 7. **At the telephone pole outside the wing place: Dean.** ♪ out.
    - S: "he said, beanpole." [QUOTING Dean, a bored boy's voice done badly, then her own voice drops.]
@@ -448,7 +523,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 
 ![ch5: your finger is the flashlight; a second flashlight on the towpath](stills/ch5-torch-storm.png)
 
-1. **The forecast.** W: "storm warning. rain. 39 degrees tonight." / "below 50 they slow down. below" and the pen stops. ♪ out.
+1. **The forecast.** W: "the radio says storm. rain. 39 degrees tonight." / "the encyclopedia (ours is from 1989): below 50 they slow down. below" and the pen stops. Pencil: "(lizards probably haven't changed.)" ♪ out.
    - S: "it's going to be thirty-nine tonight." [HOLDING. The fact sitting in her chest.]
 2. **23:40.** W, fast and wonky: "it's raining. he likes warm. the trap. i'm going."
    - SFX: rain comes in. Mom is on shift.
@@ -497,6 +572,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - S: "i lost him." [FLAT. Said plainly, out loud for the first time, no drama at all.]
 3. **The frog.** W: "wood frogs stop their own hearts all winter." The frog in the margin, in an ice cube: *(frozen solid. totally fine.)*
    - S: "i only need to do it till sunday." [FLAT. Nearly convincing.]
+   - Silent (v4): `i listened to ten seconds of gary's tape on my walkman. otis says "hey buddy." like a dad. i stopped.`
 4. **The confession to Otis**, in one long messy run, including the true lie count. She grabs the corner to crumple it. **[GATE: hold]**: the paper strains and creaks.
    - **Held** (about 4 s): S: "...fine. stay." [A breath of relief she won't admit to.] The page smooths, keeping its creases. `heldPage`.
    - **Let go:** it's thrown. Next page: taped back in, cracked along the creases. W: "2am. i got it out of the trash." Silent.
@@ -517,7 +593,7 @@ The writer and designer disagreed in eight places. In each case I chose, with on
 1. **10:12.** A list of things that are fine, as a way of not writing anything else. The doorbell.
 2. **Through the peephole,** drawn round and fish-eyed: a hood and sharp eyebrows. W: "~~i'm not here~~ i'm not here." ♪ out.
 3. **DEAN:** "...beanpole." (pause 2s) "...Bea. open the door." [Low, mumbling, embarrassed. A voice that broke last year.]
-4. **The shoebox**, drawn from above, with air holes poked by a pen. DEAN on the side in eight-year-old marker. GARY'S HOUSE on the lid in two different eight-year-old hands. **[GATE: lift the lid]**: drag it, and it follows your finger off.
+4. **The shoebox**, drawn from above, with air holes poked by a pen. DEAN on the side in eight-year-old marker. GARY'S HOUSE on the lid in two different eight-year-old hands, with a peeling holographic dinosaur sticker (v4). **[GATE: lift the lid]**: drag it, and it follows your finger off.
    - Inside, on a sock: Gary, brown, cold, slow, alive.
    - S: "...hi." [WHISPER. All the air going out of her.]
 5. **Dean explains.**
@@ -530,12 +606,13 @@ The writer and designer disagreed in eight places. In each case I chose, with on
    - DEAN: "don't tell him it was me." [Plain.]
    - S: "why?" [Genuinely asking.]
    - DEAN: "...just don't." [Final, not unkind.] He goes.
-6. **Gary goes in the tank.** First she brings his sun back in from the back porch: the trap's lamp, cord and all. Silent. SFX: the lid **clicks**, the sound from Saturday morning.
+6. **Gary goes in the tank.** First she brings his sun back in from the back porch: the trap's lamp, cord and all. Silent. SFX: the lid **clicks**, the sound from Saturday morning. Then (v4, silent) the Walkman headphones go over the tank with the tape turning: `(side A. he's listening.)`
    - S: "click." [WHISPER. Almost a laugh, almost a sob.]
 7. **Payoffs, all silent:**
    - W: "dean (~~beanpole~~)", crossed out by her own hand **in your prologue stroke**.
    - Back on the Sunday map, she circles where Gary's trail passed the canal. W: "he went PAST the canal."
    - "DEAN'S (NO NO NO)" becomes "DEAN'S (?)".
+   - She flips to Tuesday's bus photo and circles the little lit window: "he was THERE. sunday." (v4)
    - If you circled him on the optional suspects page: W, beside "4. dean": "~~suspect~~ the other flashlight."
 8. **The temptation.** W: "otis will never know." Doodle Gary sits on the tally with his back to her pen.
 9. **The silent Saturday page.** *"saturday. watched him all day. lies: [true count, as marks]"*. Gary is brown in the tank, and doodle Gary won't come to her. No voice and no music; only the lamp's hum.
@@ -671,7 +748,7 @@ All of these are in `src/game.html`:
 | 8 | **Route path and walker** | M–L | Turn your stroke into a path. Generalise `walkIn` so doodle Bea walks any path a beat behind your finger. Record which labelled places it passes. |
 | 9 | **Gary's escape trail** | M | Authored trail segments joined to wherever he leaves your line (about 45%). The trail always passes the canal and DEAN'S and ends on the bus. Her pen chases as one kept stroke at speed. Labels are knocked crooked (reuse the knock-loose code from the flight). |
 | 10 | **Taped-in pages** | S | Otis's care sheet: the same font in small, careful capitals; tape strips (pencil hatch, as in the mock); page four folded with its corner up; tickable box regions. A drawn phone text for Mom's "how's the lizard? love, mom". |
-| 11 | **SFX** | S | The lid **click** (one exact sample, reused in ch7), the soft lid tap, the lamp hum, a cricket tub, a phone buzz, the car going. All synthesised like the existing pen sounds. |
+| 11 | **SFX** | S | The lid **click** (one exact sample, reused in ch7), the soft lid tap, the lamp hum, a cricket tub, the car going. v4: the kitchen phone bell, answering machine, dial tone, the brick's buzz, T9 beeps. All synthesised like the existing pen sounds. |
 | 12 | **Music** | S–M | New `SEC` entries: prologue (light, then the wings swell), Saturday morning (bright and plucked), night (out), the Map (the one place the music runs). |
 | 13 | **Hold-to-skip rule** | S | On a first play it never cuts a voiced line and never skips at a gate or on Gary. |
 | 14 | **Contents page** (v3: required; the slice ends on it) | S | Inside the cover: "FEBRUARY BREAK. 9 DAYS. 1 LIZARD." Days get ticked as they're finished; a ticked day replays. A ribbon marks the next day. |
@@ -686,7 +763,7 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
 `W:` is silent page text. Voice lines are listed in D4 by ID. **v3** marks what's new or moved since the built slice.
 
 **PROLOGUE**
-- **Cover:** `BEA POOLE — PRIVATE (otis this means you)`, with `(sound on. it's better.)` in pencil.
+- **Cover:** `BEA POOLE — 2003 — PRIVATE (otis this means you)`, with `(sound on. it's better.)` in pencil.
 - **Page 1:**
   - W: `~~dear diary,~~` (struck by the red pen). Then `dear nobody,` (P01).
   - W: `mom gave me this on day one. "because you hold things in."` (P02) / `it's day eleven.` (P03) / `so. this is me holding things out.` (P04)
@@ -728,7 +805,7 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
   - W: `SATURDAY. 8am. gary arrived. he came with: - a tank - a lamp (his sun) - crickets (alive) (loud) - a care sheet. 4 pages. both sides. - otis` (C101–C104)
   - W: `otis showed me rule one. the lid clicks. "if it didn't click, it isn't on."` (C105, SFX click, C106)
   - W: `then he said goodbye to gary. quiet, so i couldn't hear.` (C107) / `i went and looked at the fridge.` (C108)
-  - Silent W: `he said there's no signal at his nana's. he said he'd find some.` His mom's car drives off the page, toward the bus station. Crumple.
+  - Silent W: `he said there's no signal at his nana's. he said he'd find some. (otis has the number of mom's old phone. it's for emergencies.)` His mom's car drives off the page, toward the bus station. Crumple.
 - **Page 2, the care sheet:**
   - Taped in: `☐ LAMP 8–8 ☐ CRICKETS (3, ALIVE) ☐ MIST HIM ☐ TALK TO HIM (HE LIKES IT) ☐ LID. SHUT.`, with page four folded and labelled FACTS. (C109, C110, C111)
   - **v3:** if you haven't touched Gary yet, he crosses the sheet on his own and sits on `TALK TO HIM (HE LIKES IT)`.
@@ -747,18 +824,18 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
   - Her pen hovers at the empty margin (C126).
 - **Page 5, 9:51pm:**
   - W: `he hasn't texted. no signal at his nana's. so he doesn't know. so nothing has happened yet.` (C127, C128)
-  - Phone drawn. W: `mom: how's the lizard? love, mom / me: fine.` (C129). The tally `lies: |` appears.
+  - **v4:** the kitchen phone rings twice, and she picks up; the cord tangles round her wrist. Balloons from the receiver: `hi honey. how's the lizard?` / `me: fine.` (C129) / balloon `ok. love, mom.` / pencil `(she signs off phone calls.)`. The tally `lies: |` appears.
   - W: `mom's back at 8. otis is back in 8 days. i'm going to find him before either of those. i'm leaving his sun on.` (C130). One held note.
   - The corner lifts when you're ready.
 
 **CH2**
 - **Page 1, 8am:**
-  - W: `8am. mom's home from nights.` / `mom: is the lizard still alive?` / `me: very.` (C201). The tally gets a mark. **The margin is empty.**
+  - W: `8am. mom's home from nights.` / balloon (Mom, in scrubs, asleep on her feet over a coffee mug; unvoiced): `is the lizard still alive?` / `very.` (C201, said aloud) (v4: no chat format). The tally gets a mark. **The margin is empty.**
   - W: `SUNDAY. PLAN.` / `1. think like a lizard` / `2. ~~eat a cricket~~` / `3. draw the whole town and look at it until something happens.` (C202)
   - The town goes up: OUR HOUSE, OTIS'S (empty), THE WING PLACE, THE POND, BUS STATION.
   - **v3, the blue pen:**
     - Her hand puts down the black and picks up the blue.
-    - Pencil, at reading size: `pens: black (everything). blue (water only).`
+    - Pencil, at reading size: `pens: black (everything). blue (water only). (everyone else has 48 gel pens.)`
     - Then W: `nobody needs a green.` (C213)
     - W in blue: `CANAL (NO)` (C203)
   - Black again. W: `DEAN'S (NO NO NO)` (C204, C205). The clock: `OTIS BACK SUN 6PM`.
@@ -780,7 +857,8 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
       - After that, silent: she strikes your circle with one hard line.
   - Timeout: she circles the wing place herself (C211, once a chapter).
   - Stray ink: C212, at most once a chapter.
-  - After three looks, or about 40 s: W: `8pm. maybe maine doesn't have phones.` Crumple.
+  - **v4 (with the aliveness plan's SC6 walk and SC7 bus chase; see text-changes.md):** at the bus station: C217, the faceplant, C218, pencil `(a really good glove.)`, then the paper timetable and C216.
+  - After three looks, or about 40 s: W: `8pm. maybe maine doesn't have phones.` The kitchen phone rings three times. The answering machine: `hi! you've reached the pooles! we're new! leave a message!` Beep. Silence. Click. Dial tone. Pencil: `(i'm not picking up.)` Crumple.
 
 **THE SLICE ENDS (v3): the contents page.**
 - The cover closes, then opens to the inside cover. In her hand, written at the start of the break:
@@ -851,7 +929,7 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
 | C126 | ...you too? | WHISPER. To the empty margin, almost a joke. | SAME |
 | C127 | he hasn't texted. | FLAT. | SAME |
 | C128 | so nothing's happened yet. | Reasonable, like it's a plan. | SAME |
-| C129 | fine. | Typing it in a perfectly normal voice. That's what's awful. | SAME |
+| C129 | fine. | Into the kitchen phone, in a perfectly normal voice. That's what's awful. (v4 direction; check the existing take by ear) | SAME |
 | C130 | i'm leaving his sun on. | WHISPER. | SAME |
 | C201 | very. | TOO QUICK. Deadpan. | SAME |
 | C202 | step three is a real step. detectives do it. | TOO QUICK. Reassuring herself. | SAME |
@@ -869,6 +947,8 @@ The writer's script (bible-story.md §5), with the director's v2 edits and the v
 | C214 | he said he's seen a lot of things in that fryer. not a lizard. | QUOTING the fryer guy, bored and enormous, for the first sentence; then FLAT, her own voice, on 'not a lizard.' | **NEW** |
 | C215 | that's normal. that's what they do. | FLAT, gently. About the frog, and a little about herself. | **NEW** |
 | C216 | five forty. | UNDER. The time landing somewhere in her chest. | **NEW** |
+| C217 | wait. wait wait wait. | Running, breathless, rising but never a shout; each "wait" a step. | **NEW (v4)** |
+| C218 | ...it was a glove. | FLAT. Muffled, face just out of the snow. A beat before it. | **NEW (v4)** |
 
 **Totals:** 75 files (71 recorded + 4 new), about 4 minutes of voice in a 14-minute slice. The rest is pen, page and silence, which is how it should be.
 

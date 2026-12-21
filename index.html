@@ -602,7 +602,7 @@ const VO = {
   "c126": {"d":1.32,"p":[[0.0,0.36]],"ch":"ch1","t":"...you too?"},
   "c127": {"d":1.42,"p":[],"ch":"ch1","t":"he hasn't texted."},
   "c128": {"d":3.1,"p":[[0.72,1.07],[1.9,2.11]],"ch":"ch1","t":"so nothing's happened yet."},
-  "c129": {"d":1.1,"p":[[0.85,1.04]],"ch":"ch1","t":"fine."},
+  "c129": {"d":1.01,"p":[[0.0,0.35]],"ch":"ch1","t":"fine."},
   "c130": {"d":2.21,"p":[],"ch":"ch1","t":"i'm leaving his sun on."},
   "c201": {"d":1.01,"p":[[0.1,0.25]],"ch":"ch2","t":"very."},
   "c202": {"d":3.89,"p":[[2.34,2.82]],"ch":"ch2","t":"step three is a real step. detectives do it."},
@@ -620,6 +620,8 @@ const VO = {
   "c214": {"d":4.68,"p":[[0.0,0.29],[2.96,3.78]],"ch":"ch2","t":"he said he's seen a lot of things in that fryer. not a lizard."},
   "c215": {"d":2.98,"p":[[0.0,0.38],[1.22,1.84],[2.78,2.91]],"ch":"ch2","t":"that's normal. that's what they do."},
   "c216": {"d":1.66,"p":[[1.44,1.59]],"ch":"ch2","t":"five forty."},
+  "c217": {"d":2.33,"p":[[0.0,0.3],[0.54,1.29],[1.97,2.11]],"ch":"ch2","t":"wait. wait wait wait."},
+  "c218": {"d":1.7,"p":[[0.0,0.37],[1.49,1.65]],"ch":"ch2","t":"...it was a glove."},
   "p01": {"d":2.21,"p":[[1.1,1.28]],"ch":"prologue","t":"dear nobody,"},
   "p02": {"d":5.14,"p":[[2.06,2.64],[3.33,3.57]],"ch":"prologue","t":"mom gave me this on day one. because i hold things in."},
   "p03": {"d":1.82,"p":[],"ch":"prologue","t":"it's day eleven."},
@@ -787,6 +789,7 @@ const RING = { N: 18, NEED: 13, R0: 10, R1: 110,
     return pick(p => inB(p, NEAR)); }; } }; // or anything else whose middle is on (or near) a place
 function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
   if (g.closing || (g.until && g.until(g, now))) { const r = gateResult(g, now), q = g.closing || {}; r.closed = true; r.timedOut = q.auto !== false; if (!r.timedOut) r.kind = g.kind; return openGate(g, r); }
+  if (g.multi) return toysTick(g, now); // several toys at once
   if (g.toy) return toyTick(g, now); // a rubbing, a corner to peel or lift: the toy reads your finger itself // the chapter ended it: she does it herself (or, auto: false, she just goes on)
   // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
   const mine = PL.filter(s => s.gate === g && !s.used);
@@ -824,13 +827,14 @@ function closeGate(g, o) { if (g && !g.done) g.closing = Object.assign({}, o); }
 // herself (o.auto: false: she doesn't, the story just goes on). o.then(res) (or onDone / onPeel / onLift) builds what follows, as for any gate.
 // every toy stays on its page as it was left (the rubbing, the half-peeled corner). none of it is saved: a chapter starts again from its start anyway
 const TOYGATE = { pen: false, aside: null, aside2: null, arrow: false, timeout: 25, waitMusic: null, help: false, settle: 0 };
-function toyGate(kind, toy, o) { toy.page = PAGE; toy.t0 = TEND; toy.kind = kind; (PI_(PAGE).toys = PI_(PAGE).toys || []).push(toy);
+let TOYMAKE = 0; // (RUB.make and the rest: the toy, not yet a gate of its own, for TOYS)
+function toyGate(kind, toy, o) { if (TOYMAKE) return Object.assign(toy, { kind, o, id: o.id || kind }); toy.page = PAGE; toy.t0 = TEND; toy.kind = kind; (PI_(PAGE).toys = PI_(PAGE).toys || []).push(toy);
   const g = GATE(Object.assign({}, TOYGATE, { kind, targets: [{ id: o.id || kind, box: toy.box }] }, o, { toy, then: o.then || o.onDone || o.onPeel || o.onLift || null }));
   if (o.auto == null) g.auto = (g2, res) => { toy.doAuto(); res.hits = [g2.targets[0].id]; res.target = res.hits[0]; };
   else if (o.auto === false) g.auto = () => {}; toy.g = g; return g; }
 // the finger at a toy gate: every new point of your strokes there, in order, with whether it is the first of a stroke, and where the finger is now
-function toyFeed(g, fn) { const T_ = g.toy; for (const s of PL) { if (s.gate !== g) continue; const i0 = s.ti || 0; if (i0 === 0 && s.raw.length) fn(s.raw[0], s.raw[1], true, s);
-    for (let i = Math.max(2, i0); i < s.raw.length; i += 2) fn(s.raw[i], s.raw[i + 1], false, s); s.ti = s.raw.length; s.used = 1; } T_.live = PRESS && PL.length && PL[PL.length - 1].gate === g ? PL[PL.length - 1] : null; }
+function toyFeed(g, fn) { const T_ = g.cur || g.toy; for (const s of PL) { if (s.gate !== g || (g.multi && s.own !== T_)) continue; const i0 = s.ti || 0; if (i0 === 0 && s.raw.length) fn(s.raw[0], s.raw[1], true, s);
+    for (let i = Math.max(2, i0); i < s.raw.length; i += 2) fn(s.raw[i], s.raw[i + 1], false, s); s.ti = s.raw.length; s.used = 1; } T_.live = PRESS && PL.length && PL[PL.length - 1].gate === g && (!g.multi || PL[PL.length - 1].own === T_) ? PL[PL.length - 1] : null; }
 function toyTick(g, now) { const t = g.toy, done = (helped) => { const r = gateResult(g, now); r.kind = g.kind; r.hits = [g.targets[0].id]; r.target = r.hits[0]; r.helped = !!helped; r.toy = t; Object.assign(r, t.res ? t.res() : {}); openGate(g, r); };
   if (g.toyKey) return done(true); // a key press: she does it for you (it's your hand on the page)
   t.tick(g, now); if (t.finished) return done(t.finished === 'helped');
@@ -939,11 +943,42 @@ function LIFT(flap, o) { o = o || {}; let toy;
   }
   toy.res = () => ({ looked: !!toy.looked }); return toyGate('lift', toy, o); }
 // the paths the tools draw for a toy gate (DBG.gatePath): back and forth over a rubbing, a corner pulled half way, a flap lifted and let go
-function toyPath(g) { const t = g.toy, b = t.box;
-  if (g.kind === 'rub') { const P = []; for (let y = b[1] + 8, k = 0; y < b[3]; y += 11, k++) P.push(k % 2 ? b[2] - 4 : b[0] + 4, y, k % 2 ? b[0] + 4 : b[2] - 4, y + 5); return [resample(P, 2.4)]; }
+function toyPath(g, t) { t = t || g.toy; const b = t.box;
+  if (t.kind === 'rub') { const P = []; for (let y = b[1] + 8, k = 0; y < b[3]; y += 11, k++) P.push(k % 2 ? b[2] - 4 : b[0] + 4, y, k % 2 ? b[0] + 4 : b[2] - 4, y + 5); return [resample(P, 2.4)]; }
   if (t.C) { const C = t.C, ctr = t.piece ? t.piece.at(t.piece.o.w / 2, t.piece.o.h / 2) : [PW / 2, PH / 2], d = [ctr[0] - C[0], ctr[1] - C[1]], l = Math.hypot(d[0], d[1]), m = t.piece ? Math.min(l * .9, Math.min(t.piece.o.w, t.piece.o.h) * 1.1) : 120;
     const a = [C[0] + d[0] / l * 6, C[1] + d[1] / l * 6]; return [resample([a[0], a[1], C[0] + d[0] / l * m, C[1] + d[1] / l * m], 2.4)]; }
   const c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return [resample([c[0], c[1], c[0], c[1] - t.depth * 1.3, c[0] + 2, c[1] - t.depth * 1.3], 2.4)]; }
+
+for (const [K, k] of [[RUB, 'rub'], [PEEL, 'peel'], [LIFT, 'lift']]) K.make = (...a) => { TOYMAKE = 1; try { return K(...a); } finally { TOYMAKE = 0; } }; // RUB.make(...): the toy, for TOYS
+// TOYS(toys, o): several toys live at once, in any order (a room to search): toys from RUB.make / PEEL.make / LIFT.make (each its own o.id), and
+// o.extra: [{ id, box }] (plain things to touch: a touch there is a find, at once). a press that starts on a toy is that toy's, straight away; one that starts
+// anywhere else is your pencil (a free mark: FREEMARK and doodle gary hear it). each find opens the page: o.onThing(id, res) builds her answer on the
+// timeline (res: { id, kind ('rub', 'peel', 'lift', 'extra'), helped, auto, ...the toy's own: cov, peeled, looked }), and then the page waits again with
+// everything still there, until o.until(st) is true, or o.need things are found (extras count), or (by default) every toy is; then o.then(st). st: { found: [ids, in order], n, idles }.
+// after o.idle (8) seconds without a touch: o.onIdle(st) builds what she does (it may call st.next() for the next toy in o.order, done by her); by
+// default she does the next toy herself. so with nobody there she works through them in order to the same end. a key press: she does the next one.
+// a toy that's found stays as it was left and isn't a find again (a rubbing can still be rubbed). o.id, o.music... pass to each wait's GATE
+function TOYS(toys, o) { o = o || {}; const extra = (o.extra || []).map(tgBox), order = (o.order || toys.map(t => t.id)).map(id => toys.find(t => t.id === id)).filter(Boolean);
+  for (const t of toys) if (t.page == null) { t.page = PAGE; t.t0 = TEND; (PI_(PAGE).toys = PI_(PAGE).toys || []).push(t); }
+  const st = { found: [], n: 0, idles: 0, toys, next: () => { const t = order.find(t => !t.done) || toys.find(t => !t.done); if (!t) return null; t.done = 1; t.doAuto(); st.found.push(t.id); st.n++; return t; } };
+  const found = (id, res) => { if (!st.found.includes(id)) { st.found.push(id); st.n++; } if (o.onThing) o.onThing(id, Object.assign({ id }, res)); };
+  const wait = () => { if ((o.until && o.until(st)) || (o.need ? st.n >= o.need : toys.every(t => t.done))) { if (o.then) o.then(st); return; }
+    GATE(Object.assign({}, TOYGATE, { kind: 'toys', timeout: o.idle || 8, targets: toys.map(t => ({ id: t.id, box: t.box })).concat(extra) }, o, { multi: toys, extra, toy: null,
+      auto: (g, res) => { res.idle = 1; st.idles++; if (o.onIdle) o.onIdle(st); else { const t = st.next(); if (t) { st.n--; st.found.pop(); W(.2); found(t.id, { kind: t.kind, helped: true, auto: true }); } } },
+      then(res) { if (res.thing && !res.idle) { const t = toys.find(t => t.id === res.thing); if (t) { t.done = 1; if (res.thingRes.helped) t.doAuto(); } found(res.thing, Object.assign({ kind: res.thingKind }, res.thingRes)); } W(.2); wait(); } })); };
+  wait(); return st; }
+// a press at a TOYS gate: the toy it starts on (nearest first), or an extra (a find at once), or your pencil
+function toysTick(g, now) { const live = PRESS && PL.length && PL[PL.length - 1].gate === g ? PL[PL.length - 1] : null, done = (id, kind, tres) => { const r = gateResult(g, now); r.thing = id; r.thingKind = kind; r.thingRes = tres || {}; r.kind = kind; r.hits = [id]; r.target = id; openGate(g, r); };
+  if (g.toyKey) { const r = gateResult(g, now); r.timedOut = true; return openGate(g, r); } // a key: she does the next one
+  for (const s of PL) { if (s.gate !== g || s.own !== undefined) continue; const x = s.raw[0], y = s.raw[1]; s.own = null;
+    for (const t of g.multi) if (!t.done || t.kind === 'rub') { if (toyClaims(t, x, y)) { s.own = t; break; } }
+    if (s.own) continue; const e = g.extra.find(b => x > b.box[0] - 8 && x < b.box[2] + 8 && y > b.box[1] - 8 && y < b.box[3] + 8); if (e) { s.used = 1; return done(e.id, 'extra'); }
+    Object.assign(s, { gate: null, p: DPEN, pen: 'doodle', doodle: true, used: 1 }); DC.key = ''; } // your pencil: a free mark (it's heard when you lift)
+  for (const s of PL) if (s.doodle && s.page === CURPAGE && !s.fm && !s.fmq && s !== live && s.own === null) { s.fmq = 1; FM.up = now; }
+  for (const t of g.multi) { g.cur = t; t.tick(g, now); if (t.finished && !t.done) { g.cur = null; return done(t.id, t.kind, Object.assign({ helped: t.finished === 'helped' }, t.res ? t.res() : {})); } } g.cur = null;
+  if (PL.some(s => s.gate === g && s.own && s === live)) g.touchAt = now; if (!live && now - Math.max(g.since, LASTUP, g.touchAt || 0) > g.timeout * 1000) { const r = gateResult(g, now); r.timedOut = true; openGate(g, r); } }
+// does a press at (x, y) start on this toy? (generous: a fingertip's worth around it)
+function toyClaims(t, x, y) { if (t.C) return Math.hypot(x - t.C[0], y - t.C[1]) <= Math.max(t.grab, 52); const b = t.box, m = t.kind === 'rub' ? 10 : 20; return x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m; }
 
 // ---------- what you draw outside a gate (docs/ENGINE.md, "Free marks") ----------
 // THING(id, target): name something on this page ([x0, y0, x1, y1], a TXT/SAY item, or { at: [x, y, r] }), so a free mark can say what it's near.
@@ -966,7 +1001,7 @@ function freeMarks(cur, now) { if (DOODLE || !FM.up || now - FM.up < 600) return
 function autoMark(g, res) { const ps = gatePath(g, true); for (const P of ps) S(g.autoPen || (g.kind === 'cross' ? 'red' : 'ink'), P, pg({ wob: 2.4, speed: g.kind === 'route' ? 1.4 : 1.8, gap: .15 }));
   const t = g.targets[0]; res.hits = [t.id]; res.target = t.id; res.places = g.places.map(p => p.id); res.path = ps.map(P => P.map(v => Math.round(v))); }
 // the mark for a gate, as paths of points: what she draws when she does it herself, what your pen draws when you hold a key, what the test tools draw
-function gatePath(g, auto) { if (g.toy) return toyPath(g); const need = g.need === 'all' ? g.targets.length : Math.min(g.need || 1, g.targets.length), done = new Set(); (g.marks || []).forEach(m => m.hit.forEach(h => done.add(h)));
+function gatePath(g, auto) { if (g.multi) { const t = g.multi.find(t => !t.done); return t ? toyPath(g, t) : []; } if (g.toy) return toyPath(g); const need = g.need === 'all' ? g.targets.length : Math.min(g.need || 1, g.targets.length), done = new Set(); (g.marks || []).forEach(m => m.hit.forEach(h => done.add(h)));
   const tg = g.targets.filter(t => !done.has(t.id)).slice(0, Math.max(1, need - done.size)), r = rng(57 + (auto ? 1 : 0)), out = [], ctr = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   if (g.kind === 'route') { const pl = g.places.length ? g.places.map(p => ctr(p.box)) : null, b = tg[0] ? tg[0].box : [80, 200, 340, 600], P = pl || [[b[0] + 10, b[3] - 10], [ctr(b)[0], ctr(b)[1]], [b[2] - 10, b[1] + 10]];
     if (pl && tg[0] && g.targets[0].id !== 'page') P.push(ctr(tg[0].box)); const Q = []; for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1], mx = (ax + bx) / 2 + (r() - .5) * 30, my = (ay + by) / 2 + (r() - .5) * 30; Q.push(...bez(ax, ay, mx, my, mx, my, bx, by, 14)); } if (Q.length < 4) Q.push(...P[0], P[0][0] + 240, P[0][1]); out.push(resample(Q, 2.4)); return out; }
@@ -1725,7 +1760,7 @@ const nudge = () => { if (RM || !GA || GA.done || INKLEN >= 5 || PRESS) return [
   if (ph < .03 && GA.nk !== Math.floor(w / 3.2)) { GA.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
 // no finger, only keys: hold space and your pen does it on its own (the same mark she'd make)
 let KEYPEN = false;
-function keyPenStart() { const g = GA; if (!g) return; if (g.toy) { g.toyKey = 1; return; } if (g.pen === false) { if (!g.marks.some(m => m.hit.length)) { g.marks.push({ kind: 'key', strokes: [], box: [0, 0, 0, 0], hit: [g.targets[0].id], places: [], at: performance.now() }); LASTUP = performance.now() - 5000; } return; } /* no pen to hold: the key is your hand on the page */ const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
+function keyPenStart() { const g = GA; if (!g) return; if (g.toy || g.multi) { g.toyKey = 1; return; } if (g.pen === false) { if (!g.marks.some(m => m.hit.length)) { g.marks.push({ kind: 'key', strokes: [], box: [0, 0, 0, 0], hit: [g.targets[0].id], places: [], at: performance.now() }); LASTUP = performance.now() - 5000; } return; } /* no pen to hold: the key is your hand on the page */ const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
 function keyPenStep(dt) { const g = GA, k = g && g.kp; if (!k) return; const now = performance.now(); if (k.rest) { if (now < k.rest) return; k.rest = 0; PRESS = true; plStart([k.S[k.s][0], k.S[k.s][1]], true); } // between marks your pen lifts for a second, so each is its own mark
   let left = dt * (g.kind === 'scribble' || g.kind === 'cross' ? 560 : 300) / 2.4;
   while (left-- > 0 && k.s < k.S.length) { const P = k.S[k.s]; k.i++; if (k.i * 2 >= P.length) { k.s++; k.i = 0; const s = PL[PL.length - 1]; LASTUP = now; if (s && !s.t1) s.t1 = now; if (k.s < k.S.length) { PRESS = false; k.rest = now + 950; return; } continue; } plMove([P[k.i * 2], P[k.i * 2 + 1]]); }
@@ -1776,7 +1811,7 @@ function draw(now) {
   const fade = it => it.grp && FADES[it.grp] != null ? 1 - clamp((T - FADES[it.grp]) / .9, 0, 1) : 1;
   const PG = PAGES[cur] || null;
   // what you drew (and last page's strays, faint, showing through)
-  const drawYou = (inn, last) => { const live = DOODLE ? PL[PL.length - 1] : null; // your pencil stays still on the paper; only her lines and your pen boil
+  const drawYou = (inn, last) => { const live = DOODLE || PRESS ? PL[PL.length - 1] : null; // your pencil stays still on the paper; only her lines and your pen boil
     if (last) { for (const s of PL) if (s.page === cur - 1 && (s.doodle || s.stray)) drawStroke(s.gh || (s.gh = Object.assign({}, s, { p: GHOST, doodle: false, pen: 'ghost' })), 1, 0, 1);
       if (PL.some(s => s.doodle && s.page === cur && s !== live)) doodleCache(cur, live); else if (DC.cv) { DC.cv = null; DC.key = ''; DC.has.clear(); } }
     for (const s of PL) if (s.page === cur && ((!s.doodle && inn(s.T == null ? -1e9 : s.T)) || (last && s === live))) drawStroke(s, 1, s.doodle ? 0 : boil, 1); };
