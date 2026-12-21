@@ -1032,10 +1032,15 @@ function sndStart() { // every touch calls this: the first one makes the sound, 
   later.push(() => { rv.buffer = mk(sr * 1.1 | 0, 2, d => { let lp = 0; for (let i = 0; i < d.length; i++) { const k = i / d.length; lp += (r() * 2 - 1 - lp) * (.55 - .45 * k); d[i] = lp * Math.pow(1 - k, 3) * Math.min(1, i / (sr * .01)); } }); });
   const rv = a.createConvolver(); const rvg = Snd.rvg = a.createGain(); rvg.gain.value = .3; rv.connect(rvg); rvg.connect(m);
   Snd.fx = a.createGain(); Snd.fx.connect(m); const fs = a.createGain(); fs.gain.value = .25; Snd.fx.connect(fs); fs.connect(rv);
+  // her walkman: the score as it sounds through cheap foam headphones (thin, a little tape wow), or in one ear (BED('walkman', 1 / .5)). and the world (outdoors, the lunchroom) that the headphones muffle
+  const wk = Snd.wk = { dry: a.createGain(), dl: a.createDelay(.05), hp: a.createBiquadFilter(), lp: a.createBiquadFilter(), pan: a.createStereoPanner ? a.createStereoPanner() : a.createGain(), g: a.createGain() }; wk.g.gain.value = 0; wk.dl.delayTime.value = .006;
+  const wo = a.createOscillator(), wog = a.createGain(); wo.frequency.value = .55; wog.gain.value = .0009; wo.connect(wog); wog.connect(wk.dl.delayTime); wo.start(); wk.hp.type = 'highpass'; wk.hp.frequency.value = 140; wk.lp.type = 'lowpass'; wk.lp.frequency.value = 5200;
+  wk.dry.connect(m); wk.dl.connect(wk.hp); wk.hp.connect(wk.lp); wk.lp.connect(wk.pan); wk.pan.connect(wk.g); wk.g.connect(m);
+  Snd.wd = a.createGain(); const wl = Snd.wl = a.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 18000; wl.Q.value = .5; Snd.wg = a.createGain(); Snd.wd.connect(wl); wl.connect(Snd.wg); Snd.wg.connect(m); // (no room on the world: the room is hers)
   // the music: melody and accompaniment duck separately, so the tune can answer her between lines
   const eq = a.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 230; eq.gain.value = 2.5; eq.Q.value = .8; const lo = a.createBiquadFilter(); lo.type = 'lowpass'; lo.frequency.value = 6500; const hi = a.createBiquadFilter(); hi.type = 'highpass'; hi.frequency.value = 55;
   const vd = Snd.vd = a.createBiquadFilter(); vd.type = 'peaking'; vd.frequency.value = 1700; vd.Q.value = .7; vd.gain.value = 0; // while she talks the music also gets out of the way of her words: a dip where speech is understood, not just quieter
-  Snd.mu = a.createGain(); Snd.mu.gain.value = MUS; Snd.mu.connect(hi); hi.connect(eq); eq.connect(vd); vd.connect(lo); lo.connect(m); const ms = a.createGain(); ms.gain.value = .45; lo.connect(ms); ms.connect(rv);
+  Snd.mu = a.createGain(); Snd.mu.gain.value = MUS; Snd.mu.connect(hi); hi.connect(eq); eq.connect(vd); vd.connect(lo); lo.connect(wk.dry); lo.connect(wk.dl); const ms = a.createGain(); ms.gain.value = .45; lo.connect(ms); ms.connect(rv);
   Snd.ml = a.createGain(); Snd.ml.connect(Snd.mu); Snd.pk = a.createGain(); Snd.pk.connect(Snd.mu); choke(0); // notes go through hands (Snd.hb, Snd.hm, and Snd.hp for held notes) that choke() can take off the strings. held notes step back further when she talks (Snd.pk)
   const rs = a.createBufferSource(); rs.buffer = buf; rs.loop = true; const rf = a.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 4800; Snd.rain = a.createGain(); Snd.rain.gain.value = 0; rs.connect(rf); rf.connect(Snd.rain); Snd.rain.connect(m); rs.start();
   const ws = a.createBufferSource(); ws.buffer = buf; ws.loop = true; const wf = Snd.wf = a.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 600; wf.Q.value = 1.1; Snd.wind = a.createGain(); Snd.wind.gain.value = 0; ws.connect(wf); wf.connect(Snd.wind); Snd.wind.connect(m); ws.start(0, .7); // air going past
@@ -1112,6 +1117,13 @@ const SFX = {
   chirp: at => cricket(at || 0), // one cricket
   paper: () => { swell(0, .35, 900, 1800, .8, .045); nz(.3, .03, 'bandpass', 1600, 1.2, .03); }, // a sheet of paper put down
   page: () => { swell(0, .8, 600, 2600, .7, .11); nz(.62, .05, 'bandpass', 1300, 1, .055); }, // a page turned over (a chapter's end: it has to be heard over the music that's still ringing)
+  // 2003 (worked out ahead, see fxData). the house: ring (n rings, 6 s apart; far: one floor away), pickup (and the ringing stops), the answering machine (machine, beep, hangup, dial: seconds of dial tone)
+  ring: (n, far) => fxRing(n, far), pickup: () => { fxRingStop(); fxPlay('pickup'); }, machine: () => fxPlay('machine'), beep: () => fxPlay('beep'), hangup: () => fxPlay('hangup'), dial: sec => fxDial(sec),
+  brick: () => fxPlay('brick'), t9: (n, gap) => { for (let i = 0, t = 0; i < (n || 1); i++) { fxPlay(fxTake('t9'), { at: t }); t += (gap || .17) * (.7 + Math.random() * .6); } }, // mom's old phone: on vibrate; n keys thumbed in
+  walkman: on => fxPlay('walkman.' + (on === 0 ? 1 : 0), { bus: Snd.m }), // her walkman's play key (walkman(0): stop)
+  // outdoors (through the world, which her headphones muffle): step and run (surface 'snow'/'packed', loud, pan, at: a scene calls them as each boot lands), faceplant, flash, winder, bus (pulling out), doors
+  step: (s, v, pan, at) => fxStep('step', s, v, pan, at), run: (s, v, pan, at) => fxStep('run', s, v, pan, at), faceplant: () => fxPlay('faceplant', { bus: Snd.wd }), flash: () => fxPlay('flash', { bus: Snd.wd }),
+  winder: () => fxPlay('winder', { bus: Snd.wd }), bus: () => fxPlay('bus', { bus: Snd.wd }), doors: () => fxPlay('doors', { bus: Snd.wd }),
 };
 function clickBuf(a) { // rendered once, from the same numbers every time, so you'd know it anywhere (it comes back in ch7). tk-CLICK: the latch tooth rides over the rim,
   // 21 ms later the lid seats with a hard plastic snap (four little resonances of the lid, a dry knock of the tank under it), and a breath after that the latch spring settles
@@ -1144,7 +1156,7 @@ function carAway() { if (!Snd.a || !Snd.on) return; const a = Snd.a, t = a.curre
 function cricket(at) { if (!Snd.a || !Snd.on) return; const a = Snd.a, t0 = a.currentTime + Math.max(0, at), f = 4300 + Math.random() * 500;
   for (let i = 0, n = 3 + (Math.random() * 2 | 0); i < n; i++) { const t = t0 + i * .045, o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.018, t + .004); g.gain.exponentialRampToValueAtTime(.0003, t + .028); o.connect(g); g.connect(Snd.fx); o.start(t); o.stop(t + .035); } }
 // beds: sounds that stay on under everything till a chapter says otherwise. BED('hum', 1) ... BED('hum', 0)
-const BEDS = { hum: .0095, rain: .018, crickets: .012, room: 1 }; // what level 1 means for each
+const BEDS = { hum: .0095, rain: .018, crickets: .012, room: 1, street: .16, cafeteria: .18, idle: .2, tape: .05, walkman: 1 }; // what level 1 means for each. walkman: 1 both ears on, .5 one ear (see fxBeds)
 // ---------- the score: a ukulele, a toy glockenspiel and a soft bass, played by someone in the next room ----------
 // every note is a plucked string (karplus-strong) worked out the first time it's needed. a little out of time, a little out of tune, never the same twice
 const mf = n => 440 * Math.pow(2, (n - 69) / 12), KSP = { u: [2.3, .5, .17, .996, 1], m: [.32, .32, .2, .95, 1.2], b: [1.9, .22, .23, .986, 1] }, KS = {}; // u: the uke. m: the same, palm-muted. b: bass
@@ -1187,19 +1199,234 @@ function pnoData(n, sr) { // one note's samples (only Math, mf, clamp, rng and T
   let pk = 1e-6; for (let i = 0; i < L; i++) pk = Math.max(pk, Math.abs(o[i])); const fo = L * .3, at = sr * .005; for (let i = 0; i < L; i++) o[i] *= 1 / pk * Math.min(1, i / at) * (i > L - fo ? .5 + .5 * Math.cos(Math.PI * (i - L + fo) / fo) : 1);
   for (const [ms, g] of [[23, .07], [17, .09], [11, .12]]) { const d = Math.round(sr * ms / 1000); for (let i = L - 1; i >= d; i--) o[i] += o[i - d] * g; } // the room it's in, close
   return o; }
+// the noises of 2003, and the places: worked out from numbers alone, ahead of time (only Math, clamp, rng and TAU in here: it also runs in the sound worker).
+// fxData(key, sr) -> { d: samples (channels one after the other), ch }. key: 'name' or 'name.variant' or 'name.surface.variant' (see FXK)
+function fxData(key, sr) {
+  const P = key.split('.'), name = P[0], sf = P.length > 2 ? P[1] : '', v = +P[P.length - 1] || 0;
+  let seed = 7; for (let i = 0; i < key.length; i++) seed = Math.imul(seed ^ key.charCodeAt(i), 0x45d9f3b) + i | 0;
+  const r = rng(seed), w = () => r() * 2 - 1, ex = Math.exp, sin = Math.sin, pw = Math.pow, T = 1 / sr;
+  const bq = (type, f, q) => { // one biquad (RBJ). .f(hz) retunes it
+    let b0, b1, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0; const set = hz => { const W = TAU * clamp(hz, 10, sr * .45) / sr, c = Math.cos(W), al = Math.sin(W) / (2 * q), n = 1 + al;
+      if (type === 'lp') { b0 = b2 = (1 - c) / 2 / n; b1 = (1 - c) / n; } else if (type === 'hp') { b0 = b2 = (1 + c) / 2 / n; b1 = -(1 + c) / n; } else { b0 = al / n; b1 = 0; b2 = -al / n; } a1 = -2 * c / n; a2 = (1 - al) / n; };
+    set(f); const p = x => { const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }; p.f = set; return p; };
+  const buf = (sec, ch) => ({ L: Math.max(1, sec * sr | 0), ch: ch || 1, d: new Float32Array(Math.max(1, sec * sr | 0) * (ch || 1)) });
+  const modes = (o, t0, ms, k, c) => { const s0 = Math.round(t0 * sr), ch = c || 0; if (s0 >= o.L) return; for (const [f, tau, a] of ms) { const n = Math.min(o.L - s0, tau * 8 * sr | 0), wf = TAU * f / sr, ph = r() * .5;
+    for (let i = 0; i < n; i++) o.d[ch * o.L + s0 + i] += sin(wf * i + ph) * ex(-i * T / tau) * a * k * Math.min(1, i / (sr * .0006)); } }; // a few struck resonances: a knock, a clack
+  const burst = (o, t0, dur, f, q, k, type, c) => { const s0 = Math.round(t0 * sr), n = Math.min(o.L - s0, dur * sr | 0), F = bq(type || 'bp', f, q), ch = c || 0; for (let i = 0; i < n; i++) { const e = i / n; o.d[ch * o.L + s0 + i] += F(w()) * k * Math.min(1, i / (sr * .002)) * (1 - e) * (1 - e); } };
+  const crunch = (o, t0, dur, dens, f, q, k, shape) => { // snow giving way: hundreds of tiny ice bonds breaking. dens: breaks a second at the start
+    const s0 = Math.round(t0 * sr), n = Math.min(o.L - s0, dur * sr | 0), F = bq('bp', f, q), H = bq('hp', 350, .7); let g = 0;
+    for (let i = 0; i < n; i++) { const e = i / n, env = shape ? shape(e) : pw(1 - e, 1.6); g *= .55; if (r() < dens * env / sr) g += w() * (.3 + pw(r(), 3) * 1.7); o.d[s0 + i] += H(F(g + w() * .05 * env)) * k * env; } };
+  const norm = (o, pk, fade) => { let m = 1e-9; for (let i = 0; i < o.d.length; i++) m = Math.max(m, Math.abs(o.d[i])); const fl = (fade || .01) * sr;
+    for (let c = 0; c < o.ch; c++) for (let i = 0; i < o.L; i++) o.d[c * o.L + i] *= pk / m * (i > o.L - fl ? (o.L - i) / fl : 1); return o; };
+  const rms = (o, target) => { let s = 0; for (let i = 0; i < o.d.length; i++) s += o.d[i] * o.d[i]; const k = target / Math.sqrt(s / o.d.length + 1e-12); for (let i = 0; i < o.d.length; i++) o.d[i] *= k; return o; };
+  const room = (o, taps, c) => { const ch = c || 0, L = o.L; for (const [ms, g] of taps) { const dl = Math.round(sr * ms / 1000); for (let i = L - 1; i >= dl; i--) o.d[ch * L + i] += o.d[ch * L + i - dl] * g; } };
+  const band = (o, lo, hi, c) => { const H = bq('hp', lo, .7), Lp = bq('lp', hi, .7), ch = c || 0; for (let i = 0; i < o.L; i++) o.d[ch * o.L + i] = Lp(H(o.d[ch * o.L + i])); }; // a small speaker, a phone line, a wall
+  const loopy = (o, c, fn) => { const ch = c || 0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < o.L; i++) { const y = fn(i, pass); if (pass) o.d[ch * o.L + i] += y; } }; // a steady layer, run round twice so its filters end where they started: it loops without a seam
+  const at = (o, s, val, c) => { o.d[(c || 0) * o.L + ((s % o.L) + o.L) % o.L] += val; }; // written round the loop
+
+  switch (name) {
+    case 'step': case 'run': { // a boot in snow. snow: fresh, it crunches. packed: the plowed sidewalk at 15 degrees, it squeaks. run: shorter, heavier, a spray of powder after
+      const run = name === 'run', o = buf(run ? .42 : .32), sq = sf === 'packed', f = (sq ? 1500 : 1150) * (.85 + r() * .3), D = (run ? .085 : .13) * (.85 + r() * .3);
+      modes(o, 0, [[95 + r() * 25, .035, 1], [210 + r() * 40, .018, .55], [430 + r() * 60, .008, .3]], run ? .5 : .32); // the heel's weight going in
+      crunch(o, .002, D, (sq ? 900 : 2600) * (run ? 1.5 : 1), f, .8, run ? 1.2 : 1, e => e < .08 ? e / .08 : pw(1 - e, 1.4));
+      crunch(o, D * (.55 + r() * .2), D * .7, (sq ? 700 : 1800) * (run ? 1.3 : 1), f * 1.25, .9, .55); // and the toe
+      if (sq) { const s0 = (.01 + r() * .02) * sr | 0, n = (.06 + r() * .05) * sr | 0, f0 = 650 + r() * 350, f1 = f0 * (1.2 + r() * .35), F = bq('bp', 1300 + r() * 500, 2); let ph = 0; // stick-slip: the squeak of very cold snow
+        for (let i = 0; i < n; i++) { const e = i / n, fr = f0 + (f1 - f0) * e; ph += fr / sr; const pulse = (ph % 1) < .18 ? 1 : 0, en = sin(Math.PI * pw(e, .6)); o.d[s0 + i] += F(pulse * (1 + w() * .6)) * en * (.6 + .4 * r()) * .9; } }
+      if (run) burst(o, D * .6, .26, 4200 + r() * 1500, .6, .22); // kicked-up powder
+      return norm(o, run ? .1 : .07, .04); }
+    case 'faceplant': { // tall girl, snowbank, face first: a muffled whump, the bank caving in round her, and powder sifting down after
+      const o = buf(2.1); modes(o, 0, [[78, .07, 1], [150, .05, .8], [330, .03, .45]], 1); burst(o, 0, .22, 260, .8, .9, 'lp'); burst(o, .01, .18, 520, 1.2, .45);
+      crunch(o, .005, .16, 3800, 900, .7, 1.4, e => e < .05 ? e / .05 : pw(1 - e, 1.2)); crunch(o, .12, .3, 900, 1300, .9, .6);
+      const s0 = .2 * sr | 0, n = 1.8 * sr | 0, F = bq('bp', 4200, .5), H = bq('hp', 1800, .7); let g = 0; // the powder coming down: a soft hiss with a few glints in it
+      for (let i = 0; i < n; i++) { const e = i / n, env = Math.min(1, e / .04) * pw(1 - e, 2.2); g *= .4; if (r() < 260 * env / sr) g += w() * r(); o.d[s0 + i] += (H(F(w())) * .12 + g * .5) * env * .55; }
+      return norm(o, .22, .1); }
+    case 'ring': { // the kitchen phone: two little bells and a clapper between them, 20 times a second, for two seconds. far: through the house, from downstairs
+      const far = v === 1, o = buf(2.7), bells = [[[1235, .5, 1], [2990, .3, .55], [4710, .16, .3], [6820, .07, .12]], [[1318, .45, 1], [3205, .27, .5], [5030, .14, .26], [7300, .06, .1]]];
+      const R = bells.map(b => b.map(([f, tau, a]) => { const rr = ex(-1 / (sr * tau)), W = TAU * f / sr; return { c1: 2 * rr * Math.cos(W), c2: -rr * rr, a, y1: 0, y2: 0 }; }));
+      let hit = [0, 0], nx = 0, side = 0; const N = 2.02 * sr | 0, H = bq('hp', 500, .7);
+      for (let i = 0; i < o.L; i++) { if (i >= nx && i < N) { hit[side] = (.75 + r() * .5) * (i < .05 * sr ? .5 + i / (.1 * sr) : 1); side ^= 1; nx += sr / (40 + w() * 1.5); }
+        let y = 0; for (let b = 0; b < 2; b++) { const ex1 = hit[b] ? w() * hit[b] : 0; hit[b] *= .55; if (hit[b] < .01) hit[b] = 0; for (const m of R[b]) { const yy = m.c1 * m.y1 + m.c2 * m.y2 + ex1 * m.a * .02; m.y2 = m.y1; m.y1 = yy; y += yy; } }
+        o.d[i] = H(y); }
+      for (let t = 0; t < 2.02; t += .025) burst(o, t, .012, 900, 1.5, .018); // the armature chattering
+      band(o, 300, far ? 1600 : 6500); room(o, far ? [[37, .35], [61, .3], [89, .25], [131, .2]] : [[9, .18], [14, .14], [23, .1]]);
+      return norm(o, far ? .045 : .14, .25); }
+    case 'pickup': { // the kitchen phone's handset off the wall: hollow plastic lifting off the hook, the hook switch springing up, the cord knocking
+      const o = buf(.45); burst(o, 0, .03, 1800, .8, .25); modes(o, .008, [[410, .03, 1], [790, .02, .6], [1340, .012, .4], [2150, .006, .2]], .9);
+      modes(o, .05, [[2230, .05, .25], [3480, .02, .1]], .5); modes(o, .07, [[320, .02, .5], [680, .012, .3]], .5); modes(o, .19, [[520, .015, .4], [1100, .008, .2]], .3);
+      room(o, [[9, .15], [16, .1]]); return norm(o, .12, .05); }
+    case 'machine': { // the answering machine picks up: a relay clacks, the little cassette motor gets going, and the tape starts hissing out of its speaker
+      const o = buf(1.6); modes(o, 0, [[1850, .006, .8], [2950, .004, .5], [260, .02, .6], [610, .01, .35]], 1); modes(o, .034, [[1500, .004, .4], [420, .012, .3]], .6);
+      const s0 = .09 * sr | 0, H = bq('bp', 640, 3), M = bq('lp', 260, .8); let ph = 0, ph2 = 0;
+      for (let i = s0; i < o.L; i++) { const t = (i - s0) / sr, sp = Math.min(1, t / .25), fl = 1 + .01 * sin(TAU * 7 * t); ph += 55 * sp * fl / sr; ph2 += 620 * sp * fl / sr;
+        const env = Math.min(1, t / .05) * (t > 1.1 ? ex(-(t - 1.1) / .2) : 1); o.d[i] += (M((ph % 1) * 2 - 1) * .12 + H(w()) * .05 * sin(TAU * ph2) + w() * .012) * env; }
+      band(o, 250, 4500); return norm(o, .1, .1); }
+    case 'beep': { // the machine's beep: a square-ish 1 kHz out of a speaker the size of a quarter
+      const o = buf(.6), n = .52 * sr | 0; let ph = 0; for (let i = 0; i < n; i++) { ph += 1000 / sr; const s = sin(TAU * ph), e = Math.min(1, i / (.006 * sr), (n - i) / (.008 * sr)); o.d[i] = Math.tanh((s + sin(3 * TAU * ph) * .25) * 1.6) * e; }
+      band(o, 500, 3500); return norm(o, .07, .02); }
+    case 'hangup': { // on the machine's speaker, the line goes: the far receiver going down (a clunk down the wire), then the line's own click
+      const o = buf(.4); modes(o, 0, [[380, .02, .8], [700, .012, .5], [1200, .006, .3]], .5); const s1 = .09 * sr | 0;
+      for (let i = 0; i < .03 * sr; i++) o.d[s1 + i] += (i < 3 ? 1 : 0) * .9 + ex(-i / (.002 * sr)) * w() * .5 - (i < .02 * sr ? .3 * ex(-i / (.006 * sr)) : 0);
+      band(o, 300, 3400); return norm(o, .1, .05); }
+    case 'dial': { // the dial tone, US: 350 and 440 Hz together, out of the machine's speaker. two seconds that loop without a seam
+      const o = buf(2); for (let i = 0; i < o.L; i++) { const t = i / sr; o.d[i] = Math.tanh((sin(TAU * 350 * t) + sin(TAU * 440 * t)) * .9); }
+      const H = bq('hp', 300, .7), Lp = bq('lp', 3400, .7); for (let p = 0; p < 2; p++) for (let i = 0; i < o.L; i++) { const y = Lp(H(o.d[i])); if (p) o.d[i] = y; }
+      let m = 1e-9; for (const x of o.d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < o.L; i++) o.d[i] *= .032 / m; return o; }
+    case 'brick': { // mom's old emergency phone going off on vibrate: a fat little motor, and the battery cover rattling against it. twice
+      const o = buf(1.75), Rb = bq('bp', 2100, 1.4), B = bq('bp', 260, 1.2); for (const t0 of [0, 1.05]) { const s0 = t0 * sr | 0, n = .62 * sr | 0; let ph = 0;
+        for (let i = 0; i < n; i++) { const t = i / sr, up = Math.min(1, t / .07), dn = t > .55 ? 1 - (t - .55) / .07 : 1, f = 150 * up * (dn < 1 ? .6 + .4 * dn : 1) * (1 + .02 * sin(TAU * 5 * t)); ph += f / sr;
+          const x = sin(TAU * ph) + .5 * sin(2 * TAU * ph + .3) + .25 * sin(3 * TAU * ph), rat = (ph % 1) < .08 && r() < .5 ? w() : 0; o.d[s0 + i] += (B(x) * .7 + Rb(rat) * 1.4 + x * .1) * up * Math.max(0, dn); } }
+      return norm(o, .12, .04); }
+    case 't9': { // one key on the brick: a rubber key going down, and the little beep it makes
+      const o = buf(.13), f = 1660 * (1 + (v - 1) * .002); modes(o, 0, [[900 + v * 40, .006, .6], [2400, .002, .3]], .5); const s0 = .004 * sr | 0, n = .07 * sr | 0;
+      for (let i = 0; i < n; i++) { const t = i / sr, e = Math.min(1, i / (.003 * sr), (n - i) / (.004 * sr)); o.d[s0 + i] += Math.tanh(sin(TAU * f * t) * 2) * e * .5; }
+      band(o, 600, 3800); return norm(o, .045, .01); }
+    case 'walkman': { // play (0) or stop (1) on her walkman: a long chunky key, the head swinging up to the tape, the motor. never the lid
+      const o = buf(.9), stop = v === 1; burst(o, 0, .03, 2600, .9, .18);
+      if (!stop) { modes(o, .028, [[820, .012, 1], [1460, .008, .6], [2560, .004, .3], [185, .03, .6]], 1); modes(o, .062, [[600, .014, .5], [1240, .008, .25]], .6); }
+      else { modes(o, .024, [[1080, .01, .9], [1960, .006, .45], [250, .025, .6]], 1); modes(o, .05, [[335, .09, .14]], 1); }
+      const s0 = (stop ? .04 : .08) * sr | 0, H = bq('bp', 3800, .5); let ph = 0;
+      for (let i = s0; i < o.L; i++) { const t = (i - s0) / sr, f = stop ? 240 * ex(-t / .12) : 240 * Math.min(1, .7 + t / .6), e = stop ? ex(-t / .1) : Math.min(1, t / .12) * ex(-t / .5); ph += f / sr; o.d[i] += (sin(TAU * ph) * .05 + (stop ? 0 : H(w()) * .06)) * e; }
+      band(o, 120, 7000); return norm(o, .14, .1); }
+    case 'flash': { // the disposable: the plastic button, the shutter's little tsk, the flash going off, and its whine climbing as it charges up again
+      const o = buf(3.3); modes(o, 0, [[2150, .003, .5], [3420, .002, .35], [700, .008, .3]], .7); burst(o, .006, .008, 6000, .7, .35);
+      burst(o, .012, .004, 3000, .4, .5); burst(o, .014, .06, 900, .7, .12, 'lp');
+      const s0 = .22 * sr | 0; let ph = 0; for (let i = s0; i < o.L; i++) { const t = (i - s0) / sr, f = 2300 + 6400 * (1 - ex(-t / 1.05)); ph += f * (1 + .003 * sin(TAU * 6 * t)) / sr;
+        const e = Math.min(1, t / .1) * (t > 2.6 ? ex(-(t - 2.6) / .12) : 1) * (.8 + .2 * ex(-t / .6)); o.d[i] += sin(TAU * ph) * e * .045; }
+      return norm(o, .1, .1); }
+    case 'winder': { // the disposable's thumb wheel winding on: two strokes of the thumb, a ratchet under it, and the wheel locking at the end
+      const o = buf(1.05); const tick = (t, k) => modes(o, t, [[3700 * (.94 + r() * .12), .0016, 1], [2350 * (.94 + r() * .12), .0026, .6], [5300, .0009, .3]], k);
+      const stroke = (t0, n, len) => { const F = bq('bp', 1600, .8); for (let j = 0; j < n; j++) { const e = j / (n - 1), t = t0 + len * (e - .5 * e * e * .6 + .1 * (r() - .5) / n); tick(t, .5 + .5 * sin(Math.PI * e)); }
+        const s0 = t0 * sr | 0, m = len * sr | 0; for (let i = 0; i < m; i++) o.d[s0 + i] += F(w()) * .05 * sin(Math.PI * i / m); };
+      stroke(.02, 7, .36); stroke(.55, 5, .27); modes(o, .86, [[2100, .004, 1], [1300, .007, .7], [3500, .002, .4]], .9);
+      return norm(o, .08, .04); }
+    case 'bus': { // a city bus pulling out: the brakes letting go (pssht), the diesel climbing through first, a change, and away down the street
+      const o = buf(7.5); burst(o, 0, .55, 3800, .5, .5); burst(o, 0, .08, 1200, .7, .25);
+      const F1 = bq('bp', 120, 1), F2 = bq('bp', 470, 1.6), F3 = bq('bp', 1150, 2), C = bq('bp', 2900, 1.2), Lp = bq('lp', 4000, .7), Ti = bq('bp', 900, .6); let ph = 0, pu = 0, cl = 0;
+      for (let i = 0; i < o.L; i++) { const t = i / sr, rpm = t < .35 ? 650 : t < 2.6 ? 650 + 1250 * pw((t - .35) / 2.25, .8) : t < 2.95 ? 1900 - 800 * (t - 2.6) / .35 : 1100 + 500 * Math.min(1, (t - 2.95) / 2.5), fire = rpm / 20, thr = t < .35 ? .45 : t < 2.6 ? 1 : t < 2.95 ? .5 : .85;
+        ph += fire / sr; if (ph >= 1) { ph -= 1; pu = (.7 + r() * .6) * thr; cl = (.5 + r()) * thr; } pu *= .993; cl *= .9; const x = pu * (w() * .5 + 1) + w() * .03;
+        const away = t < 3 ? 1 : ex(-(t - 3) / 1.6), sp = Math.min(1, Math.max(0, t - .6) / 3); Lp.f(900 + 3100 * away);
+        o.d[i] += Lp(F1(x) * 1.1 + F2(x) * .8 + F3(x) * .35 + C(cl * w()) * .18 + Ti(w()) * .06 * sp) * (.35 + .65 * away) * Math.min(1, t / .2) * (t > 6.8 ? 1 - (t - 6.8) / .7 : 1) * (t > 3 ? away : 1); }
+      return norm(o, .14, .3); }
+    case 'doors': { // the bus doors: an air hiss, the glass panels folding, a rubber edge meeting rubber
+      const o = buf(1.1); burst(o, 0, .45, 4500, .45, .4); burst(o, .02, .3, 1600, .7, .12); modes(o, .24, [[175, .06, 1], [420, .03, .6], [960, .015, .35], [1650, .02, .2], [2420, .012, .14]], .8);
+      modes(o, .43, [[140, .04, .6], [380, .02, .3]], .5); return norm(o, .14, .05); }
+    case 'crow': case 'scrape': case 'plow': case 'tray': case 'clank': case 'chair': return fxAmb(name, v, sr, { r, w, bq, buf, modes, burst, crunch, norm, room, band });
+    case 'street': case 'cafeteria': case 'idle': case 'tape': return fxBed(name, sr, { r, w, bq, buf, modes, burst, norm, rms, room, band, loopy, at });
+  }
+  throw new Error('fxData: no such noise ' + key);
+}
+function fxAmb(name, v, sr, H) { // the things that happen now and then in a place (a bed sets them off): far, quiet, never twice the same way
+  const { r, w, bq, buf, modes, burst, crunch, norm, room, band } = H, sin = Math.sin, ex = Math.exp;
+  switch (name) {
+    case 'crow': { // a crow a few houses down: two or three caws
+      const o = buf(1.6), n = 2 + (v % 2); for (let j = 0; j < n; j++) { const t0 = j * (.33 + r() * .08), s0 = t0 * sr | 0, m = (.2 + r() * .06) * sr | 0, f0 = 560 + r() * 60, A = bq('bp', 1250, 2.5), B = bq('bp', 2300, 3); let ph = 0;
+        for (let i = 0; i < m; i++) { const e = i / m, f = f0 * (1.08 - .2 * e); ph += f / sr; const s = ((ph % 1) * 2 - 1) * (1 + .5 * w()), env = sin(Math.PI * Math.pow(e, .7)); o.d[s0 + i] += (A(s) + B(s) * .6) * env * (j === n - 1 ? .8 : 1); } }
+      band(o, 400, 2600); room(o, [[47, .3], [83, .25], [121, .2]]); return norm(o, .05, .2); }
+    case 'scrape': { // someone shovelling their walk, out of sight: the blade along the concrete, a toss of snow, the blade knocked clean
+      const o = buf(1.9), len = .6 + r() * .45, s0 = .02 * sr | 0, m = len * sr | 0, Fs = [[1120, 7], [2630, 9], [4300, 8]].map(([f, q]) => bq('bp', f * (.9 + r() * .2), q)); let rough = 0;
+      for (let i = 0; i < m; i++) { const e = i / m; rough += (w() - rough) * .02; const x = w() * (1 + rough * 3), env = Math.min(1, e / .1) * (e > .85 ? (1 - e) / .15 : 1); o.d[s0 + i] += Fs.reduce((s, F) => s + F(x), 0) * env * .5; }
+      crunch(o, len + .1, .25, 1500, 1400, .8, .4); burst(o, len + .3, .35, 2200, .6, .12); modes(o, len + .75, [[1480, .05, .5], [3330, .03, .3], [720, .03, .3]], .6);
+      band(o, 300, 4000); room(o, [[31, .3], [57, .2]]); return norm(o, .06, .2); }
+    case 'plow': { // the town's plow going by two streets over: a diesel, and the blade's long scrape
+      const o = buf(6.5), Fb = [[700, 4], [1550, 6], [2700, 7]].map(([f, q]) => bq('bp', f, q)), E = bq('bp', 140, 1); let ph = 0, pu = 0;
+      for (let i = 0; i < o.L; i++) { const t = i / sr, env = sin(Math.PI * Math.min(1, t / 6.5)); ph += 26 / sr; if (ph >= 1) { ph--; pu = .7 + r() * .6; } pu *= .995; o.d[i] = (E(pu * (1 + w() * .3)) * .9 + Fb.reduce((s, F) => s + F(w()), 0) * .25) * env * env; }
+      band(o, 90, 2200); return norm(o, .05, .3); }
+    case 'tray': { // a lunch tray put down hard: fiberglass on formica, the fork and the spoon on it, a milk carton rocking
+      const o = buf(.8); modes(o, 0, [[310 * (.9 + r() * .2), .04, 1], [760, .025, .6], [1390, .015, .45], [2240, .008, .3]], 1); burst(o, 0, .02, 2500, .7, .3);
+      for (let j = 0; j < 3 + (v % 2); j++) modes(o, .02 + r() * .12, [[2950 * (.9 + r() * .3), .06, .3], [5100 * (.9 + r() * .2), .03, .15]], .5 + r() * .5);
+      modes(o, .25 + r() * .1, [[480, .02, .4], [900, .012, .2]], .4); room(o, [[19, .3], [37, .25], [61, .2], [97, .15]]); return norm(o, .09, .1); }
+    case 'clank': { // the radiator under the windows: steam coming up into a cold pipe, bang, and the pipe ringing
+      const o = buf(1.8); modes(o, 0, [[95, .12, 1], [232, .2, .8], [517, .4, .5], [1134, .3, .3], [1871, .15, .15]], 1); burst(o, 0, .03, 1500, .8, .3);
+      if (v) modes(o, .21, [[232, .15, .5], [517, .3, .3], [1134, .2, .15]], .6); room(o, [[23, .3], [41, .25], [67, .2]]); return norm(o, .1, .3); }
+    case 'chair': { // a plastic chair dragged back on the lino
+      const o = buf(.9), m = (.35 + r() * .3) * sr | 0, F = bq('bp', 420 + r() * 200, 4), G = bq('bp', 1300, 3); let ph = 0;
+      for (let i = 0; i < m; i++) { const e = i / m; ph += (38 + 20 * sin(Math.PI * e)) / sr; const st = (ph % 1) < .2 ? 1 : 0, x = st * (1 + w() * .5) + w() * .2; o.d[i] = (F(x) + G(x) * .4) * sin(Math.PI * e); }
+      room(o, [[19, .3], [37, .25], [61, .2]]); return norm(o, .05, .1); }
+  }
+}
+function fxBed(name, sr, H) { // the places: loops long enough not to be heard going round, worked out so the end runs into the start
+  const { r, w, bq, buf, burst, rms, room, band, loopy, at } = H, sin = Math.sin, ex = Math.exp, pw = Math.pow;
+  switch (name) {
+    case 'street': { // a residential street in February: the main road a few blocks off, cars hissing through slush now and then, the wind along the banks
+      const S = 12, o = buf(S, 2);
+      for (let c = 0; c < 2; c++) { const L1 = bq('lp', 380, .7), L2 = bq('lp', 380, .7), Wd = bq('bp', 520, .8), Wh = bq('bp', 1450, 1.4); let b = 0;
+        loopy(o, c, i => { const t = i / sr; b = b * .995 + w() * .05; const g = .55 + .25 * sin(TAU * 2 * t / S + c) + .2 * sin(TAU * 3 * t / S + 1.7 + c * .5), gw = pw(Math.max(0, g), 2.2);
+          return L2(L1(b)) * .3 + Wd(w()) * .22 * gw + Wh(w()) * .05 * gw * gw; }); }
+      for (let k = 0; k < 3; k++) { const t0 = (k * 4.1 + r() * 2) * sr | 0, n = (4 + r() * 2) * sr | 0, dir = r() < .5 ? 1 : -1, F = [bq('bp', 900, .7), bq('bp', 900, .7)], E = bq('lp', 160, .7); // a car going by, out of sight
+        for (let i = 0; i < n; i++) { const e = i / n, env = pw(sin(Math.PI * e), 3), x = w(), pan = .5 + dir * (e - .5) * .9, f = 600 + 1500 * env; if (i % 64 === 0) { F[0].f(f); F[1].f(f); }
+          const eng = E(w()) * 2; for (let c = 0; c < 2; c++) at(o, t0 + i, (F[c](x) * .5 + eng * .3) * env * .35 * (c ? pan : 1 - pan), c); } }
+      return rms(o, .1); }
+    case 'cafeteria': { // a middle-school lunchroom heard from inside it: everyone talking at once (nobody you can make out), feet, the fans
+      const S = 12, o = buf(S, 2), V = 18;
+      for (let k = 0; k < V; k++) { const f0 = 175 + r() * 120, pan = r(), A = bq('bp', 500, 4), B = bq('bp', 1500, 5), dist = .35 + r() * .65; let t = r() * S, ph = 0; const end = t + S;
+        while (t < end) { const talk = 1 + r() * 2.5; for (let u = 0; u < talk; ) { const d = .09 + r() * .14, s0 = t * sr | 0, n = d * sr | 0, F1 = 300 + r() * 500, F2 = 900 + r() * 1300, p0 = f0 * (.9 + r() * .25), p1 = p0 * (.85 + r() * .25), loud = .5 + r() * .5;
+            A.f(F1); B.f(F2); for (let i = 0; i < n; i++) { const e = i / n; ph += (p0 + (p1 - p0) * e) / sr; const g = (ph % 1) < .3 ? 1 : 0, s = (A(g) + B(g) * .5) * sin(Math.PI * e) * loud * dist; at(o, s0 + i, s * (1 - pan), 0); at(o, s0 + i, s * pan, 1); }
+            t += d + r() * .05; u += d; }
+          t += .25 + r() * 1.2; } }
+      for (let c = 0; c < 2; c++) { const Lp = bq('lp', 2300, .7), Lp2 = bq('lp', 2300, .7), Hv = bq('lp', 200, .7); let b = 0; const tmp = new Float32Array(o.L); tmp.set(o.d.subarray(c * o.L, c * o.L + o.L)); for (let i = 0; i < o.L; i++) o.d[c * o.L + i] = 0;
+        loopy(o, c, i => { b = b * .99 + w() * .02; return Lp2(Lp(tmp[i])) + Hv(b) * .6 + w() * .004; });
+        room(o, [[29 + c * 4, .45], [53 + c * 6, .35], [89 + c * 3, .28], [137 + c * 5, .2]], c); }
+      return rms(o, .1); }
+    case 'idle': { // a bus waiting at the curb: a diesel ticking over, through the cold
+      const S = 3.1875, o = buf(S), n = Math.round(S * 32), F1 = bq('bp', 120, 1), F2 = bq('bp', 470, 1.6), C = bq('bp', 2900, 1.2), Lp = bq('lp', 2200, .7), ex1 = new Float32Array(o.L), cl = new Float32Array(o.L);
+      for (let k = 0; k < n; k++) { const s0 = Math.round(k * o.L / n + w() * sr * .0015), a = .7 + r() * .6; for (let j = 0; j < .02 * sr; j++) { const idx = ((s0 + j) % o.L + o.L) % o.L; ex1[idx] += a * ex(-j / (.004 * sr)) * (1 + w() * .5); cl[idx] += a * ex(-j / (.0008 * sr)) * w() * .6; } }
+      loopy(o, 0, i => Lp(F1(ex1[i]) * 1.1 + F2(ex1[i]) * .8 + C(cl[i]) * .2 + w() * .01)); return rms(o, .1); }
+    case 'tape': { // tape hiss out of a small speaker, with the capstan motor faintly under it: the answering machine's, or her walkman's
+      const S = 3, o = buf(S), H = bq('hp', 1500, .7), Lp = bq('lp', 7000, .7);
+      loopy(o, 0, i => { const t = i / sr; return Lp(H(w())) * (1 + .08 * sin(TAU * 4 * t / S * 3)) + sin(TAU * 55 * t) * .02 + sin(TAU * 110 * t) * .01; }); return rms(o, .1); }
+  }
+}
+// ---------- 2003: the house's phones, her walkman, the street, the lunchroom, the bus ----------
+// worked out ahead like the piano (fxData, in the worker), played from buffers. SOUND('ring', 2), BED('street', 1); a scene can also call SFX.step() itself, each frame a boot lands
+const FXSURF = { snow: 1, packed: 1 }; // what a boot can land on: snow (fresh, it crunches) or packed (the plowed sidewalk, it squeaks)
+const FXK = { step: 6, run: 4, faceplant: 0, ring: 2, pickup: 0, machine: 0, beep: 0, hangup: 0, dial: 0, brick: 0, t9: 3, walkman: 2, flash: 0, winder: 0, bus: 0, doors: 0,
+  crow: 2, scrape: 2, plow: 0, tray: 3, clank: 2, chair: 2, street: 0, cafeteria: 0, idle: 0, tape: 0 }; // name: how many takes (0: one, no number on it)
+const FXAMB = { street: [['crow', 1 / 28, .7], ['scrape', 1 / 15, .8], ['plow', 1 / 70, .8]], cafeteria: [['tray', 1 / 4, .8], ['chair', 1 / 6, .7], ['clank', 1 / 35, .6]] }; // a bed's now-and-then noises: [name, times a second, how loud]
+const FXHEAVY = { street: 4, cafeteria: 4, idle: 2, tape: 2, bus: 2, plow: 2 }; // too long to work out in the middle of a frame (they wait for the worker); the number: the sample rate divided by it
+const FXB = {}, FXD = {}; // buffers ready to play; samples back from the worker, waiting to become buffers
+function fxKeys(name) { const n = FXK[name]; if (n == null) return []; if (name === 'step' || name === 'run') { const o = []; for (const s in FXSURF) for (let i = 0; i < n; i++) o.push(name + '.' + s + '.' + i); return o; }
+  if (!n) return [name]; const o = []; for (let i = 0; i < n; i++) o.push(name + '.' + i); return o; }
+function fxRate(key) { return Math.round(Snd.a.sampleRate / (FXHEAVY[key.split('.')[0]] || 2)); }
+function fxWarm(...names) { if (!Snd.a) return; for (const nm of names) { for (const k of fxKeys(nm)) swAsk(['f', k, fxRate(k)]); if (FXAMB[nm]) for (const [e] of FXAMB[nm]) fxWarm(e); if (nm === 'street') fxWarm('step', 'run'); } } // ask for a noise (or a bed, and its now-and-then noises) about 15 s ahead
+function fxBuf(key, wait) { // the buffer, if it's ready. not ready: a small one is worked out here and now; a heavy one (or wait) is asked for, and this time there's nothing
+  if (FXB[key]) return FXB[key]; if (!Snd.a) return null; const sr = fxRate(key); let D = FXD[key]; delete FXD[key];
+  if (!D) { if (wait || FXHEAVY[key.split('.')[0]]) { swAsk(['f', key, sr]); return null; } const o = fxData(key, sr); D = { d: o.d, ch: o.ch }; }
+  const L = D.d.length / D.ch, b = Snd.a.createBuffer(D.ch, L, sr); for (let c = 0; c < D.ch; c++) { const s = D.d.subarray(c * L, c * L + L); if (b.copyToChannel) b.copyToChannel(s, c); else b.getChannelData(c).set(s); } return FXB[key] = b; }
+function fxPlay(key, o) { // one take, now (o.at seconds from now), o.v loud, o.pan -1..1, o.rate, into o.bus (the world: outdoors, muffled by her headphones; or the house's room)
+  if (!Snd.a || !Snd.on) return null; o = o || {}; const b = fxBuf(key); if (!b) return null; const a = Snd.a, t = a.currentTime + Math.max(0, o.at || 0), s = a.createBufferSource(), g = a.createGain(); s.buffer = b; if (o.rate) s.playbackRate.value = o.rate;
+  g.gain.value = o.v == null ? 1 : o.v; s.connect(g); let n = g; if (o.pan && a.createStereoPanner) { const p = a.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); n = p; } n.connect(o.bus || Snd.fx); s.start(t); return s; }
+function fxTake(name, surf) { const ks = fxKeys(name).filter(k => !surf || k.split('.')[1] === surf), last = Snd['fx_' + name]; let k = ks[Math.random() * ks.length | 0]; if (ks.length > 1 && k === last) k = ks[(ks.indexOf(k) + 1) % ks.length]; Snd['fx_' + name] = k; return k; } // a different take from last time
+function fxStep(name, surf, v, pan, at) { if (surf && !FXSURF[surf]) throw new Error('SFX.' + name + ': no such surface ' + surf); fxPlay(fxTake(name, surf || 'snow'), { v: v == null ? 1 : v, pan, at, rate: .95 + Math.random() * .1, bus: Snd.wd }); }
+function fxRing(n, far) { // the kitchen phone: n rings, two seconds on and four off, as phones did. pickup() stops it mid-ring
+  Snd.rings = (Snd.rings || []).concat([...Array(Math.max(1, n || 1))].map((_, i) => fxPlay('ring.' + (far ? 1 : 0), { at: i * 6, bus: far ? Snd.m : Snd.fx })).filter(Boolean)); }
+function fxRingStop() { if (!Snd.a) return; const t = Snd.a.currentTime; for (const s of Snd.rings || []) try { s.stop(t + .03); } catch (_) {} Snd.rings = []; }
+function fxDial(sec) { if (!Snd.a || !Snd.on) return; const b = fxBuf('dial'); if (!b) return; const a = Snd.a, t = a.currentTime, s = a.createBufferSource(), g = a.createGain(), D = sec || 4; s.buffer = b; s.loop = true;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .02); g.gain.setValueAtTime(1, t + D); g.gain.linearRampToValueAtTime(0, t + D + .03); s.connect(g); g.connect(Snd.fx); s.start(t); s.stop(t + D + .05); Snd.dl = s; }
+const FXBED = {}; // the beds that loop: street, cafeteria, idle, tape. a bed comes in when its buffer is ready (it's asked for 15 s ahead, so normally it already is)
+function fxBeds(bed, on, now) { // every frame: the 2003 beds up or down, the walkman's ears, and now and then something happens out there
+  if (!Snd.wd) return; const wk = on ? bed.walkman : 0, both = wk >= .75, tau = .12;
+  for (const nm of ['street', 'cafeteria', 'idle', 'tape']) { const lv = on * Math.max(bed[nm], nm === 'tape' ? wk * .5 : 0) * BEDS[nm]; let B = FXBED[nm];
+    if (!B && lv > 0) { const b = fxBuf(nm, 1); if (b) { const s = Snd.a.createBufferSource(), g = Snd.a.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(nm === 'tape' ? Snd.m : Snd.wd); s.start(now, Math.random() * b.duration); B = FXBED[nm] = { s, g }; } }
+    if (B) B.g.gain.setTargetAtTime(lv, now, nm === 'tape' ? .05 : .7); }
+  const W = Snd.wk; W.dry.gain.setTargetAtTime(wk ? 0 : 1, now, tau); W.g.gain.setTargetAtTime(wk ? (both ? 1 : .55) : 0, now, tau); if (W.pan.pan) W.pan.pan.setTargetAtTime(wk && !both ? -.8 : 0, now, tau); W.hp.frequency.setTargetAtTime(both ? 140 : 330, now, tau);
+  Snd.wl.frequency.setTargetAtTime(wk ? (both ? 650 : 3200) : 18000, now, tau); Snd.wg.gain.setTargetAtTime(wk ? (both ? .5 : .85) : 1, now, tau); // the headphones: the world muffled under her music; one ear off and it comes back
+  const pt = performance.now(), dt = Math.min(.1, (pt - (Snd.ambT || pt)) / 1000); Snd.ambT = pt; if (!on || fast || document.hidden) return;
+  for (const nm in FXAMB) if (bed[nm] > 0) for (const [e, rate, v] of FXAMB[nm]) if (Math.random() < rate * dt) fxPlay(fxTake(e), { v: v * bed[nm] * (.6 + .4 * Math.random()), pan: (Math.random() * 2 - 1) * .7, rate: .94 + Math.random() * .12, bus: Snd.wd }); }
+function fxReset() { if (!Snd.a) return; const t = Snd.a.currentTime; for (const nm in FXBED) { const B = FXBED[nm]; B.g.gain.cancelScheduledValues(t); B.g.gain.setValueAtTime(0, t); } fxRingStop(); if (Snd.dl) try { Snd.dl.stop(t); } catch (_) {} }
+function fxAhead(soon) { for (const it of TL) if ((it.k === 'snd' && FXK[it.name] != null) || (it.k === 'bed' && FXK[it.name] != null && it.level > 0)) { if (soon(it.t0)) fxWarm(it.name); } else if (it.k === 'bed' && it.name === 'walkman' && it.level > 0 && soon(it.t0)) fxWarm('tape'); }
 // ---------- sound worked out ahead, off the page's own thread ----------
 // the felt piano's notes and the plucked strings are pure arithmetic (pnoData, ksData), 10-40 ms each on a slow phone. a frame that has to work out
 // three new strings at once (a section's first chord) stutters. so they're asked for ahead: the piano's 34 notes when the sound starts, a section's
 // strings about 15 s before it plays (ksAhead: what's on the timeline, a gate's music, a flight's), and a worker does the sums. where there's no worker, the same jobs run
 // here, one every 25 ms. anything asked for before it's ready is worked out there and then, as before
 const SW = { w: null, q: [], asked: new Set(), slow: false };
-function swAsk(job) { const key = job.join(); if (SW.asked.has(key)) return; if (job[0] === 'p' ? PNO[job[1]] || PNOD[job[1]] : KS[job[2] + job[1]] || KSD[job[2] + job[1]]) return; SW.asked.add(key); SW.q.push(job); swPump(); }
-function swDone(job, d, rate) { if (job[0] === 'p') { if (!PNO[job[1]]) PNOD[job[1]] = d; } else { const id = job[2] + job[1]; if (!KS[id]) KSD[id] = { d, rate }; } }
+function swAsk(job) { const key = job.join(); if (SW.asked.has(key)) return; if (job[0] === 'p' ? PNO[job[1]] || PNOD[job[1]] : job[0] === 'f' ? FXB[job[1]] || FXD[job[1]] : KS[job[2] + job[1]] || KSD[job[2] + job[1]]) return; SW.asked.add(key); SW.q.push(job); swPump(); }
+function swDone(job, d, rate) { if (job[0] === 'f') { if (!FXB[job[1]]) FXD[job[1]] = { d, ch: rate }; return; } if (job[0] === 'p') { if (!PNO[job[1]]) PNOD[job[1]] = d; } else { const id = job[2] + job[1]; if (!KS[id]) KSD[id] = { d, rate }; } }
 function swPump() { if (!Snd.a || !SW.ready) return; if (SW.w) { for (const j of SW.q.splice(0)) SW.w.postMessage(j); return; }
-  if (SW.slow) return; SW.slow = true; const go = () => { const j = SW.q.shift(); if (!j || !Snd.a) { SW.slow = false; return; } if (j[0] === 'p') { if (!PNO[j[1]]) pnoBuf(j[1]); } else if (!KS[j[2] + j[1]]) ksBuf(j[1], j[2]); setTimeout(go, 25); }; go(); }
+  if (SW.slow) return; SW.slow = true; const go = () => { const j = SW.q.shift(); if (!j || !Snd.a) { SW.slow = false; return; } if (j[0] === 'p') { if (!PNO[j[1]]) pnoBuf(j[1]); } else if (j[0] === 'f') { if (!FXB[j[1]] && !FXD[j[1]]) { const o = fxData(j[1], j[2]); FXD[j[1]] = { d: o.d, ch: o.ch }; } } else if (!KS[j[2] + j[1]]) ksBuf(j[1], j[2]); setTimeout(go, 25); }; go(); }
 function swStart() { if (SW.ready || !Snd.a) return; SW.ready = true; const sr = Snd.a.sampleRate;
-  try { const src = `const TAU = Math.PI * 2, clamp = ${clamp}, mf = ${mf}, KSP = ${JSON.stringify(KSP)}; ${rng}; ${pnoData}; ${ksData};
-      onmessage = e => { const j = e.data; if (j[0] === 'p') { const d = pnoData(j[1], ${Math.round(sr / 2)}); postMessage([j, d], [d.buffer]); } else { const r = ksData(j[1], j[2], ${sr}); postMessage([j, r.d, r.rate], [r.d.buffer]); } };`;
+  try { const src = `const TAU = Math.PI * 2, clamp = ${clamp}, mf = ${mf}, KSP = ${JSON.stringify(KSP)}; ${rng}; ${pnoData}; ${ksData}; ${fxData}; ${fxAmb}; ${fxBed};
+      onmessage = e => { const j = e.data; if (j[0] === 'f') { const o = fxData(j[1], j[2]); postMessage([j, o.d, o.ch], [o.d.buffer]); return; } if (j[0] === 'p') { const d = pnoData(j[1], ${Math.round(sr / 2)}); postMessage([j, d], [d.buffer]); } else { const r = ksData(j[1], j[2], ${sr}); postMessage([j, r.d, r.rate], [r.d.buffer]); } };`;
     const u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); SW.w = new Worker(u);
     SW.w.onmessage = e => swDone(e.data[0], e.data[1], e.data[2]);
     SW.w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); try { SW.w.terminate(); } catch (_) {} SW.w = null; URL.revokeObjectURL(u); SW.asked.clear(); swPump(); }; // (a worker that can't run: do it here instead, asked for again as needed)
@@ -1219,7 +1446,7 @@ function ksWarm(name) { const S = SEC[name]; if (!S) return; const pats = new Se
 let KSAT = 0; function ksAhead(cur) { const now = performance.now(); if (!SW.ready || now - KSAT < 500) return; KSAT = now; const soon = t => t > T - 1 && t < T + 15; // twice a second, what's coming
   for (const it of TL) if (it.k === 'mus' && it.name && soon(it.t0)) ksWarm(it.name === 'wings' && !FLIGHTS[it.page] ? 'wings1' : it.name);
   for (const g of GATES) if (!g.done && soon(g.t0)) { if (g.music) ksWarm(g.music); if (g.waitMusic) ksWarm(g.waitMusic); }
-  for (const pg of [cur, cur + 1]) { const F = FLIGHTS[pg]; if (F && F.fly + F.dur > T && F.grab < T + 15) { ksWarm('rise'); ksWarm('wings'); } } } // ('fly' is on the timeline when it's wanted)
+  for (const pg of [cur, cur + 1]) { const F = FLIGHTS[pg]; if (F && F.fly + F.dur > T && F.grab < T + 15) { ksWarm('rise'); ksWarm('wings'); } } fxAhead(soon); } // ('fly' is on the timeline when it's wanted)
 function pn(n, v, at, bus, len) { if (!Snd.a || !n) return; const a = Snd.a, t = a.currentTime + Math.max(0, at), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = pnoBuf(n); s.playbackRate.value = 1 + (Math.random() - .5) * .003;
   f.type = 'lowpass'; f.frequency.value = 650 + 1700 * Math.min(1, v); f.Q.value = .5; g.gain.setValueAtTime(v * .095, t); if (len) g.gain.setTargetAtTime(0, t + len, .07); s.connect(f); f.connect(g); g.connect(bus || Snd.hm); s.start(t); s.stop(t + (len ? len + .6 : s.buffer.duration)); }
 // a soft held chord under everything (a pad): a triangle and a quiet saw per note, a hair apart, kept dark. it comes in slowly and goes slowly. it steps back furthest when she talks
@@ -1390,7 +1617,7 @@ function tuneTick(want) { // follows the story: a new section starts on the next
 function musicFadeOut(sec) { // the diary closes: no new notes, and whatever is still ringing (and any air or rain) dies away over sec seconds
   MZ.off = true; if (!Snd.a) return; const t = Snd.a.currentTime, d = Math.max(.05, sec || 2); for (const g of [Snd.mu, Snd.wind, Snd.rain, Snd.g, Snd.gg]) if (g) { const p = g.gain, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(0, t + d); } } // (from where it is now: cancelAndHoldAtTime let the ramp start from its last event, seconds ago, and the music dropped 8 dB at once)
 function soundReset() { // a fresh play: every cue can fire again, the score starts from silence, the buses are back up
-  for (const k in CUES) delete CUES[k]; Object.assign(MZ, { want: null, sec: null, pend: null, i: 0, next: 0, off: false, gs: null, idle: false }); for (const k in SEC) if (SEC[k].st) SEC[k].st = { lt: {} }; for (const d of MZ.dr.splice(0)) d.stop(.3); Object.assign(Snd, { ds: 0, rp: null, fk: null, ck: null, lb: null, pp: null, pv: 0, pt: null, sy: 0, vu: 0 }); 
+  fxReset(); for (const k in CUES) delete CUES[k]; Object.assign(MZ, { want: null, sec: null, pend: null, i: 0, next: 0, off: false, gs: null, idle: false }); for (const k in SEC) if (SEC[k].st) SEC[k].st = { lt: {} }; for (const d of MZ.dr.splice(0)) d.stop(.3); Object.assign(Snd, { ds: 0, rp: null, fk: null, ck: null, lb: null, pp: null, pv: 0, pt: null, sy: 0, vu: 0 }); 
   if (!Snd.a) return; const t = Snd.a.currentTime; choke(t); for (const [g, v] of [[Snd.mu, MUS], [Snd.ml, 1], [Snd.pk, 1], [Snd.pd, 1], [Snd.m, 1], [Snd.vd, 0]]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v, t); } for (const g of [Snd.wind, Snd.rain, Snd.g, Snd.gg, Snd.room, Snd.hum]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); } }
 const CUES = {}; function cue(id, t, fn) { if (CUES[id] || T < t) return; CUES[id] = 1; if (T < t + .6) fn(); } // each noise once, and not at all if you skipped past it
 // her recorded lines. the prologue's are inside the page; every other chapter's are fetched from vo/<chapter>/ while you play (the next one's
@@ -1446,8 +1673,8 @@ function soundScript(cur, waiting) {
     if (Snd.wind) { Snd.wind.gain.setTargetAtTime(wv, now, .08); Snd.wf.frequency.setTargetAtTime(wh, now, .08); } } // air going past
   else if (Snd.wind) Snd.wind.gain.setTargetAtTime(0, now, .05);
   for (const it of TL) if (it.k === 'snd' && !it.done && T >= it.t0) { it.done = 1; if (T < it.t0 + .6) try { SFX[it.name](...it.args); } catch (e) { console.error(e); } } // SOUND()
-  const bed = { hum: 0, rain: 0, crickets: 0, room: 1 }; for (const it of TL) if (it.k === 'bed' && T >= it.t0) bed[it.name] = it.level; const on = Snd.on && T < ENDT + .3 ? 1 : 0; // BED()
-  if (Snd.hum) Snd.hum.gain.setTargetAtTime(on * bed.hum * BEDS.hum, now, .5); if (Snd.rain) Snd.rain.gain.setTargetAtTime(on * bed.rain * BEDS.rain, now, .35);
+  const bed = { hum: 0, rain: 0, crickets: 0, room: 1, street: 0, cafeteria: 0, idle: 0, tape: 0, walkman: 0 }; for (const it of TL) if (it.k === 'bed' && T >= it.t0) bed[it.name] = it.level; const on = Snd.on && T < ENDT + .3 ? 1 : 0; // BED()
+  if (Snd.hum) Snd.hum.gain.setTargetAtTime(on * bed.hum * BEDS.hum, now, .5); if (Snd.rain) Snd.rain.gain.setTargetAtTime(on * bed.rain * BEDS.rain, now, .35); fxBeds(bed, on, now);
   if (on && bed.crickets > 0 && !fast && !document.hidden && Math.random() < bed.crickets * BEDS.crickets) cricket(0);
   if (Snd.room) Snd.room.gain.setTargetAtTime(Snd.on && started && T < ENDT + 1.3 ? ROOM * bed.room : 0, now, T > ENDT ? 1.1 : .6); // the room she's writing in. you only notice it when everything else stops
   if (T > ENDT) cue('last', ENDT + .2, SFX.last); if (performance.now() - OPENAT < 900 && T < .1) cue('open', 0, SFX.open); // the last chord, and the cover opening at the start (the timeline waits for it)
