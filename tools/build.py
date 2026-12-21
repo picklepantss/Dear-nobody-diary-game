@@ -61,6 +61,7 @@ def check(src, engine, files):
         for ln, code, com in jscheck.line_comments(js, html):
             if jscheck.looks_like_code(com): out.append(f'{path}:{ln}: a // note in the middle of a line, with code after it (it never runs): //{com.strip()[:90]}')
     sec, damp, sfx, beds = (jscheck.top_keys(engine, k) for k in ('SEC', 'DAMP', 'SFX', 'BEDS'))
+    fxk, surf = jscheck.top_keys(engine, 'FXK'), jscheck.top_keys(engine, 'FXSURF')
     ids = {l.split('\t')[0] for l in open(os.path.join(ROOT, 'vo/lines.tsv'), encoding='utf-8').read().splitlines()[1:] if l.strip()}
     known = {'MUSIC': sec | damp, 'SOUND': sfx, 'BED': set(beds), 'SAY': ids, 'SPEAK': ids, 'MARKSAY': ids}
     what = {'MUSIC': 'section of the score (SEC) or MUSIC(\'cut\'/\'hush\')', 'SOUND': 'noise (SFX)', 'BED': 'bed (BEDS)', 'SAY': 'voice line in vo/lines.tsv', 'SPEAK': 'voice line in vo/lines.tsv', 'MARKSAY': 'voice line in vo/lines.tsv'}
@@ -73,6 +74,11 @@ def check(src, engine, files):
             if m.group(3) not in sec: out.append(f'{rel}:{clean.count(chr(10), 0, m.start()) + 1}: {m.group(1)}: {m.group(3)!r}: there is no such section of the score (SEC)')
         for m in re.finditer(r'\bSFX\.(\w+)', clean):
             if m.group(1) not in sfx: out.append(f'{rel}:{clean.count(chr(10), 0, m.start()) + 1}: SFX.{m.group(1)}: there is no such noise')
+        for m in re.finditer(r'(?:\bSOUND\(\s*([\'"])(step|run)\1\s*,|\bSFX\.(step|run)\()\s*([\'"])(\w+)\4', clean):  # a boot lands on a surface the engine has (FXSURF)
+            if m.group(5) not in surf: out.append(f'{rel}:{clean.count(chr(10), 0, m.start()) + 1}: {m.group(2) or m.group(3)}({m.group(5)!r}): there is no such surface (FXSURF: {", ".join(sorted(surf))})')
+        for m in re.finditer(r'\bfxWarm\(([^)]*)\)', clean):  # fxWarm asks ahead for 2003 noises and beds by name (FXK)
+            for n in re.findall(r'[\'"](\w+)[\'"]', m.group(1)):
+                if n not in fxk: out.append(f'{rel}:{clean.count(chr(10), 0, m.start()) + 1}: fxWarm({n!r}): there is no such noise or bed (FXK)')
     return out
 
 def build(inline_all):

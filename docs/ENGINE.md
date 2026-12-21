@@ -30,6 +30,8 @@ one is already the engine's. Chapters export nothing: they talk to each other th
   runs `b()`: it has eaten code twice). Put the note at the end of the line, or use `/* ... */` mid-line.
 - a chapter or module calls `MUSIC`, `SOUND` or `BED` with a name the engine doesn't have (`SEC` and `DAMP`, `SFX`,
   `BEDS`), gives a gate a `music:`/`waitMusic:` that isn't a section, or uses `SFX.<name>` that doesn't exist;
+- a boot lands on a surface the engine doesn't have (`SOUND('step', 'ice')`, `SFX.run('mud')`: `FXSURF`), or `fxWarm` names a
+  2003 noise or bed that isn't in `FXK`;
 - a `SAY` or `SPEAK` names a line that isn't in `vo/lines.tsv`.
 Only string literals can be checked; `MUSIC`, `SOUND` and `BED` also throw at run time on a name they don't know.
 
@@ -142,7 +144,7 @@ Everything is placed on one clock. Each helper adds at the end (`TEND`) and move
 | `CORNER(text)` | She writes the countdown in the corner now (`cornerText(days)` makes the words; `cornerText()` is just `OTIS BACK: SUN 6PM`). Chapters with `days` do this themselves on their first page. |
 | `MUSIC(name)` | The score from now on: a section name (below), `null` (let it ring out at the end of the bar), `'cut'` (a hand on the strings, at once) or `'hush'` (about a second). |
 | `SOUND(name, ...args)` | One noise, now (not if you skipped past it). Names below. |
-| `BED(name, level)` | A sound that stays on until changed: `hum` (the lamp), `rain`, `crickets` (chirps now and then), `room` (on at 1 by default). `level` 0..1. Every chapter starts with them off (room on). |
+| `BED(name, level)` | A sound that stays on until changed: `hum` (the lamp), `rain`, `crickets` (chirps now and then), `room` (on at 1 by default), and the 2003 places: `street`, `cafeteria`, `idle` (a bus at the curb), `tape` (tape hiss out of a small speaker), and `walkman` (her headphones: 1 both ears on, .5 one ear off; see Sound). `level` 0..1. Every chapter starts with them off (room on). |
 
 ## Gates
 
@@ -265,6 +267,34 @@ ch7), `tap` (the lid set down but not shut: dull, no snap), `buzz` (phone on the
 ~3.8 s), `rustle` (crickets in their tub), `chirp` (one cricket), `paper` (a sheet put down), `page` (a page turned),
 `pop` (something appears), `thud`, `ribbit`, `jeer`, `sigh`, `lift` (feet leave the page), `open`, `close`, `last`
 (the book's last chord).
+
+**2003** (the period and the living scenes). All of these are worked out ahead in the sound worker (`fxData`) and played from buffers, and none of them is the lid click. Args are optional.
+
+| name | what | args |
+|---|---|---|
+| `ring` | the kitchen phone: two bells and a clapper, 2 s on and 4 s off, as US phones rang | `ring(n, far)`: `n` rings (1), each 6 s after the last; `far` 1: one floor away (the contents page's faint ring) |
+| `pickup` | the wall phone's handset lifted off the hook. It stops a ring in progress | |
+| `machine` | the answering machine picks up: a relay, the little cassette motor, then hiss. Follow with `BED('tape', 1)` while the message plays (her words on the page) and while the line is silent | |
+| `beep` | the machine's beep, out of its small speaker | |
+| `hangup` | the line going dead on the machine's speaker: a far clunk, then the line's click | |
+| `dial` | the US dial tone (350 + 440 Hz) on the machine's speaker | `dial(sec)`, 4 s by default |
+| `brick` | mom's old emergency phone on vibrate, twice, with the battery cover rattling | |
+| `t9` | keys thumbed into the brick: a rubber key and its beep | `t9(n, gap)`: `n` keys (1), about `gap` s apart (.17, uneven like a thumb) |
+| `walkman` | her Walkman's play key (heavy, then the motor). `walkman(0)`: the stop key | `walkman(on)` |
+| `step`, `run` | a boot in snow. Six takes of `step` and four of `run` per surface, never the same take twice running, a few % of pitch either way. `run` is shorter and heavier, with powder kicked up | `step(surface, loud, pan, at)`: `surface` `'snow'` (fresh, it crunches) or `'packed'` (the plowed sidewalk at 15°F, it squeaks), `loud` (1), `pan` -1..1, `at` (s from now). A scene calls `SFX.step('packed', .8, -.2)` itself as each boot lands (on twos: every other drawing) |
+| `faceplant` | into a snowbank: a muffled whump, the bank giving way, powder sifting down for a second and a half | |
+| `flash` | the disposable camera: the button, the shutter, the flash, and its whine climbing as it charges again (3 s) | |
+| `winder` | the disposable's thumb wheel: two strokes of a ratchet and the lock at the end | |
+| `bus` | a city bus pulling out: the brakes let go (pssht), first gear, a change, and away (7 s) | |
+| `doors` | the bus doors: an air hiss, the panels folding, rubber meeting rubber | |
+
+`step`, `run`, `faceplant`, `flash`, `winder`, `bus`, `doors` and the beds `street`, `cafeteria` and `idle` go through **the world** (`Snd.wd`), which her headphones muffle; the room's echo isn't on it (the room is hers). The phones and the machine are in the house's room.
+
+The beds: `street` (a residential street in February: the main road a few blocks off, a car hissing through slush now and then, wind along the banks; and now and then, from out of sight, a crow, someone shovelling, the town's plow), `cafeteria` (a middle-school lunchroom from inside: everyone talking at once and nobody you can make out, the fans; and now and then a tray put down, a chair dragged, the radiator clanking), `idle` (a diesel bus at the curb), `tape` (hiss and a faint capstan motor out of a small speaker). The now-and-then noises are picked fresh each time (`FXAMB`), so a long scene doesn't loop audibly.
+
+**The Walkman** (`BED('walkman', level)`): at 1 the score is heard as it sounds through cheap foam headphones (thinner, a slight tape wow, the `tape` hiss under it) and the world is muffled under it. At .5 (one headphone slid off) the music drops into one ear, quieter and thinner, and the world comes back. 0 is off. Switch with `SOUND('walkman', 1)` and `BED('walkman', 1)` on the same beat; play the score with `MUSIC()` as usual.
+
+Asking ahead: everything on the timeline (`SOUND`, `BED`) is asked for about 15 s before it plays (`fxAhead`), so it's ready. A bed that isn't ready yet comes in when it is. A scene that calls `SFX.step()` and the like itself should call `fxWarm('step', 'run', 'faceplant')` when it's set up, at least a few seconds before; `fxWarm('street')` also warms `step` and `run`. A noise asked for cold is worked out on the spot (about 5–30 ms on a desktop, several times that on a slow phone), except the long ones (`bus`, the beds), which wait for the worker. The build checks `SOUND('step', '<surface>')`, `SFX.step('<surface>')` and `fxWarm('<name>')` against `FXSURF` and `FXK`. Memory: about 4 MB if every 2003 noise and bed has been used (the beds are worked out at a quarter of the sample rate; they're dull enough).
 
 **Music** (`MUSIC(name)`), a uke, a felt piano, a toy glockenspiel and a bass in the next room. The slice's sections:
 `prologue` (light and a little wry: the felt piano with the uke under it), `saturday` (a bright plucked morning, G
