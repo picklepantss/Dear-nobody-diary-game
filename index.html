@@ -522,7 +522,7 @@ function smudge(x, edges, o) { o = o || {}; const r = rng(o.seed || 9), n = o.n 
     let t = r(); for (let tries = 0; tries < 6 && r() * 1.05 > lerp(e[4], e[5], t) + .05; tries++) t = r();
     const lift = lerp(e[4], e[5], t), d = out * (.15 + .85 * Math.pow(r(), 1.4)) * (.5 + .5 * lift), px = lerp(e[0], e[2], t) + e[6] * d + r() * .8, py = lerp(e[1], e[3], t) + e[7] * d + r() * .8;
     const ex = e[2] - e[0], ey = e[3] - e[1], el = Math.hypot(ex, ey) || 1, a = Math.atan2(ey / el, ex / el) + (r() - .5) * .9, l = 2 + r() * 2;
-    y.strokeStyle = 'rgba(62,52,40,' + (.04 + r() * .04 * (.5 + lift)).toFixed(3) + ')'; y.lineWidth = .8 + r() * .6; y.beginPath(); y.moveTo(px - Math.cos(a) * l / 2, py - Math.sin(a) * l / 2); y.lineTo(px + Math.cos(a) * l / 2, py + Math.sin(a) * l / 2); y.stroke(); }
+    y.strokeStyle = 'rgba(62,52,40,' + (.06 + r() * .06 * (.5 + lift)).toFixed(3) + ')'; y.lineWidth = .8 + r() * .6; y.beginPath(); y.moveTo(px - Math.cos(a) * l / 2, py - Math.sin(a) * l / 2); y.lineTo(px + Math.cos(a) * l / 2, py + Math.sin(a) * l / 2); y.stroke(); }
   y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'destination-out'; y.globalAlpha = .5; y.fillStyle = y.createPattern(grainTile(), 'repeat'); y.fillRect(0, 0, c.width, c.height);
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0); x.restore(); }
 // tape: yellowed masking tape (2003), see-through (multiplied over what's under it), the ends torn in 7 uneven teeth, a few bands of sheen, a wrinkle or two,
@@ -531,7 +531,7 @@ const TAPE = 'rgba(222,196,128,.55)';
 function tapeOf(u, v, a, L, seed) { const r = rng(seed), H = 13; L = clamp(L || 40, 30, 46); const P = [], end = (x0, dir) => { const ys = [0]; for (let i = 1; i < 7; i++) ys.push(i / 7 + (r() - .5) * .07); ys.push(1);
     const q = ys.map((y, i) => [x0 + dir * (i % 2 ? .6 + r() * 2 : r() * .5), -H / 2 + y * H]); return dir > 0 ? q : q.reverse(); };
   for (let i = 0; i < 6; i++) P.push([-L / 2 + i * L / 6, -H / 2 + (r() - .5) * .6]); P.push(...end(L / 2, 1)); for (let i = 6; i > 0; i--) P.push([-L / 2 + i * L / 6, H / 2 + (r() - .5) * .6]); P.push(...end(-L / 2, -1));
-  const bands = []; for (let i = 0; i < 5; i++) bands.push([-L / 2 + r() * L * .9, 2 + r() * 8, .10 + r() * .14, (r() - .5) * 2]);
+  const bands = []; for (let i = 0; i < 5; i++) { const b = [-L / 2 + r() * L * .9, 2 + r() * 8, .10 + r() * .14, (r() - .5) * 2]; if (r() > .33) bands.push(b); } // uneven, and not all of them
   const wr = []; for (let i = 0, n = 1 + (r() < .5); i < n; i++) { const x0 = -L / 4 + r() * L / 2; wr.push([x0, -H / 2, x0 + (r() - .5) * 6, H / 2]); }
   return { u, v, a: a || 0, L, H, P, bands, wr, low: P.filter(p => p[1] > 0 && Math.abs(p[0]) < L / 2) }; }
 function tapesOf(list, seed) { const out = []; for (const [u, v, a, L] of list) { let an = a || 0; while (out.some(t => Math.abs(t.a - an) < .05)) an += .07; out.push(tapeOf(u, v, an, L, seed + out.length * 101 + Math.round(u * 3 + v))); } return out; }
@@ -571,10 +571,10 @@ function pieceArt(it) { const o = it.o, sc = DPR * LAY.s, M = 8; if (it.art && i
   x.restore();
   if (f) { x.strokeStyle = 'rgba(100,78,30,.5)'; x.lineWidth = .8; handPath(x, [w - f, h, w - f * .5 + .4, h - f * .5 + .3, w, h - f], r, .4); }
   return it.art = { c, sc, M }; }
-function drawPiece(it) { const o = it.o, k0 = clamp((T - it.t0) / it.dur, 0, 1); if (k0 <= 0) return; const E = it.edge;
-  // it's put down on twos: a few held drawings, a little past, then still. it doesn't fade in
-  const n = Math.max(3, Math.round(it.dur * 12)), k = Math.min(1, Math.ceil(k0 * n) / n), q = k - 1, e = 1 + 2.7 * q * q * q + 1.7 * q * q, A = pieceArt(it);
-  ctx.save(); ctx.translate(o.x, o.y - (1 - e) * 10); ctx.rotate(o.rot + (1 - e) * .05); ctx.drawImage(A.c, -A.M, -A.M, A.c.width / A.sc, A.c.height / A.sc);
+function drawPiece(it) { const o = it.o; if (T <= it.t0) return; const E = it.edge;
+  // it's put down in three held positions over 0.3 s: tilted .06 and 8 high, .02 past, then still. it doesn't fade in
+  const lt = T - it.t0, dy = lt < .1 ? -8 : 0, dr = lt < .1 ? .06 : lt < .2 ? -.02 : 0, A = pieceArt(it);
+  ctx.save(); ctx.translate(o.x, o.y + dy); ctx.rotate(o.rot + dr); ctx.drawImage(A.c, -A.M, -A.M, A.c.width / A.sc, A.c.height / A.sc);
   const path = () => { ctx.beginPath(); ctx.moveTo(E[0][0], E[0][1]); for (const p of E) ctx.lineTo(p[0], p[1]); ctx.closePath(); };
   ctx.save(); path(); ctx.clip();
   if (o.print) try { o.print(ctx, it); } catch (err) { if (FERR++ < 5) console.error(err); }
@@ -933,29 +933,51 @@ function foldOf(Q, C, D) { const n0 = [C[0] - D[0], C[1] - D[1]], l = Math.hypot
   const L = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], sa = side(a), sb = side(b); if (sa >= 0) L.push(a); if ((sa >= 0) !== (sb >= 0)) { const k = sa / (sa - sb); L.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } }
   if (L.length < 3) return null; const F = L.map(p => { const s = side(p); return [p[0] - 2 * s * n[0], p[1] - 2 * s * n[1]]; }); return { L, F, n, M }; }
 const polyPath = P => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (const p of P) ctx.lineTo(p[0], p[1]); ctx.closePath(); };
-// draw a fold: under it what was underneath (paper, and under(ctx)), then the turned-back flap with its shadow and the curl of light along the crease
+// draw a fold: under it what was underneath (paper, and under(ctx)), then the turned-back flap, flat: the back of the sheet (paler, no rules, more grain), a pencil-dark
+// crease, 16 short hatch strokes in along the crease, and the smudge of shadow it casts (kept per held position)
 function drawFold(f, back, under) { if (!f) return; ctx.save(); polyPath(f.L); ctx.fillStyle = PAPER; ctx.fill(); if (under) { ctx.save(); polyPath(f.L); ctx.clip(); try { under(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } ctx.restore(); }
-  const sh = DPR * LAY.s; ctx.shadowColor = 'rgba(50,35,15,.32)'; ctx.shadowBlur = 7 * sh; ctx.shadowOffsetX = -f.n[0] * 3 * sh; ctx.shadowOffsetY = -f.n[1] * 3 * sh + 1.5 * sh; polyPath(f.F); ctx.fillStyle = back; ctx.fill(); ctx.shadowColor = 'transparent';
-  let far = 0; for (const p of f.F) far = Math.max(far, -((p[0] - f.M[0]) * f.n[0] + (p[1] - f.M[1]) * f.n[1])); const gr = ctx.createLinearGradient(f.M[0], f.M[1], f.M[0] - f.n[0] * far, f.M[1] - f.n[1] * far);
-  gr.addColorStop(0, 'rgba(255,250,236,.45)'); gr.addColorStop(.25, 'rgba(255,250,236,.08)'); gr.addColorStop(1, 'rgba(70,50,20,.14)'); polyPath(f.F); ctx.fillStyle = gr; ctx.fill();
-  ctx.strokeStyle = 'rgba(80,60,35,.35)'; ctx.lineWidth = .7; polyPath(f.F); ctx.stroke(); ctx.restore(); }
+  const key = f.key || f.F.map(p => p[0].toFixed(0) + ',' + p[1].toFixed(0)).join(';'), sd = Math.round(hash(key.length * 131 + key.charCodeAt(key.length - 1)) * 1e6) + 1, r = rng(sd);
+  const side = p => (p[0] - f.M[0]) * f.n[0] + (p[1] - f.M[1]) * f.n[1], cr = f.L.filter(p => Math.abs(side(p)) < .01); let far = 0, tip = f.F[0]; for (const p of f.F) { const d = -side(p); if (d > far) { far = d; tip = p; } }
+  smudgeShape(key, f.F, tip, sd); // the flap lifts most at its tip
+  polyPath(f.F); ctx.fillStyle = back; ctx.fill(); ctx.save(); polyPath(f.F); ctx.clip(); const bx = boxOf(f.F); grainOn(ctx, bx[0] - 2, bx[1] - 2, bx[2] - bx[0] + 4, bx[3] - bx[1] + 4, .16, sd);
+  if (cr.length >= 2) { const A = cr[0], B = cr[cr.length - 1], cl = Math.hypot(B[0] - A[0], B[1] - A[1]); ctx.strokeStyle = 'rgba(110,85,40,.26)'; ctx.lineWidth = .7; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let i = 0; i < 16; i++) { const k = (i + .5 + (r() - .5) * .5) / 16, px = lerp(A[0], B[0], k), py = lerp(A[1], B[1], k), l = Math.min(far * .5, 6 + r() * 8) * (r() < .2 ? .5 : 1), tw = (r() - .5) * .4;
+      ctx.moveTo(px - f.n[0] * 1, py - f.n[1] * 1); ctx.lineTo(px - f.n[0] * l + (B[0] - A[0]) / cl * l * (.35 + tw), py - f.n[1] * l + (B[1] - A[1]) / cl * l * (.35 + tw)); } ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(80,60,35,.32)'; ctx.lineWidth = .7; polyPath(f.F); ctx.stroke();
+  if (cr.length >= 2) { ctx.strokeStyle = 'rgba(58,46,30,.75)'; ctx.lineWidth = 1; handPath(ctx, [cr[0][0], cr[0][1], cr[cr.length - 1][0], cr[cr.length - 1][1]], rng(sd + 1), .3); }
+  ctx.restore(); }
+const boxOf = P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))];
+// smudgeShape(key, P, tip, seed): the smudge shadow of a flat shape P (lying on the page, page units) out from its bottom and right edges, darkest toward tip (where it lifts);
+// made once per key and kept (a few dozen at most)
+const SMUDGES = new Map();
+function smudgeShape(key, P, tip, seed) { const sc = DPR * LAY.s, k = key + '@' + sc; let S = SMUDGES.get(k);
+  if (!S) { const b = boxOf(P), M = 6, c = document.createElement('canvas'); c.width = Math.ceil((b[2] - b[0] + 2 * M) * sc); c.height = Math.ceil((b[3] - b[1] + 2 * M) * sc); const x = c.getContext('2d'); x.setTransform(sc, 0, 0, sc, (M - b[0]) * sc, (M - b[1]) * sc);
+    let ar = 0; for (let i = 0; i < P.length; i++) { const a = P[i], q = P[(i + 1) % P.length]; ar += a[0] * q[1] - q[0] * a[1]; } const E = [], span = Math.max(b[2] - b[0], b[3] - b[1]) || 1;
+    for (let i = 0; i < P.length; i++) { const a = P[i], q = P[(i + 1) % P.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < .5) continue; let nx = (q[1] - a[1]) / l, ny = -(q[0] - a[0]) / l; if (ar < 0) { nx = -nx; ny = -ny; }
+      if (nx + ny <= .1) continue; const lw = p => clamp(1 - Math.hypot(p[0] - tip[0], p[1] - tip[1]) / span, .15, 1); E.push([a[0], a[1], q[0], q[1], lw(a), lw(q), nx, ny]); } // the light is top left: only edges facing down or right
+    if (E.length) smudge(x, E, { seed, n: clamp(Math.round(span * .8), 120, 200) }); S = { c, x0: b[0] - M, y0: b[1] - M }; if (SMUDGES.size > 40) SMUDGES.delete(SMUDGES.keys().next().value); SMUDGES.set(k, S); }
+  ctx.drawImage(S.c, S.x0, S.y0, S.c.width / sc, S.c.height / sc); }
+const pale = (col, k) => { const c = col.replace('#', ''), v = i => Math.round(lerp(parseInt(c.substr(i, 2), 16), 250, k)); return 'rgb(' + v(0) + ',' + v(2) + ',' + v(4) + ')'; }; // toward the paper's own white (its back)
 const shade = (col, k) => { const c = col.replace('#', ''), v = i => Math.round(parseInt(c.substr(i, 2), 16) * k); return 'rgb(' + v(0) + ',' + v(2) + ',' + v(4) + ')'; };
 // a corner that is pulled: by your finger (from within grab of C), springing to where it settles (or back) when you let go, or by her pen (by T)
 function cornerToy(Q, C, o) { const toy = { C, D: C.slice(), rest: C.slice(), grab: o.grab || 46, anim: null, auto: null, hold: null };
   toy.at = now => { if (toy.auto && T >= toy.auto.t0) { const a = toy.auto, k = clamp((T - a.t0) / a.dur, 0, 1), e = a.back && k > .5 ? 1 - ease((k - .5) * 2) : ease(Math.min(1, k * (a.back ? 2 : 1))); return [lerp(C[0], a.to[0], e), lerp(C[1], a.to[1], e)]; }
     if (toy.hold) return toy.hold; if (toy.anim) { const a = toy.anim, k = clamp((now - a.t0) / a.dur, 0, 1), e = ease(k); if (k >= 1) { toy.rest = a.to; toy.anim = null; return a.to; } return [lerp(a.from[0], a.to[0], e), lerp(a.from[1], a.to[1], e)]; } return toy.rest; };
-  toy.feed = (g, now, max) => { toyFeed(g, (x, y, st, s) => { if (st) s.grab = Math.hypot(x - C[0], y - C[1]) <= toy.grab; if (!s.grab) return; toy.touched = 1; const d = [x - C[0], y - C[1]], l = Math.hypot(d[0], d[1]), m = Math.min(l, max);
+  toy.feed = (g, now, max) => { toy.max = max; toyFeed(g, (x, y, st, s) => { if (st) s.grab = Math.hypot(x - C[0], y - C[1]) <= toy.grab; if (!s.grab) return; toy.touched = 1; const d = [x - C[0], y - C[1]], l = Math.hypot(d[0], d[1]), m = Math.min(l, max);
     toy.hold = l > 0 ? [C[0] + d[0] / l * m, C[1] + d[1] / l * m] : C.slice(); });
     if (toy.hold && !(toy.live && toy.live.grab)) { const p = toy.hold; toy.hold = null; toy.let = p; return p; } return null; };
   toy.spring = (from, to, now, dur) => { toy.anim = { from, to, t0: now, dur: dur || 300 }; };
-  toy.fold = now => { const D = toy.at(now); return Math.hypot(D[0] - C[0], D[1] - C[1]) < 1.5 ? null : foldOf(Q, C, D); };
+  toy.fold = now => { const D = toy.at(now), d = [D[0] - C[0], D[1] - C[1]], l = Math.hypot(d[0], d[1]); if (l < 1.5) return null; // it moves in 4 held positions, not with every pixel of the drag
+    const st = (o.max || toy.max || 150) / 4, lq = Math.max(1, Math.round(l / st)) * st, a = Math.round(Math.atan2(d[1], d[0]) / .12) * .12, f = foldOf(Q, C, [C[0] + Math.cos(a) * lq, C[1] + Math.sin(a) * lq]);
+    if (f) f.key = C[0].toFixed(0) + ',' + C[1].toFixed(0) + ',' + lq.toFixed(0) + ',' + a.toFixed(2); return f; };
   return toy; }
 // PEEL(piece, o): a taped piece (PIECE) can be peeled back by a corner: drag it, and it curls back over itself and shows what's underneath.
 // let go past about half way (o.half: .45 of its shorter side) and it settles there, half-peeled, and stays; short of that it flops back down.
 // o.corner: 'br' (default), 'bl', 'tr', 'tl'. o.under(ctx): what's under it (page units, clipped to the bare part). o.back: the colour of its back.
 function PEEL(piece, o) { o = o || {}; const po = piece.o, cn = o.corner || 'br', cu = [cn[1] === 'r' ? po.w : 0, cn[0] === 'b' ? po.h : 0], C = piece.at(cu[0], cu[1]);
   const Q = piece.it.edge.map(p => piece.at(p[0], p[1])), ctr = piece.at(po.w / 2, po.h / 2), half = (o.half || .45) * Math.min(po.w, po.h) * 2, dir = (() => { const d = [ctr[0] - C[0], ctr[1] - C[1]], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; })();
-  const toy = cornerToy(Q, C, o), max = Math.hypot(po.w, po.h) * .8, back = o.back || shade(po.col || '#f1dfbf', .93);
+  const toy = cornerToy(Q, C, o), max = Math.hypot(po.w, po.h) * .8, back = o.back || pale(po.col || '#f1dfbf', .3);
   Object.assign(toy, { box: [Math.min(...Q.map(p => p[0])), Math.min(...Q.map(p => p[1])), Math.max(...Q.map(p => p[0])), Math.max(...Q.map(p => p[1]))], piece,
     tick(g, now) { const p = toy.feed(g, now, max); if (!p) return; const l = Math.hypot(p[0] - C[0], p[1] - C[1]);
       if (l >= half * .7) { const u = [(p[0] - C[0]) / l, (p[1] - C[1]) / l], to = [C[0] + u[0] * half, C[1] + u[1] * half]; toy.spring(p, to, now, 260); toy.peeled = 1; setTimeout(() => { toy.finished = 1; }, 380); try { SFX.paper(); } catch (_) {} }
@@ -986,11 +1008,14 @@ function LIFT(flap, o) { o = o || {}; let toy;
         toy.k = clamp(Math.hypot(x - s.s0[0], y - s.s0[1]) / (depth * 1.4), 0, 1); if (toy.k >= peek) toy.looked = 1; });
         if (toy.k > 0 && !(toy.live && toy.live.grab)) { toy.anim = { from: toy.k, t0: now, dur: 350 }; toy.k = 0; try { tick(.06, 500); } catch (_) {} if (toy.looked) setTimeout(() => { toy.finished = 1; }, 380); } },
       doAuto() { W(.3); toy.auto = { t0: TEND, dur: 2.6 }; HOVER(cx, cy, .2); HOVER(cx, cy, 2.4, { travel: 0 }); toy.looked = 1; W(.3); },
-      draw(now) { const k = kAt(now); if (k <= .001) return; const a = k * Math.PI * .8, c = Math.cos(a); ctx.save(); polyPath(Q); ctx.fillStyle = PAPER; ctx.fill(); if (o.under) { ctx.save(); polyPath(Q); ctx.clip(); try { o.under(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } ctx.restore(); }
+      draw(now) { const k0 = kAt(now); if (k0 <= .001) return; const k = Math.max(1, Math.round(k0 * 4)) / 4, a = k * Math.PI * .8, c = Math.cos(a); ctx.save(); polyPath(Q); ctx.fillStyle = PAPER; ctx.fill(); if (o.under) { ctx.save(); polyPath(Q); ctx.clip(); try { o.under(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } ctx.restore(); }
         // the flap, tipped up about its hinge: squashed toward it by cos(angle) (past upright: its back, the other side of the hinge), lifted toward you a little
-        const sh = DPR * LAY.s, lift = Math.sin(a) * depth * .12; ctx.translate(-nrm[0] * lift * .2, -lift * .5); ctx.transform(1 + (c - 1) * nrm[0] * nrm[0], (c - 1) * nrm[0] * nrm[1], (c - 1) * nrm[0] * nrm[1], 1 + (c - 1) * nrm[1] * nrm[1], -(c - 1) * nrm[0] * (H[0] * nrm[0] + H[1] * nrm[1]), -(c - 1) * nrm[1] * (H[0] * nrm[0] + H[1] * nrm[1]));
-        ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 6 * sh; ctx.shadowOffsetY = 2 * sh; polyPath(Q); ctx.fillStyle = c > 0 ? PAPER : shade(PAPER, .9); ctx.fill(); ctx.shadowColor = 'transparent';
-        if (c > 0) { if (flap.front) try { flap.front(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } else { ctx.strokeStyle = INK; ctx.lineWidth = 1.4; polyPath(Q); ctx.stroke(); } } ctx.restore(); } });
+        const lift = Math.sin(a) * depth * .12, hd = H[0] * nrm[0] + H[1] * nrm[1], tf = p => { const d = (p[0] * nrm[0] + p[1] * nrm[1] - hd) * (c - 1); return [p[0] + d * nrm[0] - nrm[0] * lift * .2, p[1] + d * nrm[1] - lift * .5]; }, Qt = Q.map(tf);
+        let tip = Qt[0], td = -1; for (const p of Q) { const d = Math.abs(p[0] * nrm[0] + p[1] * nrm[1] - hd); if (d > td) { td = d; tip = tf(p); } } smudgeShape('flap' + P.length + ',' + H.join(',') + ',' + k, Qt, tip, Math.round(k * 97) + P.length); // its smudge, by where it's held
+        ctx.translate(-nrm[0] * lift * .2, -lift * .5); ctx.transform(1 + (c - 1) * nrm[0] * nrm[0], (c - 1) * nrm[0] * nrm[1], (c - 1) * nrm[0] * nrm[1], 1 + (c - 1) * nrm[1] * nrm[1], -(c - 1) * nrm[0] * (H[0] * nrm[0] + H[1] * nrm[1]), -(c - 1) * nrm[1] * (H[0] * nrm[0] + H[1] * nrm[1]));
+        polyPath(Q); ctx.fillStyle = c > 0 ? PAPER : shade(PAPER, 1.04); ctx.fill(); // its underside: the paper's back, a little lighter, with its own drawing through it, mirrored
+        const fr = () => { if (flap.front) try { flap.front(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } else { ctx.strokeStyle = INK; ctx.lineWidth = 1.4; polyPath(Q); ctx.stroke(); } };
+        if (c > 0) fr(); else { ctx.save(); ctx.globalAlpha = .08; fr(); ctx.restore(); } ctx.restore(); } });
   }
   toy.res = () => ({ looked: !!toy.looked }); return toyGate('lift', toy, o); }
 // the paths the tools draw for a toy gate (DBG.gatePath): back and forth over a rubbing, a corner pulled half way, a flap lifted and let go
@@ -1957,30 +1982,36 @@ function draw(now) {
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
 }
 // a page turned over, between chapters: it swings over from the spine like the cover does
-// a leaf turned over: a sheet that bends, not a card that swings. six held drawings (LEAFP: how long each is held, the angle at the spine, the angle at the free
-// edge, where the bend sits): two slow as the corner comes up, two fast, one past, one settling. reduced motion: the old swing
-const LEAFP = [[.30, .02, .7, 3, .10], [.28, .04, 1.5, 2.6, .18], [.16, .08, 2.4, 2.2, .26], [.16, .35, 2.9, 1.6, .24], [.26, 1, 3.3, 1.2, .14], [.34, 1.45, 3.14, 1, .06]];
+// a leaf turned over: a sheet that bends, not a card that swings. held still 0.3 s, then six held drawings placed by where the free edge is (a fraction of the
+// page's width from the spine; LEAFP: held for, bottom of the edge, top of the edge, the bow, the shadow beside it), then the new page. reduced motion: the old swing
+const LEAFP = [[.30, 1, 1, 0, 0], [.20, .955, .925, 0, .10], [.12, .72, .69, 0, .24], [.14, .45, .41, 0, .24], [.10, .15, .15 - 20 / 390, .35, .24], [.10, -.10, -.13, 1.7, .10], [.14, -2, -2, 0, .06], [.40, -2, -2, 0, 0]];
 function drawLeaf(turn, k) { if (!turn.snap) return; const f = DPR * LAY.s, SR = turn.SR, R = [DPR * LAY.x + SR[0] * f, DPR * LAY.y + SR[1] * f, SR[2] * f, SR[3] * f];
   if (RM) drawSwing(turn.snap, R, 1 - ease(clamp(k / .85, 0, 1))); else if (k < 1) { const tot = LEAFP.reduce((a, p) => a + p[0], 0); let t = clamp(k, 0, 1) * tot, i = 0; while (i < LEAFP.length - 1 && t >= LEAFP[i][0]) t -= LEAFP[i++][0]; drawBend(turn.snap, R, LEAFP[i]); }
   ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y); }
-// one drawing of the bending leaf, in R (device pixels; the spine is its left side). the sheet is a curve whose angle runs from ts at the spine to te at the edge, the bend
-// out where q puts it; cut into 54 strips, each lit by its own slope (the light is top left), the back showing past upright (paper, with the ink through it at 8%).
-// the top corner is a little ahead of the bottom (it's turned from the top). a band of shadow lies on the page beside it
-function drawBend(img, R, P) { const ts = P[1], te = P[2], q = P[3], amp = P[4], w = R[2], h = R[3], N = 54, sw = w / N, kx = img.width / w, D = 2.8 * Math.max(w, h), f = DPR * LAY.s;
-  const curve = (a, b, q) => { const X = [0], Z = [0], A = []; let x = 0, z = 0; for (let i = 0; i < N; i++) { const th = a + (b - a) * Math.pow((i + .5) / N, q); A.push(th); x += Math.cos(th) * sw; z += Math.sin(th) * sw; X.push(x); Z.push(z); } return { X, Z, A }; };
-  const B = curve(ts, te, q), U = curve(ts + .05, Math.min(te + .45, 3.4), q * .85), xm = Math.max(0, ...B.X, ...U.X);
-  ctx.setTransform(1, 0, 0, 1, R[0], R[1]); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
-  const g = ctx.createLinearGradient(xm, 0, xm + 80 * f, 0); g.addColorStop(0, 'rgba(60,45,25,' + amp + ')'); g.addColorStop(.35, 'rgba(60,45,25,' + (amp * .55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(60,45,25,0)'); ctx.fillStyle = g; ctx.fillRect(xm, 0, 80 * f, h); // paper under a turning leaf darkens
+// the sheet is a curve from the spine: the angle is a0 + B * g(s), g nothing for the 46 units by the spine and rising toward the edge. while it comes over (B given as 0)
+// the bow B is found that puts the edge where it's asked (up to 1.5); past that, or once upright, the lean a0 is. cut into 54 strips: the front shaded by how squashed it is (4% flat, 22% at most),
+// the back 12% darker than the page (it's turned from the light) with grain and the ink through it, mirrored. a band of shadow on the page from the edge, and a pencil edge
+function leafCurve(w, e, B, N) { const s0 = 46 * DPR * LAY.s, sw = w / N, g = s => s < s0 ? 0 : Math.pow((s - s0) / (w - s0), .8);
+  const run = (a0, b) => { const X = [0], Z = [0], A = []; let x = 0, z = 0; for (let i = 0; i < N; i++) { const th = a0 + b * g((i + .5) * sw); A.push(th); x += Math.cos(th) * sw; z += Math.sin(th) * sw; X.push(x); Z.push(z); } return { X, Z, A }; };
+  if (!B && run(0, 1.5).X[N] > e * w) B = 1.5; // the front stays the front: past that bow, the whole sheet lifts
+  let lo = 0, hi = Math.PI, C; for (let it = 0; it < 26; it++) { const m = (lo + hi) / 2; C = B ? run(m, B) : run(0, m); if (C.X[N] > e * w) lo = m; else hi = m; } return C; }
+function drawBend(img, R, P) { const w = R[2], h = R[3], f = DPR * LAY.s; ctx.setTransform(1, 0, 0, 1, R[0], R[1]);
+  if (P[1] >= 1) { ctx.drawImage(img, 0, 0, w, h); return; } ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  const sb = (x, a) => { if (a <= 0) return; const g = ctx.createLinearGradient(x, 0, x + 80 * f, 0); g.addColorStop(0, 'rgba(60,45,25,' + a + ')'); g.addColorStop(.45, 'rgba(60,45,25,' + (a * .7).toFixed(3) + ')'); g.addColorStop(1, 'rgba(60,45,25,0)'); ctx.fillStyle = g; ctx.fillRect(x, 0, 80 * f, h); };
+  if (P[1] < -1) { sb(0, P[4]); ctx.restore(); return; } // gone: one last flick of shadow by the spine
+  const N = 54, sw = w / N, kx = img.width / w, D = 2.8 * Math.max(w, h), B = leafCurve(w, P[1], P[3], N), U = leafCurve(w, P[2], P[3], N), xm = Math.max(0, ...B.X, ...U.X), backs = [];
+  sb(Math.max(0, Math.max(B.X[N], U.X[N])), P[4]);
   for (let i = 0; i < N; i++) { const xt = U.X[i], xb = B.X[i], wd = (U.X[i + 1] - xt + B.X[i + 1] - xb) / 2; if (Math.abs(wd) < .02) continue;
-    const z = (U.Z[i] + B.Z[i]) / 2, ps = D / (D - Math.max(0, z) * .6), hh = h * ps, th = (U.A[i] + B.A[i]) / 2, back = wd < 0, ov = Math.min(sw, 1.4 * sw / Math.abs(wd)) * (back ? -1 : 1); // strips overlap by a pixel or so: no seams
-    const lit = back ? .5 * Math.sin(th) - .85 * Math.cos(th) : -.5 * Math.sin(th) + .85 * Math.cos(th), dark = clamp((.85 - lit) * .32, 0, .42);
+    const z = (U.Z[i] + B.Z[i]) / 2, ps = D / (D - Math.max(0, z) * .6), hh = h * ps, back = wd < 0, ov = Math.min(sw, 1.4 * sw / Math.abs(wd)) * (back ? -1 : 1), sq = Math.abs(wd) / sw; // strips overlap by a pixel or so: no seams
     ctx.save(); ctx.transform(wd / sw, 0, (xb - xt) / h, hh / h, xt, h / 2 - hh / 2);
-    if (!back) ctx.drawImage(img, i * sw * kx, 0, sw * kx, img.height, 0, 0, sw + ov, h);
-    else { ctx.fillStyle = '#efdcbc'; ctx.fillRect(0, 0, sw - ov, h); ctx.globalAlpha = .08; ctx.drawImage(img, i * sw * kx, 0, sw * kx, img.height, 0, 0, sw + .2 * Math.abs(ov), h); ctx.globalAlpha = 1; }
-    if (dark > .005) { ctx.fillStyle = 'rgba(55,40,22,' + dark.toFixed(3) + ')'; ctx.fillRect(0, 0, sw, h); }
+    if (!back) { ctx.drawImage(img, i * sw * kx, 0, sw * kx, img.height, 0, 0, sw + ov, h); ctx.fillStyle = 'rgba(55,40,22,' + clamp(.04 + .18 * (1 - sq) / .45, .04, .22).toFixed(3) + ')'; ctx.fillRect(0, 0, sw, h); }
+    else { ctx.fillStyle = PAPER; ctx.fillRect(0, 0, sw - ov, h); ctx.fillStyle = 'rgba(55,40,22,.12)'; ctx.fillRect(0, 0, sw - ov, h); ctx.globalAlpha = .09; ctx.drawImage(img, i * sw * kx, 0, sw * kx, img.height, 0, 0, sw + .2 * Math.abs(ov), h); ctx.globalAlpha = 1;
+      backs.push([[xt, h / 2 - hh / 2], [xt + wd, h / 2 - hh / 2], [xb + wd, h / 2 + hh / 2], [xb, h / 2 + hh / 2]]); }
     ctx.restore(); }
-  const E0 = U.X[N], E1 = B.X[N], ze = (U.Z[N] + B.Z[N]) / 2, pe = D / (D - Math.max(0, ze) * .6); // the free edge, a pencil-dark line
-  if (E0 > 0 || E1 > 0) { ctx.strokeStyle = 'rgba(60,45,25,.5)'; ctx.lineWidth = 1.1 * DPR; ctx.beginPath(); ctx.moveTo(E0, h / 2 - h * pe / 2); ctx.lineTo((E0 + E1) / 2 + 1.5 * DPR, h / 2); ctx.lineTo(E1, h / 2 + h * pe / 2); ctx.stroke(); }
+  if (backs.length) { ctx.save(); ctx.beginPath(); for (const q of backs) { ctx.moveTo(q[0][0], q[0][1]); for (const p of q) ctx.lineTo(p[0], p[1]); ctx.closePath(); } ctx.clip(); const bx = Math.min(...backs.map(q => Math.min(q[0][0], q[1][0], q[3][0])));
+    grainOn(ctx, bx - 2, 0, xm - bx + 4, h, .14, 7); ctx.restore(); } // the back has the paper's grain too
+  const zt = U.Z[N], zb = B.Z[N], E0 = U.X[N], E1 = B.X[N], pt = D / (D - Math.max(0, zt) * .6), pb = D / (D - Math.max(0, zb) * .6), y0 = h / 2 - h * pt / 2, y1 = h / 2 + h * pb / 2;
+  if (E0 > 0 || E1 > 0) { ctx.strokeStyle = 'rgba(58,44,26,.5)'; ctx.lineWidth = 1.2 * f; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(E0, y0); ctx.quadraticCurveTo((E0 + E1) / 2 - 5 * f, (y0 + y1) / 2, E1, y1); ctx.stroke(); } // the free edge, bulging a little toward the turn
   ctx.restore(); }
 // one frame. if anything in it ever goes wrong the diary carries on, rather than freezing on that page
 const PENCUR = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27%3E%3Cpath d=%27M3 21l2-6L17 3l4 4L9 19z%27 fill=%27%23f7ecd8%27 stroke=%27%231d1a19%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M3 21l2-6 4 4z%27 fill=%27%231d1a19%27/%3E%3C/svg%3E") 3 21, crosshair';
