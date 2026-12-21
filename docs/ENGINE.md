@@ -380,8 +380,25 @@ through. What a toy leaves stays on its page (the rubbing, the half-peeled corne
 | `PEEL(piece, o)` | A taped `PIECE` peels back by a corner (`o.corner`: `'br'`, `'bl'`, `'tr'`, `'tl'`): drag it and it curls back over itself (its back, `o.back`, a light along the crease, a shadow) and shows what's under it (`o.under(ctx)`, page units, clipped to the bare part). Let go past `o.half` (.45 of its shorter side) and it settles half-peeled and stays; short of that it flops back, nothing counted. `res.peeled`. |
 | `LIFT(flap, o)` | Lift something to look under it, without turning the page; it drops back when you let go. `flap`: a corner of the page (`'br'` or `'corner'`, `'bl'`, `'tr'`, `'tl'`), or a drawn flap `{ poly: [x, y ...], hinge: [ax, ay, bx, by], front(ctx) }` (`front` draws the flap's own ink as it tips up on its hinge; without it, its outline). `o.under(ctx)`. `o.peek`: how far is a look (70 for a corner; .55 of the way up for a flap). Ends when you let go having looked (`res.looked`). |
 
+**Several at once: `TOYS(toys, o)`.** For a page you search in any order (the map, the room). `toys`: made with
+`RUB.make(...)`, `PEEL.make(...)`, `LIFT.make(...)` (the same arguments; give each `o.id`), all live together.
+
+| option | |
+| --- | --- |
+| `extra` | `[{ id, box }]` (or `text`, `at`): plain things to touch. A touch there is a find, at once. |
+| `onThing(id, res)` | each find: build her answer on the timeline. `res: { id, kind ('rub', 'peel', 'lift', 'extra'), helped, auto, cov / peeled / looked }`. Then the page waits again, everything still there (a found toy stays as it was left and isn't found again; a rubbing can still be rubbed). |
+| `idle` | seconds without a touch (8) before `onIdle(st)` builds what she does; it may call `st.next()` (she does the next toy in `order` herself, and it counts as found). By default she does the next toy herself (`onThing(id, { auto: true, helped: true })`). So with nobody there she works through them in order to the same end. A key press: the same, now. |
+| `until(st)`, `need` | when it's over: `until` returns true, or `need` finds (extras count), or by default every toy found. Then `then(st)`. `st: { found: [ids in order], n, idles, next() }`. |
+| `order` | the ids in the order she does them herself (default: as given). |
+
+A press that starts on a toy (generously: 52 round a corner, 10 to 20 round a rubbing or a flap) is that toy's, at
+once: no choosing first, no second touch. A press anywhere else is your pencil: it leaves grey pencil, isn't a find,
+and is a free mark (`FREEMARK`, so doodle Gary's cricket and hiding work here too). While she answers a find the page
+is hers (her clock runs); it is live again as soon as she's done. Each wait is a gate of kind `'toys'` (`GA.multi`: the
+toys), so `DBG.gatePath` gives the next toy's path and `play.js` plays them one per wait (`--route none`: she does each).
+
 `DBG.gatePath(GA)` gives each toy's path for the tools (back and forth over a rubbing, a corner pulled half way, a
-flap lifted and let go); `tools/toys-chapter.js` is a page of each, which `tools/check.sh` plays both ways
+flap lifted and let go); `tools/toys-chapter.js` is a page of each (and a page of `TOYS`), which `tools/check.sh` plays both ways
 (`play.js --extra tools/toys-chapter.js --ch toys [--route none]`).
 
 ## Free marks
