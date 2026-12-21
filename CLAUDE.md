@@ -8,7 +8,9 @@ An animated diary. You open it, turn the pages, and it plays. **It is not a game
 
 It's the diary of Bea Poole, 14, tall, awkward, called "beanpole" at school.
 
-**The finished example is `wednesday/`.** The owner watched it and said "that's amazing exactly". Watch it before you write anything. When this file and that page seem to disagree, copy the page.
+**The whole diary lives in `diary/`** and is built into `index.html`, which is the website. Six entries: moving, the plan, monday, tuesday, wednesday, thursday (with friday).
+
+**The best examples are wednesday and thursday.** The owner said "that's amazing exactly" and "I love this so much". Watch them before you write anything: open `index.html?page=wednesday` or `?page=thursday`. When this file and those pages seem to disagree, copy the pages.
 
 ## The one idea
 
@@ -58,9 +60,23 @@ Lower case, short, dry, defensive. She corrects herself. She's funny because she
 
 About ten short lines a page. Otis is easy-going and says very little. His word is "ok."
 
+## The handwriting tells on her too
+
+The words can't lie for long either. Use one of these on a page at most, and only where it gives something away.
+
+- **Tall.** "i'm *taller* in real life" grows, then shrinks when she adds "it doesn't help." On thursday Otis says "she sounded *tall*", and the word grows and stays that way, while she stands up straighter. That's the longest joke in the diary. Don't use it again cheaply.
+- **Long.** "a NORMAL t a b l e".
+- **Tripping.** "my shoe disagreed" falls off its line.
+- **Tiny.** "new me doesn't talk much."
+- **Which pen.** Red is for crossing out, so "i'm not crossing that out" is written with the crossing-out pen.
+
+**How a page goes also matters.** The first three get screwed up and thrown away. From tuesday on she keeps them, and they turn.
+
+On tuesday, "you were there. you write it." is said to her *drawing*, who fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
+
 ## The look
 
-Keep it exactly as it is in `wednesday/`: warm tan lined paper, black ink, her handwriting, scribbled-in hair and jeans, glasses too big for her face.
+Keep it exactly as it is: warm tan lined paper, black ink, her handwriting, scribbled-in hair and jeans, glasses too big for her face.
 
 - One black pen. Red is only the pen she's left with, or crossing out.
 - No gradients, glows, particles, confetti, UI, buttons, instructions or captions.
@@ -75,38 +91,38 @@ Keep it exactly as it is in `wednesday/`: warm tan lined paper, black ink, her h
 - **Examples show a feeling.** Don't build them literally. Say in one line what you think they want, then make it.
 - **Show, don't describe.** They decide from something they can watch. No long plans, pitch documents or option lists.
 - Don't launch teams of agents, write bibles or run review rounds unless asked.
-- Don't change a page they love, including `wednesday/`, unless they ask.
-- Ask before publishing or pushing to `main`.
+- Don't change a page they love, unless they ask.
+- `main` is the live website. Ask before pushing to it.
 
-## How Wednesday is built
+## How it's built
 
-One canvas, one timeline, no libraries. Edit `wednesday/src/game.html`, never `wednesday/index.html`, which is generated.
+One canvas, one timeline, no libraries. **Never edit `index.html`**, it's generated.
 
 ```
-python3 wednesday/tools/build.py                                   # makes index.html
-node wednesday/tools/strip.js /tmp/a "K.leap" "K.land" 12 6 310    # 12 frames of a moment, in /tmp/a.png
-node wednesday/tools/live.js wednesday/index.html                  # plays it in real time at phone size, reports errors
+python3 diary/tools/build.py                                                  # makes index.html
+node diary/tools/strip.js /tmp/a "WEDNESDAY.K.leap" "WEDNESDAY.K.land" 12 6 310   # 12 stills of a moment, in /tmp/a.png
+node diary/tools/live.js index.html                                           # plays it all in real time at phone size (about 9 minutes)
 ```
 
-The two `node` tools need Playwright with Chromium.
+The `node` tools need Playwright with Chromium. **Don't run the old `tools/build.py`** in the root: it would put the old game back on the website. The old game itself is kept in `old/gary-situation.html`.
 
-Everything for this page is in the block that starts `// ---------- WEDNESDAY`:
+- `diary/src/diary.html`: the engine (paper, her hand, Bea's body, Otis, sound) and the first four entries.
+- `diary/src/wednesday.js`, `diary/src/thursday.js`: one file per day. Each is a sealed box that brings its own acting, props, music and noises.
 
-| part | what it does |
+| in a day's file | what it does |
 | --- | --- |
-| `buildWed()` | the script: what is written and drawn, in order. `TXT` writes a line, `W` waits, `K.name = TEND` marks a moment |
+| `buildWed()` | the script: what is written and drawn, in order (same name in every day). `TXT` writes a line, `W` waits, `K.name = TEND` marks a moment |
 | `poseW(t)` | her acting, as a function of time, hung on the `K` moments |
 | `HS()` | a stroke drawn with the pen in **her** hand. `toTip()` puts her arm and the pen on it |
-| `drawOtisW`, `drawTable`, `drawLizW` | the others and the props |
-| `heldPen`, `herPenDraw` | the pen while she has it, and when she throws it |
+| `drawOtisW`, `drawTable`, `drawLizW` | the others and the props: behind her, behind her, in front of her |
+| `handW()` | Bea's real hand, when it does something special with the pen |
+| `heldPen`, `herPenDraw` | the pen while the drawing has it, and when she lets go |
 | `musW`, `sfxW` | which music plays when, and the noises |
 
-The file still holds the older Monday and Tuesday code, because Bea's body, the hand, the paper and the sound live there. Leave it alone.
-
-For a new page, copy `wednesday/` to a new folder and replace that block. Then look at frames of every fast moment before showing anyone: still pictures catch floating pens and hands that miss.
+**To add a day:** copy `thursday.js` to a new file and rename its top line. Then add it to `DAYS` and the `?page=` list in `diary.html`, and to the list in `diary/tools/build.py`. Look at stills of every fast moment before showing anyone. They catch floating pens and hands that miss.
 
 ## Still missing
 
-- **Bea's voice on Wednesday.** The new lines only have babble sounds. Her recorded voice is **Leda** (Gemini TTS, American). Read each line dry and close, like she's muttering while she writes. Ask the owner before spending anything on it.
+- **Bea's voice on wednesday and thursday.** The first four entries have her recorded voice and these two only have babble, so it changes halfway through. This is the most important thing to fix next. Her voice is **Leda** (Gemini TTS, American). Read each line dry and close, like she's muttering while she writes. Ask the owner before spending anything on it.
 - When recordings go in, writing takes as long as speaking. The `K` moments move by themselves, but the small timings inside `poseW` need checking again.
 - **The sound hasn't been checked by ear.** Ask the owner how it sounds.

@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 // serve a folder over http (audio decoding and fetch behave as on the website)
 function serve(dir) { return new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(dir, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream' }); r.end(d); } }); }).listen(0, () => res(s)); }); }
 // open the game and tap it open. o: { html, w, h, dpr, touch, mobile, init, wait, start (false: don't tap), args (extra chromium flags), rm (prefers-reduced-motion), adapt (let it lower its resolution if frames are slow) }
-async function open(o = {}) { const html = path.resolve(o.html || path.join(ROOT, 'index.html')), srv = await serve(path.dirname(html));
+async function open(o = {}) { const html = path.resolve(o.html || path.join(ROOT, '..', 'index.html')), srv = await serve(path.dirname(html));
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', ...(o.args || [])] });
   const page = await browser.newPage({ viewport: { width: o.w || 390, height: o.h || 780 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.touch, isMobile: !!o.mobile, reducedMotion: o.rm ? 'reduce' : 'no-preference' });
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
