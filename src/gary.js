@@ -148,7 +148,7 @@ const LIZARD = (() => {
     if (G.coming && !f) { G.coming = false; G.act = 'by'; }
     if (G.act === 'by') { if (f) G.lastF = now; if (now - G.lastF < AFTER) { G.v = lerp(G.v, 0, .2); return true; } G.act = 'rest'; } // you've gone: he stays a moment, looking about
     if (G.act === 'visit') { const V = G.visit; if (V.i < V.via.length) { const p = V.via[V.i]; if (moveTo(p, V.speed, true, dt) < 2) { if (!V.held) V.held = now; if (now - V.held >= (p.hold || 0)) { V.i++; V.held = 0; } } return true; }
-      if (moveTo(V.to, V.speed, true, dt) >= 2) return true; if (!V.at) { V.at = now; if (V.reach) { reached(now, cur, nose()); G.act = 'visit'; G.lastF = now; } } if (V.dur != null && now - V.at > V.dur) { G.act = 'rest'; G.visit = null; } return true; }
+      if (moveTo(V.to, V.speed, true, dt) >= 2) return true; if (!V.at) { V.at = now; if (V.cricket) { G.curl = now; G.blinkAt = now; } if (V.reach) { reached(now, cur, nose()); G.act = 'visit'; G.lastF = now; } } if (V.dur != null && now - V.at > V.dur) { G.act = 'rest'; G.visit = null; } return true; }
     const h = homeAt(cur); G.act = 'rest'; moveTo(h, 46, true, dt); habit(now, cur); return true; }
   // in the pauses (nothing being written for a second, and not the first second of a voiced line), every 4-7 s: one small thing
   function habit(now, cur) { const busyPen = TL.some(it => it.page === cur && (it.k === 'text' || it.k === 'stroke') && T >= it.t0 - .2 && T < it.t0 + it.dur + 1), voiceStart = TL.some(it => it.vo && T >= it.t0 && T < it.t0 + 1);
@@ -184,6 +184,12 @@ const LIZARD = (() => {
     G.my += clamp(G.myT - G.my, -dt * 9, dt * 9); G.idle = lerp(G.idle, G.v < 3 ? 1 : 0, 1 - Math.exp(-dt * 2));
     if (live(dt, now, cur) === false) return; if (G.mode === 'live' && G.page === cur) render(boil, now); });
   SKIPBLOCK.push(() => visible()); // on a first read, a resting finger with him on the page is calling him, not skipping
+  // what you draw near him outside a gate (FREEMARK): a small closed blob is a cricket (he goes straight to it, and his tail flicks); a scribble near him
+  // is somewhere to hide (he goes and sits under it a while). (a scribble on him is the sulk, above.)
+  FREEMARK(m => { if (G.mode !== 'live' || !visible() || m.page !== CURPAGE || G.shy) return; const c = center(), d = Math.hypot(m.c[0] - c[0], m.c[1] - c[1]); if (d < 28) return;
+    const go = (to, o) => { G.pin = null; G.coming = false; G.visit = Object.assign({ to: Object.assign({ a: 0, my: 1 }, to), via: [], i: 0, at: 0, held: 0 }, o); G.act = 'visit'; G.blinkAt = wall(); };
+    if (m.blob && d < 220) { const a = Math.atan2(m.c[1] - c[1], m.c[0] - c[0]); go({ x: m.c[0] - Math.cos(a) * (NOSE + 6) * G.sc, y: m.c[1] - Math.sin(a) * (NOSE + 6) * G.sc, a }, { speed: 170, dur: 3.5, cricket: 1 }); }
+    else if (m.kind === 'scribble' && m.size >= 30 && d < 170) go({ x: m.c[0], y: m.c[1], a: G.a }, { speed: 150, dur: 5, hide: 1 }); }, { always: true });
   // ---- the script's side: all of these go on the timeline (like SAY), except the ones that just look ----
   const at = fn => CALL(() => { if (G.bn !== BOOTN) reset(); fn(); });
   const flat = P => Array.isArray(P[0]) ? [].concat(...P) : P.slice();

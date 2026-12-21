@@ -5,6 +5,8 @@
 // --miss: draws one mark off target first at every gate (it should be kept as a stray, and not count).
 // --route name: at a gate that offers test marks (GA.tries, page units), draws that one instead of the gate's own mark. 'none' draws nothing: she does it herself.
 // --seen: as if every chapter had been read before (?seen=all): holding skips her lines too, so it's quicker. --one: stop when the chapter it started in ends.
+// --extra file.js: run that script in the page before it opens (a chapter of its own: tools/toys-chapter.js registers 'toys', a page of each toy; --ch toys).
+// a toy gate (RUB, PEEL, LIFT) is played by its own path: rubbed, a corner pulled half way, a flap lifted and let go. --route none: left alone, she does it.
 // exits 1 on any page error, a gate that never opened, time that stopped moving, or a run that never reached its end.
 const { open, timeline } = require('./lib'); const fs = require('fs');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes('--' + k);
@@ -12,7 +14,8 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const PATHS = `(() => { const L = LAY, R = ${JSON.stringify(arg('route') || '')}; if (R === 'none') return []; const T = R && GA.tries && GA.tries[R]; return (T ? [resample([].concat(...T), 2.4)] : DBG.gatePath(GA)).map(P => { const o = []; for (let i = 0; i < P.length; i += 2) o.push([P[i] * L.s + L.x, P[i + 1] * L.s + L.y]); return o; }); })()`;
 async function drawPath(page, P) { await page.mouse.move(P[0][0], P[0][1]); await page.mouse.down(); for (let i = 1; i < P.length; i += 2) await page.mouse.move(P[i][0], P[i][1], { steps: 1 }); await page.mouse.move(P[P.length - 1][0], P[P.length - 1][1]); await page.mouse.up(); }
 (async () => { const out = arg('out', '/tmp/play'); fs.mkdirSync(out, { recursive: true }); const q = [arg('ch') && 'ch=' + arg('ch'), arg('flags') && 'flags=' + arg('flags'), has('seen') && 'seen=all', 'nosave'].filter(Boolean).join('&'); let bad = [], firstCh = null;
-  const g = await open({ html: arg('html'), query: q }); const { page } = g, fast = arg('speed', 'fast') === 'fast';
+  const g = await open({ html: arg('html'), query: q, start: !arg('extra') }); const { page } = g, fast = arg('speed', 'fast') === 'fast';
+  if (arg('extra')) { await page.evaluate(fs.readFileSync(arg('extra'), 'utf8')); await page.mouse.click(195, 312); await page.waitForTimeout(300); }
   await page.evaluate('window.__GR = []; const o = openGate; openGate = function (g, r) { __GR.push({ id: g.id, kind: r.kind, hits: r.hits, places: r.places, strays: r.strays, timedOut: r.timedOut }); return o.apply(this, arguments); }'); // every gate's result as it opens (a gate that ends its chapter is gone from GATES a moment later)
   const before = await timeline(page); console.log('scheduled up to the first gate:', JSON.stringify({ TEND: before.TEND, gate: before.gate, chapters: before.chapters }));
   let held = false, reached = false; const hold = async on => { if (on !== held && fast) { held = on; await (on ? page.keyboard.down('Space') : page.keyboard.up('Space')); } };

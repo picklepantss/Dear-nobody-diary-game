@@ -195,7 +195,7 @@ const LNC = {}, LN = s => LNC[s] || ((LNC[s] = (TL.find(i => i.k === 'text' && i
 const M = { kend: 1e9, grab: 1e9, fly: 1e9 }; // the flight on this page (see FLY): when the pen leaves her hand, when her drawing takes it, when her feet leave the page
 // the way out: straight up off the ground, a turn, a dive, once right round everything she just wrote, and away. these are where the middle of her is.
 let FPG = 0; const FLYP0 = [[294, 490], [294, 490], [240, 560], [150, 604], [84, 566], [60, 468], [78, 340], [150, 256], [246, 252], [310, 326], [324, 424], [300, 510], [234, 558], [152, 544], [90, 452], [48, 318], [30, 200], [24, 90], [20, -40], [16, -170], [16, -170]];
-let FLYP = FLYP0, VS0 = 1.22, FLYD = 7.0, LAND = 0; const LIFT = 1.1, L0 = 1.45, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR0 = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); let CSCR = CSCR0; // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
+let FLYP = FLYP0, VS0 = 1.22, FLYD = 7.0, LAND = 0; const LIFTT = 1.1, L0 = 1.45, GF = 6.25, HOLD = [1.5, 1.3], SIDE = reach(-2, -110), CSCR0 = resample(poly(278, 403, 327, 419, 281, 421, 328, 402, 279, 411, 326, 413), 2.4); let CSCR = CSCR0; // GF: how long after she takes the pen her feet leave the ground. CSCR: what she does to the cloud.
 const flyU = u => { const n = FLYP.length - 3, f = clamp(u, 0, .9999) * n, i = Math.floor(f), t = f - i, [a, b, c, d] = FLYP.slice(i, i + 4), h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); return [h(0), h(1)]; };
 const flyS = tau => tau <= 0 ? VS0 : LAND ? VS0 * (1 - .4 * sm(tau, .9, 2.5) * (1 - sm(tau, FLYD - 1.7, FLYD - .5))) : VS0 * (1 - .4 * sm(tau, .9, 2.5)) * (1 - .5 * sm(tau, FLYD - 1.2, FLYD)); // off the ground she's further away. and then a lot further.
 // the curve again, but in time: she is slow over the top and quick along the bottom, and which way is "up" for her never jumps.
@@ -206,7 +206,7 @@ let FT = null; function flyTab() { if (FT) return FT; const N = 600, pts = [flyU
   return FT = out; }
 // where she is, tau seconds after her feet leave the page: the middle of her, the way her head points, which way she faces, how big.
 function flyState(tau) { const s = flyS(tau);
-  if (tau < L0) { const e = 1 - Math.pow(1 - clamp(tau / LIFT, 0, 1), 2.2), k = sm(tau, LIFT, L0), c = Math.cos(k * Math.PI); return { c: [lerp(VI.x, FLYP[0][0], e), lerp(VI.y - 87 * VS0, FLYP[0][1] + 8, e) - 8 * k + Math.sin(tau * 23.5) * 3.5 * (1 - k)], a: .16 * sm(tau, LIFT + .08, L0), flip: (c < 0 ? -1 : 1) * (.4 + .6 * Math.abs(c)), s }; } // she turns round in the air. a drawing can't be edge-on, so she flips over at a third of her width, not as a black line
+  if (tau < L0) { const e = 1 - Math.pow(1 - clamp(tau / LIFTT, 0, 1), 2.2), k = sm(tau, LIFTT, L0), c = Math.cos(k * Math.PI); return { c: [lerp(VI.x, FLYP[0][0], e), lerp(VI.y - 87 * VS0, FLYP[0][1] + 8, e) - 8 * k + Math.sin(tau * 23.5) * 3.5 * (1 - k)], a: .16 * sm(tau, LIFT + .08, L0), flip: (c < 0 ? -1 : 1) * (.4 + .6 * Math.abs(c)), s }; } // she turns round in the air. a drawing can't be edge-on, so she flips over at a third of her width, not as a black line
   const F = flyTab(), n = F.length - 1, f = clamp((tau - L0) / (FLYD - L0), 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
   const S = { c: [lerp(F[i][0], F[i + 1][0], t), lerp(F[i][1], F[i + 1][1], t)], a: lerp(.16, lerp(F[i][2], F[i + 1][2], t), sm(tau, L0, L0 + .42)), flip: -1, s }; if (!LAND) return S;
   if (F.ang == null) { const j = Math.round(clamp((FLYD - .8 - L0) / (FLYD - L0), 0, 1) * n); F.ang = TAU * Math.round(F[j][2] / TAU); } const k = sm(tau, FLYD - .8, FLYD), c = -Math.cos(Math.PI * sm(tau, FLYD + .1, FLYD + .45)); // and back down: feet first, and round to face him
@@ -650,7 +650,7 @@ function drawCorner(s) { ctx.font = '17px ' + FONT; ctx.fillStyle = INK; ctx.fil
 //  save: a name to keep the mark's strokes under (KEPT[name], saved). settle: seconds of stillness before she takes the pen back.
 //  music: section while waiting (default: whatever was playing). waitMusic: after 14 s of nothing ('more3'; null for none). read: she reads what you write.
 //  draw(g, now) / onMark(mark, g): hooks, every frame while waiting / for every finished mark.
-//  a tap (a dot) is never a mark, except at a gate with taps: true. pen: false: she keeps the pen (no pen rolls to you; your finger leaves no ink; a key press is a touch).
+//  any touch on or near a target counts (a tap too: nearHits); the finger that was holding to skip when the gate opened, lifted where it was, does not. taps: (kept for old chapters; taps always count now). pen: false: she keeps the pen (no pen rolls to you; your finger leaves no ink; a key press is a touch).
 //  adopt: true: pencil you drew on this page while she was writing since the last gate (a second tick, a beat too late) counts here, and is inked.
 const GATES = []; let GA = null; // GA: the gate the page is waiting at (or will wait at next)
 const GDEF = { kind: 'mark', need: 1, penAt: [288, 652], aside: 'go on.', aside2: '(anything. really.)', timeout: 45, waitMusic: 'more3' };
@@ -670,11 +670,21 @@ let LASTOPEN = 0;
 function makeMark(ss, g) { const pts = [].concat(...ss.map(s => s.pts)), n = pts.length / 2; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
   const inside = (b, i) => pts[i] > b[0] - 8 && pts[i] < b[2] + 8 && pts[i + 1] > b[1] - 8 && pts[i + 1] < b[3] + 8, frac = b => { let k = 0; for (let i = 0; i < pts.length; i += 2) if (inside(b, i)) k++; return k / n; };
   const kind = classify(ss.map(s => s.pts), g.kind), route = kind === 'route' || g.kind === 'route';
-  const hit = g.targets.filter(t => frac(t.box) >= (route ? .02 : .3) || (kind === 'tick' || kind === 'dot' ? inside(t.box.map((v, j) => v + (j < 2 ? -6 : 6)), 2 * Math.floor(n / 2)) : false)).map(t => t.id);
+  const hit = nearHits(g.targets, pts, [x0, y0, x1, y1], route); // where you touched, never how well you drew: any mark on or near a target is a mark on it (its kind is only reported)
   const places = []; for (let i = 0; i < pts.length; i += 2) for (const p of g.places) if (!places.includes(p.id) && inside(p.box, i)) places.push(p.id);
   const m = { kind, strokes: ss, pts, box: [x0, y0, x1, y1], hit, places, at: performance.now() };
-  if (g.hit) { try { m.hit = (g.hit(m, g) || []).slice(); } catch (e) { console.error(e); m.hit = []; } } // the gate's own test, in place of "30% of the ink on the box"
+  if (g.hit) { try { m.hit = (g.hit(m, g) || []).slice(); } catch (e) { console.error(e); m.hit = []; } } // the gate's own test, in place of nearHits
   return m; }
+// nearHits(targets, pts, box, route): the targets a mark is on or near, whatever its shape. a mark counts for a target if a fifth of its ink is within
+// NEAR (20) of it, or its middle is (a tap, a hold, a small tick or cross). a small mark (under 40 across) counts for the one nearest its middle only
+// (boxes in a list are close together). a route counts for anything it passes (2% of its ink on it)
+const NEAR = 20;
+function nearHits(targets, pts, b, route) { const n = pts.length / 2 || 1, c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], small = Math.max(b[2] - b[0], b[3] - b[1]) < 40;
+  const share = (B, g) => { let k = 0; for (let i = 0; i < pts.length; i += 2) if (pts[i] > B[0] - g && pts[i] < B[2] + g && pts[i + 1] > B[1] - g && pts[i + 1] < B[3] + g) k++; return k / n; };
+  const away = B => Math.hypot(Math.max(B[0] - c[0], 0, c[0] - B[2]), Math.max(B[1] - c[1], 0, c[1] - B[3]));
+  const on = targets.filter(t => route ? share(t.box, 8) >= .02 : share(t.box, NEAR) >= .2 || away(t.box) <= NEAR);
+  if (small && !route && on.length > 1) { on.sort((p, q) => away(p.box) - away(q.box) || Math.hypot((p.box[0] + p.box[2]) / 2 - c[0], (p.box[1] + p.box[3]) / 2 - c[1]) - Math.hypot((q.box[0] + q.box[2]) / 2 - c[0], (q.box[1] + q.box[3]) / 2 - c[1])); on.length = 1; }
+  return on.map(t => t.id); }
 // ---------- rings: is a place taken in by a mark? (the circle search: docs/ENGINE.md, "Rings") ----------
 // RING.round(pts, [x, y], r1): how many of 18 sectors (20 degrees each) round the point hold ink between 10 and 110 (r1) away. 13 or more: it's ringed
 // (a loop with a 100-degree gap always fills 13; one with a 150-degree gap 12 at most; a straight line past it 10 at most)
@@ -687,19 +697,23 @@ const RING = { N: 18, NEED: 13, R0: 10, R1: 110,
     if (l >= 40 && ch / l >= .6 && x > b[0] - 14 && x < b[2] + 14 && y > b[1] - 14 && y < b[3] + 14) return true; } return false; },
   // hit(places): a gate's hit(mark, g) for a search. places: [{ id, box, anchors: [[x, y], ...], weak }]. what a mark takes in: every place it rings
   // (13 of 18 round any anchor; if none, the same at any distance: a big loop round several); if none, every place with 40% of the ink on it; if none, the place a straight line ends on. weak places (the canal's
-  // water) only count when nothing else is taken in. marks under 24 across take in nothing. the ids come nearest-the-middle-of-the-mark first
-  hit(places) { return (m) => { const b = m.box; if (Math.max(b[2] - b[0], b[3] - b[1]) < 24) return [];
-    const ss = m.strokes.map(s => s.pts), ctr = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], dist = p => Math.min(...(p.anchors || [[(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]]).map(a => Math.hypot(a[0] - ctr[0], a[1] - ctr[1])));
+  // water) only count when nothing else is taken in. a mark under 24 across (a tap) takes in the place it is on, or nothing; failing all that, a mark whose middle is on or near a place takes it in. the ids come nearest-the-middle-of-the-mark first
+  hit(places) { return (m) => { const b = m.box, ss = m.strokes.map(s => s.pts), ctr = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], inB = (p, g) => ctr[0] > p.box[0] - g && ctr[0] < p.box[2] + g && ctr[1] > p.box[1] - g && ctr[1] < p.box[3] + g;
+    const dist = p => Math.min(...(p.anchors || [[(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]]).map(a => Math.hypot(a[0] - ctr[0], a[1] - ctr[1])));
     const pick = test => { const all = places.filter(test), strong = all.filter(p => !p.weak); return (strong.length ? strong : all).sort((p, q) => dist(p) - dist(q)).map(p => p.id); };
+    if (Math.max(b[2] - b[0], b[3] - b[1]) < 24) { const r = pick(p => inB(p, p.weak ? 8 : NEAR)); return r.slice(0, 1); } // a tap (or a small mark) on a place: that place (the nearest)
     let r = pick(p => (p.anchors || []).some(a => RING.round(m.pts, a) >= RING.NEED || RING.round(m.pts, a, 1e9) >= RING.NEED)); if (r.length) { m.ring = 1; return r; } // a ring round it (or a big loop round it and more)
     r = pick(p => RING.on(m.pts, p.box) >= .4); if (r.length) return r;
-    return pick(p => RING.lineTo(ss, p.box)); }; } };
+    r = pick(p => RING.lineTo(ss, p.box)); if (r.length) return r;
+    return pick(p => inB(p, NEAR)); }; } }; // or anything else whose middle is on (or near) a place
 function gateTick(g, now, dt) { if (KEYPEN) keyPenStep(dt);
-  if (g.closing || (g.until && g.until(g, now))) { const r = gateResult(g, now), q = g.closing || {}; r.closed = true; r.timedOut = q.auto !== false; if (!r.timedOut) r.kind = g.kind; return openGate(g, r); } // the chapter ended it: she does it herself (or, auto: false, she just goes on)
+  if (g.closing || (g.until && g.until(g, now))) { const r = gateResult(g, now), q = g.closing || {}; r.closed = true; r.timedOut = q.auto !== false; if (!r.timedOut) r.kind = g.kind; return openGate(g, r); }
+  if (g.toy) return toyTick(g, now); // a rubbing, a corner to peel or lift: the toy reads your finger itself // the chapter ended it: she does it herself (or, auto: false, she just goes on)
   // your strokes at this gate, grouped into marks: one that starts within 0.8 s of the last one lifting is part of the same mark
   const mine = PL.filter(s => s.gate === g && !s.used);
   if (mine.length && !PRESS && !KEYPEN && now - (mine[mine.length - 1].t1 || now) >= (g.pen === false ? 60 : 800)) { /* (a touch at a page that's only waiting to turn: no need to wait for more) */ let grp = [];
-    const close = () => { if (!grp.length) return; if (grp.every(s => s.garyCall)) { grp.forEach(s => { s.used = 1; }); grp = []; return; } /* a pen tip held still to call gary: not a mark, not a stray */ const m = makeMark(grp, g); if (m.kind === 'dot' && g.kind !== 'write' && !g.taps) { m.hit = []; m.tap = 1; } // a tap isn't a mark: it's you trying the pen. the mark has to be one you made
+    const close = () => { if (!grp.length) return; const m = makeMark(grp, g); if (m.kind === 'dot') m.tap = 1; // a tap counts, like any touch on or near a target
+      if (!m.hit.length && grp.every(s => s.garyCall || (s.carried && m.kind === 'dot'))) { grp.forEach(s => { s.used = 1; }); grp = []; return; } /* off every target, a pen tip held still to call gary, or the finger that was holding to skip when the gate opened, lifted: not a mark, not a stray */
       grp.forEach(s => { s.used = 1; if (!m.hit.length && s.p !== NOINK) s.stray = 1; }); /* (a touch with no ink in it leaves no ghost on the next page) */ g.marks.push(m); if (!m.hit.length) { g.misses++; g.missAt = now; strayed(g, now); } if (g.onMark) try { g.onMark(m, g); } catch (e) { console.error(e); } grp = []; };
     for (const s of mine) { if (grp.length && s.t0 - (grp[grp.length - 1].t1 || s.t0) > 800) close(); grp.push(s); } close(); }
   if (PRESS || KEYPEN) return;
@@ -716,7 +730,7 @@ function gateResult(g, now) { const hm = g.marks.filter(m => m.hit.length), last
 // she takes the pen back and goes on. the timeline from here is written now
 function openGate(g, res) { g.done = true; g.res = res; GA = null; LASTOPEN = performance.now(); LOCK = null; TEND = T; const lx = clamp(LY[0], 30, PW - 30), ly = clamp(LY[1], 60, PH - 30);
   try { if (g.pen !== false) { W(.5); GRAB(lx, ly); W(.5); }
-    if (res.timedOut) { res.kind = g.kind; (g.auto || autoMark)(g, res); W(.4); }
+    if (res.timedOut || res.helped) { res.kind = g.kind; (g.auto || autoMark)(g, res); W(.4); } // (helped: you started it, she finishes it)
     if (g.save) KEPT[g.save] = res.path;
     const r = g.react ? (res.timedOut && g.react.timeout ? g.react.timeout : g.react[res.kind] || g.react._) : null;
     if (typeof r === 'function') r(res); else if (r) SAY(...r);
@@ -725,11 +739,155 @@ function openGate(g, res) { g.done = true; g.res = res; GA = null; LASTOPEN = pe
 // closeGate(g, o): the chapter ends a waiting gate (her voice ran out, the lie went): at the next frame it opens as if she'd done it herself (its auto runs; res.closed).
 // o.auto: false: nothing is done for you, she just goes on (res.closed, not timedOut). a gate that isn't waiting yet closes the moment it starts
 function closeGate(g, o) { if (g && !g.done) g.closing = Object.assign({}, o); }
+// ---------- toys: the page as something to play with (docs/ENGINE.md, "Toys") ----------
+// RUB, PEEL and LIFT are gates of their own kind ('rub', 'peel', 'lift'): she keeps her pen, your finger leaves no ink, and the page waits. nothing can be
+// done wrong: rub a little and stop, and she finishes it; let go of a corner too soon and it just flops back. left alone (o.timeout, 25 s) she does it
+// herself (o.auto: false: she doesn't, the story just goes on). o.then(res) (or onDone / onPeel / onLift) builds what follows, as for any gate.
+// every toy stays on its page as it was left (the rubbing, the half-peeled corner). none of it is saved: a chapter starts again from its start anyway
+const TOYGATE = { pen: false, aside: null, aside2: null, arrow: false, timeout: 25, waitMusic: null, help: false, settle: 0 };
+function toyGate(kind, toy, o) { toy.page = PAGE; toy.t0 = TEND; toy.kind = kind; (PI_(PAGE).toys = PI_(PAGE).toys || []).push(toy);
+  const g = GATE(Object.assign({}, TOYGATE, { kind, targets: [{ id: o.id || kind, box: toy.box }] }, o, { toy, then: o.then || o.onDone || o.onPeel || o.onLift || null }));
+  if (o.auto == null) g.auto = (g2, res) => { toy.doAuto(); res.hits = [g2.targets[0].id]; res.target = res.hits[0]; };
+  else if (o.auto === false) g.auto = () => {}; toy.g = g; return g; }
+// the finger at a toy gate: every new point of your strokes there, in order, with whether it is the first of a stroke, and where the finger is now
+function toyFeed(g, fn) { const T_ = g.toy; for (const s of PL) { if (s.gate !== g) continue; const i0 = s.ti || 0; if (i0 === 0 && s.raw.length) fn(s.raw[0], s.raw[1], true, s);
+    for (let i = Math.max(2, i0); i < s.raw.length; i += 2) fn(s.raw[i], s.raw[i + 1], false, s); s.ti = s.raw.length; s.used = 1; } T_.live = PRESS && PL.length && PL[PL.length - 1].gate === g ? PL[PL.length - 1] : null; }
+function toyTick(g, now) { const t = g.toy, done = (helped) => { const r = gateResult(g, now); r.kind = g.kind; r.hits = [g.targets[0].id]; r.target = r.hits[0]; r.helped = !!helped; r.toy = t; Object.assign(r, t.res ? t.res() : {}); openGate(g, r); };
+  if (g.toyKey) return done(true); // a key press: she does it for you (it's your hand on the page)
+  t.tick(g, now); if (t.finished) return done(t.finished === 'helped');
+  if (!t.touched && now - Math.max(g.since, LASTUP) > g.timeout * 1000) { const r = gateResult(g, now); r.timedOut = true; r.toy = t; openGate(g, r); } }
+// the timeline's pen, doing a toy herself: it follows the points P (page units) over secs, with fn(i) at each step
+function toyPen(P, secs, fn) { const n = P.length / 2, dt = secs / n; for (let i = 0; i < n; i++) { const k = i; TL.push({ k: 'call', t0: TEND + .35 + i * dt, fn: () => fn(k), page: PAGE }); }
+  for (let i = 0; i < n; i++) HOVER(P[i * 2], P[i * 2 + 1], dt, { travel: i ? 0 : .35 }); }
+function drawToys(cur, now) { const P = PAGES[cur]; if (!P || !P.toys) return; for (const t of P.toys) if (T >= t.t0) try { t.draw(now); } catch (e) { if (FERR++ < 5) console.error(e); } }
+
+// RUB(region, o): a pencil rubbing (frottage). rubbing a finger back and forth over the region lays down graphite with the paper's tooth in it, and
+// whatever is hidden there (raised marks: footprints, a pressed-in message) comes up darker where you've rubbed. region: [x0, y0, x1, y1].
+// o.reveal: what is hidden: strokes ([[x, y, x, y ...], ...], page units) or fn(ctx) drawing it in page units. o.need (.5): how much of the region
+// rubbed is enough. o.brush (14): the finger's width. rub some and stop for 3 s (o.idle) and she rubs the rest. res: { cov, helped }
+function RUB(region, o) { o = o || {}; const [x0, y0, x1, y1] = region, w = x1 - x0, h = y1 - y0, RS = 2, CW = Math.ceil(w * RS), CH = Math.ceil(h * RS), br = o.brush || 14, need = o.need || .5, CS = 8;
+  const nx = Math.ceil(w / CS), ny = Math.ceil(h / CS), cell = new Float32Array(nx * ny); let cov = 0, mask = null, art = null, comp = null, stamp = null, dirty = false, last = null, lastAt = 0;
+  const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
+  const setup = () => { if (mask) return; mask = mk(); comp = mk(); art = mk(); const a = art.getContext('2d'), r = rng(Math.round(x0 * 13 + y0 * 7));
+    a.fillStyle = 'rgba(92,88,82,.13)'; a.fillRect(0, 0, CW, CH); a.lineCap = 'round'; // the graphite, and the paper's tooth showing through it
+    for (let i = 0, n = Math.round(w * h / 5); i < n; i++) { const x = r() * CW, y = r() * CH, l = (1.5 + r() * 4) * RS, an = -.5 + (r() - .5) * .35; a.strokeStyle = 'rgba(70,66,60,' + (.12 + r() * .3).toFixed(2) + ')'; a.lineWidth = (.5 + r() * .8) * RS;
+      a.beginPath(); a.moveTo(x, y); a.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); a.stroke(); }
+    a.save(); a.scale(RS, RS); a.translate(-x0, -y0); a.strokeStyle = 'rgba(38,35,33,.92)'; a.fillStyle = 'rgba(38,35,33,.92)'; a.lineWidth = o.width || 2.6; a.lineJoin = a.lineCap = 'round';
+    if (typeof o.reveal === 'function') o.reveal(a); else for (const P of o.reveal || []) { a.beginPath(); a.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) a.lineTo(P[i], P[i + 1]); a.stroke(); } a.restore();
+    a.globalCompositeOperation = 'destination-out'; const fe = 12 * RS; for (const [gx0, gy0, gx1, gy1, rx, ry, rw, rh] of [[0, 0, fe, 0, 0, 0, fe, CH], [CW, 0, CW - fe, 0, CW - fe, 0, fe, CH], [0, 0, 0, fe, 0, 0, CW, fe], [0, CH, 0, CH - fe, 0, CH - fe, CW, fe]]) { // the edges fade out: a rubbing has no hard border
+      const gr = a.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); a.fillStyle = gr; a.fillRect(rx, ry, rw, rh); }
+    for (let i = 0, n = Math.round(w * h / 3); i < n; i++) { a.fillStyle = 'rgba(0,0,0,' + (.25 + r() * .5).toFixed(2) + ')'; a.fillRect(r() * CW, r() * CH, RS * (.6 + r()), RS * .7); } // frottage: the paper's grain breaks every line
+    stamp = document.createElement('canvas'); const R = Math.ceil(br * RS); stamp.width = stamp.height = R * 2; const s = stamp.getContext('2d'), gr = s.createRadialGradient(R, R, 0, R, R, R);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); s.fillStyle = gr; s.fillRect(0, 0, R * 2, R * 2); };
+  const dab = (x, y) => { setup(); const m = mask.getContext('2d'), R = stamp.width / 2; m.globalAlpha = .2; m.drawImage(stamp, (x - x0) * RS - R, (y - y0) * RS - R); dirty = true;
+    const r2 = br * .8; for (let j = Math.max(0, Math.floor((y - y0 - r2) / CS)); j <= Math.min(ny - 1, Math.floor((y - y0 + r2) / CS)); j++) for (let i = Math.max(0, Math.floor((x - x0 - r2) / CS)); i <= Math.min(nx - 1, Math.floor((x - x0 + r2) / CS)); i++) {
+      const cx = x0 + (i + .5) * CS, cy = y0 + (j + .5) * CS; if (Math.hypot(cx - x, cy - y) > r2) continue; const k = j * nx + i, was = cell[k] >= 1; cell[k] = Math.min(2, cell[k] + .34); if (!was && cell[k] >= 1) cov++; } };
+  const rubTo = (x, y, start) => { if (x < x0 - br || x > x1 + br || y < y0 - br || y > y1 + br) { last = null; return; } if (start || !last) { dab(x, y); last = [x, y]; return; }
+    const d = Math.hypot(x - last[0], y - last[1]), n = Math.ceil(d / 3); for (let i = 1; i <= n; i++) dab(lerp(last[0], x, i / n), lerp(last[1], y, i / n)); last = [x, y]; };
+  const toy = { box: region, rub: rubTo, cov: () => cov / cell.length,
+    tick(g, now) { toyFeed(g, (x, y, st) => { rubTo(x, y, st); if (x > x0 - br && x < x1 + br && y > y0 - br && y < y1 + br) { toy.touched = 1; lastAt = now; } });
+      if (toy.touched && !PRESS && (toy.cov() >= need ? now - lastAt > 450 : now - lastAt > (o.idle || 3) * 1000)) toy.finished = toy.cov() >= need ? 1 : 'helped'; },
+    res: () => ({ cov: +toy.cov().toFixed(2) }),
+    doAuto() { const P = []; for (let y = y0 + 8, k = 0; y < y1; y += 13, k++) P.push(k % 2 ? x1 - 6 : x0 + 6, y, k % 2 ? x0 + 6 : x1 - 6, y + 6); const Q = resample(P, 9); let prev = null;
+      toyPen(Q, Math.min(3.2, .9 + Q.length / 2 * .03), i => { const x = Q[i * 2], y = Q[i * 2 + 1]; if (prev) { last = prev; rubTo(x, y, false); } else rubTo(x, y, true); prev = [x, y]; }); W(.3); },
+    draw() { if (!mask) return; if (dirty) { const c = comp.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(mask, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(art, 0, 0); c.globalCompositeOperation = 'source-over'; dirty = false; }
+      ctx.drawImage(comp, x0, y0, w, h); } };
+  return toyGate('rub', toy, o); }
+
+// the fold of a flat sheet (polygon Q, [x, y] pairs) whose corner C is pulled to D: the part that lifts (L, as it lay) and where it goes (F, mirrored over the crease)
+function foldOf(Q, C, D) { const n0 = [C[0] - D[0], C[1] - D[1]], l = Math.hypot(n0[0], n0[1]); if (l < 1) return null; const n = [n0[0] / l, n0[1] / l], M = [(C[0] + D[0]) / 2, (C[1] + D[1]) / 2], side = p => (p[0] - M[0]) * n[0] + (p[1] - M[1]) * n[1];
+  const L = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], sa = side(a), sb = side(b); if (sa >= 0) L.push(a); if ((sa >= 0) !== (sb >= 0)) { const k = sa / (sa - sb); L.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } }
+  if (L.length < 3) return null; const F = L.map(p => { const s = side(p); return [p[0] - 2 * s * n[0], p[1] - 2 * s * n[1]]; }); return { L, F, n, M }; }
+const polyPath = P => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (const p of P) ctx.lineTo(p[0], p[1]); ctx.closePath(); };
+// draw a fold: under it what was underneath (paper, and under(ctx)), then the turned-back flap with its shadow and the curl of light along the crease
+function drawFold(f, back, under) { if (!f) return; ctx.save(); polyPath(f.L); ctx.fillStyle = PAPER; ctx.fill(); if (under) { ctx.save(); polyPath(f.L); ctx.clip(); try { under(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } ctx.restore(); }
+  const sh = DPR * LAY.s; ctx.shadowColor = 'rgba(50,35,15,.32)'; ctx.shadowBlur = 7 * sh; ctx.shadowOffsetX = -f.n[0] * 3 * sh; ctx.shadowOffsetY = -f.n[1] * 3 * sh + 1.5 * sh; polyPath(f.F); ctx.fillStyle = back; ctx.fill(); ctx.shadowColor = 'transparent';
+  let far = 0; for (const p of f.F) far = Math.max(far, -((p[0] - f.M[0]) * f.n[0] + (p[1] - f.M[1]) * f.n[1])); const gr = ctx.createLinearGradient(f.M[0], f.M[1], f.M[0] - f.n[0] * far, f.M[1] - f.n[1] * far);
+  gr.addColorStop(0, 'rgba(255,250,236,.45)'); gr.addColorStop(.25, 'rgba(255,250,236,.08)'); gr.addColorStop(1, 'rgba(70,50,20,.14)'); polyPath(f.F); ctx.fillStyle = gr; ctx.fill();
+  ctx.strokeStyle = 'rgba(80,60,35,.35)'; ctx.lineWidth = .7; polyPath(f.F); ctx.stroke(); ctx.restore(); }
+const shade = (col, k) => { const c = col.replace('#', ''), v = i => Math.round(parseInt(c.substr(i, 2), 16) * k); return 'rgb(' + v(0) + ',' + v(2) + ',' + v(4) + ')'; };
+// a corner that is pulled: by your finger (from within grab of C), springing to where it settles (or back) when you let go, or by her pen (by T)
+function cornerToy(Q, C, o) { const toy = { C, D: C.slice(), rest: C.slice(), grab: o.grab || 46, anim: null, auto: null, hold: null };
+  toy.at = now => { if (toy.auto && T >= toy.auto.t0) { const a = toy.auto, k = clamp((T - a.t0) / a.dur, 0, 1), e = a.back && k > .5 ? 1 - ease((k - .5) * 2) : ease(Math.min(1, k * (a.back ? 2 : 1))); return [lerp(C[0], a.to[0], e), lerp(C[1], a.to[1], e)]; }
+    if (toy.hold) return toy.hold; if (toy.anim) { const a = toy.anim, k = clamp((now - a.t0) / a.dur, 0, 1), e = ease(k); if (k >= 1) { toy.rest = a.to; toy.anim = null; return a.to; } return [lerp(a.from[0], a.to[0], e), lerp(a.from[1], a.to[1], e)]; } return toy.rest; };
+  toy.feed = (g, now, max) => { toyFeed(g, (x, y, st, s) => { if (st) s.grab = Math.hypot(x - C[0], y - C[1]) <= toy.grab; if (!s.grab) return; toy.touched = 1; const d = [x - C[0], y - C[1]], l = Math.hypot(d[0], d[1]), m = Math.min(l, max);
+    toy.hold = l > 0 ? [C[0] + d[0] / l * m, C[1] + d[1] / l * m] : C.slice(); });
+    if (toy.hold && !(toy.live && toy.live.grab)) { const p = toy.hold; toy.hold = null; toy.let = p; return p; } return null; };
+  toy.spring = (from, to, now, dur) => { toy.anim = { from, to, t0: now, dur: dur || 300 }; };
+  toy.fold = now => { const D = toy.at(now); return Math.hypot(D[0] - C[0], D[1] - C[1]) < 1.5 ? null : foldOf(Q, C, D); };
+  return toy; }
+// PEEL(piece, o): a taped piece (PIECE) can be peeled back by a corner: drag it, and it curls back over itself and shows what's underneath.
+// let go past about half way (o.half: .45 of its shorter side) and it settles there, half-peeled, and stays; short of that it flops back down.
+// o.corner: 'br' (default), 'bl', 'tr', 'tl'. o.under(ctx): what's under it (page units, clipped to the bare part). o.back: the colour of its back.
+function PEEL(piece, o) { o = o || {}; const po = piece.o, cn = o.corner || 'br', cu = [cn[1] === 'r' ? po.w : 0, cn[0] === 'b' ? po.h : 0], C = piece.at(cu[0], cu[1]);
+  const Q = piece.it.edge.map(p => piece.at(p[0], p[1])), ctr = piece.at(po.w / 2, po.h / 2), half = (o.half || .45) * Math.min(po.w, po.h) * 2, dir = (() => { const d = [ctr[0] - C[0], ctr[1] - C[1]], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; })();
+  const toy = cornerToy(Q, C, o), max = Math.hypot(po.w, po.h) * .8, back = o.back || shade(po.col || '#f1dfbf', .93);
+  Object.assign(toy, { box: [Math.min(...Q.map(p => p[0])), Math.min(...Q.map(p => p[1])), Math.max(...Q.map(p => p[0])), Math.max(...Q.map(p => p[1]))], piece,
+    tick(g, now) { const p = toy.feed(g, now, max); if (!p) return; const l = Math.hypot(p[0] - C[0], p[1] - C[1]);
+      if (l >= half * .7) { const u = [(p[0] - C[0]) / l, (p[1] - C[1]) / l], to = [C[0] + u[0] * half, C[1] + u[1] * half]; toy.spring(p, to, now, 260); toy.peeled = 1; setTimeout(() => { toy.finished = 1; }, 380); try { SFX.paper(); } catch (_) {} }
+      else { toy.spring(p, C.slice(), now, 240); try { tick(.05, 700); } catch (_) {} } }, // flop
+    res: () => ({ peeled: 1 }),
+    doAuto() { W(.3); toy.auto = { t0: TEND, dur: 1.1, to: [C[0] + dir[0] * half, C[1] + dir[1] * half] }; HOVER(C[0], C[1], .2); HOVER(toy.auto.to[0], toy.auto.to[1], .9, { travel: 0 }); toy.peeled = 1; SOUND('paper'); W(.3); },
+    draw(now) { drawFold(toy.fold(now), back, o.under); } });
+  return toyGate('peel', toy, o); }
+// LIFT(flap, o): lift something up to look under it, without turning the page; it drops back when you let go. flap: a corner of the page
+// ('br' (or 'corner'), 'bl', 'tr', 'tl'), or a drawn flap: { poly: [x, y, x, y ...], hinge: [ax, ay, bx, by], front(ctx) (the flap's own drawing, to
+// show as it tips up) }. o.under(ctx): what's under it. o.peek (70 for a corner; .55 of the way up for a flap): lifted that far, you've looked.
+// the gate ends when you let go having looked. res: { looked }
+function LIFT(flap, o) { o = o || {}; let toy;
+  if (typeof flap === 'string') { const cn = flap === 'corner' ? 'br' : flap, X0 = SHEET.x0, X1 = SHEET.x1, Y0 = Math.max(SHEET.y0, 0), Y1 = SHEET.y1, C = [cn[1] === 'r' ? X1 : X0, cn[0] === 'b' ? Y1 : Y0], Q = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], peek = o.peek || 70, max = o.max || 150;
+    const dir = [cn[1] === 'r' ? -.7 : .7, cn[0] === 'b' ? -.7 : .7]; toy = cornerToy(Q, C, Object.assign({ grab: 60 }, o));
+    Object.assign(toy, { box: [C[0] - 70, C[1] - 70, C[0] + 70, C[1] + 70],
+      tick(g, now) { const h = toy.hold; if (h && Math.hypot(h[0] - C[0], h[1] - C[1]) >= peek) toy.looked = 1; const p = toy.feed(g, now, max); if (!p) return; toy.spring(p, C.slice(), now, 300); try { tick(.05, 600); } catch (_) {} if (toy.looked) setTimeout(() => { toy.finished = 1; }, 320); },
+      doAuto() { W(.3); toy.auto = { t0: TEND, dur: 2.4, back: 1, to: [C[0] + dir[0] * 110, C[1] + dir[1] * 110] }; HOVER(C[0] - 8, C[1] - 8, .2); HOVER(toy.auto.to[0], toy.auto.to[1], 1.6, { travel: 0 }); toy.looked = 1; W(.5); },
+      draw(now) { drawFold(toy.fold(now), shade(PAPER, .9), o.under); } });
+  } else { const P = flap.poly, H = flap.hinge, hx = H[2] - H[0], hy = H[3] - H[1], hl = Math.hypot(hx, hy), u = [hx / hl, hy / hl]; let nrm = [-u[1], u[0]], depth = 0;
+    const off = (x, y) => (x - H[0]) * nrm[0] + (y - H[1]) * nrm[1]; let cx = 0, cy = 0; for (let i = 0; i < P.length; i += 2) { cx += P[i]; cy += P[i + 1]; } cx /= P.length / 2; cy /= P.length / 2; if (off(cx, cy) < 0) nrm = [-nrm[0], -nrm[1]];
+    for (let i = 0; i < P.length; i += 2) depth = Math.max(depth, off(P[i], P[i + 1])); const Q = []; for (let i = 0; i < P.length; i += 2) Q.push([P[i], P[i + 1]]); const peek = o.peek || .55;
+    let xs = Q.map(p => p[0]), ys = Q.map(p => p[1]); toy = { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], k: 0, rest: 0, anim: null, auto: null, s0: null };
+    const kAt = now => { if (toy.auto && T >= toy.auto.t0) { const a = toy.auto, k = clamp((T - a.t0) / a.dur, 0, 1); return k < .3 ? ease(k / .3) * .8 : k < .8 ? .8 : .8 * (1 - ease((k - .8) / .2)); }
+      if (toy.anim) { const a = toy.anim, k = clamp((now - a.t0) / a.dur, 0, 1); if (k >= 1) toy.anim = null; return a.from * (1 - ease(k)); } return toy.k; };
+    Object.assign(toy, { depth,
+      tick(g, now) { toyFeed(g, (x, y, st, s) => { if (st) { s.grab = x > toy.box[0] - 20 && x < toy.box[2] + 20 && y > toy.box[1] - 20 && y < toy.box[3] + 20; s.s0 = [x, y]; } if (!s.grab) return; toy.touched = 1;
+        toy.k = clamp(Math.hypot(x - s.s0[0], y - s.s0[1]) / (depth * 1.4), 0, 1); if (toy.k >= peek) toy.looked = 1; });
+        if (toy.k > 0 && !(toy.live && toy.live.grab)) { toy.anim = { from: toy.k, t0: now, dur: 350 }; toy.k = 0; try { tick(.06, 500); } catch (_) {} if (toy.looked) setTimeout(() => { toy.finished = 1; }, 380); } },
+      doAuto() { W(.3); toy.auto = { t0: TEND, dur: 2.6 }; HOVER(cx, cy, .2); HOVER(cx, cy, 2.4, { travel: 0 }); toy.looked = 1; W(.3); },
+      draw(now) { const k = kAt(now); if (k <= .001) return; const a = k * Math.PI * .8, c = Math.cos(a); ctx.save(); polyPath(Q); ctx.fillStyle = PAPER; ctx.fill(); if (o.under) { ctx.save(); polyPath(Q); ctx.clip(); try { o.under(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } ctx.restore(); }
+        // the flap, tipped up about its hinge: squashed toward it by cos(angle) (past upright: its back, the other side of the hinge), lifted toward you a little
+        const sh = DPR * LAY.s, lift = Math.sin(a) * depth * .12; ctx.translate(-nrm[0] * lift * .2, -lift * .5); ctx.transform(1 + (c - 1) * nrm[0] * nrm[0], (c - 1) * nrm[0] * nrm[1], (c - 1) * nrm[0] * nrm[1], 1 + (c - 1) * nrm[1] * nrm[1], -(c - 1) * nrm[0] * (H[0] * nrm[0] + H[1] * nrm[1]), -(c - 1) * nrm[1] * (H[0] * nrm[0] + H[1] * nrm[1]));
+        ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 6 * sh; ctx.shadowOffsetY = 2 * sh; polyPath(Q); ctx.fillStyle = c > 0 ? PAPER : shade(PAPER, .9); ctx.fill(); ctx.shadowColor = 'transparent';
+        if (c > 0) { if (flap.front) try { flap.front(ctx); } catch (e) { if (FERR++ < 5) console.error(e); } else { ctx.strokeStyle = INK; ctx.lineWidth = 1.4; polyPath(Q); ctx.stroke(); } } ctx.restore(); } });
+  }
+  toy.res = () => ({ looked: !!toy.looked }); return toyGate('lift', toy, o); }
+// the paths the tools draw for a toy gate (DBG.gatePath): back and forth over a rubbing, a corner pulled half way, a flap lifted and let go
+function toyPath(g) { const t = g.toy, b = t.box;
+  if (g.kind === 'rub') { const P = []; for (let y = b[1] + 8, k = 0; y < b[3]; y += 11, k++) P.push(k % 2 ? b[2] - 4 : b[0] + 4, y, k % 2 ? b[0] + 4 : b[2] - 4, y + 5); return [resample(P, 2.4)]; }
+  if (t.C) { const C = t.C, ctr = t.piece ? t.piece.at(t.piece.o.w / 2, t.piece.o.h / 2) : [PW / 2, PH / 2], d = [ctr[0] - C[0], ctr[1] - C[1]], l = Math.hypot(d[0], d[1]), m = t.piece ? Math.min(l * .9, Math.min(t.piece.o.w, t.piece.o.h) * 1.1) : 120;
+    const a = [C[0] + d[0] / l * 6, C[1] + d[1] / l * 6]; return [resample([a[0], a[1], C[0] + d[0] / l * m, C[1] + d[1] / l * m], 2.4)]; }
+  const c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return [resample([c[0], c[1], c[0], c[1] - t.depth * 1.3, c[0] + 2, c[1] - t.depth * 1.3], 2.4)]; }
+
+// ---------- what you draw outside a gate (docs/ENGINE.md, "Free marks") ----------
+// THING(id, target): name something on this page ([x0, y0, x1, y1], a TXT/SAY item, or { at: [x, y, r] }), so a free mark can say what it's near.
+// FREEMARK(fn, o): fn(mark) for every mark you make outside a gate (your pencil doodles, grouped like a gate's marks: strokes 0.6 s apart are one), once
+// you've lifted: on this page only (the one being built), or o.chapter: true (anywhere in this chapter), or o.always: true (every page, from now on: gary).
+// mark: { strokes, pts, box, c (its middle), size, len, kind (the classifier's), closed (ends where it began), blob (small, and closed or scribbled in),
+// near: [{ id, d }] (named things within 60 of it, nearest first), thing (the nearest id, or null), page, T, at (wall clock ms) }
+const FM = { subs: [], up: 0 };
+function THING(id, target) { const tg = Array.isArray(target) ? { id, box: target } : target && target.k === 'text' ? { id, text: target } : Object.assign({ id }, target); (PI_(PAGE).things = PI_(PAGE).things || []).push(tgBox(tg)); }
+function FREEMARK(fn, o) { o = o || {}; if (o.always) FM.subs.push({ fn }); else if (o.chapter) FM.subs.push({ fn, ch: CURCH }); else (PI_(PAGE).fm = PI_(PAGE).fm || []).push(fn); }
+function freeMarks(cur, now) { if (DOODLE || !FM.up || now - FM.up < 600) return; FM.up = 0; const ss = PL.filter(s => s.doodle && s.page === cur && !s.fm); if (!ss.length) return; ss.forEach(s => { s.fm = 1; });
+  const pts = [].concat(...ss.map(s => s.pts)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+  for (const s of ss) for (let i = 2; i < s.pts.length; i += 2) len += Math.hypot(s.pts[i] - s.pts[i - 2], s.pts[i + 1] - s.pts[i - 1]);
+  const size = Math.max(x1 - x0, y1 - y0), c = [(x0 + x1) / 2, (y0 + y1) / 2], kind = classify(ss.map(s => s.pts)), P0 = ss[0].pts, PN = ss[ss.length - 1].pts, gap = Math.hypot(PN[PN.length - 2] - P0[0], PN[PN.length - 1] - P0[1]);
+  const closed = len > size * 2 && gap < Math.max(8, size * .3), blob = size >= 5 && size < 44 && (closed || kind === 'scribble' || len > size * 4);
+  const P = PAGES[cur] || {}, near = (P.things || []).map(t => ({ id: t.id, d: Math.hypot(Math.max(t.box[0] - c[0], 0, c[0] - t.box[2]), Math.max(t.box[1] - c[1], 0, c[1] - t.box[3])) })).filter(n => n.d <= 60).sort((a, b) => a.d - b.d);
+  const m = { strokes: ss.map(s => s.pts), pts, box: [x0, y0, x1, y1], c, size, len, kind, closed, blob, near, thing: near.length ? near[0].id : null, page: cur, T, at: now }, ch = curChapter();
+  for (const fn of (P.fm || []).concat(FM.subs.filter(s => !s.ch || s.ch === ch).map(s => s.fn))) try { fn(m); } catch (e) { console.error(e); } }
 // what she does herself, a little worse, if you leave it: the same mark she asked you for
 function autoMark(g, res) { const ps = gatePath(g, true); for (const P of ps) S(g.autoPen || (g.kind === 'cross' ? 'red' : 'ink'), P, pg({ wob: 2.4, speed: g.kind === 'route' ? 1.4 : 1.8, gap: .15 }));
   const t = g.targets[0]; res.hits = [t.id]; res.target = t.id; res.places = g.places.map(p => p.id); res.path = ps.map(P => P.map(v => Math.round(v))); }
 // the mark for a gate, as paths of points: what she draws when she does it herself, what your pen draws when you hold a key, what the test tools draw
-function gatePath(g, auto) { const need = g.need === 'all' ? g.targets.length : Math.min(g.need || 1, g.targets.length), done = new Set(); (g.marks || []).forEach(m => m.hit.forEach(h => done.add(h)));
+function gatePath(g, auto) { if (g.toy) return toyPath(g); const need = g.need === 'all' ? g.targets.length : Math.min(g.need || 1, g.targets.length), done = new Set(); (g.marks || []).forEach(m => m.hit.forEach(h => done.add(h)));
   const tg = g.targets.filter(t => !done.has(t.id)).slice(0, Math.max(1, need - done.size)), r = rng(57 + (auto ? 1 : 0)), out = [], ctr = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   if (g.kind === 'route') { const pl = g.places.length ? g.places.map(p => ctr(p.box)) : null, b = tg[0] ? tg[0].box : [80, 200, 340, 600], P = pl || [[b[0] + 10, b[3] - 10], [ctr(b)[0], ctr(b)[1]], [b[2] - 10, b[1] + 10]];
     if (pl && tg[0] && g.targets[0].id !== 'page') P.push(ctr(tg[0].box)); const Q = []; for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1], mx = (ax + bx) / 2 + (r() - .5) * 30, my = (ay + by) / 2 + (r() - .5) * 30; Q.push(...bez(ax, ay, mx, my, mx, my, bx, by, 14)); } if (Q.length < 4) Q.push(...P[0], P[0][0] + 240, P[0][1]); out.push(resample(Q, 2.4)); return out; }
@@ -1488,7 +1646,7 @@ const nudge = () => { if (RM || !GA || GA.done || INKLEN >= 5 || PRESS) return [
   if (ph < .03 && GA.nk !== Math.floor(w / 3.2)) { GA.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
 // no finger, only keys: hold space and your pen does it on its own (the same mark she'd make)
 let KEYPEN = false;
-function keyPenStart() { const g = GA; if (!g) return; if (g.pen === false) { if (!g.marks.some(m => m.hit.length)) { g.marks.push({ kind: 'key', strokes: [], box: [0, 0, 0, 0], hit: [g.targets[0].id], places: [], at: performance.now() }); LASTUP = performance.now() - 5000; } return; } /* no pen to hold: the key is your hand on the page */ const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
+function keyPenStart() { const g = GA; if (!g) return; if (g.toy) { g.toyKey = 1; return; } if (g.pen === false) { if (!g.marks.some(m => m.hit.length)) { g.marks.push({ kind: 'key', strokes: [], box: [0, 0, 0, 0], hit: [g.targets[0].id], places: [], at: performance.now() }); LASTUP = performance.now() - 5000; } return; } /* no pen to hold: the key is your hand on the page */ const k = g.kp || (g.kp = { S: gatePath(g), s: 0, i: 0 }); if (k.s >= k.S.length) return; KEYPEN = true; PRESS = true; const P = k.S[k.s]; plStart([P[k.i * 2], P[k.i * 2 + 1]]); }
 function keyPenStep(dt) { const g = GA, k = g && g.kp; if (!k) return; const now = performance.now(); if (k.rest) { if (now < k.rest) return; k.rest = 0; PRESS = true; plStart([k.S[k.s][0], k.S[k.s][1]], true); } // between marks your pen lifts for a second, so each is its own mark
   let left = dt * (g.kind === 'scribble' || g.kind === 'cross' ? 560 : 300) / 2.4;
   while (left-- > 0 && k.s < k.S.length) { const P = k.S[k.s]; k.i++; if (k.i * 2 >= P.length) { k.s++; k.i = 0; const s = PL[PL.length - 1]; LASTUP = now; if (s && !s.t1) s.t1 = now; if (k.s < k.S.length) { PRESS = false; k.rest = now + 950; return; } continue; } plMove([P[k.i * 2], P[k.i * 2 + 1]]); }
@@ -1524,7 +1682,7 @@ function draw(now) {
   let turn = null, cur = PAGE0; for (const it of TL) if (it.k === 'turn' && T >= it.t0) { if (T < it.t0 + it.dur) turn = it; cur = it.page + 1; }
   if (turn && !turn.snap) cur = turn.page; // the old page, one last time, to take a picture of it before it goes
   CURPAGE = cur; DRAWMODE = waiting;
-  if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); } else if (HOLDKEY) HOLDKEY = false; } // already holding on when the pen became yours: a finger starts from right there (and has to move: a tap isn't a mark). a key held down to skip does nothing: let go and press it again, and your pen goes
+  if (DRAWMODE && (HOLDAT || DOODLE) && !PRESS && !KEYPEN) { HOLDAT = 0; DOODLE = false; fast = false; if (HOLDPT) { PRESS = true; plStart(HOLDPT); PL[PL.length - 1].carried = 1; } else if (HOLDKEY) HOLDKEY = false; } // already holding on when the pen became yours: a finger starts from right there (and has to move: a tap isn't a mark). a key held down to skip does nothing: let go and press it again, and your pen goes
   if (waiting) gateTick(GA, now, dt);
   ctx = inkCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, inkCv.width, inkCv.height); ctx.setTransform(DPR * LAY.s, 0, 0, DPR * LAY.s, DPR * LAY.x, DPR * LAY.y);
   ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0); ctx.clip(); // everything drawn lives on the paper: off its edge is off the page. (her hand and the pen are real: they come later)
@@ -1573,7 +1731,7 @@ function draw(now) {
   }
   for (const it of TL) if (it.k === 'voice' && T >= it.t0) { if (!it.vp) { it.vp = 1; if (T - it.t0 < .4 && it.vo) it.g.voiced = playVo(it.vo); } const n = Math.min(it.s.length, Math.floor((T - it.t0) / it.dur * it.s.length)); if (n > (it.vn || 0)) { if (n - (it.vn || 0) <= 2 && !it.g.voiced) say(it.s[n - 1], 'bea'); it.vn = n; } } // a line she only says
   for (const it of TL) if (it.k === 'call' && !it.done && T >= it.t0) { it.done = 1; try { it.fn(T); } catch (e) { console.error(e); } }
-  drawNotes(cur, now);
+  drawNotes(cur, now); drawToys(cur, now); freeMarks(cur, now);
   if (waiting && GA) gateNote(now);
   ctx.restore(); // off the paper again
   // where is the pen, and who has it
@@ -1732,7 +1890,7 @@ cvs.addEventListener('pointermove', e => { if (e.pointerId !== PID || !started) 
   if (!(PRESS && DRAWMODE) && !(DOODLE && !DRAWMODE)) return; const es = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (DOODLE && (!PL.length || PL[PL.length - 1].page !== CURPAGE)) plStart(pagePt(es[0] || e), true, true); // the page turned under your finger: carry on on the new one
   for (const c of es.length ? es : [e]) plMove(pagePt(c)); }); // every point the finger passed through, not just one a frame
-const up = e => { if (e && e.isPrimary === false) return; if (PRESS) { LASTUP = performance.now(); const s = PL[PL.length - 1]; if (s && !s.doodle) s.t1 = LASTUP; } PRESS = false; DOODLE = false; PID = null; HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; HOLDKEY = false; fast = false; KEYPEN = false; };
+const up = e => { if (e && e.isPrimary === false) return; if (DOODLE) FM.up = performance.now(); if (PRESS) { LASTUP = performance.now(); const s = PL[PL.length - 1]; if (s && !s.doodle) s.t1 = LASTUP; } PRESS = false; DOODLE = false; PID = null; HOLDAT = 0; HOLDPT = HOLD0 = HOLDC = null; HOLDKEY = false; fast = false; KEYPEN = false; };
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => up());
 addEventListener('touchend', () => { if (started) sndStart(); }, { passive: true }); addEventListener('click', () => { if (started) sndStart(); }); // some phones only let sound start when the finger lifts
 cvs.addEventListener('contextmenu', e => e.preventDefault()); // a long press is a skip, not a menu
