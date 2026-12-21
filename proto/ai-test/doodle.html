@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI test: doodle recognition (DoodleNet, TF.js)</title>
+<style>body{font:14px system-ui;margin:16px} canvas#pad{border:1px solid #999;touch-action:none;background:#fff} pre{white-space:pre-wrap;font-size:12px}</style>
+<h3>Doodle reader (DoodleNet 345 classes, restricted to the game's 20)</h3>
+<canvas id="pad" width="300" height="300"></canvas><br>
+<button id="clear">clear</button> <span id="out">loading…</span>
+<pre id="log"></pre>
+<script src="node_modules/@tensorflow/tfjs/dist/tf.min.js"></script>
+<script src="node_modules/@tensorflow/tfjs-backend-wasm/dist/tf-backend-wasm.min.js"></script>
+<script type="module">
+import { DOODLENET_CLASSES as NAMES } from './doodle-classes.js';
+import { render28, sloppy, SHAPES, JUNK, rng } from './doodle-synth.js';
+import { raster28 } from './raster.js';
+const P = new URLSearchParams(location.search);
+const backend = P.get('backend') || 'webgl';   // webgl | wasm | cpu
+const runTests = P.get('test') !== '0';
+const which = P.get('model') || 'doodlenet';   // doodlenet (ml5, 345 classes) | own (trained here, 20 + other)
+const log = (s) => (document.getElementById('log').textContent += s + '\n');
+export const GAME = ['cat', 'dog', 'fish', 'bird', 'snake', 'crocodile', 'house', 'tree', 'sun', 'flower', 'star',
+  'smiley_face', 'cloud', 'moon', 'umbrella', 'car', 'key', 'circle', 'triangle', 'square'];
+let NAMES_ = NAMES, GI = GAME.map((c) => NAMES.indexOf(c));
+// DoodleNet: canvas renderer tuned to its training look (line 16/256, see REPORT). Own model: pure-JS raster.
+let draw = (st) => render28(st, { lineWidth: 16, padding: 6 });
+const R = { backend, model: which };
+try {
+  if (backend === 'wasm') tf.wasm.setWasmPaths('node_modules/@tensorflow/tfjs-backend-wasm/dist/');
+  await tf.setBackend(backend); await tf.ready(); R.backendActual = tf.getBackend();
+  const t0 = performance.now();
+  const model = await tf.loadLayersModel(which === 'own' ? 'models/own-doodle/model.json' : 'models/doodlenet/model.json');
+  if (which === 'own') {
+    NAMES_ = await (await fetch('models/own-doodle/classes.json')).json();
+    GI = GAME.map((c) => NAMES_.indexOf(c)); draw = (st) => raster28(st);
+  }
+  tf.tidy(() => model.predict(tf.zeros([1, 28, 28, 1])).dataSync());
+  R.loadMs = performance.now() - t0;
+
+  // probs for a batch of 784-float images
+  const predict = (imgs) => tf.tidy(() => model.predict(tf.tensor4d(imgs.flatMap((a) => Array.from(a)), [imgs.length, 28, 28, 1])).arraySync());
+  const summarize = (p, truth) => {
+    const order = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    const gameMass = GI.reduce((s, i) => s + p[i], 0);
+    const sub = GI.map((i, k) => [p[i] / gameMass, GAME[k]]).sort((a, b) => b[0] - a[0]);
+    return { truth, full: order.slice(0, 3).map(([v, i]) => [NAMES_[i], +v.toFixed(3)]), gameMass: +gameMass.toFixed(3),
+      sub: sub.slice(0, 3).map(([v, c]) => [c, +v.toFixed(3)]), g: GI.map((i) => +p[i].toFixed(4)) };
+  };
+  async function evalSet(name, items) { // items: [{truth, img}]
+    const out = []; for (let i = 0; i < items.length; i += 64) {
+      const chunk = items.slice(i, i + 64); const probs = predict(chunk.map((x) => x.img));
+      probs.forEach((p, k) => out.push(summarize(p, chunk[k].truth)));
+    }
+    R.sets[name] = out; return out;
+  }
+  if (runTests) {
+    R.sets = {};
+    const data = await (await fetch('models/quickdraw/test.json')).json();
+    // 1) official Quick Draw 28x28 bitmaps (held-out tail of each class file)
+    const bm = [], bmBin = [];
+    for (const c of data.classes) {
+      const bytes = Uint8Array.from(atob(data.bitmaps[c]), (ch) => ch.charCodeAt(0));
+      for (let k = 0; k < 100; k++) {
+        const img = Float32Array.from(bytes.subarray(k * 784, (k + 1) * 784), (v) => v / 255);
+        bm.push({ truth: c, img }); bmBin.push({ truth: c, img: img.map((v) => (v > 0.5 ? 1 : 0)) });
+      }
+    }
+    await evalSet('bitmaps', bm); if (which !== 'own') await evalSet('bitmaps_binarized', bmBin);
+    // 2) same drawings from raw strokes through OUR renderer, clean and made sloppy
+    const clean = [], mild = [], wob = [], part = [], worst = [];
+    data.classes.forEach((c, ci) => data.strokes[c].forEach((d, k) => {
+      const seed = ci * 1000 + k + 1;
+      clean.push({ truth: c, img: draw(d.s) });
+      mild.push({ truth: c, img: draw(sloppy(d.s, seed, { wobble: 0.02, jitter: 0.005, rot: 0.15, stretch: 0.1 })) });
+      wob.push({ truth: c, img: draw(sloppy(d.s, seed, { wobble: 0.04 })) });
+      part.push({ truth: c, img: draw(sloppy(d.s, seed, { wobble: 0, jitter: 0, rot: 0, stretch: 0, keep: 0.7 })) });
+      worst.push({ truth: c, img: draw(sloppy(d.s, seed, { wobble: 0.06, keep: 0.75 })) });
+    }));
+    await evalSet('strokes_clean', clean); await evalSet('strokes_mild', mild); await evalSet('strokes_wobbly', wob);
+    await evalSet('strokes_70pct', part); await evalSet('strokes_wobbly_75pct', worst);
+    // 3) hand-made rough shapes, 2 sloppy versions each
+    const synth = [];
+    Object.entries(SHAPES).forEach(([c, f], i) => [1, 2].forEach((v) => synth.push({ truth: c, img: draw(sloppy(f(), 77 * i + v, { wobble: 0.035 + 0.015 * v, keep: v === 2 ? 0.85 : 1 })) })));
+    await evalSet('synthetic_sloppy', synth);
+    // 4) junk that should be rejected
+    const junk = []; Object.entries(JUNK).forEach(([c, f], i) => [1, 2, 3].forEach((v) => junk.push({ truth: 'JUNK:' + c, img: draw(f(rng(i * 10 + v + 50000))) })));
+    await evalSet('junk', junk);
+    // timing: single drawing, render + predict, as the game would do it
+    const one = data.strokes.cat[0].s; const ts = [];
+    for (let i = 0; i < 40; i++) { const t = performance.now(); const p = predict([draw(one)]); summarize(p[0]); ts.push(performance.now() - t); }
+    ts.sort((a, b) => a - b); R.inferMedianMs = ts[20]; R.inferP90Ms = ts[36];
+    log(JSON.stringify({ loadMs: R.loadMs, inferMedianMs: R.inferMedianMs }));
+  }
+  // interactive pad
+  const pad = document.getElementById('pad'), g = pad.getContext('2d'); let strokes = [], cur = null;
+  g.lineWidth = 4; g.lineCap = 'round';
+  pad.onpointerdown = (e) => { cur = [[e.offsetX], [e.offsetY]]; strokes.push(cur); g.beginPath(); g.moveTo(e.offsetX, e.offsetY); };
+  pad.onpointermove = (e) => { if (!cur) return; cur[0].push(e.offsetX); cur[1].push(e.offsetY); g.lineTo(e.offsetX, e.offsetY); g.stroke(); };
+  pad.onpointerup = () => {
+    cur = null; const s = summarize(predict([draw(strokes)])[0]);
+    const sure = s.sub[0][1] >= 0.6 && s.gameMass >= (which === 'own' ? 0.5 : 0.15); // see REPORT
+    document.getElementById('out').textContent = (sure ? `${s.sub[0][0]} (${(s.sub[0][1] * 100) | 0}%)` : `NOT SURE (best ${s.sub[0][0]} ${(s.sub[0][1] * 100) | 0}%, game-mass ${s.gameMass})`) + ` | model's own top guess: ${s.full[0][0]}`;
+  };
+  document.getElementById('clear').onclick = () => { strokes = []; g.clearRect(0, 0, 300, 300); };
+  if (!runTests) document.getElementById('out').textContent = 'draw something';
+} catch (e) { R.error = String(e && e.stack || e); log(R.error); }
+window.__results = R;
+</script>

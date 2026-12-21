@@ -135,3 +135,42 @@ export function rules(raw) {
   if (QSTART.test(t) && !/^how (could|dare|can you be)/i.test(t)) return { bucket: 'question', why: 'question form' };
   return null;
 }
+
+// Second, blind set: written AFTER the rules/prototypes/thresholds above were fixed, and not used to tune
+// anything. Its score is the honest estimate.
+export const TEST_BLIND = [
+  { t: "bro what", y: 'angry', alt: 'other' },
+  { t: "SERIOUSLY BEA??", y: 'angry' },
+  { t: "i cant even look at u rn", y: 'angry', alt: 'hurt' },
+  { t: "great. just great.", y: 'angry', alt: 'hurt' },
+  { t: "u always do this", y: 'angry' },
+  { t: "im actually furious", y: 'angry' },
+  { t: "noooo not gary", y: 'hurt' },
+  { t: "my poor baby", y: 'hurt' },
+  { t: "i feel sick", y: 'hurt' },
+  { t: "he's all alone out there", y: 'hurt' },
+  { t: "this is the worst day ever", y: 'hurt' },
+  { t: "💔", y: 'hurt' },
+  { t: "dont worry we got this", y: 'kind' },
+  { t: "ur still my best friend", y: 'kind' },
+  { t: "it couldve happened to anyone", y: 'kind' },
+  { t: "breathe. its gonna be ok", y: 'kind' },
+  { t: "i forgive u", y: 'kind' },
+  { t: "🫂", y: 'kind' },
+  { t: "gary is a free man now", y: 'joking' },
+  { t: "hahaha classic bea", y: 'joking' },
+  { t: "he's at the mall buying sunglasses", y: 'joking' },
+  { t: "lizard prison break 2", y: 'joking' },
+  { t: "🤣", y: 'joking' },
+  { t: "was it the cat", y: 'question' },
+  { t: "what time did he go missing", y: 'question' },
+  { t: "can we put up posters?", y: 'question', alt: 'kind' },
+  { t: "did u check the radiator? he likes warm spots", y: 'question' },
+  { t: "who else knows", y: 'question' },
+  { t: "qwertyuiop", y: 'other' },
+  { t: "sandwich", y: 'other' },
+  { t: "hello?", y: 'other' },
+  { t: "lalala", y: 'other' },
+  { t: "skibidi", y: 'other' },
+  { t: "ok", y: 'other', alt: 'kind' },
+];

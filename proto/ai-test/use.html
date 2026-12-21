@@ -12,13 +12,14 @@
 import { buildClassifier, runEval, wireInput } from './text-eval.js';
 const P = new URLSearchParams(location.search);
 const backend = P.get('backend') || 'wasm';    // wasm | webgl | cpu
+const dir = P.get('q8') ? 'models/use-q8' : 'models/use'; // ?q8=1 -> uint8-quantized weights (7 MB)
 const log = (s) => (document.getElementById('log').textContent += s + '\n');
-const R = { model: 'USE-lite', backend };
+const R = { model: 'USE-lite', backend, dir };
 try {
   tf.wasm.setWasmPaths('node_modules/@tensorflow/tfjs-backend-wasm/dist/');
   await tf.setBackend(backend); await tf.ready();
   const t0 = performance.now();
-  const model = await use.load({ modelUrl: 'models/use/model.json', vocabUrl: 'models/use/vocab.json' });
+  const model = await use.load({ modelUrl: dir + '/model.json', vocabUrl: dir + '/vocab.json' });
   R.loadMs = performance.now() - t0;
   const emb = async (arr) => {
     const t = await model.embed(arr);

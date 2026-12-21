@@ -1,6 +1,6 @@
 // Shared: nearest-prototype classification over any sentence-embedding function.
 // emb(arrayOfStrings) -> Promise<array of normalized vectors>
-import { BUCKETS, PROTOTYPES, TEST, rules } from './text-data.js';
+import { BUCKETS, PROTOTYPES, TEST, TEST_BLIND, rules } from './text-data.js';
 
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const norm = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
@@ -21,7 +21,7 @@ export async function buildClassifier(emb) {
   }
   const rank = (s, key) => BUCKETS.map((b) => [b, s[b][key]]).sort((a, b) => b[1] - a[1]);
   // The function the game would call. Returns {bucket, sure, ...}; sure=false -> play the neutral line.
-  async function classify(text, { key = 'centroid', minScore = 0.35, minMargin = 0.03 } = {}) {
+  async function classify(text, { key = 'centroid', minScore = 0.4, minMargin = 0.03 } = {}) {
     const rule = rules(text);
     if (rule) return { bucket: rule.bucket, sure: true, why: 'rule: ' + rule.why };
     const [v] = await emb([text]);
@@ -34,12 +34,12 @@ export async function buildClassifier(emb) {
 
 export async function runEval(emb, C) {
   const times = [], rows = [];
-  for (const ex of TEST) {
+  for (const ex of [...TEST.map((e) => ({ ...e, set: 'dev' })), ...TEST_BLIND.map((e) => ({ ...e, set: 'blind' }))]) {
     const t = performance.now();
     const [v] = await emb([ex.t]);
     times.push(performance.now() - t);
     const s = C.score(v);
-    const row = { t: ex.t, y: ex.y, alt: ex.alt || null, rule: rules(ex.t) };
+    const row = { t: ex.t, y: ex.y, alt: ex.alt || null, set: ex.set, rule: rules(ex.t) };
     for (const key of ['centroid', 'max', 'top2']) {
       const r = C.rank(s, key);
       row[key] = { pred: r[0][0], s1: r[0][1], s2: r[1][1], second: r[1][0] };

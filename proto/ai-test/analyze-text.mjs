@@ -1,6 +1,9 @@
 // node analyze-text.mjs results/text-q8-wasm-x1.json  -> accuracy, confusions, threshold sweep
 import fs from 'node:fs';
-const R = JSON.parse(fs.readFileSync(process.argv[2] || 'results/text-q8-wasm-x1.json'));
+const K = process.argv[5] || 'centroid'; // scoring: centroid | max | top2
+const R = JSON.parse(fs.readFileSync(process.argv[2] || 'results/text-minilm-q8-wasm-x1.json'));
+const SET = process.env.SET || 'dev'; // dev (63, used for tuning) | blind (34, untouched) | all
+R.rows = R.rows.filter((r) => SET === 'all' || (r.set || 'dev') === SET);
 const B = ['angry', 'hurt', 'kind', 'joking', 'question', 'other'];
 const pct = (a, n) => (n ? ((100 * a) / n).toFixed(0) + '%' : '-');
 function evaluate(key, useRules, minScore = -1, minMargin = -1) {
@@ -24,19 +27,19 @@ function evaluate(key, useRules, minScore = -1, minMargin = -1) {
   const n = R.rows.length;
   return { strict: pct(ok, n), lenient: pct(lenient, n), answered: pct(answered, n), precisionWhenSure: pct(okAnswered, answered), conf, wrong };
 }
-console.log(`${process.argv[2]}  load ${R.loadMs.toFixed(0)} ms, median ${R.inferMedianMs.toFixed(1)} ms/answer, n=${R.rows.length}`);
+console.log(`[set=${SET}] ${process.argv[2]}  load ${R.loadMs.toFixed(0)} ms, median ${R.inferMedianMs.toFixed(1)} ms/answer, n=${R.rows.length}`);
 for (const key of ['centroid', 'max', 'top2']) for (const rules of [false, true]) {
   const e = evaluate(key, rules);
   console.log(`${key.padEnd(8)} rules=${rules ? 'y' : 'n'}  strict ${e.strict}  lenient ${e.lenient}`);
 }
-console.log('\nthreshold sweep (top2 + rules): minScore/minMargin -> answered, precision when sure, strict overall');
-for (const s of [0, 0.35, 0.4, 0.45, 0.5]) for (const m of [0, 0.03, 0.05, 0.08]) {
-  const e = evaluate('top2', true, s, m);
+console.log('\nthreshold sweep (' + K + ' + rules): minScore/minMargin -> answered, precision when sure, strict overall');
+for (const s of (process.env.SWEEP || '0,0.35,0.4,0.45,0.5').split(',').map(Number)) for (const m of [0, 0.03, 0.05, 0.08]) {
+  const e = evaluate(K, true, s, m);
   console.log(`  ${s.toFixed(2)}/${m.toFixed(2)}  answered ${e.answered}  precision ${e.precisionWhenSure}  strict ${e.strict}`);
 }
-const best = evaluate('top2', true, +(process.argv[3] || 0.4), +(process.argv[4] || 0.03));
-console.log('\nconfusion (rows = truth) for top2+rules at chosen threshold:');
+const best = evaluate(K, true, +(process.argv[3] || 0.4), +(process.argv[4] || 0.03));
+console.log('\nconfusion (rows = truth) for ' + K + '+rules at chosen threshold:');
 for (const y of B) console.log('  ' + y.padEnd(9), JSON.stringify(best.conf[y]));
 console.log('\nmisses:'); best.wrong.forEach((w) => console.log('  ' + w));
-const plain = evaluate('top2', false);
+const plain = evaluate(K, false);
 console.log('\nmisses, model only (no rules, no threshold):'); plain.wrong.forEach((w) => console.log('  ' + w));
