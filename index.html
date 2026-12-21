@@ -710,7 +710,7 @@ function drawTally(n, boil) { ctx.font = '18px ' + FONT; ctx.fillStyle = INK; ct
 
 // ---------- the countdown in the corner ----------
 const cornerText = d => 'OTIS BACK: SUN 6PM' + (d != null ? ' · ' + d + (d === 1 ? ' day' : ' days') : '');
-function CORNER(text) { const P = PI_(PAGE); P.corner = text; P.cornerIt = TXT(text, 374 - measure(text, 17), 768, 17, { mute: 1, cps: 24 }); W(.2); } // she writes it in the bottom corner. later pages of the chapter just have it
+function CORNER(text) { const P = PI_(PAGE); P.corner = text; P.cornerIt = TXT(text, 374 - measure(text, 19), 768, 19, { mute: 1, cps: 24 }); W(.2); } // she writes it in the bottom corner. later pages of the chapter just have it
 function drawCorner(s) { ctx.font = '17px ' + FONT; ctx.fillStyle = INK; ctx.fillText(s, 374 - ctx.measureText(s).width, 768); }
 
 // ---------- somebody else's paper, taped onto the page (otis's care sheet) ----------
@@ -1561,7 +1561,7 @@ function gateNote(now) { const g = GA, w = (now - g.since) / 1000 + (g.adv || 0)
   const k = clamp((w - 7) / 1.4, 0, 1), k2 = clamp((w - 22) / 1.2, 0, 1); if (k <= 0) return; if (!g.ck) { g.ck = 1; tick(.02, 1300); }
   const [ax, ay] = g.nt.at; ctx.font = '26px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .95 * al; ctx.save(); ctx.translate(ax, ay); ctx.rotate(-.06); ctx.fillText(g.aside.slice(0, Math.ceil(g.aside.length * clamp(k / .55, 0, 1))), 0, 0); ctx.restore();
   if (g.arrow !== false) { drawStroke(g.nt.it[0], clamp((k - .55) / .3, 0, 1), g.nt.it[0].id, al); drawStroke(g.nt.it[1], clamp((k - .86) / .14, 0, 1), g.nt.it[1].id, al); }
-  if (k2 > 0 && g.aside2) { ctx.font = '21px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .92 * al; ctx.fillText(g.aside2.slice(0, Math.ceil(g.aside2.length * k2)), ax - 8, ay + 30); }
+  if (k2 > 0 && g.aside2) { ctx.font = '23px ' + FONT; ctx.fillStyle = LEAD; ctx.globalAlpha = .92 * al; ctx.fillText(g.aside2.slice(0, Math.ceil(g.aside2.length * k2)), ax - 8, ay + 30); }
   ctx.globalAlpha = 1; }
 const nudge = () => { if (RM || !GA || GA.done || INKLEN >= 5 || PRESS) return [0, 0]; const w = (performance.now() - GA.since) / 1000 - 3.5, ph = w % 3.2; if (w < 0 || ph > .55) return [0, 0]; // every so often the pen rolls a little, on its own
   if (ph < .03 && GA.nk !== Math.floor(w / 3.2)) { GA.nk = Math.floor(w / 3.2); tick(.012, 700); } const d = Math.sin(ph / .55 * Math.PI * 3) * (1 - ph / .55); return [d * .07, d * 2.2]; };
