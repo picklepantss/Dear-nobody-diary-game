@@ -36,7 +36,7 @@ CHAPTER('prologue', { title: 'friday', build() {
   SAY('p02', ['mom gave me this on day one.', '"because you hold things in."'], 62, 210, 23); W(.5);
   SAY('p03', ["it's day eleven."], 62, 274, 23); W(.6);
   SAY('p04', ['so. this is me holding things out.'], 62, 338, 23); W(.8);
-  DRAW_BEA(196, 722, .47, { look: [-.3, .3], head: .04 }, { wake: true, sp: 1.9, gp: .4 }); // 100 tall, on the last line. she always draws herself small
+  DRAW_BEA(300, 466, .47, { look: [-.3, .3], head: .04 }, { wake: true, sp: 1.9, gp: .4 }); // 100 tall, two lines under the words. she always draws herself small
   W(2.3); const t5 = TEND; SPEAK('p05'); W(.4); const t6 = TEND; SPEAK('p06'); W(1.6);
   ACT((q, t) => {
     const k5 = t - t5; if (k5 > 0 && t < t6) { q.look = [.15, .1]; q.mouth = 0; } // that's me. (at you)
@@ -74,7 +74,7 @@ function page3() {
   SAY('p11', ['new plan. if i say it first,', "it's not an insult. it's a brand."], 62, 114, 23); W(.5);
   SAY('p12', ['so at lunch i walked up and said', ['"yeah. beanpole. that\'s me."', 64, 210]], 62, 178, 23); W(1.5); // a full beat
   SAY('p13', ['it was the wrong boy.'], 62, 274, 23); W(.4);
-  const OX = 70 + measure('it was the wrong boy.', 23) + 40, OY = 278, OS = .44; // otis, small, at the end of the line: he arrives here
+  const OX = 150, OY = 498, OS = .71; // otis, 100 tall, right under the words: he arrives here. (she's the beanpole; he comes up to her shoulder)
   const ot = drawIn(parts('otisP3', () => otisParts(Object.assign({}, OTIS0, { flip: -1, mouth: 'flat' }))), (x, y) => [OX - OS * x, OY + OS * y], { speed: 2.6, gap: .03, min: .03, sc: OS });
   const tOt = TEND; ot.forEach(it => { it.off = tOt; }); W(1.2);
   SAY('p14', ['he said "ok."'], 62, 338, 23); W(.5);
@@ -86,13 +86,13 @@ function page3() {
 }
 
 // ---------- P4: the wings (the prologue's page to itself) ----------
-const FLYP4 = [[200, 600], [200, 600], [164, 560], [108, 470], [80, 380], [100, 290], [160, 228], [250, 212], [326, 246], [352, 326], [334, 400], [268, 456], [196, 470], [136, 520], [128, 596], [160, 640], [200, 640]];
+const FLYP4 = [[200, 504], [200, 504], [164, 464], [108, 374], [80, 284], [100, 194], [160, 132], [250, 116], [326, 150], [352, 230], [334, 304], [268, 360], [196, 374], [136, 424], [128, 500], [160, 544], [200, 544]];
 function page4() {
   MUSIC(null); W(.6);
-  DRAW_BEA(200, 722, 1.42, { look: [.15, .1] }, { sp: .95, gp: .7, wob: 1 }); // she draws herself big, in silence (about nine seconds)
+  DRAW_BEA(200, 626, 1.42, { look: [.15, .1] }, { sp: .95, gp: .7, wob: 1 }); // she draws herself big, in silence (about nine seconds)
   W(1.3);
   FLY({ land: 1, path: FLYP4, dur: 8.6 }); // ★ her drawing takes the pen, draws herself wings, and goes once round the whole page. (the wings bring their own music)
-  TXT('i did NOT draw that.', 62, 146, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
+  TXT('i did NOT draw that.', 62, 690, 24, { col: RED, mute: 1, tilt: -.02 }); W(1.1);
   const tHuh = TEND; SPEAK('p16'); W(2.5);
   ACT(() => {}, (q, t) => { const h = t - tHuh; if (h > -.6) { q.look = [-.4, -1]; q.head = -.07; if (h > .15) { q.mouth = 2; q.hip = bounce(h - .15, 8, 2.5) * Math.max(0, 1 - (h - .15) * .8); } } }); // huh. (the loop. she's not displeased)
   TURN(); page5();
@@ -102,18 +102,18 @@ function page4() {
 function page5() {
   MUSIC('prologue');
   SAY('p17', ['his name is otis. he has a lizard', 'in his backpack.'], 62, 114, 23); W(.3);
-  const OX = 128, OY = 722, OS = .72;
+  const OX = 300, OY = 530, OS = .71;
   const ot = drawIn(parts('otisP5', () => otisParts(Object.assign({}, OTIS0))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 3, gap: .03, min: .03, sc: OS }); W(.1);
   const tl = drawIn(parts('gtail', () => GT.map(e => Object.assign({ pen: 'ink' }, e))), (x, y) => [OX + OS * x, OY + OS * y], { speed: 1.4, sc: OS }); // and his tail, out of the bottom of it
   const tOt = TEND; ot.concat(tl).forEach(it => { it.off = tOt; }); W(.6);
   SAY('p18', ['i did not ask about the lizard.'], 62, 210, 23); W(1.4);
   const one = TXT('i asked one question', 64, 274, 23, { mute: 1 }); W(.35); S('ink', strike(one), pg({ speed: 1.6, gap: .1, wob: 1 })); W(.3);
   const tAsk = TEND; SAY('p19', ['...i asked eleven questions.'], 62, 306, 23); W(1.6);
-  // dean: in along the last line, behind otis, from the right. he stops. "still got him then." the tail goes in. otis's face does nothing. dean walks off the edge
-  const tD = TEND, DS = .78, X0 = 440, XS = 236, X1 = -70, tStop = tD + 2.6, tBub = tStop + .5, tTail = tBub + 1.1, tGo = tBub + 3.4, tOff = tGo + 3.2; W(tOff - tD + .4);
+  // dean: in along otis's line, from behind him (the left). he stops. "still got him then." the tail goes in. otis's face does nothing. dean walks on past him and off the edge
+  const tD = TEND, DS = .78, X0 = -70, XS = 228, X1 = 440, tStop = tD + 2.6, tBub = tStop + .5, tTail = tBub + 1.1, tGo = tBub + 3.4, tOff = tGo + 3.2; W(tOff - tD + .4);
   const dx = t => t < tStop ? lerp(X0, XS, sm(t, tD, tStop) * .25 + (t - tD) / (tStop - tD) * .75) : t < tGo ? XS : lerp(XS, X1, Math.min(1, (t - tGo) / (tOff - tGo)));
-  const BUB = { x: 196, y: 512, w: 178, h: 44, s: 'still got him then.', tip: [246, 590] };
-  PROP(boil => { if (T < tD || T > tOff + .2) return; const x = dx(T), d = Math.abs(x - X0), walking = (T < tStop || T > tGo) ? 1 : 0; drawParts(partsNow(deanParts(d / 9, walking)), x, OY, DS, 1, boil); });
+  const BUB = { x: 36, y: 416, w: 178, h: 40, s: 'still got him then.', tip: [212, 470] };
+  PROP(boil => { if (T < tD || T > tOff + .2) return; const x = dx(T), d = Math.abs(x - X0), walking = (T < tStop || T > tGo) ? 1 : 0; drawParts(partsNow(deanParts(d / 9, walking)), x, OY, DS, -1, boil); }); // (from behind him, facing his way)
   PROP(boil => { if (T < tOt) return; const st = Object.assign({}, OTIS0), a = T - tAsk; if (a > .3 && a < 3) { st.mouth = Math.floor(a * 5) % 2 ? 'laugh' : 'grin'; st.brow = 'up'; st.arm = 'talk'; } // somebody asked about the lizard. finally
       if (T > tD + 1) { st.mouth = 'flat'; st.brow = 'none'; st.arm = 'idle'; st.look = [0, 0]; } // nothing. his face does nothing
       st.blink = ((T + 1.3) % 3.1) < .11 ? 1 : 0; drawParts(parts('otis5' + st.arm + st.mouth + st.brow + st.blink, () => otisParts(st)), OX, OY, OS, 1, boil);
@@ -154,7 +154,7 @@ function page7() {
   NOSKIP(() => { // the first time you see him: big, in the middle of the page, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
     LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: .5, stay: true, blink: 2.2 }); W(3); SPEAK('p25'); W(1.4);
     LIZARD.path([[232, 330], [176, 340], [118, 372], [74, 400], [52, 404], [47, 406]], 3, { ease: true, scaleTo: 1 }); W(3.2); LIZARD.home(406); W(.8); }); // and off to the margin, getting small: that's where he lives now
-  MUSIC(null); MARKSAY('p26', 'i said ok.', 62, 498, 1.72, { seed: 6 }); W(2.5); // under where he was. and the music goes out with it
+  MUSIC(null); SAY('p26', ['i said ok.'], 62, 498, 23); W(2.5); // under where he was. her own hand, swallowed: the music going out does the work
   CORNER(cornerText()); END_CHAPTER();
 }
 })();
