@@ -33,7 +33,7 @@ function TANK(x, y, w, h, o) { o = o || {}; const k = w / 236, dx = w * .085, dy
 const squash = (n0, b, K) => { for (const it of TL.slice(n0)) { it.t0 = b + (it.t0 - b) * K; it.dur *= K; } TEND = b + (TEND - b) * K; };
 
 CHAPTER('ch1', { title: 'saturday', days: 8, build() {
-  done.clear(); mine = 0; lidYou = false; y5 = 338; TG = null; // (a fresh build: a replay starts clean)
+  done.clear(); ORDER.length = 0; mine = 0; lidYou = false; y5 = 338; TG = null; // (a fresh build: a replay starts clean)
   LIZARD.shy(false); LIZARD.show(); // he's in the book: he walks in. and from today he can reach you
   BED('crickets', .55); // (alive) (loud)
   MUSIC('saturday');
@@ -69,7 +69,7 @@ function page2() {
 function page3() {
   WRITE("he said there's no signal at his nana's.", 62, 114, 22); W(.3);
   WRITE("he said he'd find some.", 62, 146, 22); W(.9);
-  WRITE('bus station →', 262, 338, 17, { col: GRAPHITE, cps: 16 }); W(.3);
+  WRITE('bus station →', 256, 338, 19, { col: GRAPHITE, cps: 16 }); W(.3);
   const CAR = [rr(70, 380, 88, 22, 7), poly(84, 380, 96, 364, 136, 364, 148, 380), poly(116, 364, 116, 380), arc(90, 402, 6.5, 6.5, 0, 360, 14), arc(138, 402, 6.5, 6.5, 0, 360, 14), arc(104, 373, 4, 4, 0, 360, 10), poly(100, 370, 103, 367, 106, 368, 108, 369)]; // his mom's car. otis in the back
   const carP = mkParts(CAR), car = drawIn(carP, (x, y) => [x, y], { speed: 1.6, gap: .05, sc: 1 }); W(.5);
   const tCar = TEND; car.forEach(it => { it.off = tCar; }); SOUND('car');
@@ -77,7 +77,8 @@ function page3() {
     ctx.save(); ctx.strokeStyle = LEAD; ctx.globalAlpha = .55; ctx.lineWidth = .9; for (const [y0, x0] of [[409.5, 84], [411.5, 132]]) { ctx.beginPath(); ctx.moveTo(x0, y0); for (let x = x0 + 6; x <= Math.min(392, x0 + 10 + dx); x += 6) ctx.lineTo(x, y0 + Math.sin(x * .11 + y0) * .5); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; // its two tyre lines, in pencil, all the way to the edge. they stay
     if (dx > 360) return; ctx.save(); ctx.translate(dx, -bump); for (const e of carP) drawStroke(e, 1, boil + e.id); ctx.restore();
     for (let i = 0; i < 3; i++) { const t = k - .5 - i * .45; if (t > 0 && t < 1.4) { ctx.globalAlpha = .35 * (1 - t / 1.4); ctx.strokeStyle = GRAPHITE; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(64 + dx * .82 - 14 * t, 398 - 6 * t, 3 + 4 * t, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } } }); // a little cloud behind it
-  W(4.4); // and off the edge. the rest of the page is empty
+  W(2.8); // and off the edge. the rest of the page is empty
+  LIZARD.hint(); W(4.2); // (a quiet page, with him in the margin: if you haven't found out yet, her pencil tells you how, once)
   TURN(); page4();
 }
 
@@ -110,13 +111,13 @@ function otisGary() { let id = 34500; const L = [], add = (P, o) => L.push(Objec
 const otisPen = ps => ps.map(e => e.dot ? e : Object.assign({}, e, { pen: e.pen === 'pencil' ? 'pencil' : 'otis', w: (e.w || 1) * .9 })); // his drawing of gary: the same lizard, in his pencil. it's really good
 function page4() {
   MUSIC('saturday');
+  const f4 = PIECE({ x: 294, y: 258, w: 66, h: 56, rot: .11, col: '#efd767', rule: 'rgba(90,130,190,.42)', gap: 14, top: 20, tape: [], sound: null }); ON(f4, 'facts', 28, 34, .7, { cps: 120 }); // page four, folded shut, tucked in behind the sheet (it's not a tab: nothing to open)
   const sh = PIECE(Object.assign({ col: '#f2dc6b', rule: 'rgba(90,130,190,.42)', gap: 14, top: 44, margin: 'legal', torn: 'top', tape: [[30, 2, -.5, 40], [222, 2, .45, 40]] }, SH));
   ON(sh, 'gary. care sheet.', 38, 34, 1.12, { cps: 120, w: 1.3 }); ON(sh, '(1 of 4)', 200, 20, .62, { cps: 120 });
   ONS(sh, 'otis', [38, 39, 168, 38.4], { w: .9, wob: .1, speed: 8 }); ONS(sh, 'otis', [38, 42, 168, 41.4], { w: .9, wob: .1, speed: 8 }); // underlined twice. with a ruler
   drawIn(otisPen(parts('otisGary', otisGary)).map(e => e.dot ? e : Object.assign(e, { w: e.w * 1.8 })), (x, y) => sh.at(30 + x * .86, 8 + y), { speed: 7, sc: 1, gap: .01 }); // in his pencil
   const boxes = []; for (const [id, label, v] of ROWS) { ONS(sh, 'otis', [38, v - 14, 54, v - 14, 54, v + 2, 38, v + 2, 38, v - 14], { w: 1.1, wob: .08, speed: 10 }); ON(sh, label, 62, v, .82, { cps: 120 });
     const b = sh.box(38, v - 14, 54, v + 2); boxes.push({ id, box: [b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5], cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 }); }
-  const f4 = PIECE({ x: 322, y: 262, w: 58, h: 50, rot: .07, col: '#f2dc6b', rule: 'rgba(90,130,190,.42)', gap: 14, top: 20, fold: 18, tape: [[30, 0, .1, 36]] }); ON(f4, 'facts', 9, 32, .95, { cps: 120 }); // page four, folded shut
   KEEP_PAGE('care'); TG = boxes; W(.6);
   const talk = sh.at(62 + MARKW('talk to him', .82) * .55, 236), pic = sh.at(136, 82);
   SAY('c109', ['page one has a drawing of gary on it.', "it's really good."], 62, 434, 23); W(.2);
@@ -135,41 +136,45 @@ const picks = res => { const out = []; for (const m of res.marks) { if (!m.hit.l
   return out; };
 const MORE = ['(one more.)', '(two more.)', '(three more.)']; // what's left, in pencil
 function tickGate(first) { const n = left().length;
-  GATE({ id: first ? 'care' : 'care' + done.size, kind: 'tick', targets: TG.filter(b => !done.has(b.id)), need: 1, penAt: first ? [276, 610] : [300, 330], settle: 1.5, adopt: true,
+  GATE({ id: first ? 'care' : 'care' + done.size, kind: 'tick', targets: TG.filter(b => !done.has(b.id)), need: 1, penAt: [276, 610], settle: 1.5, adopt: true,
     aside: first ? '(you do the rest.)' : MORE[clamp(n, 1, 3) - 1], aside2: n > 1 ? '(tick them.)' : '(tick it.)', arrow: first, timeout: first ? 45 : 30, waitMusic: first ? 'more3' : null,
     auto(g, res) { const ids = left().filter(i => i !== 'lid'); res.hits = ids; res.target = ids[0]; res.path = []; // left a while: she does the rest herself (not the lid)
-      ids.forEach(i => { const P = tickAt(B(i).cx, B(i).cy, first ? 1 : .7); S('ink', P, pg({ speed: 1.3, gap: .2, wob: 1.6 })); res.path.push(P.map(v => Math.round(v))); }); W(.4); },
-    react: { _: () => {}, timeout: () => {} }, // (each box has its own line: written on the next page)
+      ids.forEach(i => { const P = tickAt(B(i).cx, B(i).cy); S('ink', P, pg({ speed: 1.3, gap: .2, wob: 1.6 })); res.path.push(P.map(v => Math.round(v))); }); W(.4); },
+    react: { _: () => {}, timeout: () => {} }, // (each box has its own line: said now, written up on the next page)
     then(res) { const hits = res.timedOut ? res.hits : picks(res); if (!res.timedOut) mine += hits.length;
       const tk = B('talk'); if (!res.timedOut && hits.includes('talk') && LIZARD.near(tk.cx + 40, tk.cy, 95)) { LIZARD.reach(tk.cx + 4, tk.cy); W(2.8); } // the invitation: he puts his nose on your tick, and looks up at you
-      if (first) { TURN(); page5(hits, res.timedOut); return; }
       for (const i of hits) if (!done.has(i)) says(i); if (left().some(i => i !== 'lid')) tickGate(false); else lidLast(); } });
 }
-
-// ---------- 5: the ticks, written up as you tick (the sheet is shown again, small, top right, with the ticks so far) ----------
-const next = (n) => { const v = y5; y5 += 32 * (n || 1); return v; };
-function says(id) { done.add(id);
-  if (id === 'crickets') SAY('c112', ['three crickets. they were not ready.'], 62, next(), 22);
-  if (id === 'mist') { const a = next(), b = next(); SAY('c113', [['i misted him. he looked at me', 62, a], ["like i'd misted him.", 62, b]], 62, a, 22); }
-  if (id === 'talk') { const a = next(); SAY('c114', ['i told him about wood frogs.'], 62, a, 22); W(.2);
-    drawIn(parts('frog', () => frogParts(0, 0, 0)), (x, y) => [340 + x * .9, a + 4 + y * .9], { speed: 2.4, sc: .9 }); W(.2); // a wood frog, small
-    const f = y5 - 6; y5 += 70; WRITE('wood frogs freeze solid all winter.', 76, f, 17, { cps: 22, col: LEAD }); W(.1); WRITE('their hearts just stop. for months.', 76, f + 23, 17, { cps: 22, col: LEAD }); W(.1);
-    WRITE('then they thaw out and hop off.', 76, f + 46, 17, { cps: 22, col: LEAD }); W(.6);
-    SAY('c115', ["he didn't interrupt once."], 62, next(), 22); }
-  if (id === 'lid') { lidYou = true; MUSIC('hush'); W(.9); SOUND('tap'); W(.7); SAY('c116y', ['you did the lid.'], 62, next(), 22); W(.4); MUSIC('saturday'); } // a tap, in the quiet: never the click
+// every tick is on the sheet itself, full size, where it is: she says each one as it's ticked, and writes them up on the next page
+const ORDER = [];
+function says(id) { done.add(id); ORDER.push(id);
+  if (id === 'crickets') SPEAK('c112');
+  if (id === 'mist') SPEAK('c113');
+  if (id === 'talk') { SPEAK('c114'); W(.5); SPEAK('c115'); }
+  if (id === 'lid') { lidYou = true; MUSIC('hush'); W(.9); SOUND('tap'); W(.7); SPEAK('c116y'); W(.4); MUSIC('saturday'); } // a tap, in the quiet: never the click
   W(.5); }
-function page5(first, timedOut) {
-  MUSIC('saturday');
-  const k = SHOW_PAGE('care', 194, 92, 180, { from: [56, 80, 336, 392], rot: .04 }); W(.6); // the sheet, again: 180 wide (110 is too small a box for a finger)
-  TG = TG.map(b => { const a = k.at(b.box[0] + 5, b.box[1] + 5), c = k.at(b.box[2] - 5, b.box[3] - 5), x0 = Math.min(a[0], c[0]), x1 = Math.max(a[0], c[0]), y0 = Math.min(a[1], c[1]), y1 = Math.max(a[1], c[1]);
-    return { id: b.id, box: [x0 - 6, y0 - 6, x1 + 6, y1 + 6], cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; });
-  for (const i of first) if (!done.has(i)) says(i);
-  if (timedOut || !left().some(i => i !== 'lid')) lidLast(); else tickGate(false);
-}
 function lidLast() { SET('careTicks', mine); if (lidYou) SET('lidYou', true);
-  if (!lidYou) { MUSIC('hush'); W(.8); S('ink', tickAt(B('lid').cx, B('lid').cy, .7), pg({ speed: 1.6, gap: .1, wob: .6 })); W(.25); SOUND('tap'); W(.7); done.add('lid'); // in the quiet, a moment after her pen: tap. no click
-    const ly = next(); SAY('c116', ['lid. shut.'], 62, ly, 22); W(.3);
-    const x0 = 70 + measure('lid. shut.', 22) + 18; doodle([poly(x0, ly - 18, x0, ly + 2, x0 + 38, ly + 2, x0 + 38, ly - 18), poly(x0 - 2, ly - 18.5, x0 + 40, ly - 20.3)], { speed: 1.4, w: .9 }); } // the lid, on. nearly: a hair open at one end
+  if (!lidYou) { MUSIC('hush'); W(.8); S('ink', tickAt(B('lid').cx, B('lid').cy), pg({ speed: 1.6, gap: .1, wob: .6 })); W(.25); SOUND('tap'); W(.7); done.add('lid'); ORDER.push('lid'); // in the quiet, a moment after her pen: tap. no click. (the music comes back over the page)
+    SPEAK('c116'); }
+  W(2); TURN(); page5(); }
+
+// ---------- 5: the ticks, written up (the sheet beside it, small, top right: just a picture of it now, all ticked) ----------
+const next = (n) => { const v = y5; y5 += 32 * (n || 1); return v; };
+function page5() {
+  MUSIC('saturday');
+  SHOW_PAGE('care', 194, 92, 180, { from: [56, 80, 336, 392], rot: .04 }); W(.6);
+  const wr = (t, y, sz, o) => WRITE(t, 62, y, sz || 22, Object.assign({ cps: 24 }, o));
+  for (const id of ORDER) {
+    if (id === 'crickets') wr('three crickets. they were not ready.', next());
+    if (id === 'mist') { wr('i misted him. he looked at me', next()); wr("like i'd misted him.", next()); }
+    if (id === 'talk') { const a = next(); wr('i told him about wood frogs.', a); W(.2);
+      drawIn(parts('frog', () => frogParts(0, 0, 0)), (x, y) => [340 + x * .9, a + 4 + y * .9], { speed: 2.4, sc: .9 }); W(.2); // a wood frog, small
+      const f = y5 - 6; y5 += 70; WRITE('wood frogs freeze solid all winter.', 76, f, 17, { cps: 22, col: LEAD }); W(.1); WRITE('their hearts just stop. for months.', 76, f + 23, 17, { cps: 22, col: LEAD }); W(.1);
+      WRITE('then they thaw out and hop off.', 76, f + 46, 17, { cps: 22, col: LEAD }); W(.4);
+      wr("he didn't interrupt once.", next()); }
+    if (id === 'lid') { const ly = next(); wr(lidYou ? 'you did the lid.' : 'lid. shut.', ly);
+      if (!lidYou) { const x0 = 70 + measure('lid. shut.', 22) + 18; doodle([poly(x0, ly - 18, x0, ly + 2, x0 + 38, ly + 2, x0 + 38, ly - 18), poly(x0 - 2, ly - 18.5, x0 + 40, ly - 20.3)], { speed: 1.4, w: .9 }); } } // the lid, on. nearly: a hair open at one end
+    W(.4); }
   W(2.2); TURN(); page6(); }
 
 // ---------- 6: 6pm ----------
@@ -215,7 +220,7 @@ function page9() {
   doodle([0, 1, 2, 3, 4].map(i => rr(268 + i * 9.5, 346, 8, 34, 3.6)).concat([poly(265, 350, 314, 350), poly(265, 376, 314, 376), poly(272, 380, 272, 386), poly(307, 380, 307, 386), poly(266, 363, 256, 363, 256, 390), arc(260, 363, 3.2, 3.2, 0, 360, 10)]), { speed: 3.4, w: .8 }); W(.2); // the radiator, small
   SAY('c122', [['the cricket tub', 96, 430, .02]], 62, 430, 23); W(.1);
   SAY('c123', [['(no)', 262, 432, .04]], 62, 432, 20); W(.3);
-  WRITE('(please no)', 232, 458, 17, { cps: 16, tilt: -.03 }); W(1.8);
+  WRITE('(please no)', 228, 460, 19, { cps: 16, tilt: -.03 }); W(1.8);
   WRITE('the lid.', 62, 530, 23); W(.8);
   doodle([poly(66, 547, 81, 547, 81, 562, 66, 562, 66, 547)], { speed: 1.6, w: .9 }); doodle([tickAt(73, 555, .8)], { speed: 1.4 }); W(.1);
   WRITE('LID. SHUT.', 90, 562, 21, { cps: 12 }); W(1.2);

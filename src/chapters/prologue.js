@@ -132,7 +132,7 @@ function page6() {
   SAY('p20', ["otis has to go to his nana's in maine"], 62, 210, 23); W(.1);
   const mx = 62 + measure("otis has to go to his nana's in ", 23) + measure('maine', 23) / 2;
   P_('pencil', smooth([mx, 190, mx - 6, 160, mx - 30, 128, mx - 62, 96, mx - 84, 58]), { speed: 1.4, wob: 1.2, w: 1.2 }); P_('pencil', poly(mx - 90, 72, mx - 84, 57, mx - 70, 66), { speed: 1.4, wob: .8, w: 1.2 }); // ↑ off the top of the page
-  WRITE('maine (far)', mx - 96 - measure('maine (far)', 17), 80, 17, { col: GRAPHITE, cps: 16 }); W(.2);
+  WRITE('maine (far)', mx - 96 - measure('maine (far)', 19), 82, 19, { col: GRAPHITE, cps: 16 }); W(.2);
   WRITE('for 9 days. the top part.', 62, 242, 23); W(.1);
   WRITE("it's mostly trees.", 62, 274, 23); W(.7);
   SAY('p21', ['his nana has a cat named pamela.'], 62, 338, 23); W(.3);
