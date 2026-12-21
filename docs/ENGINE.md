@@ -153,13 +153,16 @@ GATE({ id, kind, targets, places, need, penAt, aside, aside2, asideAt, timeout, 
 At a gate she puts the pen down and the page waits; the pen is yours. Her clock stops (she still breathes,
 blinks, watches you). Grammar: the pen rolls a little now and then; at ~7 s she pencils `aside` next to an arrow
 to the target; at ~22 s the smaller `aside2`; at `timeout` (45 s) she does it herself, a little worse. **There are no
-fail states: any mark that lands on a target counts**, whatever kind it is.
+fail states: the game reads where you touched, never how well you drew.** Any touch on or near a target counts for it,
+whatever its shape: a tick, a cross, a scribble, a squiggle, a tap, a press-and-hold (see "Where you touched").
+The mark's `kind` is still reported, so a chapter can answer it ("you ticked it. like it's correct?"), but it never
+rejects anything.
 
 | option | |
 | --- | --- |
 | `kind` | what she's asking for: `cross`, `tick`, `route`, `circle`, `scribble`, `write`, `mark` (anything). It picks what she draws herself, what the key-pen draws, and how the arrow and settle behave. |
 | `targets` | `[{ id, box: [x0, y0, x1, y1] }]`, or `{ id, text: item }` (a `TXT`/`WRITE` item: its words' box), or `{ id, at: [x, y, r] }`, or `TAPED(...).boxes`. Default: the whole page. |
-| `taps` | a tap (a dot) counts as a mark. Without it a tap never does: at every other gate the mark has to be one you drew (and holding a key down to skip doesn't become the key-pen at a gate: you let go and press again). |
+| `taps` | (no longer needed: a tap always counts now.) Kept so old gates still read. Before: a tap (a dot) counts as a mark. Without it a tap never does: at every other gate the mark has to be one you drew (and holding a key down to skip doesn't become the key-pen at a gate: you let go and press again). |
 | `pen` | `false`: she keeps her pen (her hand just goes). Nothing rolls to you, your finger leaves no ink, a key press is a touch. For a page that's only waiting to be turned. |
 | `adopt` | `true`: pencil you drew on this page while she was writing, since the last gate (a second tick, a beat too late), counts at this gate, and is inked. |
 | `places` | for a `route`: places it can pass through, same forms. `res.places` lists them in the order the route reached them. |
@@ -189,7 +192,9 @@ every place it rings: 13 or more of 18 sectors (20 degrees each) round any ancho
 (or at any distance: a big loop round several places takes in each). A loop with a 100 degree gap always fills 13; one with
 a 150 degree gap, a half circle and a straight line past a place don't. If it rings nothing: every place with 40% of its ink
 on it (a cross, a scribble); if none: the place a straight line (40+ long, straightness 0.6+) ends on. `weak` places
-(the canal's water points) count only when nothing else is taken in. A mark under 24 across takes in nothing. Ids come
+(the canal's water points) count only when nothing else is taken in. A mark under 24 across (a tap) takes in the place
+it's on or within 20 of (nothing on empty paper); any other mark whose middle is on or near a place takes it in when
+nothing above did (so a C, a half circle or a line across the pond is the pond: where you drew, not how). Ids come
 nearest the middle of the mark first; `m.ring` is set when it was a ring. `RING.round(pts, a, r1)`, `RING.on(pts, box)`,
 `RING.lineTo(strokes, box)` are the three tests. A gate's strokes are only its own: the route and her ribbon on the
 same page never confuse it.
@@ -197,6 +202,14 @@ same page never confuse it.
 `res = { id, kind, target, hits, places, marks, strays, timedOut, path, ms }`: `kind` is the kind of the last
 mark that counted (`timedOut`: the gate's kind), `hits` the target ids marked, `strays` how many marks missed,
 `path` the strokes (page units), `ms` how long you took.
+
+**Where you touched.** `nearHits(targets, pts, box, route)` is the rule for every gate without its own `hit`: a mark
+counts for a target if a fifth of its ink is within `NEAR` (20) of it, or its middle is (a tap, a hold, a small tick or
+cross beside the box). A small mark (under 40 across) counts for the one target nearest its middle only, so a tap
+between two boxes of a list picks one. A route counts for anything it passes (2% of its ink). A mark that touches nothing
+is a stray: no wrong state, nothing to redo; she just keeps waiting (and at `timeout` does it herself). Two touches
+never count as marks: a pen tip held still off every target to call Gary, and the finger that was holding to skip when
+the gate opened, lifted where it was (a tap that was never meant).
 
 **Marks.** Strokes that start within 0.8 s of the last one lifting are one mark. The classifier is geometry only:
 `dot`, `scribble` (back and forth 4+ times, or dense), `circle` (closed, goes round), `tick` (down a little, a corner,
@@ -209,7 +222,7 @@ through faintly. After two strays she pencils a line under the target. A pencil 
 yours and stays too.
 
 **Input.** Any finger or mouse. Already holding when the gate opens: the pen starts from your finger (and has to
-move: a tap isn't a mark, except at a gate with `taps: true`). Pressing Space (or Enter) at a gate draws the gate's
+move: lifting it where it was isn't a mark). Pressing Space (or Enter) at a gate draws the gate's
 own mark with your pen, a mark at a time; a key that was already held down to skip does nothing there until it's let
 go and pressed again. At a `pen: false` gate a key press is a touch.
 
@@ -352,6 +365,46 @@ anything added since (the care sheet's ticks so far). Returns `{ at(x, y), box(b
 this one, for a gate target. A page drawn on across several actions (the map's afternoon) simply stays open: draw,
 gate, draw again; nothing turns until `TURN`. (Turning back to a kept page in a later session is not built.)
 
+## Toys
+
+The page as something to play with, never a test. `RUB`, `PEEL` and `LIFT` are gates of their own kind (`'rub'`,
+`'peel'`, `'lift'`): she keeps her pen, your finger leaves no ink, and the page waits (her clock stops). Nothing can be
+done wrong, and each is optional: left alone (`o.timeout`, 25 s) she does it herself (`res.timedOut`), or with
+`o.auto: false` the story just goes on. A key press does it for you (`res.helped`). `o.then(res)` (or `onDone`,
+`onPeel`, `onLift`) builds what follows, as for any gate; other gate options (`id`, `music`, `aside`, `asideAt`...) pass
+through. What a toy leaves stays on its page (the rubbing, the half-peeled corner). None of it is saved.
+
+| call | what |
+| --- | --- |
+| `RUB(region, o)` | A pencil rubbing (frottage) over `region` `[x0, y0, x1, y1]`: rubbing back and forth lays down graphite with the paper's grain in it, and whatever is hidden there comes up darker where you've rubbed, in proportion. `o.reveal`: the hidden marks, as strokes `[[x, y, x, y ...], ...]` or `fn(ctx)` (page units). `o.need` (.5 of the region), `o.brush` (14), `o.width` (2.6, the hidden lines). Rub some and stop for `o.idle` (3 s) and she rubs the rest (`res.helped`). `res.cov`: how much was rubbed. |
+| `PEEL(piece, o)` | A taped `PIECE` peels back by a corner (`o.corner`: `'br'`, `'bl'`, `'tr'`, `'tl'`): drag it and it curls back over itself (its back, `o.back`, a light along the crease, a shadow) and shows what's under it (`o.under(ctx)`, page units, clipped to the bare part). Let go past `o.half` (.45 of its shorter side) and it settles half-peeled and stays; short of that it flops back, nothing counted. `res.peeled`. |
+| `LIFT(flap, o)` | Lift something to look under it, without turning the page; it drops back when you let go. `flap`: a corner of the page (`'br'` or `'corner'`, `'bl'`, `'tr'`, `'tl'`), or a drawn flap `{ poly: [x, y ...], hinge: [ax, ay, bx, by], front(ctx) }` (`front` draws the flap's own ink as it tips up on its hinge; without it, its outline). `o.under(ctx)`. `o.peek`: how far is a look (70 for a corner; .55 of the way up for a flap). Ends when you let go having looked (`res.looked`). |
+
+`DBG.gatePath(GA)` gives each toy's path for the tools (back and forth over a rubbing, a corner pulled half way, a
+flap lifted and let go); `tools/toys-chapter.js` is a page of each, which `tools/check.sh` plays both ways
+(`play.js --extra tools/toys-chapter.js --ch toys [--route none]`).
+
+## Free marks
+
+What you draw outside a gate (your pencil doodles), read where you drew it.
+
+| call | what |
+| --- | --- |
+| `THING(id, target)` | Name something on this page (`[x0, y0, x1, y1]`, a `TXT`/`SAY` item, or `{ at: [x, y, r] }`), so a mark can say what it's near. |
+| `FREEMARK(fn, o)` | `fn(mark)` for every mark you make outside a gate, once you've lifted (strokes 0.6 s apart are one mark): on this page only (the one being built), or `o.chapter: true` (anywhere in this chapter), or `o.always: true` (every page from now on). |
+
+`mark = { strokes, pts, box, c (its middle), size, len, kind (the classifier's), closed (ends where it began), blob
+(small, and closed or scribbled in), near: [{ id, d }] (named things within 60, nearest first), thing (the nearest, or
+null), page, T, at }`. For example, Bea answering a doodle by the shoe:
+
+```js
+const t = SAY('c301', ['the shoe.'], 62, 300); THING('shoe', t);
+FREEMARK(m => { if (m.thing === 'shoe' && ONCE('notme')) { TEND = Math.max(TEND, T); SPEAK('c302'); } }); // ...that wasn't me.
+```
+
+(A `FREEMARK` handler runs on the wall clock, outside the timeline: to have her say something, put it on the timeline
+from `T`, or use `noteAt` for a pencil note.) Doodle Gary listens too (below).
+
 ## Notes
 
 `noteAt(text, x, y, o)`: a note in her pencil, written in now on the wall clock (no hand, like a gate's aside), on
@@ -377,7 +430,9 @@ stray. Her pen within 60 of him: he tucks under the nearest "gary" she's written
 0.9 s and comes out after 2.1 s. In pauses he does small things on his own every 4 to 7 s. On a first read, a resting
 finger while he's on the page is calling him, not skipping (`SKIPBLOCK`). A finger held near him doesn't draw. He gets out of the way of her pen (to another gap on the line), and
 comes back when it's gone. Scribble on him and he runs to the nearest word and sits there with his back to you for a
-while; a big scribble costs a point of `garyTrust`. He's drawn under her strokes, on the wall clock (alive while a
+while; a big scribble costs a point of `garyTrust`. A small closed blob drawn near him (within 220) is a cricket: he goes
+straight to it, nose to it, and his tail flicks. A scribble near him (not on him) is somewhere to hide: he goes and
+sits under it for 5 s. (Not while he's shy.) He's drawn under her strokes, on the wall clock (alive while a
 gate has stopped hers). `garyTrust`/`garyMet` are saved with the chapter.
 
 Everything is `LIZARD.*` (`GARY` is the engine's flag for the lizard on the cover label at the end). These go on the
@@ -450,12 +505,12 @@ cut the page to about 345 KB, at the cost of her first lines arriving over the n
 | | |
 | --- | --- |
 | `tools/check.sh` | **the release check**: everything below that checks something, in one go, with a summary. Must pass before anything is shown. `--quick` skips the full first-read playthrough. |
-| `node tools/play.js --out /tmp/play` | plays the whole game, drawing each gate's own mark with the mouse; lists chapters, gates and results; fails on any error, a gate that never opens, or a run that doesn't reach its end. `--ch ch2`, `--flags lies:2`, `--miss` (a stray first), `--route <name>` (one of a gate's `tries`; `none`: she does it), `--seen` (skips like a replay), `--one` (stops when its chapter ends), `--speed real`. |
+| `node tools/play.js --out /tmp/play` | plays the whole game, drawing each gate's own mark with the mouse; lists chapters, gates and results; fails on any error, a gate that never opens, or a run that doesn't reach its end. `--ch ch2`, `--flags lies:2`, `--miss` (a stray first), `--route <name>` (one of a gate's `tries`; `none`: she does it), `--seen` (skips like a replay), `--one` (stops when its chapter ends), `--speed real`, `--extra file.js` (run a script in the page first: `tools/toys-chapter.js` with `--ch toys`). A toy gate is played by its own path. |
 | `node tools/perf.js` | frame times, stalls and memory at phone size with the CPU slowed (`--rates 1,4,6`); `--net` for load time and voice readiness on slow connections. `node tools/profile.js --moment flight --rate 4` says where the time goes. |
 | `node tools/devices.js --out /tmp/devices` | phones, tablet, desktop: fit, tap to open, hold to skip and let go, pencil doodle, sound switch, the first gate by touch, the flight. |
 | `node tools/save-test.js` | save at each chapter, resume after reload, `?ch=`/`?flags=`, the hold-to-skip rule, voice fetched over http and from disk. |
 | `node tools/classify-test.js` | the mark classifier, 40 hand-made marks of each kind. |
-| `node tools/engine-test.js` | the engine's pieces on pages built for the test: the marker's timing, the pen on its own, leaf turns and beds, piece layering (by pixel), kept pages, notes, `hit`/`until`/`closeGate`/`help`, the ring cases of the play spec, doodle Gary's companion rules, and the contents page (`CONTENTS_END`, reopening there, `REPLAY`). |
+| `node tools/engine-test.js` | the engine's pieces on pages built for the test (`TOYDIR=folder`: screenshots of each toy): the marker's timing, the pen on its own, leaf turns and beds, piece layering (by pixel), kept pages, notes, `hit`/`until`/`closeGate`/`help`, the ring cases of the play spec, doodle Gary's companion rules, and the contents page (`CONTENTS_END`, reopening there, `REPLAY`). |
 | `node tools/record-audio.js --ch ch1 --open-gates 1 --from "..." --secs 20 --out /tmp/rec` then `python3 tools/audio-report.py /tmp/rec` | what you'd hear. |
 | `node tools/filmstrip.js --from "FLIGHTS[CURPAGE].fly" ...` | frames of a moment. |
 

@@ -11,6 +11,7 @@
 #   play.js (the whole game, a first read)                   every gate drawn the way it asks, her lines never skipped
 #   play.js --seen --one --ch <each chapter> [--miss]        each chapter alone, with a stray mark first at every gate and without
 #   play.js --seen --one --ch <chapter> --route <each>       every authored test route at a gate that has them (TRIES in the chapter), and none
+#   play.js --extra tools/toys-chapter.js --ch toys [--route none]   a page of each toy, played, and left alone
 # Logs and screens go in a fresh folder (printed at the end). Exit status: 0 if everything passed, 1 if anything failed.
 # Everything it starts (node, the test servers inside it, the browsers) carries a marker in its environment, and is stopped by pid when it's done,
 # when it fails, or when you interrupt the check. Nothing else is touched.
@@ -71,6 +72,8 @@ for ch in $CHS; do
   for r in $ROUTES none; do [ -z "$ROUTES" ] && break
     pool "play-$ch-route-$r" 900 node tools/play.js --seen --one --ch "$ch" --route "$r" --out "$OUT/play-$ch-route-$r"; done
 done
+for r in path none; do # the toys (RUB, PEEL, LIFT), on a test chapter of their own: played by their own paths, and left alone
+  pool "play-toys-$r" 600 node tools/play.js --extra tools/toys-chapter.js --ch toys $([ "$r" = none ] && echo --route none) --out "$OUT/play-toys-$r"; done
 while [ "$(running)" -gt 0 ]; do sleep 1; reap; done
 
 # ---- the summary ----

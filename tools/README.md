@@ -25,11 +25,12 @@ off the CPU slow-down.
 | --- | --- |
 | **the release check** | `tools/check.sh` (`--quick`, `-j 2`) |
 | play it all, drawing each gate's mark | `node tools/play.js --out /tmp/play` (`--ch ch2`, `--flags lies:2`, `--miss`, `--route deans` (a gate's test route; `none`: she does it), `--seen` (skip as on a replay), `--one` (stop when the chapter ends)) |
+| play the toys (RUB, PEEL, LIFT) on a test page of each | `node tools/play.js --extra tools/toys-chapter.js --ch toys` (`--route none`: she does each herself) |
 | how it runs on a slow phone (CPU slowed 4x, 6x) | `node tools/perf.js --rates 1,4,6` (`--only flight,chase`; `--net` for the first load and voice over slow connections) |
 | where the time goes in one moment | `node tools/profile.js --moment chase --rate 4` |
 | save, resume, `?ch=`, hold-to-skip rule, voice loading | `node tools/save-test.js` |
 | the mark classifier | `node tools/classify-test.js` |
-| the engine's pieces (marker, pen alone, leaf turn, pieces, kept pages, notes, gate hooks, rings, doodle gary, the contents page and replays) | `node tools/engine-test.js` |
+| the engine's pieces (marker, pen alone, leaf turn, pieces, kept pages, notes, gate hooks, rings, forgiving gates, toys, free marks, doodle gary, the contents page and replays) | `node tools/engine-test.js` |
 | phones, tablet, desktop: fit, touch, skip, pencil doodle, sound switch, gate, flight | `node tools/devices.js --out /tmp/devices` |
 | frames of a moment | `node tools/filmstrip.js --from "GA.t0 - 2" --n 16 --every 300 --out /tmp/s.png` |
 | record the sound | `node tools/record-audio.js --ch ch1 --open-gates 1 --secs 30 --out /tmp/rec` |

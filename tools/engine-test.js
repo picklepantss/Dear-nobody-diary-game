@@ -4,7 +4,7 @@
 // for the circle search (the play spec's 1.7 marks), doodle gary's companion rules (a resting finger, a pen tip at a gate, hold-to-skip), and the
 // contents page (CONTENTS_END, a reload opening there, REPLAY saving nothing), with a little test chapter of its own.
 //   node tools/engine-test.js        prints a line per check, exits 1 if any fails
-const { open } = require('./lib');
+const { open } = require('./lib'); const clamp = (v, a, b) => Math.max(a, Math.min(b, v)); const TOYDIR = process.env.TOYDIR || ''; // (TOYDIR=folder: screenshots of each toy, before, during and after)
 const checks = []; const ok = (name, pass, info) => { checks.push(!!pass); console.log((pass ? 'ok   ' : 'FAIL ') + name + (info !== undefined ? '  ' + JSON.stringify(info) : '')); };
 const until = async (page, cond, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await page.evaluate(cond)) return true; await page.waitForTimeout(100); } return false; };
 const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (the game has loaded and been tapped open)
@@ -78,6 +78,62 @@ const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (
   ok('hit(mark, g): the gate decides what a mark landed on (a ring round the box, all of its ink outside it)', hg && stray.m[0].length === 0, stray);
   ok('help: false: a stray brings no aside forward', stray.adv === 0, stray);
 
+  // ---- forgiving gates: any touch on or near a target counts, whatever its shape ----
+  const fg = async (kind, P, extra) => { const t0 = await page.evaluate(`(() => { ${fresh} WRITE('x', 62, 146, 23); window.__r = null; const g = GATE(Object.assign({ id: 'f', kind: '${kind}', targets: [{ id: 'a', box: [100, 300, 220, 330] }, { id: 'b', box: [100, 460, 220, 490] }], timeout: 99, settle: .3, then(res) { window.__r = res; W(1); } }, ${extra || '{}'})); return g.t0; })()`);
+    await page.evaluate('T = ' + t0); await until(page, 'DRAWMODE'); await draw(P); const done = await until(page, '!!window.__r', 4000); const r = await page.evaluate('window.__r && { hits: __r.hits, kind: __r.kind, strays: __r.strays }');
+    const left = await page.evaluate('DRAWMODE && GA ? { marks: GA.marks.length, misses: GA.misses } : null'); if (!done) { await page.evaluate('closeGate(GA)'); await until(page, '!DRAWMODE', 3000); } return { done, r, left }; };
+  const tap = (x, y) => [[x, y], [x + .4, y + .3]];
+  let f = await fg('cross', tap(160, 315)); ok('a tap on a target counts (cross gate)', f.done && f.r.hits.join() === 'a' && f.r.kind === 'dot', f);
+  f = await fg('cross', [[110, 312], [130, 322], [150, 314], [170, 320], [190, 316], [205, 318]].map(p => [p[0] + 0, p[1] - 0]).concat([[205, 318]]), '{ }'); ok('a squiggle along the word counts as crossing it (whatever its shape)', f.done && f.r.hits.includes('a'), f);
+  const tk = []; for (let i = 0; i <= 8; i++) tk.push([150 + i * 1.5, 340 + i * 2]); for (let i = 1; i <= 14; i++) tk.push([162 + i * 2.4, 356 - i * 3.6]); // a tick just under box a, its corner 16 below it
+  f = await fg('tick', tk); ok('a tick a little off the box (within 20) counts; reported as a tick', f.done && f.r.hits.join() === 'a', f);
+  f = await fg('cross', tap(160, 600)); ok('a tap far from any target: no hit, the gate keeps waiting, nothing marked wrong', !f.done && f.left && f.left.misses === 1, f);
+  f = await fg('tick', [[60, 280], [330, 500], [60, 500], [330, 280]]); ok('a big scribble over both: both count', f.done && f.r.hits.length === 2, f);
+  // ---- toys ----
+  const shot = async name => { if (!TOYDIR) return; try { require('fs').mkdirSync(TOYDIR, { recursive: true }); await page.screenshot({ path: TOYDIR + '/' + name + '.png' }); } catch (_) {} };
+  const toy = async (build, P, o) => { o = o || {}; const t0 = await page.evaluate(`(() => { ${fresh} window.__r = null; ${build}; return GATES[GATES.length - 1].t0; })()`); await page.evaluate('T = ' + t0); await until(page, 'DRAWMODE');
+    if (o.before) await shot(o.before); if (P === 'path') P = (await page.evaluate('DBG.gatePath(GA)'))[0].reduce((a, v, i, A) => (i % 2 ? a : a.concat([[A[i], A[i + 1]]])), []);
+    if (P) { if (o.mid) await drawHold(P, async () => shot(o.mid)); else await draw(P); }
+    const done = await until(page, '!!window.__r', o.wait || 6000); await page.waitForTimeout(o.settle || 2500); if (o.after) await shot(o.after); return { done, r: await page.evaluate('window.__r && { timedOut: __r.timedOut, helped: __r.helped, cov: __r.cov, peeled: __r.peeled, looked: __r.looked, hits: __r.hits }') }; };
+  const drawHold = async (P, during) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sc(...P[0])[0], y: sc(...P[0])[1] }] }); for (const p of P.slice(1)) { const q = sc(...p); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: q[0], y: q[1] }] }); await page.waitForTimeout(12); }
+    await page.waitForTimeout(150); await during(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+  const PRINTS = `[[150, 430, 156, 422, 162, 430], [156, 422, 156, 414], [190, 470, 196, 462, 202, 470], [196, 462, 196, 454], [228, 440, 234, 432, 240, 440], [234, 432, 234, 424], [262, 486, 268, 478, 274, 486], [268, 478, 268, 470]]`;
+  let tr = await toy(`WRITE('something walked here.', 62, 146, 23); RUB([110, 380, 310, 520], { reveal: ${PRINTS}, then(res) { window.__r = res; W(1); } })`, 'path', { before: 'rub-0', mid: 'rub-1', after: 'rub-2' });
+  const rubPx = await page.evaluate(`(() => { const c = cvs.getContext('2d'), P = (x, y) => { const d = c.getImageData(Math.round(DPR * (LAY.x + x * LAY.s)), Math.round(DPR * (LAY.y + y * LAY.s)), 1, 1).data; return d[0] + d[1] + d[2]; }; return { rubbed: P(300, 400), print: P(156, 425) }; })()`);
+  ok('RUB: rubbing back and forth reveals the hidden marks in graphite; the gate ends by itself', tr.done && !tr.r.timedOut && tr.r.cov >= .5 && rubPx.print < rubPx.rubbed, { r: tr.r, rubPx });
+  tr = await toy(`RUB([110, 380, 310, 520], { reveal: ${PRINTS}, then(res) { window.__r = res; W(1); } })`, [[120, 400], [180, 410], [120, 420]], { settle: 4500, after: 'rub-helped' });
+  ok('RUB: rub a little and stop: she rubs the rest (helped, not failed)', tr.done && tr.r.helped && !tr.r.timedOut, tr.r);
+  tr = await toy(`RUB([110, 380, 310, 520], { reveal: ${PRINTS}, timeout: 1.5, then(res) { window.__r = res; W(1); } })`, null, { wait: 5000, settle: 4500, after: 'rub-auto' });
+  ok("RUB: left alone, she does it herself (the 'none' path)", tr.done && tr.r.timedOut, tr.r);
+  const UNDER = `ctx => { ctx.fillStyle = '#2a2521'; ctx.font = '22px ' + FONT; ctx.fillText('(gary was here)', 150, 470); }`, PC = `const P = PIECE({ x: 90, y: 330, w: 230, h: 170, rot: -.04, col: '#f2dc6b', rule: 'rgba(90,130,190,.4)', lines: [['LOST: one lizard', 18, 40, 20, 'print']] }); W(.5)`;
+  tr = await toy(`${PC}; PEEL(P, { under: ${UNDER}, then(res) { window.__r = res; W(1); } })`, 'path', { before: 'peel-0', mid: 'peel-1', after: 'peel-2' });
+  const rest = await page.evaluate('(() => { const t = PAGES[CURPAGE].toys[0]; return Math.round(Math.hypot(t.rest[0] - t.C[0], t.rest[1] - t.C[1])); })()');
+  ok('PEEL: drag a corner past half way: it settles half-peeled, shows what was under it, and stays', tr.done && tr.r.peeled && rest > 60, { r: tr.r, rest });
+  const t0p = await page.evaluate(`(() => { ${fresh} window.__r = null; ${PC}; PEEL(P, { then(res) { window.__r = res; W(1); } }); return GATES[GATES.length - 1].t0; })()`); await page.evaluate('T = ' + t0p); await until(page, 'DRAWMODE');
+  const Cp = await page.evaluate('GA.toy.C'); await draw([[Cp[0] - 2, Cp[1] - 2], [Cp[0] - 20, Cp[1] - 20], [Cp[0] - 30, Cp[1] - 28]]); await page.waitForTimeout(900);
+  const flop = await page.evaluate('({ waiting: DRAWMODE, res: !!window.__r, back: Math.round(Math.hypot(GA.toy.rest[0] - GA.toy.C[0], GA.toy.rest[1] - GA.toy.C[1])) })');
+  ok('PEEL: let go too soon: it flops back, nothing counted, nothing wrong, still waiting', flop.waiting && !flop.res && flop.back === 0, flop); await page.evaluate('closeGate(GA)'); await until(page, '!DRAWMODE', 4000);
+  tr = await toy(`WRITE('the next page?', 62, 146, 23); LIFT('br', { under: ctx => { ctx.fillStyle = '#2a2521'; ctx.font = '20px ' + FONT; ctx.fillText('sun', 330, 760); }, then(res) { window.__r = res; W(1); } })`, 'path', { mid: 'lift-corner-1', after: 'lift-corner-2' });
+  const cornerBack = await page.evaluate('(() => { const t = PAGES[CURPAGE].toys[0]; return t.rest[0] === t.C[0] && t.rest[1] === t.C[1]; })()');
+  ok("LIFT('br'): lift the page's corner to peek, and it drops back when you let go", tr.done && tr.r.looked && cornerBack, { r: tr.r, cornerBack });
+  const SHOE = `[150, 470, 250, 470, 262, 440, 220, 430, 200, 400, 160, 402, 150, 470]`;
+  tr = await toy(`S('ink', ${SHOE}, pg({ wob: 0 })); W(.3); LIFT({ poly: ${SHOE}, hinge: [150, 470, 250, 470], front: ctx => { ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.beginPath(); const p = ${SHOE}; ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.stroke(); } }, { under: ctx => { ctx.fillStyle = '#2a2521'; ctx.font = '20px ' + FONT; ctx.fillText('a cricket', 168, 455); }, then(res) { window.__r = res; W(1); } })`, 'path', { mid: 'lift-flap-1', after: 'lift-flap-2' });
+  ok('LIFT(flap): tip a drawn flap up on its hinge, look under, it drops back', tr.done && tr.r.looked, tr.r);
+  tr = await toy(`LIFT('br', { timeout: 1.5, under: ctx => {}, then(res) { window.__r = res; W(1); } })`, null, { wait: 5000, settle: 3000 }); ok("LIFT: left alone, she lifts it herself (the 'none' path)", tr.done && tr.r.timedOut, tr.r);
+  const kq = await page.evaluate(`(() => { ${fresh} window.__r = null; ${PC}; PEEL(P, { then(res) { window.__r = res; W(1); } }); return GATES[GATES.length - 1].t0; })()`); await page.evaluate('T = ' + kq); await until(page, 'DRAWMODE'); await page.keyboard.press('Space');
+  ok('a key press at a toy: she does it for you', await until(page, '!!window.__r && __r.helped', 4000));
+  // ---- free marks ----
+  const fm0 = await page.evaluate(`(() => { ${fresh} const t = WRITE('the shoe', 62, 300, 23); THING('shoe', t); window.__fm = []; FREEMARK(m => __fm.push({ thing: m.thing, kind: m.kind, blob: m.blob, c: m.c.map(Math.round) })); W(30); return TEND; })()`);
+  await page.evaluate('T = 1'); await page.waitForTimeout(300); const sc0 = (x, y) => sc(x, y);
+  await draw([[90, 330], [100, 322], [110, 332], [120, 322], [130, 334]]); await page.waitForTimeout(1200);
+  const fms = await page.evaluate('__fm'); ok('FREEMARK: a doodle outside a gate is reported, with the named thing it is near', fms.length === 1 && fms[0].thing === 'shoe', fms);
+  await page.evaluate(`(() => { ${fresh} LIZARD.show({ now: 1 }); WRITE('a cricket for gary', 62, 146, 23); W(40); })()`); await page.evaluate('T = .5');
+  const gv = await until(page, 'LIZARD.state().visible && LIZARD.state().act === "rest" && T > 3', 15000), gc = await page.evaluate('LIZARD.state().center.map(Math.round)'), bc = [gc[0] + 120, gc[1] + 10], blob = [];
+  for (let a = 0; a <= 380; a += 30) blob.push([bc[0] + 9 * Math.cos(a * Math.PI / 180), bc[1] + 8 * Math.sin(a * Math.PI / 180)]); await draw(blob);
+  const went = await until(page, 'LIZARD.state().act === "visit"', 2500), gn = await until(page, `Math.hypot(LIZARD.state().nose[0] - ${bc[0]}, LIZARD.state().nose[1] - ${bc[1]}) < 20`, 6000);
+  ok('gary: a small closed blob drawn near him is a cricket: he goes to it', gv && went && gn, { gc, bc, nose: await page.evaluate('LIZARD.state().nose.map(Math.round)') });
+  ok('no errors (forgiving gates, toys, free marks)', !g.errors.length, g.errors.slice(0, 3));
+
   // ---- the ring test (the play spec, 1.3 and 1.7) on the built map's places ----
   const rg = await page.evaluate(`(() => {
     const PL_ = [{ id: 'house', box: [50, 262, 112, 330], anchors: [[73, 286], [87, 320]] }, { id: 'wing', box: [52, 455, 140, 522], anchors: [[75, 478], [100, 515]] }, { id: 'pond', box: [180, 545, 250, 615], anchors: [[210, 568], [214, 608]] },
@@ -90,14 +146,14 @@ const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (
       brackets: mark(loop(C[0], C[1], 46, 40, 100, 260), loop(C[0], C[1], 46, 40, -80, 80)), square: mark([166, 548, 258, 546, 260, 630, 164, 632, 166, 548]),
       labelOnly: mark(loop(214, 608, 30, 14, 0, 360)), drawingOnly: mark(loop(210, 568, 24, 20, 0, 360)), deansPond: mark(loop(262, 520, 90, 110, 0, 360)),
       town: mark(loop(195, 470, 190, 260, 0, 360, 80)), lineToPond: mark([60, 700, 120, 650, 205, 590]), linePast: mark([120, 575, 300, 560]), crossWing: mark([70, 470, 120, 510], [120, 470, 70, 510]),
-      ribbonDeans: mark(smooth([307, 395, 345, 410, 352, 450, 330, 490, 295, 480, 275, 440, 290, 405, 307, 395], true)), tiny: mark(loop(C[0], C[1], 8, 8, 0, 360)) }; })()`);
+      ribbonDeans: mark(smooth([307, 395, 345, 410, 352, 450, 330, 490, 295, 480, 275, 440, 290, 405, 307, 395], true)), tiny: mark(loop(C[0], C[1], 8, 8, 0, 360)), tap0: mark([150, 720, 150.6, 720.6]), far: mark([20, 740, 160, 745]) }; })()`);
   const has = (r, id) => r.includes(id), only = (r, id) => r.length && r[0] === id;
-  ok('ring: a closed ring round the pond', only(rg.closed, 'pond'), rg.closed); ok('ring: a C with a 100-degree gap counts', only(rg.gap100, 'pond'), rg.gap100); ok('ring: a C with a 150-degree gap does not', !rg.gap150.length, rg.gap150); ok('ring: a half circle does not', !rg.half.length, rg.half);
+  ok('ring: a closed ring round the pond', only(rg.closed, 'pond'), rg.closed); ok('ring: a C with a 100-degree gap counts', only(rg.gap100, 'pond'), rg.gap100); ok('ring: a C with a 150-degree gap, its middle on the pond: the pond (where you drew, not how)', only(rg.gap150, 'pond'), rg.gap150); ok('ring: a half circle by the pond: the pond', only(rg.half, 'pond'), rg.half);
   ok('ring: twice round', only(rg.twice, 'pond'), rg.twice); ok('ring: two strokes like brackets', only(rg.brackets, 'pond'), rg.brackets); ok('ring: a square', only(rg.square, 'pond'), rg.square);
   ok('ring: round the label only', only(rg.labelOnly, 'pond'), rg.labelOnly); ok('ring: round the drawing only', only(rg.drawingOnly, 'pond'), rg.drawingOnly);
   ok("ring: round DEAN'S and THE POND takes in both (the chapter picks the pond)", has(rg.deansPond, 'pond') && has(rg.deansPond, 'deans'), rg.deansPond); ok('ring: round the whole town takes in every place it goes round', rg.town.length >= 5, rg.town);
-  ok('ring: a line ending on the pond', only(rg.lineToPond, 'pond'), rg.lineToPond); ok('ring: a line passing the pond, ending on empty paper: nothing', !rg.linePast.length, rg.linePast);
-  ok('ring: a cross on the wing place', only(rg.crossWing, 'wing'), rg.crossWing); ok("ring: a ring that follows the ribbon round DEAN'S", only(rg.ribbonDeans, 'deans'), rg.ribbonDeans); ok('ring: a mark under 24 across takes in nothing', !rg.tiny.length, rg.tiny);
+  ok('ring: a line ending on the pond', only(rg.lineToPond, 'pond'), rg.lineToPond); ok('ring: a line across the pond: the pond', only(rg.linePast, 'pond'), rg.linePast); ok('ring: a line far from every place: nothing', !rg.far.length, rg.far);
+  ok('ring: a cross on the wing place', only(rg.crossWing, 'wing'), rg.crossWing); ok("ring: a ring that follows the ribbon round DEAN'S", only(rg.ribbonDeans, 'deans'), rg.ribbonDeans); ok('ring: a tap on the pond: the pond', only(rg.tiny, 'pond'), rg.tiny); ok('ring: a tap on empty paper: nothing', !rg.tap0.length, rg.tap0);
   ok('no errors (engine pieces)', !g.errors.length, g.errors.slice(0, 3)); await g.close();
 
   // ---- doodle gary: a resting finger, a pen tip at a gate, hold-to-skip ----
