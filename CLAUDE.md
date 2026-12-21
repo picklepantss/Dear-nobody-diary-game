@@ -82,6 +82,16 @@ The words can't lie for long either. Use one of these on a page at most, and onl
 
 On tuesday Bea writes "so. tuesday was ____" and gets stuck. Her drawing takes the pen and fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
 
+**Lean: every moment has to earn its place.** The owner went through the whole diary with this in mind. Before adding anything, check it isn't one of these:
+
+- Said twice. If Otis says "ok." in a bubble, Bea doesn't also write it. If the drawing covers her eyes, Bea doesn't write "i can't look".
+- Decoration. No doodles, underlines or signatures that mean nothing.
+- Drawing her again. She's drawn on page one, and on monday after being rubbed out. Every other day she's already there or arrives by herself.
+- A gag that undoes the last one.
+- Otis being unkind. The insults on monday come from off the page. You never see who.
+
+When she lends her pen out on thursday, Bea writes with a real pencil. The sound switch is on the cover, never on a page.
+
 **Bea never asks the viewer to do anything.** No "you do it", no "you write it". The owner had those taken out.
 
 ## The look
