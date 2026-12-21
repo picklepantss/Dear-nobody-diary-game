@@ -1,4 +1,5 @@
-// Bea's rig and the pen helpers, copied unchanged from src/game.html for the drawing-together prototype. Don't edit here.
+// Bea's rig and the pen helpers, copied from src/game.html for the prototypes, then redesigned here (art director, round 2):
+// a bigger head, brows, alternate stripes doubled, ponytail strands, sleeves pulled over her hands.
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -65,7 +66,7 @@ function smooth(p, closed) { const n = p.length / 2, o = [], q = (ax, ay, cx, cy
   return o; }
 // she is turned a little to her left (our right): all leg, a long neck, a head pushed out in front, a back like a question mark. a beanpole.
 // each stroke has a z: the order the pen draws things is not the order they sit on top of each other.
-const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = .9, ARM = 27, SHX = [3.5, -6]; // hips, leg, shoulders (far one, near one), and where her head sits on her neck
+const HIP = -104, LEG = 96, SHY = -156, NK0 = -126, NKY = -169, HK = 1.15, ARM = 27, SHX = [3.5, -6]; // hips, leg, shoulders (far one, near one), and where her head sits on her neck
 const rot = (P, a, ox, oy) => { const c = Math.cos(a), s = Math.sin(a), o = []; for (let i = 0; i < P.length; i += 2) { const x = P[i] - ox, y = P[i + 1] - oy; o.push(ox + x * c - y * s, oy + x * s + y * c); } return o; };
 const sleeve = (C, hw) => { const n = C.length / 2, L = [], R = []; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = C[2 * b] - C[2 * a], dy = C[2 * b + 1] - C[2 * a + 1], d = Math.hypot(dx, dy) || 1; L.push(C[2 * i] - dy / d * hw, C[2 * i + 1] + dx / d * hw); R.unshift(C[2 * i + 1] - dx / d * hw); R.unshift(C[2 * i] + dy / d * hw); } return L.concat(R, [L[0], L[1]]); }; // a sleeve, not a stick: two edges around the arm's line
 const TORSO = join(bez(-7, -158, -13, -146, -12, -122, -8.5, -102, 14), line(-8.5, -102, 10, -101), bez(10, -101, 12, -120, 10.5, -140, 4.5, -158, 14), bez(4.5, -158, 0, -160.5, -4, -160.5, -7, -158, 6)); // a long narrow top, with shoulders
@@ -94,13 +95,14 @@ function rig(q, withHatch) {
   H('ink', arc(5, -151, 19, 22, -100, 262, 22), { gap: .4, under: true, z: 1 });
   F(H, smooth(poly(-13, -157, -9, -171, 8, -174.5, 23, -167, 27, -152, 18, -158, 7, -160, -1, -152, -8, -155, -13, -145), true), 11, { gap: .2, z: 2 });       // hair on top, a fringe across
   F(H, rot(smooth(poly(-17, -168, -26, -146, -26, -108, -21, -80, -14, -98, -11, -138, -8, -160), true), q.tail, -13, -162), 12, { gap: .15, z: -3 });                              // and a ponytail, all the way down her back
+  H('fine', rot(bez(-15, -158, -21, -140, -22, -112, -19, -92, 10), q.tail, -13, -162), { gap: .03, z: -2.9 }); H('fine', rot(bez(-12, -158, -16, -140, -17, -118, -16, -100, 8), q.tail, -13, -162), { gap: .03, z: -2.9 });
   // a long neck, a long striped top on a bent back
   B('ink', line(-4.5, -156, -2, -176), { gap: .25, z: .5 }); B('ink', line(1.5, -156, 3.5, -176), { gap: .05, z: .5 });
   B('ink', TORSO, { under: true, z: 0 });
-  STRIPES.forEach(P => B('fine', P, { gap: .06, speed: .8, z: .1 }));
+  STRIPES.forEach((P, i) => { B('fine', P, { gap: .06, speed: .8, z: .1 }); if (i % 2 === 0) B('fine', P.map((v, j) => j % 2 ? v + 2.6 : v), { gap: .03, speed: .8, z: .1 }); });
   // arms that hang from shoulders. the far one goes behind her, the near one in front.
   const arm = (far, a, z, gap) => { const sg = far ? -1 : 1, sx = SHX[far ? 0 : 1], ex = sx + sg * Math.sin(a[0]) * ARM, ey = SHY + Math.cos(a[0]) * ARM, dx = sg * Math.sin(a[0] + a[1]), dy = Math.cos(a[0] + a[1]), hx = ex + dx * ARM, hy = ey + dy * ARM;
-    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), 2.3), { z, gap, under: true }); B('ink', arc(hx + dx * 2.5, hy + dy * 2.5, 3.3, 3.3, -90, 270, 10), { z: z + .01, gap: .03, under: true }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
+    B('ink', sleeve(bez(sx, SHY, ex, ey, ex, ey, hx, hy, 12), 2.3), { z, gap, under: true }); B('ink', arc(hx + dx * 3.2, hy + dy * 3.2, 4.3, 4.3, -90, 270, 12), { z: z + .01, gap: .03, under: true }); B('fine', line(hx - dy * 3.4, hy + dx * 3.4, hx + dy * 3.4, hy - dx * 3.4), { z: z + .02, gap: .02 }); if (!far) out.hand = place([hx + dx * 3, hy + dy * 3]); };
   arm(1, q.armL, -2, .2); arm(0, q.armR, 4, .15);
   // wings. she doesn't have any until she draws them on herself.
   { const wn = q.wing || 0; WINGS.forEach((w, k) => { const P = wingP(k, q.flap || 0), f = clamp((wn - w.t0) / (w.t1 - w.t0), 0, 1), n = Math.max(2, Math.round(P.length / 2 * f)) * 2;
@@ -114,6 +116,7 @@ function rig(q, withHatch) {
   // face: glasses too big for it, two dots, a nose that leads the way
   G('ink', arc(2.2, -149, 8.2, 8.2, -80, 300, 18), { speed: .7, gap: .5, w: 1.2, under: true, z: 3 }); G('ink', arc(19.6, -148.7, 7, 7.3, -80, 300, 16), { speed: .7, gap: .1, w: 1.2, under: true, z: 3 });
   G('ink', bez(10.2, -150.6, 11, -152.6, 12, -152.6, 12.8, -150.4, 6), { gap: .06, speed: .5, w: 1.1, clean: true, z: 3 }); G('ink', line(-5.8, -150.4, -13, -152), { gap: .06, speed: .5, w: 1.1, z: 2.5 });   // a bridge over the nose, and an arm back to her ear
+  { const bw = (q.brow || 0) * 2.4; H('ink', bez(-5, -160.5, -1, -162.5 , 4, -162.8, 8.5, -160.2 + bw, 6), { w: 1, speed: .4, gap: .05, z: 3.2 }); H('ink', bez(13.5, -160.4 + bw, 17, -163, 21, -163, 25.5, -160.8, 6), { w: 1, speed: .4, gap: .05, z: 3.2 }); }
   [[2.6, 3.8], [19.6, 3.1]].forEach(([cx, r]) => { const px = cx + q.look[0] * r, py = -148.4 + q.look[1] * 3.4; H('ink', q.blink ? line(px - 3, py, px + 3, py) : arc(px, py, 1.45, 1.45, 0, 420, 8), { w: 1.2, speed: .2, gap: .1, z: 3.1 }); });
   H('ink', join(line(11.3, -143.8, 11.6, -140.6), bez(11.6, -140.6, 11.8, -138, 9.4, -137.7, 8.6, -139.5, 10)), { speed: .5, gap: .15, w: .95, clean: true, z: 3 });  // a little J of a nose, between her eyes
   H('ink', [line(7.5, -136.1, 16.5, -135.7), bez(7.5, -134.1, 10.5, -137.3, 13.5, -137.3, 16.5, -134.5), bez(7, -137.7, 10.5, -134.7, 14, -134.7, 18, -138.7), arc(12, -135.5, 2, 2.5, 0, 360, 10)][q.mouth].map((v, i) => i % 2 ? v + 1.4 : v), { speed: .5, gap: .2, w: .9, z: 3 });
