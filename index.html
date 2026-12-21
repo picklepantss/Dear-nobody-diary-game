@@ -2689,7 +2689,7 @@ function mapUnder(T) { if (C.gate) for (const s of PL) if (s.gate === C.gate && 
     it.pts = Q; }
   for (const k of C.knocks || []) { const it = k.it, w = T - k.t; if (k.x0 == null) { k.x0 = it.x; k.y0 = it.y; k.a0 = it.tilt || 0; } // knocked crooked, and it stays that way
     if (w <= 0) { it.x = k.x0; it.y = k.y0; it.tilt = k.a0; continue; } const e = 1 - Math.exp(-w * 9) * Math.cos(w * 26); it.tilt = k.a0 + k.a * e; it.x = k.x0 + k.dx * e; it.y = k.y0 + k.dy * e; } }
-function mapOver(T) { const h = handPage(); if (h && T >= C.glassOff) { const up = C.tUp && T > C.tUp ? sm(T, C.tUp, C.tUp + .35) * (1 - sm(T, C.tLeap + .6, C.tLeap + 1.2)) : 0; drawGlass(glassAt(h, WK.flip, up > .5)); }
+function mapOver(T) { const h = handPage(); if (h && T >= C.glassOff) { const up = C.gUp && T > C.gUp[0] && T < C.gUp[1] ? 1 : C.tUp && T > C.tUp ? sm(T, C.tUp, C.tUp + .35) * (1 - sm(T, C.tLeap + .6, C.tLeap + 1.2)) : 0; drawGlass(glassAt(h, WK.flip, up > .5)); }
 }
 
 // how she acts on the map: walks the route, holds the glass, sees him, watches him go
@@ -2727,8 +2727,18 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
 
   // ---- 8am. the second lie (the page she wants gone) ----
   W(.3); WRITE("8am. mom's home from nights.", 62, 114, 26); W(.7);
-  WRITE('mom: is the lizard still alive?', 62, 178, 23); W(.25);
-  SAY('c201', ['me: very.'], 62, 210, 23); W(.5); TALLY(); HOVER(196, 272, 1.9, { travel: .5 }); // the pen waits on the empty lines under the writing (its body clear of every word)
+  WRITE('mom: is the lizard still alive?', 62, 178, 23); TEND -= .55;            // (too quick: her answer lands on the end of the question)
+  SAY('c201', ['me: very.'], 62, 210, 23); W(.3);
+  // "very." underlined three times, and then the underlines scratched out. then the lie is counted: a stroke on it, a pencil arrow up to "lies:", the stroke there
+  { const x0 = 62 + measure('me: ', 23) - 1, x1 = 62 + measure('me: very.', 23) + 2, U = (P, o) => S('ink', P, pg(Object.assign({ speed: 2.4, gap: .06, wob: .7 }, o)));
+    U(poly(x0, 215, x1, 214)); U(poly(x0 + 2, 219, x1 + 1, 218.5)); U(poly(x0 + 1, 223, x1 + 3, 222)); W(.5);
+    U(poly(x0 - 2, 216, x0 + 9, 224, x0 + 16, 214, x0 + 25, 224, x0 + 33, 214, x0 + 42, 224, x0 + 50, 214, x1 + 4, 222), { speed: 3.2, wob: 1.1 }); W(.6);
+    const n = +FLAGS.lies || 0, tx = 100 + Math.floor(n / 5) * 38 + (n % 5) * 6.5, sx = x1 + 12;
+    S('ink', poly(sx, 196, sx - .5, 210), pg({ speed: .6, gap: .2, wob: .25, min: .1 })); W(.4); // the stroke, on the lie
+    const A = bez(sx + 6, 200, 300, 214, 368, 196, 364, 120, 14).concat(bez(364, 120, 362, 86, 300, 72, tx + 14, 71, 14).slice(2));
+    S('pencil', A, pg({ speed: 1.6, gap: .15, wob: .8 })); S('pencil', poly(tx + 22, 65, tx + 14, 71, tx + 22, 77), pg({ speed: 1.2, gap: .02, wob: .3 })); // a thin pencil arrow, round the writing, up to the tally
+    W(.2); }
+  TALLY(); HOVER(196, 272, 1.9, { travel: .5 }); // the pen waits on the empty lines under the writing (its body clear of every word)
   TURN({ crumple: 1 });
 
   // ---- the plan: the marker phrase, the list, and a lizard thinking (hers, bad on purpose) ----
@@ -2742,7 +2752,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   W(.4);
   const two = WRITE('2. eat a cricket', 62, 242, 23); W(.7); { const x0 = two.x + measure('2. ', 23) - 2, x1 = two.x + measure('2. eat a cricket', 23) + 3; S('ink', poly(x0, 236, x1, 233), pg({ speed: 1.6, gap: .2, wob: .6 })); } W(.6);
   WRITE('3. draw the whole town and look at it', 62, 274, 23); WRITE('until something happens.', 86, 306, 23); W(.3);
-  SPEAK('c202'); W(1.1);
+  TEND -= .9; SPEAK('c202'); W(1.1);                                        // (her line runs over the tail of the writing)
   // the blue pen, on the plan page: a note about the pens in pencil ("blue (water only)." in the blue), and the one rule said out loud. the canal is the first thing on the next page
   { const a = 'pens: black (everything). '; WRITE(a, 62, 402, 17, PEN_); W(.2); WRITE('blue (water only).', 62 + measure(a, 17), 402, 17, { col: BLUE }); } W(.3);
   SAY('c213', ['nobody needs a green.'], 62, 434, 23); W(1.2);
@@ -2779,7 +2789,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
 
   // ---- [GATE: route] ----
   const g = GATE({ id: 'route', kind: 'route', targets: [{ id: 'start', box: [104, 330, 166, 394] }, { id: 'map', box: MAPBOX }], places: PLACES, penAt: [210, 462],
-    aside: '(where first.)', aside2: '(anywhere.)', draw(g) { if (!g.early) { g.early = 1; g.adv = (g.adv || 0) + 2.5; } }, // (her note at about 5 s, not 7)
+    aside: null, aside2: null, timeout: 20, // no note: the pen lies there by the map, and if you leave it, she draws the way herself
     asideAt: [186, 242], arrow: false, save: 'routeStroke', settle: 1.3, // (on the empty lines over the map.) the map's music waits with you (it thins down on its own)
     auto(g, res) { if (ONCE('c211')) SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
       res.hits = ['map']; res.target = 'map'; res.places = ['house', 'canal', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
@@ -2838,11 +2848,11 @@ function searchPlaces() { const ids = GOES.filter(id => !C.searched.includes(id)
   return ids.map(id => ({ id, box: SPOTS[id].box, anchors: SPOTS[id].anchors })); }
 function searchGate() { const first = !C.gates++, places = searchPlaces();
   GATE({ id: 'search' + C.gates, kind: 'circle', targets: places.map(p => ({ id: p.id, box: p.box })), hit: RING.hit(places.concat(WATER)), penAt: [100, 456], arrow: false,
-    aside: first ? '(circle one.)' : null, aside2: first ? '(draw round it.)' : null, asideAt: [196, 242], timeout: first ? 45 : 15, help: first ? undefined : false, waitMusic: null,
+    aside: null, aside2: null, timeout: 8, help: false, waitMusic: null,       // no notes. leave it and she goes on herself
     auto() {}, then: res => afterRing(res, first) }); }
 function afterRing(res, first) {
   if (res.strays) C.strays = (C.strays || 0) + res.strays;
-  if (res.timedOut) { if (!first) return endDay(); if (ONCE('c211')) SPEAK('c211'); W(.2); garyLook(SPOTS.wing.anchors[0]); ringHer('wing'); return look('wing'); } // fine. wing place first. (or, said already, she just does it)
+  if (res.timedOut) { const nx = ['wing', 'pond', 'bus'].concat(GOES).find(i => !C.searched.includes(i)); if (!nx) return endDay(); if (nx === 'wing' && ONCE('c211')) SPEAK('c211'); W(.2); garyLook(SPOTS[nx].anchors[0]); ringHer(nx); return look(nx); } // fine. wing place first. (or, said already, she just does it)
   const m = res.marks.filter(k => k.hit.length).pop(), ids = m.hit.slice(), span = Math.max(m.box[2] - m.box[0], m.box[3] - m.box[1]);
   let id; const open = ids.filter(i => GOES.includes(i) && !C.searched.includes(i));
   if (ids.filter(i => i !== 'canal' || ids.length === 1).length >= 4 || span > 220) { const p = C.pos, free = GOES.filter(i => !C.searched.includes(i)).sort((a, b) => Math.hypot(SPOTS[a].at[0] - p[0], SPOTS[a].at[1] - p[1]) - Math.hypot(SPOTS[b].at[0] - p[0], SPOTS[b].at[1] - p[1])); id = free[0] || ids[0]; }
@@ -2892,6 +2902,7 @@ const FIND = {
   // the bus station: the timetable off the rack, MAINE → HERE. she rings sunday's arrival
   bus() { garyLook([340, 636]); W(.2); const P = PIECE({ x: 298, y: 598, w: 84, h: 78, rot: .035, col: '#eaa890', tape: [[12, 2, -.5, 26], [72, 2, .5, 26]], print(c) { c.fillStyle = 'rgba(40,36,34,.85)'; c.fillRect(0, 0, 84, 14); c.fillStyle = '#eaa890'; c.font = 'bold 8px Arial, Helvetica, sans-serif'; c.fillText('MAINE \u2192 HERE', 7, 10);
       c.fillStyle = 'rgba(40,36,34,.85)'; c.font = '8px "Courier New", monospace'; [['', 'DEP', 'ARR'], ['SAT', '8:15A', '4:40P'], ['SUN', '9:30A', '5:40P'], ['MON', '8:15A', '4:40P']].forEach((r, i) => { const v = 27 + i * 14; c.fillText(r[0], 5, v); c.fillText(r[1], 29, v); c.fillText(r[2], 57, v); }); } });
+    C.lookAt = { t0: TEND, t1: TEND + 60, p: [340, 636] }; C.gUp = [TEND + .2, TEND + 4.5]; // she holds her magnifying glass up to it
     W(.4); ONS(P, 'ink', arc(68, 52, 15, 8, -150, 230, 24), { speed: .9, gap: .1, wob: .5, w: .75 }); SPEAK('c216'); W(.5); // five forty.
     const ls = nextLine(1), l = ls ? ls[0] : [62, 274]; WRITE('(why)', l[0], l[1], 20); W(.6); WRITE("(because otis'll be on it.)", l[0] + measure('(why)', 20) + 14, l[1], 20); },
   otis() { W(1.2); const ls = nextLine(1); const l = ls ? ls[0] : [62, 274]; WRITE('(empty. i knew that. i just wanted to look.)', l[0], l[1], 16); },
@@ -2909,25 +2920,25 @@ function endDay() {
     const parts = [['ink', rr(x, y, w, h, 13)], ['fine', rr(x + 7, y + 18, w - 14, h - 38, 4)], ['fine', line(x + 32, y + 9, x + 48, y + 9)], ['fine', arc(x + 40, y + h - 10, 4, 4, 0, 360, 12)]];
     const phone = parts.map(([pen, P], i) => S(pen, tl(P), pg({ speed: 1.3, gap: i ? .08 : .2, wob: 1 })));
     phone.push(S('pencil', tl(line(x + 16, y + 40, x + 30, y + 26)), pg({ speed: 1.2, gap: .2, wob: .6 })));  // the glass catching the light
-    W(.4); HOVER(x + 46, y + 70, 1); SOUND('tap'); HOVER(x + 46, y + 72, .8); HOVER(300, 470, 1.6, { travel: .6 }); // she taps it, puts the pen down beside it, and gives up
-    // then it buzzes: the screen lights, the drawing shivers, and she scribbles the buzz round it (marks that stay). no text
+    W(.4); HOVER(x + 46, y + 70, 1); SOUND('tap'); HOVER(x + 46, y + 72, .6); HOVER(300, 470, 1.5, { travel: .6 }); // she taps it, puts the pen down beside it, and gives up
+    // then it buzzes, once: the screen lights, the drawing shivers, and the buzz shows round it (marks that stay). she doesn't look: her pen stays where it is
     const tb = TEND, SH = 1.3; SOUND('buzz'); phone.forEach(it => { it.off = tb; });
     const scr = tl(rr(x + 7, y + 18, w - 14, h - 38, 4)), dxAt = T => { const k = T - tb; return k > 0 && k < SH ? Math.sin(k * 62) * 2.2 * (1 - k / SH * .7) : 0; };
+    const marks = [[1, 10, -38], [1, 18, -40], [1, 26, -42], [-1, 10, 142], [-1, 18, 140], [-1, 26, 138]].map(([sx, r, a0], i) => ({ i, it: strokeOf('pencil', tl(arc(sx > 0 ? x + w - 6 : x + 6, cy - 6, r, r * 1.5, a0, a0 + (sx > 0 ? 76 : 80), 10)).map((v, j) => v + (j % 2 ? 0 : sx * 8)), pg({ wob: .8 })) }));
     PROP((boil, T) => { if (T < tb) return; const dx = dxAt(T); ctx.save(); ctx.translate(dx, 0);
       ctx.globalAlpha = .3 * clamp((T - tb) / .25, 0, 1); ctx.fillStyle = '#fff7d6'; ctx.beginPath(); ctx.moveTo(scr[0], scr[1]); for (let i = 2; i < scr.length; i += 2) ctx.lineTo(scr[i], scr[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-      phone.forEach(it => drawStroke(it, 1, boil)); ctx.restore(); }, { z: 'over' });
-    W(.15); for (const [sx, r, a0] of [[1, 10, -38], [1, 18, -40], [1, 26, -42], [-1, 10, 142], [-1, 18, 140], [-1, 26, 138]]) S('ink', tl(arc(sx > 0 ? x + w - 6 : x + 6, cy - 6, r, r * 1.5, a0, a0 + (sx > 0 ? 76 : 80), 10)).map((v, i) => v + (i % 2 ? 0 : sx * 8)), pg({ speed: 3, gap: .03, wob: .8, min: .06 })); // the buzz, drawn
-    W(.6); HOVER(x + w + 34, y + h - 30, 1.4, { travel: .5 }); }                  // the pen comes back toward it
-  W(.6);
+      phone.forEach(it => drawStroke(it, 1, boil)); for (const m of marks) drawStroke(m.it, clamp((T - tb - .1 - (m.i % 3) * .12) / .18, 0, 1), boil); ctx.restore(); }, { z: 'over' });
+    W(SH + .9); WRITE("(i'm not looking.)", 62, 434, 20, { col: LEAD }); W(1.6); } // the last line, in pencil, under it
+  W(.4);
   if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') return CONTENTS_END(contents, { wait: .6 }); // the slice ends with the book open on its contents page
   END_CHAPTER({ wait: 1.2 });
 }
 // the contents page, inside the front: the break, day by day. friday, saturday and sunday ticked, a ribbon at monday. no voice.
 // registered here, at the top of the file, so a reload opens the book on it. it reads SAVE (what's been read), not FLAGS
 const DAYS = [['fri', 'fri (before)', 'prologue'], ['sat', 'sat', 'ch1'], ['sun', 'sun', 'ch2'], ['mon', 'mon'], ['tue', 'tue'], ['wed', 'wed'], ['thu', 'thu'], ['fri2', 'fri'], ['sat2', 'sat'], ['sun2', 'sun — 6pm']];
-let NOT_YET = 0;
+let NOT_YET = 0, BZ = 0;
 function contents() {
-  const first = !SAVE.contents, rowY = i => 226 + (i % 5) * 64, colX = i => i < 5 ? 78 : 228, tgt = [], tick = (x, y, o) => S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg(o));
+  BZ = 0; const first = !SAVE.contents, rowY = i => 226 + (i % 5) * 64, colX = i => i < 5 ? 78 : 228, tgt = [], tick = (x, y, o) => S('ink', poly(x - 16, y - 9, x - 10, y - 2, x - 1, y - 18), pg(o));
   WRITE('FEBRUARY BREAK. 9 DAYS. 1 LIZARD.', 62, 146, 23, { cps: 80 });
   DAYS.forEach(([id, s, ch], i) => { const x = colX(i), y = rowY(i); WRITE(s, x, y, 23, { cps: 80 }); tgt.push({ id, box: [x - 18, y - 30, x + 122, y + 14], ch: ch && CHAP[ch] ? ch : null });
     if (ch && (id !== 'sun' || !first)) tick(x, y, { speed: 4, gap: .02, wob: .4 }); });
@@ -2940,7 +2951,7 @@ function contents() {
 CONTENTS(contents);
 function contentsGate(tgt) { const order = ['sun', 'sat', 'fri', 'mon', 'tue', 'wed', 'thu', 'fri2', 'sat2', 'sun2'].map(id => tgt.find(t => t.id === id));
   GATE({ id: 'contents', contents: 1, kind: 'mark', pen: false, taps: true, targets: order.map(t => ({ id: t.id, box: t.box })), aside: null, aside2: null, timeout: 1e9, help: false, waitMusic: null, arrow: false,
-    draw(g, now) { if (!g.faded && now - g.since > 20000) { g.faded = 1; try { musicFadeOut(4); } catch (_) {} } }, // the one held note goes, after a while, to the room
+    draw(g, now) { if (!BZ && now - g.since > 6000) { BZ = 1; try { buzzPulse(0, .3); } catch (_) {} } if (!g.faded && now - g.since > 20000) { g.faded = 1; try { musicFadeOut(4); } catch (_) {} } }, // one more buzz, faint, under the held chord. then the note goes to the room // the one held note goes, after a while, to the room
     auto() {}, then(res) { const t = order.find(o => o.id === res.target);
       if (t && t.ch) return REPLAY(t.ch);                                        // a ticked day: read it again
       if (!NOT_YET) { NOT_YET = 1; const m = order.find(o => o.id === 'mon').box; NOTE('(not yet.)', m[0] + 70, m[3] + 22, { size: 20, rot: -.03 }); W(.8); } // beside mon, once
