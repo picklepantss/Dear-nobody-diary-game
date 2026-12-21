@@ -286,11 +286,12 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
     W(.1); C.glassOff = TEND; gl.forEach(it => { it.off = TEND; }); }
   PROP((boil, T) => mapUnder(T)); PROP((boil, T) => mapOver(T), { z: 'over' });
   ACT(mapAct);
-  W(1.2); // she looks at it all, before the pen comes to you
+  W(.6); // she looks at it all, before the pen comes to you
 
   // ---- [GATE: route] ----
   const g = GATE({ id: 'route', kind: 'route', targets: [{ id: 'start', box: [104, 330, 166, 394] }, { id: 'map', box: MAPBOX }], places: PLACES, penAt: [210, 462],
-    aside: '(where first.)', aside2: '(anywhere.)', asideAt: [186, 242], arrow: false, save: 'routeStroke', settle: 1.3, // (on the empty lines over the map.) the map's music waits with you (it thins down on its own)
+    aside: '(where first.)', aside2: '(anywhere.)', draw(g) { if (!g.early) { g.early = 1; g.adv = (g.adv || 0) + 2.5; } }, // (her note at about 5 s, not 7)
+    asideAt: [186, 242], arrow: false, save: 'routeStroke', settle: 1.3, // (on the empty lines over the map.) the map's music waits with you (it thins down on its own)
     auto(g, res) { if (ONCE('c211')) SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
       res.hits = ['map']; res.target = 'map'; res.places = ['house', 'canal', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
     react: { timeout: () => {}, _: res => { C.strays = res.strays; if (res.strays && ONCE('worse')) SPEAK('c212'); } },
@@ -326,7 +327,7 @@ function afterRoute(res) { const A = DRAWN[PAGES_MAP].A, tOpen = T;
   MUSIC('cut');                                                                  // he's sitting there. dead stop. her pen comes away
   W(1.9); MARKSAY('c207', "...he's on the bus.", 62, 658, 1.42); W(1.5);         // the big line, in marker, under the town (a blank line above it)
   SAY('c208', ['the drawing is on the bus.'], 62, 690, 23); W(1.1);              // slower, as it sinks in
-  WRITE('(bus station', 290, 618, 16); WRITE('— check?)', 298, 636, 16); W(.6);  // by the bus station (the timetable covers this later)
+  WRITE('(bus station', 302, 620, 16); WRITE('— check?)', 310, 638, 16); W(.6);  // by the bus station (the timetable covers this later)
   SAY('c209', ['this means nothing. i drew a bus.'], 62, 722, 17, { col: LEAD }); // in pencil, underneath
   W(2.5);                                                                        // the beat: the music at its cut, nothing moves, and he sits there
   afternoon();
@@ -400,10 +401,10 @@ const FIND = {
     const ls = nextLine(2); WRITE("frozen. there's a wood frog under the ice.", ls[0][0], ls[0][1], 20); WRITE('not moving.', ls[1][0], ls[1][1], 20); W(.4);
     const at = (u, v) => [...pieceTo(P, u, v), P.rot]; SAY('c215', [["that's normal.", ...at(8, 66)], ["that's what", ...at(8, 80)], ['they do.', ...at(8, 94)]], 0, 0, 16); },
   // the bus station: the timetable off the rack, MAINE → HERE. she rings sunday's arrival
-  bus() { garyLook([332, 640]); W(.2); const P = PIECE({ x: 284, y: 598, w: 96, h: 88, rot: .04, col: '#eaa890', tape: [[14, 2, -.5, 30], [80, 2, .5, 30]], print(c) { c.fillStyle = 'rgba(40,36,34,.85)'; c.fillRect(0, 0, 92, 15); c.fillStyle = '#eaa890'; c.font = 'bold 8.5px Arial, Helvetica, sans-serif'; c.fillText('MAINE \u2192 HERE', 8, 11);
-      c.fillStyle = 'rgba(40,36,34,.85)'; c.font = '8.5px "Courier New", monospace'; [['', 'DEP', 'ARR'], ['SAT', '8:15A', '4:40P'], ['SUN', '9:30A', '5:40P'], ['MON', '8:15A', '4:40P']].forEach((r, i) => { const v = 30 + i * 15; c.fillText(r[0], 7, v); c.fillText(r[1], 33, v); c.fillText(r[2], 63, v); }); } });
-    W(.4); ONS(P, 'ink', arc(75, 57, 16, 8, -150, 230, 24), { speed: .9, gap: .1, wob: .5, w: .75 }); SPEAK('c216'); W(.5); // five forty.
-    const ls = nextLine(1), l = ls ? ls[0] : [62, 274]; WRITE('(why)', l[0], l[1], 20); W(.6); WRITE("(because he'll be on it.)", l[0] + measure('(why)', 20) + 14, l[1], 20); },
+  bus() { garyLook([340, 636]); W(.2); const P = PIECE({ x: 298, y: 598, w: 84, h: 78, rot: .035, col: '#eaa890', tape: [[12, 2, -.5, 26], [72, 2, .5, 26]], print(c) { c.fillStyle = 'rgba(40,36,34,.85)'; c.fillRect(0, 0, 84, 14); c.fillStyle = '#eaa890'; c.font = 'bold 8px Arial, Helvetica, sans-serif'; c.fillText('MAINE \u2192 HERE', 7, 10);
+      c.fillStyle = 'rgba(40,36,34,.85)'; c.font = '8px "Courier New", monospace'; [['', 'DEP', 'ARR'], ['SAT', '8:15A', '4:40P'], ['SUN', '9:30A', '5:40P'], ['MON', '8:15A', '4:40P']].forEach((r, i) => { const v = 27 + i * 14; c.fillText(r[0], 5, v); c.fillText(r[1], 29, v); c.fillText(r[2], 57, v); }); } });
+    W(.4); ONS(P, 'ink', arc(68, 52, 15, 8, -150, 230, 24), { speed: .9, gap: .1, wob: .5, w: .75 }); SPEAK('c216'); W(.5); // five forty.
+    const ls = nextLine(1), l = ls ? ls[0] : [62, 274]; WRITE('(why)', l[0], l[1], 20); W(.6); WRITE("(because otis'll be on it.)", l[0] + measure('(why)', 20) + 14, l[1], 20); },
   otis() { W(1.2); const ls = nextLine(1); const l = ls ? ls[0] : [62, 274]; WRITE('(empty. i knew that. i just wanted to look.)', l[0], l[1], 16); },
   house() { W(1.2); const ls = nextLine(1); const l = ls ? ls[0] : [62, 274]; WRITE('(looked. 40 times.)', l[0], l[1], 16); } };
 
@@ -419,10 +420,16 @@ function endDay() {
     const parts = [['ink', rr(x, y, w, h, 13)], ['fine', rr(x + 7, y + 18, w - 14, h - 38, 4)], ['fine', line(x + 32, y + 9, x + 48, y + 9)], ['fine', arc(x + 40, y + h - 10, 4, 4, 0, 360, 12)]];
     const phone = parts.map(([pen, P], i) => S(pen, tl(P), pg({ speed: 1.3, gap: i ? .08 : .2, wob: 1 })));
     phone.push(S('pencil', tl(line(x + 16, y + 40, x + 30, y + 26)), pg({ speed: 1.2, gap: .2, wob: .6 })));  // the glass catching the light
-    W(.6); HOVER(x + 46, y + 70, 1.6); SOUND('tap'); HOVER(x + 46, y + 72, 1.4); HOVER(300, 470, 2.4, { travel: .7 }); // she puts the pen down beside it, and gives up
-    const tb = TEND; SOUND('buzz'); phone.forEach(it => { it.off = tb; }); // it buzzes once: the drawing shivers on the page for a moment, and settles
-    PROP((boil, T) => { if (T < tb) return; const k = T - tb, dx = k < .45 ? Math.sin(k * 70) * 1.8 * (1 - k / .45) : 0; ctx.save(); ctx.translate(dx, 0); phone.forEach(it => drawStroke(it, 1, boil)); ctx.restore(); }, { z: 'over' }); W(.5); }
-  W(2.2);
+    W(.4); HOVER(x + 46, y + 70, 1); SOUND('tap'); HOVER(x + 46, y + 72, .8); HOVER(300, 470, 1.6, { travel: .6 }); // she taps it, puts the pen down beside it, and gives up
+    // then it buzzes: the screen lights, the drawing shivers, and she scribbles the buzz round it (marks that stay). no text
+    const tb = TEND, SH = 1.3; SOUND('buzz'); phone.forEach(it => { it.off = tb; });
+    const scr = tl(rr(x + 7, y + 18, w - 14, h - 38, 4)), dxAt = T => { const k = T - tb; return k > 0 && k < SH ? Math.sin(k * 62) * 2.2 * (1 - k / SH * .7) : 0; };
+    PROP((boil, T) => { if (T < tb) return; const dx = dxAt(T); ctx.save(); ctx.translate(dx, 0);
+      ctx.globalAlpha = .3 * clamp((T - tb) / .25, 0, 1); ctx.fillStyle = '#fff7d6'; ctx.beginPath(); ctx.moveTo(scr[0], scr[1]); for (let i = 2; i < scr.length; i += 2) ctx.lineTo(scr[i], scr[i + 1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      phone.forEach(it => drawStroke(it, 1, boil)); ctx.restore(); }, { z: 'over' });
+    W(.15); for (const [sx, r, a0] of [[1, 10, -38], [1, 18, -40], [1, 26, -42], [-1, 10, 142], [-1, 18, 140], [-1, 26, 138]]) S('ink', tl(arc(sx > 0 ? x + w - 6 : x + 6, cy - 6, r, r * 1.5, a0, a0 + (sx > 0 ? 76 : 80), 10)).map((v, i) => v + (i % 2 ? 0 : sx * 8)), pg({ speed: 3, gap: .03, wob: .8, min: .06 })); // the buzz, drawn
+    W(.6); HOVER(x + w + 34, y + h - 30, 1.4, { travel: .5 }); }                  // the pen comes back toward it
+  W(.6);
   if (CHAPTERS[CHAPTERS.length - 1].id === 'ch2') return CONTENTS_END(contents, { wait: .6 }); // the slice ends with the book open on its contents page
   END_CHAPTER({ wait: 1.2 });
 }
