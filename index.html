@@ -3180,10 +3180,24 @@ function contents() {
     if (ch && (id !== 'sun' || !first)) tick(x, y, { speed: 4, gap: .02, wob: .4 }); });
   if (first) { W(.8); tick(colX(2), rowY(2), { speed: 1.2, gap: .2, wob: .6 }); W(.6); } // sunday, ticked now
   // the ribbon, across monday: a real thing lying in the book (it has a shadow)
-  { const y = rowY(3) + 9; PROP(() => { const sh = DPR * LAY.s; ctx.save(); ctx.shadowColor = 'rgba(50,35,15,.3)'; ctx.shadowBlur = 4 * sh; ctx.shadowOffsetY = 2 * sh; ctx.fillStyle = '#8e2430';
-    ctx.beginPath(); ctx.moveTo(30, y - 4); ctx.lineTo(206, y - 3); ctx.lineTo(198, y + 1); ctx.lineTo(206, y + 5); ctx.lineTo(30, y + 4); ctx.closePath(); ctx.fill(); ctx.restore(); }, { z: 'over' }); }
+  { const y = rowY(3) + 9, t0 = TEND, dur = .45; SOUND('paper'); TEND += dur; PROP((boil, T) => { const k0 = clamp((T - t0) / dur, 0, 1); if (k0 <= 0) return; // put down on twos, like the taped pieces
+    const n = 5, k = Math.min(1, Math.ceil(k0 * n) / n), q = k - 1, e = 1 + 2.7 * q * q * q + 1.7 * q * q, A = ribbonArt(); ctx.save(); ctx.translate(0, y - (1 - e) * 8); ctx.rotate((1 - e) * .03);
+    ctx.drawImage(A.c, -A.M, -A.M, A.c.width / A.sc, A.c.height / A.sc); ctx.restore(); }, { z: 'over' }); }
   W(.4); HOVER(330, 500, .6, { travel: .5 }); W(.4); contentsGate(tgt); // the pen rests in the empty right-hand third, off the words
 }
+// the ribbon, cut by hand from a length of red grosgrain: its edges a little uneven, a v cut into its end, its one shadow a smudge (no blur). made once at this scale
+let RIBA = null;
+function ribbonArt() { const sc = DPR * LAY.s, M = 8; if (RIBA && RIBA.sc === sc) return RIBA; const r = rng(3071), c = document.createElement('canvas'); c.width = Math.ceil((240 + 2 * M) * sc); c.height = Math.ceil((10 + 2 * M) * sc);
+  const x = c.getContext('2d'); x.setTransform(sc, 0, 0, sc, M * sc, M * sc);
+  const top = [], bot = []; for (let u = 30; u <= 206; u += 11) { top.push([u, -4 + (r() - .5) * .7 + (u - 30) * .006]); bot.push([u, 4 + (r() - .5) * .7 - (u - 30) * .004]); }
+  const E = top.concat([[206, -3.2], [197 + r(), .6], [206, 4.4]], bot.reverse(), [[30.6, 4.2], [29.4, 1], [30.2, -3.8]]);  // the v, and a slightly crooked cut at the binding end
+  smudge(x, [[30, 4.2, 206, 4.4, .25, .7, 0, 1], [206, -3.2, 206, 4.4, .6, .9, 1, 0]], { seed: 77, n: 150, out: 2.6 });
+  x.save(); x.beginPath(); x.moveTo(E[0][0], E[0][1]); for (const p of E) x.lineTo(p[0], p[1]); x.closePath(); x.fillStyle = '#8e2430'; x.fill(); x.clip();
+  x.strokeStyle = 'rgba(40,8,12,.16)'; x.lineWidth = .5; for (let v = -3.4; v < 4.5; v += 1.3) { x.beginPath(); x.moveTo(28, v); x.lineTo(208, v + (r() - .5) * .3); x.stroke(); } // the grosgrain's ribs
+  x.strokeStyle = 'rgba(255,220,210,.12)'; x.lineWidth = .9; handPath(x, [30, -2.6, 206, -2.2], r, .3); // a little light along its top
+  grainOn(x, 26, -6, 186, 12, .14, 31); x.restore();
+  x.strokeStyle = 'rgba(60,10,16,.35)'; x.lineWidth = .4; for (let i = 0; i < 6; i++) { const u = 200 + r() * 5; x.beginPath(); x.moveTo(u, 3 + r()); x.lineTo(u + 1.5, 5 + r()); x.stroke(); } // a few frayed threads at the cut
+  return RIBA = { c, sc, M }; }
 CONTENTS(contents);
 function contentsGate(tgt) { const order = ['sun', 'sat', 'fri', 'mon', 'tue', 'wed', 'thu', 'fri2', 'sat2', 'sun2'].map(id => tgt.find(t => t.id === id));
   GATE({ id: 'contents', contents: 1, kind: 'mark', pen: false, taps: true, targets: order.map(t => ({ id: t.id, box: t.box })), aside: null, aside2: null, timeout: 1e9, help: false, waitMusic: null, arrow: false,
