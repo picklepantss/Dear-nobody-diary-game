@@ -90,7 +90,7 @@ const LIZARD = (() => {
       if (x > 54 && x + w < PW - 8 && y - size > 86 && y < PH - 34 && !boxes.some(b => b[0] < x + w && b[2] > x && b[1] < y + 4 && b[3] > y - size)) return [x, y]; }
     return null; }
   function noteBy(text, p, o) { const at = noteSpot(text, o.size, p); if (at) noteAt(text, at[0], at[1], o); else noteAt(text, 0, 0, Object.assign({ near: p }, o)); }
-  function hintNow(delay) { if (G.shy || +FLAGS.garyMet || FLAGS.garyHint || !visible()) return false; FLAGS.garyHint = 1; noteBy(HINT_TXT, center(), { delay: delay || 0, size: 22 }); return true; }
+  function hintNow(delay) { if (G.shy || (G.pin && G.pin.stay) || +FLAGS.garyMet || FLAGS.garyHint || !visible()) return false; FLAGS.garyHint = 1; noteBy(HINT_TXT, center(), { delay: delay || 0, size: 22 }); return true; }
   function wordsOn(cur) { const out = []; for (const it of TL) if (it.k === 'text' && it.page === cur && T >= it.t0 + it.dur && it.s.trim()) { ctx.font = it.size + 'px ' + FONT; let x = it.x; for (const w of it.s.split(/(\s+)/)) { const ww = ctx.measureText(w).width; if (w.trim()) out.push({ w: w.replace(/[^a-z']/gi, '').toLowerCase(), x0: x, x1: x + ww, y: it.y - it.size * .32, size: it.size }); x += ww; } } return out; }
   // her writing on this page (words, marker lines, pencil notes), as boxes: he never settles on any of it (the playtest: he sat on "i said ok." and hid it)
   function inkBoxes(cur) { const out = []; for (const it of TL) { if (it.page !== cur || T < it.t0) continue;

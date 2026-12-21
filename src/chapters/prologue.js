@@ -155,7 +155,7 @@ function page7() {
   SAY('p23', ["he said i'm the only person he trusts."], 62, 146, 23); W(.7);
   SAY('p24', ["he's known me eleven days."], 62, 178, 23); W(1.4);
   NOSKIP(() => { // the first time you see him: big, in the middle of the page, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
-    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: .7, stay: true, blink: 2.2 }); W(1.5); SPEAK('p25'); W(1.4);
+    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: 1, stay: true, blink: 2.2 }); W(1.5); SPEAK('p25'); W(1.4);
     LIZARD.path([[232, 330], [176, 340], [118, 372], [74, 400], [52, 404], [47, 406]], 2.2, { ease: true, scaleTo: 1.4 }); W(1.5); LIZARD.home(406); W(.8); }); // and off to the margin, getting smaller (not small: 1.4): that's where he lives now
   MUSIC(null); SAY('p26', ['i said ok.'], 62, 498, 23); W(2.5); // under where he was. her own hand, swallowed: the music going out does the work
   CORNER(cornerText()); END_CHAPTER();

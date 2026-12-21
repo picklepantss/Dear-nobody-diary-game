@@ -141,26 +141,26 @@ function page5() {
 // ---------- 6: 6pm. him, big, from behind, facing the wall ----------
 function page6() {
   MUSIC('saturday');
-  WRITE("he's been facing the wall since otis left.", 62, 114, 21); W(.3);
-  const nw = TL.length, bw = TEND; P_('ink', poly(110, 152, 312, 150), { speed: 3, wob: .8, w: 1.1 }); for (let i = 0; i < 12; i++) P_('pencil', poly(116 + i * 16, 150, 126 + i * 16, 138), { speed: 12, w: .9, wob: .3, gap: 0 }); squash(nw, bw, .35); // the wall
-  LIZARD.draw({ x: 212, y: 214, a: -Math.PI / 2, scale: 2, speed: 3, stay: true }); W(.5); // nose to it. tail curled
-  WRITE("6pm. mom's working nights all break.", 62, 338, 23); W(.3);
-  SAY('c117', ['she yelled up "lock the door.', 'call me if anything happens."'], 62, 370, 23); W(.5);
-  SAY('c118', ['i said ok.'], 62, 466, 23); W(.4);
-  const dx = 82 + measure('i said ok.', 23) + 20; doodle([poly(dx, 474, dx, 428, dx + 26, 428, dx + 26, 474), arc(dx + 20, 452, 1.8, 1.8, 0, 360, 8), poly(dx - 6, 474, dx + 32, 474)], { speed: 1.4, w: .9 }); W(.5); // the door, small
-  MUSIC(null); SOUND('thud'); W(2.4); // the door. and then the house
+  WRITE("he's been facing the wall since otis left.", 62, 114, 21, { cps: 26 }); W(.1);
+  const nw = TL.length, bw = TEND; P_('ink', poly(110, 152, 312, 150), { speed: 3, wob: .8, w: 1.1 }); for (let i = 0; i < 12; i++) P_('pencil', poly(116 + i * 16, 150, 126 + i * 16, 138), { speed: 12, w: .9, wob: .3, gap: 0 }); squash(nw, bw, .25); // the wall
+  LIZARD.at(212, 214, -Math.PI / 2, { ink: 1, inkd: .8, scale: 2, stay: true }); W(1); // nose to it. tail curled (he inks himself in: quicker than her pen)
+  WRITE("6pm. mom's working nights all break.", 62, 338, 23, { cps: 26 }); W(.1);
+  SAY('c117', ['she yelled up "lock the door.', 'call me if anything happens."'], 62, 370, 23); W(.3);
+  SAY('c118', ['i said ok.'], 62, 466, 23); W(.3);
+  const dx = 82 + measure('i said ok.', 23) + 20; doodle([poly(dx, 474, dx, 428, dx + 26, 428, dx + 26, 474), arc(dx + 20, 452, 1.8, 1.8, 0, 360, 8), poly(dx - 6, 474, dx + 32, 474)], { speed: 1.8, w: .9 }); W(.3); // the door, small
+  MUSIC(null); SOUND('thud'); W(1.5); // the door. and then the house
   TURN(); LIZARD.gone(); page7(); // and the next page's margin is empty. it stays empty
 }
 
 // ---------- 7: 9:34pm ----------
 function page7() { NOSKIP(() => {
-  BED('hum', .55); W(1.2); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
-  HOVER(50, 396, 3); W(.5);
-  WRITE('9:34pm.', 62, 114, 26); W(.5);
+  BED('hum', .55); W(.6); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
+  HOVER(50, 396, 2.2); W(.3);
+  WRITE('9:34pm.', 62, 114, 26, { cps: 14 }); W(.2);
   MUSIC(null);
   SAY('c119', ['went to say goodnight to gary.'], 62, 146, 23); W(.2);
-  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.5); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
-  W(2.4); });
+  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.3); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
+  W(1.6); });
   TURN(); page8();
 }
 
