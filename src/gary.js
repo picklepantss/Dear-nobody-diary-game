@@ -6,14 +6,14 @@
 // alive at a gate while her clock is stopped. scripted things (where he runs, when he's gone) are on the timeline, like everything else.
 // export: LIZARD   (the build gives every module and chapter its own scope: this is the one name the chapters get from here)
 const LIZARD = (() => {
-  const LINE = 47, SLOTS = [214, 310, 406, 502, 598, 694], UP = -Math.PI / 2, HOME = 406, CAP = 6;
+  const LINE = 47, SLOTS = [214, 310, 406, 502, 598, 694], UP = -Math.PI / 2, HOME = 406, CAP = 6, MS = 1.4; // MS: his size in the margin (a proper lizard, not a squiggle)
   const G = { bn: -1 };
   const wall = () => performance.now() / 1000;
-  function reset() { Object.assign(G, { bn: BOOTN, sc: 1, leaveTo: null, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
+  function reset() { Object.assign(G, { bn: BOOTN, sc: MS, leaveTo: null, mode: 'off', page: -1, x: LINE, y: HOME, a: UP, my: 1, myT: 1, v: 0, ph: 0, step: 0, homeY: HOME, pin: null, enter: null,
     act: 'rest', go: true, gt: 0, blinkAt: 0, blinkTo: 0, look: 0, touchT: 0, trusted: {}, stopN: 30, still: 0, flee: null, penAway: 0, sulk: 0, sulkAt: null, path: null,
     ink: null, seen: new WeakSet(), freeze: 0, idle: 0, lastF: 0, savedCh: SAVE.ch, born: 0, walks: 0, slowBl: 0, coming: false, fs: 0, noticed: 0, byAt: null, peek: 0, curl: 0, fid: null, habitAt: 0, visit: null, shy: false, gait: 0 }); }
   // ---- his shape: the one design (the rulebook's model sheet). from above, the way a kid draws one: eyes that stick out of his head, an open body
-  // shaded in pencil (he's brown), four bent legs with three toes, and a tail that curls. facing +x. in the margin (scale 1) he's about 68 long and 38 across the feet ----
+  // shaded in pencil (he's brown), four bent legs with three toes, and a tail that curls. facing +x. in the margin (scale MS) he's about 95 long (68 at scale 1) and 38 across the feet ----
   const K = .8, NOSE = 31 * K;
   const TOP = [31, 0, 29, -3.6, 24, -6.2, 18, -6.6, 13, -5.2, 9, -6.8, 2, -8.8, -6, -8.6, -13, -6.4, -19, -4, -27, -2.6], BOT = [-27, 2.6, -19, 4, -13, 6.4, -6, 8.6, 2, 8.8, 9, 6.8, 13, 5.2, 18, 6.6, 24, 6.2, 29, 3.6, 31, 0];
   const TAILA = [-27, -2.6, -35, -1.6, -42, -2.4, -48, -6, -50, -12, -46, -17, -40, -17, -37, -13, -39, -9.5, -42, -10.5], TAILB = [-27, 2.6, -36, 3, -45, 1.4, -52, -4, -54.5, -12, -51, -19, -44, -22, -37, -20, -33.5, -14.5, -35.5, -8.5, -40, -6.5, -42, -10.5];
@@ -46,12 +46,12 @@ const LIZARD = (() => {
   function busy(cur, y) { for (const it of TL) { if (it.page !== cur) continue; let b = null;
       if (it.k === 'text') b = [it.x - 4, it.y - it.size * .8, it.x + measure(it.s, it.size) + 4, it.y + it.size * .3];
       else if (it.k === 'stroke' && it.layer === 'page' && it.pts && !it.gary && it.p.al > 0) { b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < it.pts.length; i += 2) { b[0] = Math.min(b[0], it.pts[i]); b[1] = Math.min(b[1], it.pts[i + 1]); b[2] = Math.max(b[2], it.pts[i]); b[3] = Math.max(b[3], it.pts[i + 1]); } }
-      if (b && b[0] < LINE + 16 && b[2] > LINE - 26 && b[1] < y + 26 && b[3] > y - 26) return true; } return false; } // (writing that starts at the margin, beside him, counts)
+      if (b && b[0] < LINE + 16 && b[2] > LINE - 26 && b[1] < y + 64 && b[3] > y - 40) return true; } return false; } // (writing that starts at the margin, beside him, counts)
   const slot = (cur, want) => [...SLOTS].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)).find(y => !busy(cur, y)) || want;
   function homeAt(cur) { if (G.pin) return G.pin; return { x: LINE, y: G.hy != null && G.hyPage === cur ? G.hy : (G.hyPage = cur, G.hy = slot(cur, G.homeY)), a: UP, my: 1 }; }
   // a new page: he isn't on it until it's there. then he comes in from the binding, the way he went out of the last one
   function arrive(cur) { let te = T; for (const it of TL) if (it.k === 'turn' && it.page === cur - 1) te = it.t0 + it.dur;
-    const h = (G.pin = null, homeAt(cur)), slow = G.walks++ < 4; Object.assign(G, { page: cur, enter: { t: Math.max(te, T) + (slow ? 1.1 : .6), slow, heard: !slow }, x: -36, y: h.y + 44, a: -.55, my: 1, myT: 1, v: 0, act: 'enter', path: null, stopN: 30, sc: 1 }, CALM()); }
+    const h = (G.pin = null, homeAt(cur)), slow = G.walks++ < 4; Object.assign(G, { page: cur, enter: { t: Math.max(te, T) + (slow ? 1.1 : .6), slow, heard: !slow }, x: -36, y: h.y + 44, a: -.55, my: 1, myT: 1, v: 0, act: 'enter', path: null, stopN: 30, sc: MS }, CALM()); }
   // (the first few pages he comes in slowly, with a little scratch of feet on paper, and when he's on his line he blinks: so you see him. after that he just comes)
   // ---- your finger (or a mouse over the page) ----
   const F = { down: false, hover: false, p: null, mt: 0, v: 0, gary: false, d0: null, moved: 0 };
@@ -192,20 +192,20 @@ const LIZARD = (() => {
     // o.x, o.a: anywhere on the page, heading a (he's pinned there till told otherwise); o.scale: his size (1 the margin's); o.stay: he sits still there; o.speed: how quick the pen is;
     // o.blink: seconds from coming alive to his first blink, a slow one you can see (else a quick one at .6 s).
     // moves the timeline on by the drawing (about 2 s). returns { t: when he comes alive, strokes }
-    draw(o) { o = o || {}; const X = o.x || LINE, Y = o.y || HOME, A = o.a == null ? UP : o.a, k = o.scale || 1, c = Math.cos(A) * k, s = Math.sin(A) * k;
+    draw(o) { o = o || {}; const X = o.x || LINE, Y = o.y || HOME, A = o.a == null ? UP : o.a, k = o.scale || MS, c = Math.cos(A) * k, s = Math.sin(A) * k;
       const ps = parts({}).map(e => e.dot ? e : Object.assign({}, e, { fill: e.fill })), its = drawIn(ps, (x, y) => [X + x * c - y * s, Y + x * s + y * c], { speed: o.speed || 1, sc: Math.pow(k, .4) });
       W(.12); const t = TEND; its.forEach(it => { it.off = t; it.gary = 1; }); // (his own lines don't count as something written in his spot)
       at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x: X, y: Y, a: A, my: 1, myT: 1, act: 'rest', enter: null, homeY: o.x ? G.homeY : Y, hy: o.x ? null : Y, hyPage: CURPAGE, pin: o.x ? { x: X, y: Y, a: A, my: 1, stay: !!o.stay } : null, idle: 0, blinkAt: wall() + (o.blink || .6), slowBl: o.blink ? 1 : 0, v: 0, step: 0, born: wall(), sc: k }, CALM()); });
       return { t, strokes: its }; },
     // he's in the book from now on: if he isn't on this page yet he walks in (o.now: he's just there, on his line)
-    show(o) { o = o || {}; at(() => { if (G.mode === 'live' && G.page === CURPAGE) return; G.mode = 'live'; G.pin = null; Object.assign(G, CALM(), { sc: 1 });
+    show(o) { o = o || {}; at(() => { if (G.mode === 'live' && G.page === CURPAGE) return; G.mode = 'live'; G.pin = null; Object.assign(G, CALM(), { sc: MS });
       if (o.now) Object.assign(G, { page: CURPAGE, x: LINE, y: slot(CURPAGE, G.homeY), a: UP, my: 1, myT: 1, act: 'rest', enter: null }); else G.page = -1; }); },
     // he's gone: from now on he isn't on any page (o.walk: he walks off the side of this one first)
     gone(o) { at(() => { Object.assign(G, CALM()); if (o && o.walk && visible()) { G.act = 'leave'; G.pin = null; G.path = null; } else G.mode = 'gone'; }); },
     // where he sits from now on: a slot on the margin line (y), or anywhere on this page ({ x, y, a }: a his heading, -PI/2 is head up; my: 1 feet to his right of travel, -1 the other side; stay: he doesn't come to your finger)
     home(h) { at(() => { Object.assign(G, CALM()); if (G.act === 'path') G.act = 'rest'; if (typeof h === 'number') { G.homeY = h; G.hy = null; G.pin = null; } else G.pin = Object.assign({ a: UP, my: 1 }, h); }); },
-    // he's just there, at (x, y) heading a (o.ink: he inks himself in, no hand, over about a second, with the scratch of a pen; o.stay: he stays put, and doesn't come to your finger; o.scale: his size, 1 is the margin's, about 58 long. a new page puts him back to 1)
-    at(x, y, a, o) { o = o || {}; at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x, y, a: a == null ? 0 : a, my: o.my || 1, myT: o.my || 1, act: 'rest', enter: null, pin: { x, y, a: a == null ? 0 : a, my: o.my || 1, stay: !!o.stay }, v: 0, idle: 1, blinkAt: wall() + 1, sc: o.scale || 1, path: null }, CALM());
+    // he's just there, at (x, y) heading a (o.ink: he inks himself in, no hand, over about a second, with the scratch of a pen; o.stay: he stays put, and doesn't come to your finger; o.scale: his size, MS (1.4) is the margin's. a new page puts him back to MS)
+    at(x, y, a, o) { o = o || {}; at(() => { Object.assign(G, { mode: 'live', page: CURPAGE, x, y, a: a == null ? 0 : a, my: o.my || 1, myT: o.my || 1, act: 'rest', enter: null, pin: { x, y, a: a == null ? 0 : a, my: o.my || 1, stay: !!o.stay }, v: 0, idle: 1, blinkAt: wall() + 1, sc: o.scale || MS, path: null }, CALM());
       if (o.ink) { G.ink = { t: wall(), d: o.inkd || .9 }; if (Snd.a && !fast) swell(0, G.ink.d, 2900, 3300, .9, .05); } }); },
     // he runs along a path (points [x, y, ...] or [[x, y], ...]) from now, over dur seconds of the page's time, and stays where it ends.
     // o.ease (start and stop gently), o.stay (and then sits still there), o.wait (the timeline waits for him), o.scale (his size from now on; left out, it stays as it was); o.scaleTo: he grows or shrinks to this along the way

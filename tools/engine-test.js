@@ -109,13 +109,16 @@ const fresh = `resetAll(); CURCH = null; PI_(0);`; // a blank page to build on (
   await c2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   ok('gary: a finger still for 0.3 s does nothing yet; by 1 s he has set off', a03 !== 'come' && a10 === 'come', { a03, a10 });
   ok('gary: on a first read a resting finger with him on the page does not skip', rate < 1.5, { rate: +rate.toFixed(2) });
-  await p2.evaluate('T = GA.t0'); await until(p2, 'DRAWMODE'); await until(p2, 'LIZARD.state().act === "rest"', 15000); await p2.waitForTimeout(400);
+  await p2.evaluate('T = GA.t0'); await until(p2, 'DRAWMODE'); await p2.waitForTimeout(2500);
+  if (await p2.evaluate('LIZARD.state().visible && GA && GA.pen !== false')) { // (ch1's care ticks were the gate he came to. round 3 cut them: its one gate now is the leave corner, with no pen and no gary, so these wait for the toy pages' own test)
+  await until(p2, 'LIZARD.state().act === "rest"', 15000); await p2.waitForTimeout(400);
   const [gx, gy] = sc2(200, 640); const t1 = Date.now(); await c2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: gx, y: gy }] });
   const met = await until(p2, 'FLAGS.garyMet == 1', 7000), secs = (Date.now() - t1) / 1000; await p2.waitForTimeout(1200); await c2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p2.waitForTimeout(1500);
   const gs = await p2.evaluate('({ trust: FLAGS.garyTrust, note: NOTES.map(n => n.text), marks: GA ? GA.marks.length : null, misses: GA ? GA.misses : null, nose: LIZARD.state().nose.map(Math.round) })');
   ok('gary: a pen tip held still at a gate calls him; he gets there in under 6 s (0.8 s to set off, 4.5 s at most on the way)', met && secs < 6, { secs: +secs.toFixed(1) });
   ok('gary: the first time he reaches you, trust + 1 and her pencil says so', gs.trust === 1 && gs.note.includes('(he likes you. rude.)'), gs);
   ok('gary: the dot that called him is not a mark and not a stray', gs.marks === 0 && gs.misses === 0, gs);
+  } else console.log('  skip: gary at a gate (ch1 has no gate with him on the page: round 3 cut the care ticks)');
   ok('no errors (gary)', !h.errors.length, h.errors.slice(0, 3)); await h.close();
   // ---- the contents page: the slice ends open there; a reload opens there; a replay saves nothing and comes back ----
   const reg = `CHAPTER('zz', { title: 'a test day', build() { WRITE('a test day', 62, 146, 23); W(3); CALL(() => { FLAGS.inzz = (FLAGS.inzz || 0) + 1; KEPT.zz = [[1, 2, 3, 4]]; }); W(1); CONTENTS_END(); } });
