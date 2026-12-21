@@ -2883,7 +2883,10 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
   W(.4);
   const two = WRITE('2. eat a cricket', 62, 242, 23); W(.7); { const x0 = two.x + measure('2. ', 23) - 2, x1 = two.x + measure('2. eat a cricket', 23) + 3; S('ink', poly(x0, 236, x1, 233), pg({ speed: 1.6, gap: .2, wob: .6 })); } W(.6);
   WRITE('3. draw the whole town and look at it', 62, 274, 23); WRITE('until something happens.', 86, 306, 23); W(.3);
-  TEND -= .9; SPEAK('c202'); W(1.1);                                        // (her line runs over the tail of the writing)
+  TEND -= .9; SPEAK('c202'); W(1.1);
+  // the first thing you draw on this page (anything, anywhere): she notices. (a free mark: it runs on the wall clock, so her line goes in at the moment, not at the end of the timeline)
+  FREEMARK(m => { if (!ONCE('worse')) return; const d = VO.c212 ? VO.c212.d : 1.2, t0 = T + .4; if (TL.some(i => i.k === 'voice' && i.t0 < t0 + d && i.t0 + i.dur > t0 - .3)) { FLAGS['once:' + CURCH + ':worse'] = 0; return; } // (not over another line of hers: wait for the next mark)
+    const vi = { k: 'voice', t0, vo: VO.c212 ? 'c212' : null, s: VO.c212 ? VO.c212.t : 'c212', dur: d, page: m.page, g: { key: 'c212', voiced: false } }, at = TL.findIndex(i => i.t0 > t0); TL.splice(at < 0 ? TL.length : at, 0, vi); }); // you're worse than gary.                                        // (her line runs over the tail of the writing)
   // the blue pen, on the plan page: a note about the pens in pencil ("blue (water only)." in the blue), and the one rule said out loud. the canal is the first thing on the next page
   { const a = 'pens: black (everything). '; WRITE(a, 62, 402, 17, PEN_); W(.2); WRITE('blue (water only).', 62 + measure(a, 17), 402, 17, { col: BLUE }); } W(.3);
   SAY('c213', ['nobody needs a green.'], 62, 434, 23); W(1.2);
@@ -2924,7 +2927,7 @@ CHAPTER('ch2', { title: 'sunday', days: 7, build() {
     asideAt: [186, 242], arrow: false, save: 'routeStroke', settle: 1.3, // (on the empty lines over the map.) the map's music waits with you (it thins down on its own)
     auto(g, res) { if (ONCE('c211')) SPEAK('c211'); W(.3); const P = cat(AUTO, 3); S('route', P, pg({ speed: .8, gap: .3, wob: 2.2 })); // fine. wing place first.
       res.hits = ['map']; res.target = 'map'; res.places = ['house', 'canal', 'wing', 'pond']; res.path = [P.map(v => Math.round(v))]; res.auto = P; },
-    react: { timeout: () => {}, _: res => { C.strays = res.strays; if (res.strays && ONCE('worse')) SPEAK('c212'); } },
+    react: { timeout: () => {}, _: res => { C.strays = res.strays; } },
     then: res => afterRoute(res) });
   C.gate = g; g.tries = TRIES; g.kp = { S: [resample(cat(TRIES.wing, 3), 2.4)], s: 0, i: 0 }; // the keyboard pen's route (hold space): the wing place, the pond
 } });
