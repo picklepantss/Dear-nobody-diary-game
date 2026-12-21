@@ -72,7 +72,9 @@ The words can't lie for long either. Use one of these on a page at most, and onl
 
 **How a page goes also matters.** The first three get screwed up and thrown away. From tuesday on she keeps them, and they turn.
 
-On tuesday, "you were there. you write it." is said to her *drawing*, who fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
+On tuesday Bea writes "so. tuesday was ____" and gets stuck. Her drawing takes the pen and fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
+
+**Bea never asks the viewer to do anything.** No "you do it", no "you write it". The owner had those taken out.
 
 ## The look
 
