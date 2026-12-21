@@ -1891,7 +1891,7 @@ const LIZARD = (() => {
       if (x > 54 && x + w < PW - 8 && y - size > 86 && y < PH - 34 && !boxes.some(b => b[0] < x + w && b[2] > x && b[1] < y + 4 && b[3] > y - size)) return [x, y]; }
     return null; }
   function noteBy(text, p, o) { const at = noteSpot(text, o.size, p); if (at) noteAt(text, at[0], at[1], o); else noteAt(text, 0, 0, Object.assign({ near: p }, o)); }
-  function hintNow(delay) { if (G.shy || +FLAGS.garyMet || FLAGS.garyHint || !visible()) return false; FLAGS.garyHint = 1; noteBy(HINT_TXT, center(), { delay: delay || 0, size: 22 }); return true; }
+  function hintNow(delay) { if (G.shy || (G.pin && G.pin.stay) || +FLAGS.garyMet || FLAGS.garyHint || !visible()) return false; FLAGS.garyHint = 1; noteBy(HINT_TXT, center(), { delay: delay || 0, size: 22 }); return true; }
   function wordsOn(cur) { const out = []; for (const it of TL) if (it.k === 'text' && it.page === cur && T >= it.t0 + it.dur && it.s.trim()) { ctx.font = it.size + 'px ' + FONT; let x = it.x; for (const w of it.s.split(/(\s+)/)) { const ww = ctx.measureText(w).width; if (w.trim()) out.push({ w: w.replace(/[^a-z']/gi, '').toLowerCase(), x0: x, x1: x + ww, y: it.y - it.size * .32, size: it.size }); x += ww; } } return out; }
   // her writing on this page (words, marker lines, pencil notes), as boxes: he never settles on any of it (the playtest: he sat on "i said ok." and hid it)
   function inkBoxes(cur) { const out = []; for (const it of TL) { if (it.page !== cur || T < it.t0) continue;
@@ -2191,7 +2191,7 @@ function page7() {
   SAY('p23', ["he said i'm the only person he trusts."], 62, 146, 23); W(.7);
   SAY('p24', ["he's known me eleven days."], 62, 178, 23); W(1.4);
   NOSKIP(() => { // the first time you see him: big, in the middle of the page, drawn slowly. she stops and looks at him. he blinks (a slow one). ...he does that.
-    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: .7, stay: true, blink: 2.2 }); W(1.5); SPEAK('p25'); W(1.4);
+    LIZARD.draw({ x: 232, y: 330, a: Math.PI * 1.02, scale: 2.2, speed: 1, stay: true, blink: 2.2 }); W(1.5); SPEAK('p25'); W(1.4);
     LIZARD.path([[232, 330], [176, 340], [118, 372], [74, 400], [52, 404], [47, 406]], 2.2, { ease: true, scaleTo: 1.4 }); W(1.5); LIZARD.home(406); W(.8); }); // and off to the margin, getting smaller (not small: 1.4): that's where he lives now
   MUSIC(null); SAY('p26', ['i said ok.'], 62, 498, 23); W(2.5); // under where he was. her own hand, swallowed: the music going out does the work
   CORNER(cornerText()); END_CHAPTER();
@@ -2344,26 +2344,26 @@ function page5() {
 // ---------- 6: 6pm. him, big, from behind, facing the wall ----------
 function page6() {
   MUSIC('saturday');
-  WRITE("he's been facing the wall since otis left.", 62, 114, 21); W(.3);
-  const nw = TL.length, bw = TEND; P_('ink', poly(110, 152, 312, 150), { speed: 3, wob: .8, w: 1.1 }); for (let i = 0; i < 12; i++) P_('pencil', poly(116 + i * 16, 150, 126 + i * 16, 138), { speed: 12, w: .9, wob: .3, gap: 0 }); squash(nw, bw, .35); // the wall
-  LIZARD.draw({ x: 212, y: 214, a: -Math.PI / 2, scale: 2, speed: 3, stay: true }); W(.5); // nose to it. tail curled
-  WRITE("6pm. mom's working nights all break.", 62, 338, 23); W(.3);
-  SAY('c117', ['she yelled up "lock the door.', 'call me if anything happens."'], 62, 370, 23); W(.5);
-  SAY('c118', ['i said ok.'], 62, 466, 23); W(.4);
-  const dx = 82 + measure('i said ok.', 23) + 20; doodle([poly(dx, 474, dx, 428, dx + 26, 428, dx + 26, 474), arc(dx + 20, 452, 1.8, 1.8, 0, 360, 8), poly(dx - 6, 474, dx + 32, 474)], { speed: 1.4, w: .9 }); W(.5); // the door, small
-  MUSIC(null); SOUND('thud'); W(2.4); // the door. and then the house
+  WRITE("he's been facing the wall since otis left.", 62, 114, 21, { cps: 26 }); W(.1);
+  const nw = TL.length, bw = TEND; P_('ink', poly(110, 152, 312, 150), { speed: 3, wob: .8, w: 1.1 }); for (let i = 0; i < 12; i++) P_('pencil', poly(116 + i * 16, 150, 126 + i * 16, 138), { speed: 12, w: .9, wob: .3, gap: 0 }); squash(nw, bw, .25); // the wall
+  LIZARD.at(212, 214, -Math.PI / 2, { ink: 1, inkd: .8, scale: 2, stay: true }); W(1); // nose to it. tail curled (he inks himself in: quicker than her pen)
+  WRITE("6pm. mom's working nights all break.", 62, 338, 23, { cps: 26 }); W(.1);
+  SAY('c117', ['she yelled up "lock the door.', 'call me if anything happens."'], 62, 370, 23); W(.3);
+  SAY('c118', ['i said ok.'], 62, 466, 23); W(.3);
+  const dx = 82 + measure('i said ok.', 23) + 20; doodle([poly(dx, 474, dx, 428, dx + 26, 428, dx + 26, 474), arc(dx + 20, 452, 1.8, 1.8, 0, 360, 8), poly(dx - 6, 474, dx + 32, 474)], { speed: 1.8, w: .9 }); W(.3); // the door, small
+  MUSIC(null); SOUND('thud'); W(1.5); // the door. and then the house
   TURN(); LIZARD.gone(); page7(); // and the next page's margin is empty. it stays empty
 }
 
 // ---------- 7: 9:34pm ----------
 function page7() { NOSKIP(() => {
-  BED('hum', .55); W(1.2); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
-  HOVER(50, 396, 3); W(.5);
-  WRITE('9:34pm.', 62, 114, 26); W(.5);
+  BED('hum', .55); W(.6); // nothing walks in. her pen goes to the margin, where he'd be by now, and waits there. the page stays blank
+  HOVER(50, 396, 2.2); W(.3);
+  WRITE('9:34pm.', 62, 114, 26, { cps: 14 }); W(.2);
   MUSIC(null);
   SAY('c119', ['went to say goodnight to gary.'], 62, 146, 23); W(.2);
-  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.5); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
-  W(2.4); });
+  const hs = WRITE("he's", 64 + measure('went to say goodnight to gary. ', 23) + 6, 146, 23, { cps: 9 }); W(.3); S('ink', strikeOf(hs), pg({ speed: 1.2, gap: .1, wob: .7 }));
+  W(1.6); });
   TURN(); page8();
 }
 
