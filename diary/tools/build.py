@@ -12,7 +12,7 @@ works as a single file anywhere, with no other files beside it.
 import base64, glob, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'src/diary.html'), encoding='utf-8').read()
-src = src.replace('//DAYS//', '\n'.join(open(os.path.join(ROOT, 'src', d + '.js'), encoding='utf-8').read() for d in ('wednesday', 'thursday')))
+src = src.replace('//DAYS//', '\n'.join(open(os.path.join(ROOT, 'src', d + '.js'), encoding='utf-8').read() for d in ('turns', 'wednesday', 'thursday')))
 font = base64.b64encode(open(os.path.join(ROOT, 'assets/nanum-pen-script.woff2'), 'rb').read()).decode()
 vod = {os.path.basename(f)[:-4]: base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ROOT, 'vo/*.mp3')))}
 for tok in ('__FONT_B64__', '__VOD_JSON__'):

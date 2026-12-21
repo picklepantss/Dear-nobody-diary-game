@@ -70,7 +70,15 @@ The words can't lie for long either. Use one of these on a page at most, and onl
 - **Tiny.** "new me doesn't talk much."
 - **Which pen.** Red is for crossing out, so "i'm not crossing that out" is written with the crossing-out pen.
 
-**How a page goes also matters.** The first three get screwed up and thrown away. From tuesday on she keeps them, and they turn.
+**How one day becomes the next is part of the story** (`diary/src/turns.js`). Somebody in the diary does it, and never the same way twice:
+
+- moving: she walks off the page and straight into the next one.
+- the plan: Bea rubs the old her out. The frog leaves first.
+- monday: torn out. The ragged edge is still there on tuesday.
+- tuesday: gary, who has just been named, pushes the page away himself.
+- wednesday: they duck, and every word goes down the hole after them.
+
+**No crumpling, curling or 3D paper.** The owner said it looks CGI. Everything is flat and drawn.
 
 On tuesday Bea writes "so. tuesday was ____" and gets stuck. Her drawing takes the pen and fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
 
@@ -80,6 +88,7 @@ On tuesday Bea writes "so. tuesday was ____" and gets stuck. Her drawing takes t
 
 Keep it exactly as it is: warm tan lined paper, black ink, her handwriting, scribbled-in hair and jeans, glasses too big for her face.
 
+- Bea's real hand is drawn like everything else: same ink, paper inside, her striped sleeve, an ordinary ballpoint. No shadows, no clean white shapes. No punch holes in the paper.
 - One black pen. Red is only the pen she's left with, or crossing out.
 - No gradients, glows, particles, confetti, UI, buttons, instructions or captions.
 - Everything visible was drawn by a pen. New things appear stroke by stroke, with the pen touching the line.
