@@ -1,0 +1,2 @@
+const {open}=require('./lib');(async()=>{const g=await open({html:process.argv[2],touch:true,mobile:true,dpr:2,args:['--no-sandbox']});const t0=Date.now();let o=[];for(let i=0;i<13;i++){await g.page.waitForTimeout(10000);o.push(await g.page.evaluate("[+T.toFixed(1),FERR,started]"));}
+console.log(JSON.stringify(o),g.errors);await g.page.touchscreen.tap(195,300);await g.page.waitForTimeout(3000);console.log('replay',await g.page.evaluate("[T,started,K.wake]"));await g.close();})()
