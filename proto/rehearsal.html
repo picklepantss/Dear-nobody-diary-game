@@ -62,7 +62,8 @@ function boilPts(P, id, amt) { if (!amt) return P; const b = boilN(), o = new Ar
   return o; }
 function inkStroke(P, o) { // P in page units, already placed. o: pen, w, id, frac, boil, al
   const n = P.length / 2; if (n < 2) return null;
-  if (o.pen === 'you') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); } if (x1 - x0 < 3 && y1 - y0 < 3) { ctx.fillStyle = PCOL.you; ctx.beginPath(); ctx.arc((x0 + x1) / 2, (y0 + y1) / 2, 2.3, 0, TAU); ctx.fill(); return null; } } // a tap is a dot const m = Math.max(2, Math.ceil(n * (o.frac == null ? 1 : o.frac))); if (o.frac <= 0) return null;
+  if (o.pen === 'you') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); } if (x1 - x0 < 3 && y1 - y0 < 3) { ctx.fillStyle = PCOL.you; ctx.beginPath(); ctx.arc((x0 + x1) / 2, (y0 + y1) / 2, 2.3, 0, TAU); ctx.fill(); return null; } } // a tap is a dot
+  const m = Math.max(2, Math.ceil(n * (o.frac == null ? 1 : o.frac))); if (o.frac <= 0) return null;
   const Q = boilPts(P, o.id || 1, o.boil == null ? .55 : o.boil), w0 = (PENW[o.pen] || 2) * (o.w || 1), col = o.col || PCOL[o.pen] || INK;
   ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = o.al == null ? 1 : o.al;
   // pressure in runs of a few points, so it reads as a hand and not as noise
