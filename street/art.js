@@ -464,7 +464,7 @@ LOOK.jess = { leg: 22, tor: 20, head: 10.5, sh: 6.5, hip: 7.5, hair: 'curly', to
 LOOK.leo = { leg: 31, tor: 24, head: 11, sh: 7, hip: 6.5, hair: 'beanie', top: 'hoodie', acc: 'lav' };
 LOOK.brad = { leg: 21, tor: 27, head: 13, sh: 11, hip: 10, hair: 'plain', top: 'tee' };
 LOOK.kow = { leg: 19, tor: 25, head: 11.5, sh: 8.5, hip: 10.5, hair: 'net', top: 'cardi' };
-const SOLID = '#6f4e31', COAL = '#2a1d17', SKIN = { vi: '#f3e8d6', jess: '#c08a5c', leo: '#ecc9a2', brad: '#e3ab88', kow: '#edd0ae', mom: '#e6c6a2' };
+const SOLID = '#2f2f32', COAL = '#19191b', SKIN = { vi: '#f3e8d6', jess: '#c08a5c', leo: '#ecc9a2', brad: '#e3ab88', kow: '#edd0ae', mom: '#e6c6a2' };
 // // bodies are filled solid, so they read as people and not windows onto the paper
 function pathOf(p) { const c = Pen.c; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); }
 function solid(p, al, col) { const c = Pen.c; c.globalAlpha = al == null ? 1 : al; c.fillStyle = col || SOLID; pathOf(p); c.fill(); c.globalAlpha = 1; }
@@ -1029,15 +1029,15 @@ const PTW = 620, PTH = 900, PAPERTEX = (() => {
   x.fillStyle = PAPER; x.fillRect(0, 0, w, h);
   const wrap = (cx, rad, f) => { for (const o of [-w, 0, w]) if (cx + o + rad > 0 && cx + o - rad < w) { x.save(); x.translate(o, 0); f(); x.restore(); } };
   // the pulp: uneven, a little darker here, a little paler there. no two bits the same.
-  const V = (gw, gh, amp) => { const q = document.createElement('canvas'); q.width = gw + 1; q.height = gh; const y = q.getContext('2d'), D = y.createImageData(gw + 1, gh); for (let j = 0; j < gh; j++) for (let i = 0; i <= gw; i++) { const o = (j * (gw + 1) + i) * 4, f = (j * (gw + 1)) * 4, v = r() - .5; if (i === gw) { for (let z = 0; z < 4; z++) D.data[o + z] = D.data[f + z]; continue; } D.data[o] = v > 0 ? 255 : 40; D.data[o + 1] = v > 0 ? 222 : 20; D.data[o + 2] = v > 0 ? 172 : 6; D.data[o + 3] = Math.abs(v) * amp * 255; } y.putImageData(D, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(q, .5, 0, gw, gh, 0, 0, w, h); };
+  const V = (gw, gh, amp) => { const q = document.createElement('canvas'); q.width = gw + 1; q.height = gh; const y = q.getContext('2d'), D = y.createImageData(gw + 1, gh); for (let j = 0; j < gh; j++) for (let i = 0; i <= gw; i++) { const o = (j * (gw + 1) + i) * 4, f = (j * (gw + 1)) * 4, v = r() - .5; if (i === gw) { for (let z = 0; z < 4; z++) D.data[o + z] = D.data[f + z]; continue; } D.data[o] = v > 0 ? 255 : 10; D.data[o + 1] = v > 0 ? 255 : 10; D.data[o + 2] = v > 0 ? 255 : 12; D.data[o + 3] = Math.abs(v) * amp * (v > 0 ? 130 : 255); } y.putImageData(D, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(q, .5, 0, gw, gh, 0, 0, w, h); };
   V(7, 10, .16); V(24, 34, .12); V(90, 130, .12); V(300, 440, .16);
   // it was folded in four once. you can still see where.
-  const crease = (x0, y0, x1, y1, m) => { for (let q = 0; q < 26; q++) { const a = q / 26, b = (q + 1.4) / 26, jx = Math.sin(q * .9 + m) * 2.4, jy = Math.cos(q * 1.3 + m) * 2.4, al = .05 + r() * .11; for (const [d, c, lw] of [[0, '48,26,10', 2.6], [2.6, '255,230,190', 2]]) { x.strokeStyle = 'rgba(' + c + ',' + al.toFixed(3) + ')'; x.lineWidth = lw; x.beginPath(); x.moveTo(lerp(x0, x1, a) + jx + d, lerp(y0, y1, a) + jy + d); x.lineTo(lerp(x0, x1, b) + Math.sin((q + 1) * .9 + m) * 2.4 + d, lerp(y0, y1, b) + Math.cos((q + 1) * 1.3 + m) * 2.4 + d); x.stroke(); } } };
+  const crease = (x0, y0, x1, y1, m) => { for (let q = 0; q < 26; q++) { const a = q / 26, b = (q + 1.4) / 26, jx = Math.sin(q * .9 + m) * 2.4, jy = Math.cos(q * 1.3 + m) * 2.4, al = .05 + r() * .11; for (const [d, c, lw] of [[0, '14,14,16', 2.6], [2.6, '236,236,240', 2]]) { x.strokeStyle = 'rgba(' + c + ',' + al.toFixed(3) + ')'; x.lineWidth = lw; x.beginPath(); x.moveTo(lerp(x0, x1, a) + jx + d, lerp(y0, y1, a) + jy + d); x.lineTo(lerp(x0, x1, b) + Math.sin((q + 1) * .9 + m) * 2.4 + d, lerp(y0, y1, b) + Math.cos((q + 1) * 1.3 + m) * 2.4 + d); x.stroke(); } } };
   crease(w * .47, 0, w * .485, h, 1); crease(0, h * .43, w, h * .43, 2);
   // fibres and flecks, every which way
-  for (let i = 0; i < 5200; i++) { const cx = r() * w, cy = r() * h, a = r() * TAU, l = (1.5 + r() * r() * 11) * k, b = (r() - .5) * 9; wrap(cx, 26, () => { x.strokeStyle = r() < .55 ? 'rgba(236,196,146,.20)' : 'rgba(58,34,16,.20)'; x.lineWidth = (.35 + r() * .5) * k; x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx + Math.cos(a) * l / 2 + b, cy + Math.sin(a) * l / 2 - b, cx + Math.cos(a) * l, cy + Math.sin(a) * l); x.stroke(); }); }
-  for (let i = 0; i < 30000; i++) { x.fillStyle = r() < .5 ? 'rgba(240,204,156,.12)' : 'rgba(48,26,10,.14)'; const q = k * (.35 + r() * .8); x.fillRect(r() * w, r() * h, q, q); }
-  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(50,28,12,' + (.25 + r() * .3).toFixed(2) + ')'; x.fillRect(r() * w, r() * h, k * (.7 + r() * 1.3), k * (.6 + r())); }
+  for (let i = 0; i < 5200; i++) { const cx = r() * w, cy = r() * h, a = r() * TAU, l = (1.5 + r() * r() * 11) * k, b = (r() - .5) * 9; wrap(cx, 26, () => { x.strokeStyle = r() < .55 ? 'rgba(214,214,218,.13)' : 'rgba(14,14,16,.24)'; x.lineWidth = (.35 + r() * .5) * k; x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx + Math.cos(a) * l / 2 + b, cy + Math.sin(a) * l / 2 - b, cx + Math.cos(a) * l, cy + Math.sin(a) * l); x.stroke(); }); }
+  for (let i = 0; i < 30000; i++) { x.fillStyle = r() < .5 ? 'rgba(222,222,226,.08)' : 'rgba(12,12,14,.17)'; const q = k * (.35 + r() * .8); x.fillRect(r() * w, r() * h, q, q); }
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(12,12,14,' + (.25 + r() * .3).toFixed(2) + ')'; x.fillRect(r() * w, r() * h, k * (.7 + r() * 1.3), k * (.6 + r())); }
   return g;
 })();
 // chalk only catches the high spots of the paper. these are the low spots: they get punched out of every line.

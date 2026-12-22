@@ -28,11 +28,11 @@ The cast: Jess, her best friend, who is hiding something. Leo, a goof on a skate
 
 ## The look
 
-Brown paper and chalk. It should feel like a kid's chalk drawing on a big sheet of kraft paper.
+Dark grey paper and chalk. The owner chose dark grey over brown on 22 December 2026. It should feel like a chalk drawing on a big sheet of dark sugar paper.
 
-- The paper is plain kraft: fibres, flecks, two old folds. No facets, planks, gradients, glows or vignettes.
+- The paper is plain and neutral grey (`--paper` in `index.html`, texture in `PAPERTEX` in `art.js`): fibres, flecks, two old folds. No brown tint. No facets, planks, gradients, glows or vignettes.
 - People are coloured in with solid chalk and outlined in white. They are the brightest thing on screen.
-- The street is rubbed on roughly with the side of the chalk. Far houses are one thin tan line.
+- The street is rubbed on roughly with the side of the chalk. Far houses are one thin pale line.
 - Coal black is for Vi's hair and clothes, faces' features and the road. Violet is Vi's. Red is for crossing out and lips.
 - The top of the page is for her handwriting. Keep it quiet.
 - Words never cover a face.
