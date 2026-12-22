@@ -6,19 +6,22 @@ Read this first. It overrides every older plan, bible, handoff and rulebook in t
 
 **A game.** On 22 December 2026 the owner chose to go back to Vi's street and build on it. The older rule that said "it is not a game" is retired.
 
-**The game lives in `street/index.html`.** One file, one canvas, no libraries. Edit it directly. It is built on version 36 of the Vi walk, which the owner supplied; `old/walk.html` is version 18, much older. Don't use it.
+**The game lives in `street/`.** Three plain files, no libraries, no build step: `index.html` (the page and fonts), `art.js` (how people, paper, chalk, handwriting and sound are made) and `play.js` (the game). **The whole design is in `street/DESIGN.md`. Read it before adding anything.**
+
+`old/walk-36.html` is the earlier walk to school that the art came from. Keep it, don't build on it. `old/walk.html` is older still.
 
 The website is still the Bea diary (`diary/`, built into the root `index.html`). Leave both alone unless asked. Their rules are in `diary/BEA-NOTES.md`.
 
 ## The idea
 
-Vi, a dry, tired, emo teenager, writes to "dear nobody" on her way to school. **You are Nobody.** Nobody can see you, but you can touch anything on her street, and what you do has consequences. Vi gets blamed.
+Vi, a dry, tired, emo teenager, writes to "dear nobody" while she waits for her friend. **You are Nobody.** You can only touch things. Over four mornings she finds out you're real.
 
-- **One verb: touch the world.** Grab it, fling it, poke it, draw on it. No joystick, no buttons, no score.
+- **One verb: touch.** Grab it, fling it, knock on it. No joystick, no buttons, no score.
 - **You never control a person.** Only things. People decide what to do about it.
-- **Vi walks to school by herself.** She stops to look when you mess with something. Tap the street to send her somewhere.
-- **Everything answers.** No touch is ignored. Doing nothing is also fine.
-- **The world runs on rules** (wet, asleep, startled, mad, in love, blamed) and they chain. Prefer a new consequence to a new scripted scene.
+- **People blame whoever is closest to the evidence.** It can't be you. This is the core of the play.
+- **People have habits you can see coming.** That's what makes a prank possible.
+- **One scene is one fixed drawing** with everything on screen at once. Nobody walks away from a joke.
+- **Everything answers.** No touch is ignored. Doing nothing is an answer too.
 - **Funny first, then true.** Vi never explains how she feels.
 
 The cast: Jess, her best friend, who is hiding something. Leo, a goof on a skateboard. Brad, at the bus stop, who calls her "morticia". Mrs. Kowalski, who watches.
@@ -45,25 +48,24 @@ Brown paper and chalk. It should feel like a kid's chalk drawing on a big sheet 
 
 ## Voices
 
-295 recorded clips (Vi and the cast) are packed in `street/voices.json`, as `{ key: base64 mp3 }`. The key comes from the exact wording of a line (`voKey`), so changing a line's words loses its clip. The file is not in the repo until the owner says it can be public. Without it the game still runs, silently written.
+Later. The owner wants the writing and the play finished first. New lines are silent handwriting with a little babble. The 295 old clips belong to the old walk's exact wording and are not in the repo.
 
-## Where things are in `street/index.html`
+## Where things are in `street/play.js`
 
 | what | where |
 | --- | --- |
-| colours | the CSS variables at the top, `COAL`, `SKIN` |
-| paper, chalk grain, rubbed chalk, sky | `PAPERTEX`, `SKIP`, `rubTex` / `rubIn`, `drawSky` |
-| size of the page on a phone or computer | `fit()` |
-| the people | `drawVi`, `drawJess2`, `drawLeo2`, `drawBrad2`, `drawKow2` |
-| what happens as she walks | `STORY.triggers`, `STOPS`, `WISHES` |
-| things you can grab | `allHops`, `mkBod`, `initToybox` |
-| the rules that chain | "the rules", after "the living block" |
+| places on the street | `fit()`, `U()`, `P` |
+| things: size, weight, bounce, material | `KIND`, `mk()` |
+| how things move, land and get worn | `stepBod`, `hat`, `bonk`, `spill` |
+| who gets blamed | `closest`, `kowBlame` |
+| habits | `kowLoop`, `leoLoop` + `stepLeo`, `jessLoop`, `dogLoop`, `viLoop` (each is a generator you can interrupt with `run`) |
+| what Vi writes, first time a thing happens | `jot(key, line)` |
+| the "are you there" scene | `theAsk`, `listen`, `knocks` |
+| the list at the end | `list()` |
+| your finger | `down`, `move`, `drop` |
 
-To check it: serve `street/` over http, open at 390x844 and at 1280x720, and look at stills of what you changed.
+To check it: serve `street/` over http, look at 390x844, 375x640 and 1280x720. `tick(1/60)` steps the game, so a script can play it faster than real time.
 
 ## Next
 
-1. The look: waiting for the owner's reaction.
-2. The first minute: more things worth grabbing, with weight and a sound each.
-3. Blame: Vi pays for what you did, on the spot.
-4. That night's diary page, written from what you actually did.
+Tuesday scene 1 is built. Waiting for the owner to play it. Then follow "Order" at the end of `street/DESIGN.md`.
