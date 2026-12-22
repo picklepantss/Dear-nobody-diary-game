@@ -1,0 +1,233 @@
+[
+ {
+  "id": "m01",
+  "who": "Bea",
+  "spoken": "Monday.",
+  "texts": [
+   "monday."
+  ],
+  "direction": "A flat title, bored already. Short."
+ },
+ {
+  "id": "m02",
+  "who": "Bea",
+  "spoken": "Dear Nobody,",
+  "texts": [
+   "dear nobody,"
+  ],
+  "direction": "Quiet and dry, a private joke with herself."
+ },
+ {
+  "id": "m03",
+  "who": "Bea",
+  "spoken": "Mom says I should write things down.",
+  "texts": [
+   "mom says i should",
+   "write things down."
+  ],
+  "direction": "One breath. Not her idea. Faint eye-roll."
+ },
+ {
+  "id": "m04",
+  "who": "Bea",
+  "spoken": "So. New house. New school.",
+  "texts": [
+   "so. new house.",
+   "new school."
+  ],
+  "direction": "Ticking off a list she doesn't like. Small stops between."
+ },
+ {
+  "id": "m05",
+  "who": "Bea",
+  "spoken": "This is me.",
+  "texts": [
+   "this is me:"
+  ],
+  "direction": "Resigned, about to draw herself."
+ },
+ {
+  "id": "m06",
+  "who": "Bea",
+  "spoken": "Legs.",
+  "texts": [
+   "(legs)"
+  ],
+  "direction": "Under her breath while drawing. Very short."
+ },
+ {
+  "id": "m07",
+  "who": "Bea",
+  "spoken": "Still legs.",
+  "texts": [
+   "(still legs)"
+  ],
+  "direction": "Under her breath, slightly fed up with her own legs. Very short."
+ },
+ {
+  "id": "m08",
+  "who": "Bea",
+  "spoken": "Okay. Feet.",
+  "texts": [
+   "ok. feet."
+  ],
+  "direction": "Finally. Tiny relief, deadpan."
+ },
+ {
+  "id": "m09",
+  "who": "Bea",
+  "spoken": "Okay so. Lunch.",
+  "texts": [
+   "ok so. lunch."
+  ],
+  "direction": "Something happened here and she's been putting it off. A small pause before 'lunch'."
+ },
+ {
+  "id": "m10",
+  "who": "Bea",
+  "spoken": "Me.",
+  "texts": [
+   "me"
+  ],
+  "direction": "Tiny, marking herself on a map. One quick word."
+ },
+ {
+  "id": "m11",
+  "who": "Bea",
+  "spoken": "This boy looked at me.",
+  "texts": [
+   "this boy",
+   "looked at me"
+  ],
+  "direction": "Puzzled and quieter. She's still thinking about it."
+ },
+ {
+  "id": "m12",
+  "who": "Bea",
+  "spoken": "He dropped his whole lunch.",
+  "texts": [
+   "he dropped his whole lunch."
+  ],
+  "direction": "Disbelief, trying to make it funny. Weight on 'whole'."
+ },
+ {
+  "id": "m13",
+  "who": "Bea",
+  "spoken": "Everybody went quiet.",
+  "texts": [
+   "everybody went quiet."
+  ],
+  "direction": "The joke has gone. Slow and low."
+ },
+ {
+  "id": "m14",
+  "who": "Bea",
+  "spoken": "He looked like he'd seen a ghost.",
+  "texts": [
+   "he looked like he'd",
+   "seen a ghost."
+  ],
+  "direction": "One breath, uneasy, plain. Not spooky, not acted."
+ },
+ {
+  "id": "m15",
+  "who": "Otis",
+  "spoken": "Nora?",
+  "texts": [
+   "\"nora?\""
+  ],
+  "direction": "One word, barely out loud. He thinks he's seeing his missing sister. Hope and fear, close to breaking."
+ },
+ {
+  "id": "m16",
+  "who": "Bea",
+  "spoken": "I said no. I'm Bea.",
+  "texts": [
+   "i said no. i'm bea."
+  ],
+  "direction": "Awkward, small, a bit apologetic."
+ },
+ {
+  "id": "m17",
+  "who": "Bea",
+  "spoken": "So I asked who Nora is.",
+  "texts": [
+   "so i asked who nora is."
+  ],
+  "direction": "Casual on purpose."
+ },
+ {
+  "id": "m18",
+  "who": "Bea",
+  "spoken": "They all said:",
+  "texts": [
+   "they all said:"
+  ],
+  "direction": "Flat, leading into the next line, left hanging."
+ },
+ {
+  "id": "m19",
+  "who": "Bea",
+  "spoken": "Nobody.",
+  "texts": [
+   "nobody."
+  ],
+  "direction": "One word, slow. She hears how strange it is as she says it."
+ },
+ {
+  "id": "m20",
+  "who": "Bea",
+  "spoken": "Two fourteen a.m. Can't sleep.",
+  "texts": [
+   "2:14am. can't sleep."
+  ],
+  "direction": "Whispering under a blanket."
+ },
+ {
+  "id": "m21",
+  "who": "Bea",
+  "spoken": "That boy lives next door.",
+  "texts": [
+   "that boy lives",
+   "NEXT DOOR."
+  ],
+  "direction": "Whispered, one breath, strong on 'next door'."
+ },
+ {
+  "id": "m22",
+  "who": "Bea",
+  "spoken": "Their light is still on.",
+  "texts": [
+   "their light is still on."
+  ],
+  "direction": "Whispered, looking out of the window."
+ },
+ {
+  "id": "m23",
+  "who": "Bea",
+  "spoken": "There's a lady out there. Just sitting.",
+  "texts": [
+   "there's a lady out there.",
+   "just sitting."
+  ],
+  "direction": "Whispered, curious more than scared. Small pause before 'just sitting'."
+ },
+ {
+  "id": "m24",
+  "who": "Bea",
+  "spoken": "She's waving.",
+  "texts": [
+   "she's waving."
+  ],
+  "direction": "A whisper, breath held."
+ },
+ {
+  "id": "m25",
+  "who": "Bea",
+  "spoken": "Like she knows me.",
+  "texts": [
+   "like she knows me."
+  ],
+  "direction": "The quietest line. Slow, a chill in it, no drama."
+ }
+]

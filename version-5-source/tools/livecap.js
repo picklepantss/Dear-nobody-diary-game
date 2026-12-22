@@ -1,0 +1,7 @@
+// plays it for real on a phone-sized screen and takes a picture as each moment comes round. node tools/livecap.js out cols width expr...
+const { open, sheet } = require('./lib'); const fs = require('fs');
+(async () => { const [,, out, cols, width, ...ex] = process.argv; const g = await open({ touch: true, mobile: true, dpr: 2, h: 844 }); const { page } = g; const dir = out + '-f'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); await page.evaluate('window.__n=0;{const d=()=>{window.__n++;requestAnimationFrame(d)};d()}');
+  const ts = []; for (const e of ex) ts.push(await page.evaluate(e)); const files = []; let t0 = Date.now(), n0 = 0, fps = [];
+  for (let i = 0; i < ts.length; i++) { for (;;) { const T = await page.evaluate('T'); if (T >= ts[i]) break; await page.waitForTimeout(Math.min(3000, Math.max(8, (ts[i] - T) * 950))); } const f = `${dir}/${String(i).padStart(2, '0')}.png`; const [T, n, pg] = await page.evaluate('[T,__n,CURPAGE]'); fps.push(`p${pg}:${((n - n0) / ((Date.now() - t0) / 1000)).toFixed(0)}`); t0 = Date.now(); n0 = n; await page.screenshot({ path: f }); files.push(f); }
+  for (let i = 0; i < 60; i++) { if (!(await page.evaluate('started'))) break; await page.waitForTimeout(500); } console.log('fps', fps.join(' '), 'finished', !(await page.evaluate('started')), 'T', await page.evaluate('T'), 'FERR', await page.evaluate('FERR'), g.errors);
+  await sheet(g.browser, files, out + '.png', +cols, +width); await g.close(); })();
