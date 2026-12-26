@@ -1,1 +1,4 @@
 core ink people critters sound engine stage hand s1_page s2_room s3_stairs s4_street
+s5_frog
+s6_pond
+s7_blanket
