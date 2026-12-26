@@ -19,7 +19,7 @@ b05	bea	that's nothing.	Hushed. Too quick.
 b06	bea	ducks.	Hushed. Closing the subject.
 b07	bea	ducks don't go out at ten o'clock at night.	Hushed. Slower. It is starting to bother her.
 b08	bea	it's warm. it's warm, and it's raining.	Whisper. Realizing something enormous. Building.
-b09	bea	new me has never heard of frogs.	Hushed. Firm. Reciting a rule.
+b09	bea	new me has heard of frogs.	Hushed. Firm, reciting a rule. She has not noticed that she left a word out.
 b10	bea	i did not open that box.	Hushed. Firm. Lying.
 b11	bea	i used a lot of tape.	Hushed. Admitting it.
 b12	bea	it fit last spring.	Hushed. A bit wounded. About a raincoat.
@@ -133,3 +133,13 @@ v02	driver	...what are those?	The same woman, all the anger gone.
 v03	driver	how long does it take?	Practical.
 v04	driver	well. i'm early.	Kind, dry, deciding something.
 c08	beam	yeah.	Barely breathing. Frozen mid-step in the hall, answering her sleeping mom. Very small.
+a13	bea	okay. no.	Whisper. Giving up on a lie she just drew.
+a14	bea	fine.	Whisper. Grudging.
+b13	bea	no. my legs go on a bit longer than that.	Hushed. Concentrating on a drawing. Matter of fact.
+b14	bea	unfortunately.	Hushed. Flat. Dry.
+b18	bea	never.	Hushed. Quick. Squeezing in the word she forgot.
+r01	bea	stop wiggling it.	Whisper. Bossy, not really annoyed.
+r02	bea	i'm writing this in the dark, you know.	Whisper. Dry. The light has wandered off.
+r03	bea	are you asleep?	Whisper. Checking.
+r04	bea	hm.	A tiny thoughtful hum while drawing.
+r05	bea	there.	Whisper. Pleased, finishing a drawing.

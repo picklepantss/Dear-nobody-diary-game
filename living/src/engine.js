@@ -42,9 +42,13 @@ const Keys = {}; addEventListener('keydown', e => { const k = e.key; if (/^Arrow
 addEventListener('keyup', e => { const k = e.key; if (Keys[k]) { Keys[k] = false; if (k === ' ' || k === 'Enter') up(); } });
 function light(dt) { // it goes where you point, with a little weight, and a hand that isn't perfectly steady
   let kx = (Keys.ArrowRight ? 1 : 0) - (Keys.ArrowLeft ? 1 : 0), ky = (Keys.ArrowDown ? 1 : 0) - (Keys.ArrowUp ? 1 : 0); if (kx || ky) { P.x = clamp(P.x + kx * 420 * dt, 0, V.w); P.y = clamp(P.y + ky * 420 * dt, 0, V.h); P.touch = false; P.idle = 0; }
-  P.idle += dt; if (L.free && P.seen) { const lift = P.touch ? 62 * smooth01((V.h - P.y) / 150) : 0; L.tx = P.x; L.ty = P.y - lift; } if (L.guide) { const g = L.guide(dt); if (g) { L.tx = g[0]; L.ty = g[1]; } }
+  P.idle += dt; if (L.free && P.seen && !(L.auto && P.idle > .05)) { const lift = P.touch ? 62 * smooth01((V.h - P.y) / 150) : 0; L.tx = P.x; L.ty = P.y - lift; } if (L.guide) { const g = L.guide(dt); if (g) { L.tx = g[0]; L.ty = g[1]; } }
+  // if you've gone quiet, the light finds its own way to her pen
+  else { const S = G.scene, go = L.free && P.idle > 3.4 && !P.down && !L.alone; let q = null; if (go) q = Hand.want && !Hand.flat ? [Hand.tx - 14, Hand.ty + 4] : S && S.focus ? S.focus() : null; if (q) { const r = Hand.want && !Hand.flat ? 4.2 : L.auto ? 1.9 : 1.1; L.tx = approach(L.tx, clamp(q[0], 50, V.w - 50), r, dt); L.ty = approach(L.ty, clamp(q[1], 60, V.h - 60), r, dt); } L.auto = q ? 1 : 0; }
   const x0 = L.x, y0 = L.y, rate = L.free ? 17 : 5; L.x = approach(L.x, L.tx, rate, dt); L.y = approach(L.y, L.ty, rate, dt); if (dt > 0) { L.vx = (L.x - x0) / dt; L.vy = (L.y - y0) / dt; } L.speed = approach(L.speed, Math.hypot(L.vx, L.vy), 12, dt); L.still = L.speed < 9 ? L.still + dt : 0;
   L.rv = (L.rv || 0) + ((L.on ? L.R : 0) - L.r) * 320 * dt; L.rv *= Math.exp(-24 * dt); L.r = Math.max(0, L.r + L.rv * dt); if (!L.on && L.r < 1.5) L.r = 0; }
+// can she see what she's doing, there?
+const lit = (x, y, m = 26) => L.on && dist(L.x, L.y, x, y) < L.r + m;
 const near = (x, y, r) => L.on && dist(L.x, L.y, x, y) < r;
 function disc(x, y, r, seed, sq = 1) { const o = [], n = 48, s = seed + BOIL * 13; for (let i = 0; i <= n; i++) { const a = i % n / n * TAU, q = r * (1 + .028 * noise(i % n * .55, s) + .02 * Math.sin(a * 3 + seed)); o.push(x + Math.cos(a) * q, y + Math.sin(a) * q * sq); } return o; }
 
@@ -65,6 +69,6 @@ class Co { constructor(g) { this.g = g; this.w = 0; this.done = false; } step(dt
 const G = { t: 0, scene: null, co: [], ink: [], frame: 0, fast: 1, log: [], did: {} };
 const go = g => { const c = new Co(g); G.co.push(c); return c; };
 const until = (f, max) => { const t = G.t; return () => f() || (max && G.t - t > max); };
-function tick(dt) { G.t += dt; G.frame++; BOIL = Math.floor(G.t * 7) % 4; light(dt); for (const c of G.co.slice()) c.step(dt); G.co = G.co.filter(c => !c.done); if (G.scene) { G.scene.age += dt; G.scene.update && G.scene.update(dt); } Hand.tick(dt); Voice.tick(dt); Snd.tick(dt); }
+function tick(dt) { G.t += dt; G.dt = dt; G.frame++; BOIL = Math.floor(G.t * 7) % 4; light(dt); for (const c of G.co.slice()) c.step(dt); G.co = G.co.filter(c => !c.done); if (G.scene) { G.scene.age += dt; G.scene.update && G.scene.update(dt); } Quip.tick(dt); Hand.tick(dt); Voice.tick(dt); Snd.tick(dt); }
 function draw() { const c = C; CTX.c = c; palette(false); flat(c); if (G.scene) G.scene.draw(c); flat(c); Paper.grain(c, G.scene && G.scene.cam ? G.scene.cam.ox() : 0, G.scene && G.scene.cam ? G.scene.cam.oy() : 0, G.scene && G.scene.cam ? Math.max(.7, G.scene.cam.z) : 1); if (G.black > 0) { c.fillStyle = `rgba(16,13,12,${G.black})`; c.fillRect(0, 0, V.w, V.h); } Caps.draw(c); }
 function play(S) { G.co = []; G.scene = S; S.age = 0; S.words = S.words || []; if (S.enter) S.enter(); if (S.script) go(S.script()); if (S.cam && !S.cam.set) S.cam.set = 1; }
