@@ -2,3 +2,6 @@ core ink people critters sound engine stage hand s1_page s2_room s3_stairs s4_st
 s5_frog
 s6_pond
 s7_blanket
+s8_truck
+s9_glass
+s10_donuts
