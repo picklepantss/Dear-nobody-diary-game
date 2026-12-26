@@ -45,7 +45,7 @@ She is upside down on the bed with her legs up the wall, doing nothing at all. *
 
 **ducks.** You point again. *"ducks don't go out at ten o'clock at night."* Again. *"it's warm. it's warm and it's raining."* She falls off the bed.
 
-**new me has never heard of frogs. i did not open that box.** ▷ Rip the tape. *"i used a lot of tape."* Out come boots, a flashlight, a raincoat with sleeves to the elbow. *"it fit last spring."*
+**new me has never heard of frogs. i did not open that box.** ▷ Rip the tape. *"i used a lot of tape."* The first thing out is a card she packed for herself in November: **told you.** Then boots, a flashlight, a raincoat with sleeves to the elbow. *"it fit last spring."*
 
 ## 3. the stairs (sneaking)
 **at the old house it was four and nine.** *"the stairs that creak. i could do them asleep. i don't know these ones yet."* Mom is asleep in front of a sitcom, right under the stairs.
