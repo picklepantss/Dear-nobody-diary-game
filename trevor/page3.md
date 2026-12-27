@@ -79,15 +79,15 @@ She used it on Lou, and it's the only word that ever stuck to anybody real. It's
 
 If nobody touches anything it's all still there, in about three and a half minutes. If you join in it's quicker, and she waits for you, but not for long: she can't keep quiet for more than about ten seconds. The most he ever had on is kept for Wednesday, and so is who took your name home. And after tuesday the first page has another line on it: *nobody can read this.* The o's have got eyes.
 
-## somebody new played it
+## what a test player tripped over
 
-They played all three nights for the first time. They laughed, nothing made them want to put it down, and getting your name off Lou was "exactly what I wanted". What bothered them got changed:
+An AI player went through all three nights as if for the first time. It had seen these notes, so it wasn't really blind, and nobody the right age has played it yet. It followed the story, never got near putting it down, and said getting your name off Lou was "exactly what I wanted". What bothered it got changed:
 
-- The crown was on him before they could do anything. Now he says "mine", and you can beat him to it.
-- They dressed him out of habit, the sweater too, so they never saw him turn rude. That's why he won't have it now.
-- They couldn't tell it was Lou behind him. Now Lou leans out while she's telling you, and you can move him straight away.
+- The crown was on him before it could do anything. Now he says "mine", and you can beat him to it.
+- It dressed him out of habit, the sweater too, so it never saw him turn rude. That's why he won't have the sweater now.
+- It couldn't tell it was Lou behind him. Now Lou leans out while she's telling you, and you can move him straight away.
 - The hat, and everything flying off him, went by too fast.
-- They tried to give him "nice." and nothing happened. That's the best idea in here now, and it was theirs.
+- It tried to give him "nice." and nothing happened. That's where the flower comes from.
 
 ## what came out
 
