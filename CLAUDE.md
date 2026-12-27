@@ -1,6 +1,40 @@
 # Dear Nobody
 
-Read this first. It replaces every older plan, bible, handoff, agent file and rulebook in this repo, and the earlier version of this file, which said the diary must never be playable. That rule is gone. The owner asked for the diary to be reimagined as something you're *in*.
+## Newest: start in `notebook/`
+
+The owner played **saturday** and said it "feels like a normal 2d game slapped on top of a diary page." What they have in mind is **the notebook itself**: a teenage girl telling her story in it as she fills it in. Handwriting, bad little drawings, a dark page with cream gel pen, stickers slapped on, intimate, funny, some drama, one page after another. They asked for a fresh start, character included.
+
+`notebook/` is one page of that, about four minutes. **The owner hasn't said what they think of it yet. Don't build a second page until they have.**
+
+**In one breath:** her mom reads her diary, so she writes a nice one in white, and the real one in black pen on black paper, where nobody can read it. You're Nobody. Tip the page to the light and the black ink shines. The script and its rules are `notebook/page1.md`.
+
+- The page is the whole thing. No rooms, no camera, no walking about, no flashlight, no hand, no pen.
+- You only do what you could do to a real notebook: tip it to the light, peel a sticker, smudge wet ink, poke a drawing.
+- Dot's voice and mom's are free stand-ins. Ask before paying for a proper Dot.
+
+```
+python3 notebook/tools/build.py                        # makes notebook/index.html. never edit that by hand
+node notebook/tools/play.js idle                       # plays it all without waiting. also: look, random
+node notebook/tools/play.js look /tmp/a.png 40,155 phone   # stills at those seconds. also: small, desk
+node notebook/tools/touch.js phone                     # real fingers. also: mouse, frame
+node notebook/tools/film.js /tmp/a 140 56 look         # films it with sound, and says if you can hear them
+```
+
+| in `notebook/src/` | what it is |
+| --- | --- |
+| `hand.js` | her handwriting, as pen strokes |
+| `ink.js`, `light.js`, `page.js` | the ink, what light does to it, how the page sits on the screen |
+| `dot.js`, `stickers.js` | the drawings and the faces they pull; things that peel |
+| `story.js` | the page in order: `thursday`, `later`, `friday` |
+| `sound.js`, `main.js` | sound and voices; the cover and your finger |
+
+Everything below is about **saturday**, which is still at the root and still works. Nothing on this branch has gone to `main`.
+
+---
+
+# Saturday
+
+This replaces every older plan, bible, handoff, agent file and rulebook in this repo, and the earlier version of this file, which said the diary must never be playable. That rule is gone. The owner asked for the diary to be reimagined as something you're *in*.
 
 ## Where things are
 

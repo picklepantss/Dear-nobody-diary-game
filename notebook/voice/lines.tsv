@@ -1,0 +1,35 @@
+id	who	words	direction
+w01	dot	Dear Mom... Diary. Dear diary.	flat, careful, reading out loud, catches a mistake after the second word
+w02	dot	Today was a good day.	flat, careful, reading a statement out loud
+w03	dot	We had pizza. What a surprise.	flat, careful, reading a statement out loud
+w04	dot	Sometimes I wish I had my own phone.	flat, careful, reading a statement out loud
+w05	dot	A see-through one.	flat, careful, a little too casual
+w06	dot	Radio Shack. By the door. Twenty-nine ninety-nine.	flat, careful, slowly, dictating to somebody
+w07	dot	Dad is still in Cleveland. For work.	flat, careful, reading a statement out loud
+w08	dot	He called.	flat, careful, a little bright
+w09	dot	He didn't ask for me.	quiet, small, it slips out
+w10	dot	He says hi.	flat, careful, a little too quick
+w11	dot	Mom is doing great.	flat, careful, reading a statement out loud
+w12	dot	I sleep great. I never hear a thing.	flat, careful, reading a statement out loud
+w13	dot	So nobody needs to worry about me.	flat, careful, reading a statement out loud
+w14	dot	I love my mom.	soft, quiet, sincere
+w15	dot	Friday. Oops. I spilled water on this.	flat, careful, reading a statement out loud
+b01	dot	Dear Nobody.	whispering
+b02	dot	It was not.	whispering
+b03	dot	Tuesday I wrote, "I miss pizza."	whispering
+b04	dot	She reads the white ones.	whispering
+b05	dot	Watch.	whispering
+b06	dot	He took his fishing rods... For work.	whispering
+b07	dot	She runs the bathroom fan so I can't hear.	whispering
+b08	dot	I hear the fan.	whispering
+b09	dot	That's you.	whispering
+b10	dot	What?... There isn't one.	whispering
+b11	dot	Batteries.	whispering, delighted, trying not to laugh
+r01	dot	Hey. That's wet.	whispering, annoyed
+r02	dot	Don't.	whispering, annoyed
+r03	dot	Leave it.	whispering, quiet, serious
+m01	mom	Radio Shack. By the door... Okay.	murmuring to herself, memorizing it, tired
+m02	mom	Oh, Dot.	whispering, heartbroken, gentle
+m03	mom	Oh no. No no no no.	whispering, panicking quietly
+m04	mom	Dot? I might stop by Radio Shack later! For batteries!	calling from downstairs, much too cheerful
+m05	mom	Hm.	murmuring, puzzled
