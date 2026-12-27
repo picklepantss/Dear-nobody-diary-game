@@ -46,4 +46,4 @@ class Ball {
     if (this.yours > 0 && this.wait <= 0 && Math.hypot(this.vx, this.vy) > 55) for (const p of Story.cast) if (there(p) && hits(p, this.x, this.y, R)) { bonk(p); this.vx *= -.45; this.vy = -Math.abs(this.vy) * .4 - 30; this.wait = .5; break; } }
   ink(k) { yarn(this.x, this.y, this.R, this.a, k); if (this.stuck) return; const d = Math.sign(this.vx) || -1, x = this.x - d * this.R * .7, y = this.y + this.R * .8; Live.lay(draw([x, y, x - d * 2.4, y + .1, x - d * 4, y - 1.2, x - d * 5.6, y, x - d * 7, y - .5], { r: .21, w: .05, t: .1, flick: 1, id: 1786, j: k % 3 + 1 })); }
 }
-function bonk(p) { p.hop = 1.6; p.ow = .8; if (p.toss) p.toss(); Snd.fx('pop', { v: .4, rate: .62, pan: p.x / 100 - .5 }); Snd.fx('tap', { v: .5, rate: .8 }); }
+function bonk(p) { const h = p.head, d = h[0] > 50 ? -1 : 1; p.hop = 1.6; p.ow = .8; if (p.toss) p.toss(); const q = new Say('ow', h[0] + d * 5 * p.s, h[1] - 6.4 * p.s, { d, size: 2.7, seed: 8, life: .9 }), end = q.end; p.mask = 'shock'; q.end = () => { p.mask = null; end.call(q); }; Snd.fx('pop', { v: .4, rate: .62, pan: p.x / 100 - .5 }); Snd.fx('tap', { v: .5, rate: .8 }); }
