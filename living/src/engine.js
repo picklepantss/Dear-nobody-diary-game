@@ -3,7 +3,7 @@ const canvas = document.getElementById('c'), C = canvas.getContext('2d', { alpha
 const V = { w: 390, h: 780, k: 1, K: 1 }; // how much of the page you can see, css pixels per unit, real pixels per unit
 const layer = () => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d') }; };
 const Over = layer(); // the dark goes on this one before it goes on the page
-function fit() { const W = innerWidth || 390, H = innerHeight || 780; let d = Math.min(+QS.get('dpr') || devicePixelRatio || 1, 3); d = Math.min(d, Math.sqrt(Pace.px / (W * H))); V.k = Math.min(W / 390, H / 640); V.w = W / V.k; V.h = H / V.k; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); V.K = V.k * d; Over.cv.width = canvas.width; Over.cv.height = canvas.height; Hatch.build(Math.min(V.K, 2.2)); Paper.build(Math.min(V.K, 2.2)); const size = V.w + 'x' + V.h; if (G.scene && G.scene.fit && size !== V.was) G.scene.fit(); V.was = size; }
+function fit() { const W = innerWidth || 390, H = innerHeight || 780; let d = Math.min(+QS.get('dpr') || devicePixelRatio || 1, 3); d = Math.min(d, Math.sqrt(Pace.px / (W * H))); V.k = Math.min(W / 390, H / 640); V.w = W / V.k; V.h = H / V.k; V.big = clamp(1 + (V.w - 520) / 1700, 1, 1.36); /* a wide screen has more dark in it, so it gets a bigger light */ canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); V.K = V.k * d; Over.cv.width = canvas.width; Over.cv.height = canvas.height; Hatch.build(Math.min(V.K, 2.2)); Paper.build(Math.min(V.K, 2.2)); const size = V.w + 'x' + V.h; if (G.scene && G.scene.fit && size !== V.was) G.scene.fit(); V.was = size; }
 
 // ---------- the paper: warm, a bit used ----------
 const Paper = { k: 0, build(k) { if (this.k === k) return; this.k = k; const S = this.S = 384, cv = this.cv = document.createElement('canvas'), px = cv.width = cv.height = Math.round(S * k), x = cv.getContext('2d'), r = rng(31), wrap = f => { for (const a of [-px, 0, px]) for (const b of [-px, 0, px]) f(a, b); };
@@ -46,7 +46,7 @@ function light(dt) { // it goes where you point, with a little weight, and a han
   // if you've gone quiet, the light finds its own way to her pen
   else { const S = G.scene, go = L.free && P.idle > 3.4 && !P.down && !L.alone; let q = null; if (go) q = Hand.want && !Hand.flat ? [Hand.tx - 14, Hand.ty + 4] : S && S.focus ? S.focus() : null; if (q) { const r = Hand.want && !Hand.flat ? 4.2 : L.auto ? 1.9 : 1.1; L.tx = approach(L.tx, clamp(q[0], 50, V.w - 50), r, dt); L.ty = approach(L.ty, clamp(q[1], 60, V.h - 60), r, dt); } L.auto = q ? 1 : 0; }
   const x0 = L.x, y0 = L.y, rate = L.free ? 17 : 5; L.x = approach(L.x, L.tx, rate, dt); L.y = approach(L.y, L.ty, rate, dt); if (dt > 0) { L.vx = (L.x - x0) / dt; L.vy = (L.y - y0) / dt; } L.speed = approach(L.speed, Math.hypot(L.vx, L.vy), 12, dt); L.still = L.speed < 9 ? L.still + dt : 0;
-  L.rv = (L.rv || 0) + ((L.on ? L.R : 0) - L.r) * 320 * dt; L.rv *= Math.exp(-24 * dt); L.r = Math.max(0, L.r + L.rv * dt); if (!L.on && L.r < 1.5) L.r = 0; }
+  L.rv = (L.rv || 0) + ((L.on ? L.R * V.big : 0) - L.r) * 320 * dt; L.rv *= Math.exp(-24 * dt); L.r = Math.max(0, L.r + L.rv * dt); if (!L.on && L.r < 1.5) L.r = 0; }
 // can she see what she's doing, there?
 const lit = (x, y, m = 26) => L.on && dist(L.x, L.y, x, y) < L.r + m;
 const near = (x, y, r) => L.on && dist(L.x, L.y, x, y) < r;
