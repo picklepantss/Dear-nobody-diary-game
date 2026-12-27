@@ -50,7 +50,7 @@ node trevor/tools/same.js /tmp/old.html                # sunday and monday have 
 | `hand.js`, `pen.js` | her handwriting; then a pen that presses, skips and flicks |
 | `ink.js` | the flat paper, what's written on it, and how the page sits on the screen |
 | `people.js`, `school.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair; then everybody at school |
-| `things.js` | words that come off the page, and the seventeen things they turn into |
+| `things.js` | words that come off the page, and the eighteen things they turn into |
 | `story.js`, `monday.js`, `tuesday.js` | each page in order, and what he makes of things you hold him up to |
 | `sound.js`, `main.js` | sound and voices; the first page, which nights you've read, and your finger |
 

@@ -9,6 +9,7 @@ const { chromium } = require('playwright'), path = require('path'); let bad = 0;
       const W = k => S.words.find(w => w.on && w.mode === 'lie' && w.what === k), up = g => [g[0], g[1] + 9], him = () => up(S.T.at(0, -17)), on = p => up([p.head[0], p.head[1] + 5]), ink = t => { let g = null; for (const s of t.S) if (s.kind !== HIDE) for (let i = 0; i < s.p.length; i += 2) { g = g || [s.p[i], s.p[i + 1]]; if (nearest(t.w.who, s.p[i] + 1, s.p[i + 1]) === t && nearest(t.w.who, s.p[i] - 1, s.p[i + 1] + 1) === t) return [s.p[i], s.p[i + 1]]; } return g; }, off = (t, z) => drag(ink(t), z, .4, .1), last = () => S.T.things[S.T.things.length - 1], lunch = () => till(() => S.T.wears('fun') && !Voice.now && !S.next && S.T.mode === 'stand'), first = () => till(() => S.asked);
       const out = new Function('S,step,till,drag,tap,W,up,him,on,ink,off,last,lunch,first,ev', code)(S, step, till, drag, tap, W, up, him, on, ink, off, last, lunch, first, ev); step(7); return { out, said: Snd.log.filter(l => /^say/.test(l[1])).map(l => l[1].split(' ')[1]) }; }, [code, said]).catch(e => { err.push(e.message.split('\n')[0]); return { said: [] }; });
     const yes = r.said.includes(id) && !err.length; if (!yes) bad++; console.log(yes ? 'ok  ' : 'NO  ', id, name, yes ? '' : JSON.stringify(r.out || '') + ' ' + r.said.slice(-6).join(' ') + ' ' + err.join(' ')); await p.close(); };
+  const strip = `till(() => S.mom && S.nahs && S.sweater.mode === 'lie' && !Voice.now); for (const k of ['crown', 'bear', 'bike']) { const t = S.T.things.find(t => t.k === k); off(t, [{ crown: 20, bear: 45, bike: 70 }[k], 158]); step(.8); }`;
   await Promise.all([
     one('poke your own name in the eye', 'u08', null, `till(() => S.N && S.N.awake === 2 && !Voice.now); tap(...S.N.head);`),
     one('put a word on your own name', 'u75', null, `first(); drag(S.asked.head, up(S.N.head)); return S.N.things.length;`),
@@ -20,10 +21,15 @@ const { chromium } = require('playwright'), path = require('path'); let bad = 0;
     one('put one on courtney', 'u41', null, `lunch(); step(.8); off(last(), on(S.girls[0]));`),
     one('put one on dot', 'u78', null, `lunch(); off(S.T.things.find(t => t.k === 'crown'), on(S.me)); return S.me.things.map(t => t.k);`),
     one('put one on lou', 'u77', null, `till(() => S.lou && S.lou.f > 1e8 && S.whole && !Voice.now); drag(S.T.at(0, -14), [75, 70], .6, .8); till(() => !S.whole && !Voice.now && S.T.mode === 'stand', 20); off(S.T.things.find(t => t.k === 'crown'), on(S.lou)); return S.lou.things.map(t => t.k);`),
-    one('the sweater, when he says nah', 'u43', null, `till(() => S.mom && S.mom.face === 'sad' && S.sweater.mode === 'lie'); drag(S.sweater.head, him());`),
+    one('the sweater, straight away', 'u87', null, `till(() => S.sweater && S.sweater.f > 1e8 && S.T.mode === 'stand' && !S.T.trip); drag(S.sweater.head, him()); return [S.nahs, S.T.wears('sweater')];`),
+    one('take enough off him and he wants the sweater', 'u43', null, `${strip} drag(S.sweater.head, him()); return [S.T.cool, S.T.things.map(t => t.k)];`),
     one('pick him up when he\'s huge', 'u83', null, `till(() => S.whole && S.T.mode === 'stand' && !Voice.now); drag(S.T.at(0, -14), [70, 80], .6, 1);`),
     one('get him out of lou\'s way', 'u85', null, `till(() => S.whole && S.T.mode === 'stand'); drag(S.T.at(0, -14), [70, 80], .6, .3); return S.whole;`),
-    one('he\'s nice, so he moves', 'u49', null, `till(() => S.mom && S.mom.face === 'sad' && S.sweater.mode === 'lie'); drag(S.sweater.head, him()); till(() => S.half, 60); till(() => S.spot, 30);`),
+    one('he\'s nice, so he moves', 'u49', null, `${strip} drag(S.sweater.head, him()); till(() => S.half, 60); till(() => S.spot, 30);`),
+    one('you move him before she asks', 'u85', null, `till(() => S.lou && S.lou.f > 1e8 && S.half && Voice.now && Voice.now.id === 'u40'); drag(S.T.at(0, -14), [70, 80], .5, .2);`),
+    one('put nice on lou', 'u90', null, `till(() => S.asked && S.asked.what === 'kind', 260); drag(S.asked.head, on(S.lou), .8); till(() => S.T.wears('kind'), 20); return S.T.wears('kind');`),
+    one('put nice on dot', 'u89', null, `till(() => S.asked && S.asked.what === 'kind', 260); drag(S.asked.head, on(S.me), .8); till(() => S.T.wears('kind'), 20); return S.T.wears('kind');`),
+    one('give him nice', 'u88', null, `till(() => S.asked && S.asked.what === 'kind', 260); tap(...S.asked.head);`),
     one('put your name on dot, and leave it there', 'u59', null, `till(() => S.grab); step(1); drag(S.N.head, up([S.me.x, S.me.y - 20]), .8); const m = S.N.mode; till(() => S.who, 40); return [m, S.who, S.me.on, S.lou.on];`),
     one('put your name on courtney', 'u41', null, `till(() => S.grab); step(4); drag(S.N.head, on(S.girls[0]), .8); till(() => S.who, 40); return S.who;`),
     one('put your name on trevor', 'u60', null, `till(() => S.grab); till(() => S.T.mode === 'stand' && S.T.y > 170, 9); drag(S.N.head, him(), .8); return S.N.mode;`),

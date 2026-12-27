@@ -65,7 +65,7 @@ function makePaper() { const N = 512, r = rng(77), W = (x, y) => ((y + N) % N) *
 // ---------- where the page is on the screen ----------
 const View = { w: 390, h: 740, dpr: 1, s: 3.9, ox: 0, oy: 0, sy: 0, low: 0,
   // subtitles get a strip of their own under the page. on a phone on its side it comes in close and follows the pen down the page
-  fit(w, h, dpr) { this.w = w; this.h = h; this.dpr = dpr; this.low = Caps.on || Caps.need() ? 32 : 0; const H = h - this.low; this.near = h < 560 && w / h > 1.1; this.s = this.near ? Math.min(w / 108, H / 84) : Math.min(w / 100, H / 190); this.ox = (w - this.s * 100) / 2; this.oy = this.near ? 0 : Math.max(0, (H - this.s * 190) / 2); if (!this.near) this.sy = 0; },
+  fit(w, h, dpr) { this.w = w; this.h = h; this.dpr = dpr; this.low = Caps.on || Caps.need() ? Keep.day === 2 ? 44 : 32 : 0; const H = h - this.low; this.near = h < 560 && w / h > 1.1; this.s = this.near ? Math.min(w / 108, H / 84) : Math.min(w / 100, H / 190); this.ox = (w - this.s * 100) / 2; this.oy = this.near ? 0 : Math.max(0, (H - this.s * 190) / 2); if (!this.near) this.sy = 0; },
   mm(x, y) { return [(x - this.ox) / this.s, (y - this.oy) / this.s - this.sy]; },
   tick(dt) { if (!this.near) return; const seen = (this.h - this.low) / this.s, y = Story.on ? Pen.last : 40; this.sy = approach(this.sy, clamp(seen * .6 - y, seen - 190, 0), 2.2, dt); },
   matrix() { const a = this.mm(0, 0), b = this.mm(this.w, this.h); return [b[0] - a[0], 0, 0, 0, b[1] - a[1], 0, a[0], a[1], 1]; } };

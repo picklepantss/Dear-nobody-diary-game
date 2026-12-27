@@ -16,19 +16,19 @@ It's Tuesday night. He's already on the page when it opens, standing where the t
 | *down the edge of the page, one at a time* | "All day, people kept coming up to me." / "To tell me about my own boyfriend." | |
 | he has a MOTORCYCLE | "I heard he has a motorcycle." | "ooh." *rides off the end of the line, and on to the next one.* "vroom" |
 | he fought a BEAR | "My cousin saw him fight a bear." | "gimme." "he won" |
-| his dad OWNS CANADA | "His dad owns Canada." | *doesn't ask.* "kneel" |
-| sweater *(pink, and mom's very pleased with it)* | "And my mom knitted him a sweater." / "Since when do you say nah?" | "nah" |
-| *the big table.* she's so FUN *(it lands on her, and slides off)* | "And Courtney told everybody I'm fun." / "It didn't stick." / "They don't stick if you're real." | *it sticks to him.* "fweee" |
-| *the small table. somebody's behind him, trying to see out* | "Lou's over there. It's not that far." / "Trevor. You're in the way." | *looks at her. doesn't move.* "hey spot" |
+| his dad OWNS CANADA | "His dad owns Canada." | "mine." "kneel" |
+| sweater *(pink, and mom's very pleased with it. then she isn't)* | "And my mom knitted him a sweater." / "Since when do you say nah?" | "nah" |
+| *the big table.* she's so FUN *(it lands on her, and slides off)* | "And Courtney told everybody I'm fun." / "It didn't stick." / "They don't stick if you're real." | *he has it instead.* "fweee" |
+| *the small table. somebody's behind him, leaning out to see* | "Lou's over there. It's not that far." / "Trevor. You're in the way." | *looks at her. doesn't move.* "hey spot" |
 | | "It's Dot." / "Thank you." | *you move him, or lou pokes him* |
 | *lou gets up, and comes over with half a sandwich* | "And then Lou came over." / "With my half." | |
 | | "And Courtney goes, who's that?" / "And I said..." | |
-| dear \_\_\_\_\_\_, | "Nobody." | *your name goes straight through him, and everything anybody said about him comes off* |
+| dear \_\_\_\_\_\_, | "Nobody." | *your name lands on top of everything else he's got on, and that's one too many. it all comes off, from the top* |
 | *it lands on lou. it shuts its eyes. lou starts to come undone, a line at a time* | "It's fine. It'll slide off." / "Lou?" / "Please." | *small again. runs down there and pulls* |
 | dear **nobody**, *(you, or him if you don't)* | "That's yours." / "I shouldn't have used it." | *cheers* |
 | *lou's still holding out her half. you can give it to her* | "I didn't take it." / "That's not what happened." / "Leave it like that, though." | |
 | i called. lou was out. (lou hates out.) | "I called. Lou's mom said Lou was out." / "Lou hates out." | *goes and gets the sweater.* "hi dot" |
-| so far: nice. | "At least you still know who I am." / "He's nice. That's the whole rumor." | |
+| so far: nice. | "At least you still know who I am." / "He's nice. That's the whole rumor." / "He can keep that one." | "can i?" *it's a flower.* "for dot" |
 | new kid tomorrow. he's from CANADA. | "There's a new kid tomorrow." / "He's from Canada." / "Oh no." | "eh?" |
 | *lights out. his eyes, and yours* | "Good night, Trevor." / "Good night, Nobody." | "night dot" |
 
@@ -37,11 +37,12 @@ It's Tuesday night. He's already on the page when it opens, standing where the t
 He'd like that one, so he asks. You can give it to him, or not, or put it on somebody else. That's the whole game, and it's one thing at a time.
 
 - **Tap a word** and he gets it. **Drag it** and you can put it on anybody.
-- **Do nothing** and he helps himself. To begin with he waits for you, then he waits less, then he doesn't ask.
+- **Do nothing** and he helps himself. To begin with he asks, and waits for you. Then he waits less. By the crown he isn't asking.
 - **Touch something he's wearing** and he shows you. **Pull it** and it's a word again.
 - **On somebody real** it slides off. **On Courtney** it bounces: "Nothing sticks to her." **On your own name:** "It stuck. I'm not going to think about that."
 - **Off the edge of the page** and it comes back from the top, a bit bigger. "They always come back."
-- **The sweater, when he's said nah:** he melts. "Oh no. He loves it." And then he's nice at lunch as well, and gets out of Lou's way by himself.
+- **The sweater:** he won't have it, not with all that on, even if you put it on him yourself. Mom's face falls. Try again and "it itches". Take enough off him first and he loves it, and then he's nice at lunch as well, and gets out of Lou's way by himself.
+- **"nice."** is the only thing on the list she wrote about him herself. Give it to Lou instead: "Lou is, though." Give it to her: "Not today."
 - **Pick him up.** To begin with he weighs nothing. By lunch his feet drag, and everybody jumps when he lands. "He's heavy for a stick."
 
 Every word makes him bigger. After three he stops being nice. Take it all off him and she says "There he is."
@@ -65,6 +66,7 @@ Every word makes him bigger. After three he stops being nice. Take it all off hi
 | OWNS CANADA | a crown | kneel | "I don't think you can own Canada." |
 | FUN | a party hat and a squeaker | fweee | |
 | sweater | pink, with a heart. from mom | hi dot | "Oh no. He loves it." |
+| nice. | a flower. it doesn't make him any bigger | for dot | "He can keep that one." |
 
 ## and then it's your name
 
@@ -75,7 +77,17 @@ She used it on Lou, and it's the only word that ever stuck to anybody real. It's
 - **Give it to him** and he carries it the whole way up. "Of course you would." Or put him down next to it and he'll have a go.
 - **Do nothing** and he gets it off by himself.
 
-If nobody touches anything it's all still there, in just over three minutes. If you join in it's quicker, and she waits for you, but not for long: she can't keep quiet for more than about ten seconds. The most he ever had on is kept for Wednesday, and so is who took your name home. And after tuesday the first page has another line on it: *nobody can read this.* The o's have got eyes.
+If nobody touches anything it's all still there, in about three and a half minutes. If you join in it's quicker, and she waits for you, but not for long: she can't keep quiet for more than about ten seconds. The most he ever had on is kept for Wednesday, and so is who took your name home. And after tuesday the first page has another line on it: *nobody can read this.* The o's have got eyes.
+
+## somebody new played it
+
+They played all three nights for the first time. They laughed, nothing made them want to put it down, and getting your name off Lou was "exactly what I wanted". What bothered them got changed:
+
+- The crown was on him before they could do anything. Now he says "mine", and you can beat him to it.
+- They dressed him out of habit, the sweater too, so they never saw him turn rude. That's why he won't have it now.
+- They couldn't tell it was Lou behind him. Now Lou leans out while she's telling you, and you can move him straight away.
+- The hat, and everything flying off him, went by too fast.
+- They tried to give him "nice." and nothing happened. That's the best idea in here now, and it was theirs.
 
 ## what came out
 
