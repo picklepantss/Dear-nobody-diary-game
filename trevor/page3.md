@@ -1,5 +1,7 @@
 # tuesday
 
+**They played this one and it felt like a chore:** he asks for a word, you fetch it, and that happens seven times. It's going to be replaced. What they liked is how it looks, and how pressing and moving things feels.
+
 **In one breath:** whatever anybody says about him sticks to him, and the more there is of him the less nice he gets. By lunch he's so big you can't see Lou behind him. Then Courtney asks who Lou is, and Dot says "Nobody." That's what she calls you.
 
 It's Tuesday night. He's already on the page when it opens, standing where the title goes.
