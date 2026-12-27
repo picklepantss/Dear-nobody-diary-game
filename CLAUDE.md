@@ -10,7 +10,7 @@ The owner called the last try (`notebook/`) "meh", and a first redraw of it "sca
 | --- | --- | --- |
 | **sunday** (`page1.md`) | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. | **Settled.** Don't change a thing |
 | **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | **They love it too:** *"I'm loving this soo much you did a great job!!!"* Leave it alone |
-| **tuesday** (`page3.md`) | Whatever anybody says about him sticks to him, and you can pick the words up. He keeps getting cooler and less nice. So does she: at lunch she calls Lou "nobody", and that's your name. | Made. **They haven't played it yet,** so wait for what they say. Her voice stops at lunch until the rest is recorded (see below) |
+| **tuesday** (`page3.md`) | Whatever anybody says about him sticks to him, and the more there is of him the less nice he gets. By lunch he's parked in front of Lou and won't move. Then she calls Lou "nobody", which is your name, and you peel it off. | Made twice, the second time simpler (see "keep it simple"). **They haven't played it yet,** so wait for what they say. Her voice stops at lunch until the rest is recorded (see below) |
 | wednesday | A new kid, who really is Canadian. Everybody asks if he knows Trevor. He looks right at her: "Yeah. We played hockey together." After school he takes her skating and asks why she made him up. | |
 | thursday | She tells everybody a moose killed him. The school holds a memorial in the gym and mom brings a lasagna. Then somebody finds this notebook, with you in it, and you have to hide what you can. | |
 | friday | Mom always knew, and brought the lasagna anyway. A few people turn up for dinner, and there aren't enough chairs. | |
@@ -19,12 +19,13 @@ They asked for "teenage drama school... those teen movies and shows with an angs
 
 - **She's Dot.** The owner picked it. It's short for Dorothy, which she'd never admit. Courtney calls her Spot. Trevor has got it right every time.
 - **Lou is never a he or a she.** Write around it.
-- **It's stick figures in thin cream gel pen on flat black paper.** Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
+- **It's stick figures in thin cream gel pen on flat black paper.** *"I love the simple messy scribbles of a teen vibe."* Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
 - **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair.
-- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. Keep everything between 0 and 100 across, or it's cut off on a big screen.
+- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. What she draws stays between 0 and 100 across. From tuesday on people can go off the sides and keep going (`Ink.X` is how much paper there is out there); before that they're cut off.
 - **No buttons, no menus, no score, nothing that looks like a game.** They asked, and thought not too: *"I'm thinking a typical game ui would not be ideal ? Are there creative ways to play using a diary ?"* The rule is: if you couldn't do it to a real notebook, you can't do it here. **Every night gets one new thing you can do to paper,** and she never explains it: tuesday you pick up her words, wednesday you flick the corner like a flipbook, thursday you cover things with your hand, friday you rub a pencil over the page and find what mom wrote on the one she tore out.
 - **You're a finger.** She notices what you do, and says so. If nobody touches anything it still gets to the end. Trevor's made up, so you can put him anywhere. She was really there, so you can't move her.
 - **They want to play it, not only watch it:** *"will it mostly be a passive watch? Can play and watch work together ??"* Monday only stops and waits for you once. Tuesday lets you all the way through and still gets to the end by itself. Keep doing that.
+- **Keep it simple.** *"Sometimes complexity etc makes ppl bored, so try to find the perfect balance and think of great play for the story."* And: *"We want the play to be so pleasant and complements the story instead of tasks and the game asking you to do shit you don't want to do."* So one person and one thing on the page at a time, and nobody ever gives you a job: somebody you like wants something, and you can do it, or not, or do something funnier. The first tuesday was a toy box with a story lost in it, and half of it came out. If a night needs explaining, cut it.
 - **You're partners.** *"my word isn't the final say, if you have good ideas how to make the game good and make play amazing I'm open we are partners so be free to explore."* So bring ideas and build them. It's still one night at a time, and sunday and monday still stay as they are.
 - She never talks over herself, and everything you need to hear can also be seen.
 - Dot's voice is a free stand-in. Ask before paying for a proper one. The free one does 1000 takes a day and starts again at midnight UTC. `record.py` gets three takes of every line in `voice/lines.tsv` that hasn't got any, you choose in `voice/picks.json`, and `voice.py` levels them. **A line with no recording is written along the bottom instead,** so a night can be played before she's finished it.
@@ -37,7 +38,8 @@ node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him
 node trevor/tools/touch.js phone                       # real fingers, with an iphone's rules about sound. also: mouse, frame
 node trevor/tools/film.js /tmp/a 90 30 idle            # films it with sound, and says if you can hear her
 DAY=tuesday node trevor/tools/play.js idle             # play, touch and film all do another night if you ask like this. also: monday
-DAY=tuesday node trevor/tools/everybody.js             # all sorts of people play it, 19 of them, and it says who got stuck or bored
+DAY=tuesday node trevor/tools/everybody.js             # all sorts of people play it, 22 of them, and it says who got stuck or bored
+node trevor/tools/rare.js                              # tuesday: does everything she only says if you do something odd really come out
 node trevor/tools/dress.js /tmp/a.png him              # everything that can stick to somebody, on whoever you like
 node trevor/tools/ways.js                              # monday: every answer she can give, got out of her on purpose
 node trevor/tools/same.js /tmp/old.html                # sunday and monday have to come out the same as they were, pixel for pixel. do this every time
@@ -48,7 +50,7 @@ node trevor/tools/same.js /tmp/old.html                # sunday and monday have 
 | `hand.js`, `pen.js` | her handwriting; then a pen that presses, skips and flicks |
 | `ink.js` | the flat paper, what's written on it, and how the page sits on the screen |
 | `people.js`, `school.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair; then everybody at school |
-| `things.js` | words that come off the page, and the nineteen things they turn into |
+| `things.js` | words that come off the page, and the seventeen things they turn into |
 | `story.js`, `monday.js`, `tuesday.js` | each page in order, and what he makes of things you hold him up to |
 | `sound.js`, `main.js` | sound and voices; the first page, which nights you've read, and your finger |
 
