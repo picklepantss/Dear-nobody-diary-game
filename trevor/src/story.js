@@ -17,13 +17,13 @@ function* put(s, x, y, o = {}) { const S = words(s, x, y, o), W = new Going(S, o
 function* scrawl(S, rate = 1.2, stop) { const W = new Going(S.flat(), 84); let t = 0; while (!W.over) { yield 0; t += Loop.dt * rate; W.to(t); Pen.at(W.x, W.y, W.down); if (stop && stop(W.x, W.y)) { Pen.up(); return true; } } Pen.up(); return false; }
 const front = T => { const i = Live.all.indexOf(T); if (i >= 0) Live.all.splice(i, 1); Live.all.push(T); }; // he's always in front
 
-const Story = { main: new Runner(), side: new Runner(), on: false, over: false,
-  begin() { Live.all.length = 0; Object.assign(this, { on: true, over: false, T: null, M: null, N: null, D: null, stop: null, chair: null, floor: 0, zones: [], z: null, zt: 0, saw: {}, held: 0, told: false, watch: false, free: false, hush: false, bed: false }); Pen.last = 10; Pen.up(); Ink.dark = 0; Voice.stop(); Caps.n = null; this.main.start(page()); this.side.start(null); },
+const Story = { main: new Runner(), side: new Runner(), later: new Runner(), on: false, over: false,
+  begin(day = 0) { Live.all.length = 0; Object.assign(this, { day, folk: [], stare: false, asking: false, land: null, on: true, over: false, T: null, M: null, N: null, D: null, stop: null, chair: null, floor: 0, zones: [], z: null, zt: 0, saw: {}, held: 0, told: false, watch: false, free: false, hush: false, bed: false }); Pen.last = 10; Pen.up(); Ink.dark = 0; Voice.stop(); Caps.n = null; Ink.solid = !!day; this.main.start(day ? monday() : page()); this.side.start(null); this.later.start(null); },
   // something on the page he can read, or get close to. face: what he makes of it. line: what she says about that, once
-  zone(k, x0, y0, x1, y1, face, line, fn) { this.zones.push({ k, x0, y0, x1, y1, face, line, fn, did: false }); },
+  zone(k, x0, y0, x1, y1, face, line, fn) { const z = { k, x0, y0, x1, y1, face, line, fn, did: false }; this.zones.push(z); return z; },
   tick(dt) { if (!this.on) return; const T = this.T; if (T && T.on && T.f > 1e8) { const held = T.mode === 'held', h = held ? T.head : Finger.near() ? [Finger.x, Finger.y] : null, z = h && !this.hush && !this.bed && this.zones.find(z => h[0] > z.x0 - 3 && h[0] < z.x1 + 3 && h[1] > z.y0 - 4 && h[1] < z.y1 + 4) || null; if (z !== this.z) { this.z = z; this.zt = 0; } else if (z) this.zt += dt; const on = z && this.zt > .3; if (on) this.saw[z.k] = true;
       if (held) { T.mask = this.hush ? 'shock' : on ? z.face : T.hung < 1.5 ? 'whee' : 'ok'; T.gaze = on ? [(z.x0 + z.x1) / 2, (z.y0 + z.y1) / 2] : null; if (on && !z.did && (!z.line || !Voice.now)) { z.did = true; if (z.line) Voice.start(z.line); if (z.fn) z.fn(); } else if (T.hung > 3.4 && !this.told && !this.hush && !this.bed && !Voice.now && !on) { this.told = true; Voice.start('t23'); } } }
-    this.main.tick(dt); this.side.tick(dt); if (this.stop && this.stop.gone && !this.side.gen) this.side.start(again(this.stop)); } };
+    this.main.tick(dt); this.side.tick(dt); this.later.tick(dt); if (this.stop && this.stop.gone && !this.side.gen) this.side.start(again(this.stop)); } };
 // somebody's knocked her full stop off
 function* again(s) { yield .45; if (!s.lost) { s.lost = 1; yield* tell('t10'); yield 1.2; } else yield .5; s.x = s.x0; s.y = s.y0; s.r = Math.min(1.15, s.r + .2); s.on = true; s.gone = false; Snd.fx('tap', { v: .7, rate: .8 }); yield .16; Snd.fx('tap', { v: .5, rate: .8 }); const T = Story.T; if (T && T.mode === 'stand' && dist(T.x, T.y, s.x, s.y) < 18) { T.mask = 'shock'; T.hop = 1.6; yield .12; T.hop = 0; yield .4; T.mask = null; } }
 

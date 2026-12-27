@@ -16,8 +16,8 @@ picks = json.loads((V / "picks.json").read_text()) if (V / "picks.json").exists(
 ear = both(hp(38, 2), lambda f: 1 + .585 * f * f / (f * f + 1500. ** 2))
 # how her voice should sit: a curve, and how loud it sounds. she's close to the paper
 CLOSE = both(hp(85, 2), peak(190, .9, 1.12), peak(3000, .8, 1.1), lp(12000, 1))
-KIND = {"t": (CLOSE, -20)}
-MORE = {}  # a line that should be louder or quieter than the rest, in dB
+KIND = {"t": (CLOSE, -20), "m": (CLOSE, -20)}
+MORE = {k: 1.5 for k in ("m04", "m17", "m21", "m24", "m25", "m26", "m29")} | {"m19": -2, "m28": -3}  # louder than the rest, in dB. when she does courtney, she does it properly.
 
 
 def load(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ar", str(SR), "-ac", "1", "-f", "s16le", "-"], capture_output=True).stdout, "<i2").astype(float) / 32768

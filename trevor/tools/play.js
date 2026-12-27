@@ -1,9 +1,10 @@
-// Plays the page without waiting for it, and lays out what it looked like.
+// Plays the page without waiting for it, and lays out what it looked like. Put DAY=monday in front for the other page.
 //   node trevor/tools/play.js idle                          nobody touches anything: how long it takes, and everything that happens
 //   node trevor/tools/play.js idle /tmp/a.png 0,5,20        stills at those seconds
 //   node trevor/tools/play.js pest /tmp/a.png 40,60 desk    somebody who can't leave him alone. also: random. also: small, desk, side
 //   node trevor/tools/play.js "30:him>70,26@3 40:62,29"     at 30 seconds pick him up, carry him there, hold on for 3 seconds. at 40 tap there
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+const DAY = process.env.DAY === "monday" ? 1 : 0;
 const [who = 'idle', out, times, how = 'phone'] = process.argv.slice(2), T = (times || '').split(',').filter(Boolean).map(Number).sort((a, b) => a - b);
 const SIZE = { phone: { viewport: { width: 393, height: 760 }, deviceScaleFactor: +process.env.X || 2 }, small: { viewport: { width: 375, height: 548 }, deviceScaleFactor: 2 }, side: { viewport: { width: 760, height: 393 }, deviceScaleFactor: 1 }, desk: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } }[how];
 (async () => {
@@ -13,7 +14,7 @@ const SIZE = { phone: { viewport: { width: 393, height: 760 }, deviceScaleFactor
   await p.evaluate(require('./people.js'), [who, +process.env.SEED || 5]);
   await p.evaluate(() => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); }); const shots = []; const snap = async t => { await p.evaluate(() => { Loop.show(); Ink.gl.finish(); }); const f = `${out}.${shots.length}.png`; await p.screenshot({ path: f }); shots.push([f, t]); };
   while (T.length && T[0] < 0) { await snap('cover'); T.shift(); }
-  await p.evaluate(() => { Cover.tap(50, 60); Loop.step(1 / 60); Loop.show(); window.T0 = Loop.t; });
+  await p.evaluate(day => { Keep.day = day; Cover.tap(50, 60); Loop.step(1 / 60); Loop.show(); window.T0 = Loop.t; }, DAY);
   let t = 0, over = 0, wall = Date.now();
   while (t < 260 && !over) { const to = T.length ? Math.min(T[0], t + 20) : t + 20; const r = await p.evaluate(to => { while (Loop.t - T0 < to && !Story.over) { PLAYER(1 / 60); Loop.step(1 / 60); } return [Loop.t - T0, Story.over]; }, to); t = r[0]; while (T.length && (t >= T[0] - .001 || r[1])) { await snap(T.shift()); if (!T.length && out) { over = 2; break; } } over = over || r[1]; if (bad.length) break; }
   const log = await p.evaluate(() => Snd.log.map(([t, n]) => [+(t - T0).toFixed(1), n])); if (!out) for (const [a, n] of log) if (/^say|flip|lamp|tink|momlaugh|put/.test(n)) console.log(String(a).padStart(6), n);

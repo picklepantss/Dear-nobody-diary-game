@@ -4,14 +4,25 @@
 
 The owner called the last try (`notebook/`) "meh", and a first redraw of it "scary and weird". What they asked for, in their words: **"natural scribbles of a teen closer to hand drawn stick figure"** and **"I don't want anything that looks like cgi"**.
 
-`trevor/` is one page of that, about two minutes. **They love it:** *"That's amazing!!! I love it exactly! That's the direction I wanted"* (27 December 2026). So how it looks, moves, sounds and plays is settled. Don't redo it, polish it or make it fancier unless they ask. Anything new is made the same way, one page at a time, and shown to them before the next.
+`trevor/` is that. **They love it:** *"That's amazing!!! I love it exactly! That's the direction I wanted"* (27 December 2026). So how it looks, moves, sounds and plays is settled. Don't redo it, polish it or make it fancier unless they ask. New pages are made the same way, **one at a time, and shown to them before the next.**
 
-**In one breath:** her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. The script is `trevor/page1.md`.
+| page | what happens | |
+| --- | --- | --- |
+| **sunday** (`page1.md`) | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. | **Settled.** Don't change a thing |
+| **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | Built. **The owner hasn't played it yet** |
+| tuesday | Every rumor about him shows up on him. He keeps getting cooler and less nice. So does she, and Lou notices. | Not started. Wait for the owner |
+| wednesday | A new kid, who really is Canadian. Everybody asks if he knows Trevor. He looks right at her: "Yeah. We played hockey together." After school he takes her skating and asks why she made him up. | |
+| thursday | She tells everybody a moose killed him. The school holds a memorial in the gym and mom brings a lasagna. Then somebody finds this notebook, with you in it, and you have to hide what you can. | |
+| friday | Mom always knew, and brought the lasagna anyway. A few people turn up for dinner, and there aren't enough chairs. | |
 
+They asked for "teenage drama school... those teen movies and shows with an angsty or sarcastic character narrating her life", and said yes to that week. The risk is that it turns into a normal teen movie, so **we never leave the notebook. School is only ever what she scribbles that night.**
+
+- **She's Dot.** The owner picked it. It's short for Dorothy, which she'd never admit. Courtney calls her Spot. Trevor has got it right every time.
+- **Lou is never a he or a she.** Write around it.
 - **It's stick figures in thin cream gel pen on flat black paper.** Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
 - **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair.
-- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks.
-- **You're a finger.** Pick him up, show him words, sit him down, pull him out of the way. She notices, and says so. If nobody touches anything it still gets to the end.
+- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. Keep everything between 0 and 100 across, or it's cut off on a big screen.
+- **You're a finger.** She notices what you do, and says so. If nobody touches anything it still gets to the end. Trevor's made up, so you can put him anywhere. She was really there, so you can't move her.
 - She never talks over herself, and everything you need to hear can also be seen.
 - Dot's voice is a free stand-in. Ask before paying for a proper one.
 
@@ -22,15 +33,18 @@ node trevor/tools/play.js idle /tmp/a.png 40,98 phone  # stills at those seconds
 node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him up and take him there for 6
 node trevor/tools/touch.js phone                       # real fingers, with an iphone's rules about sound. also: mouse, frame
 node trevor/tools/film.js /tmp/a 90 30 idle            # films it with sound, and says if you can hear her
+DAY=monday node trevor/tools/play.js idle              # play, touch and film all do monday if you ask like this
+node trevor/tools/ways.js                              # monday: every answer she can give, got out of her on purpose
+node trevor/tools/same.js /tmp/old.html                # sunday has to come out the same as it was, pixel for pixel. do this every time
 ```
 
 | in `trevor/src/` | what it is |
 | --- | --- |
 | `hand.js`, `pen.js` | her handwriting; then a pen that presses, skips and flicks |
 | `ink.js` | the flat paper, what's written on it, and how the page sits on the screen |
-| `people.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair |
-| `story.js` | the page in order, and what he makes of things you hold him up to |
-| `sound.js`, `main.js` | sound and voices; the first page and your finger |
+| `people.js`, `school.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair; then everybody at school |
+| `story.js`, `monday.js` | each page in order, and what he makes of things you hold him up to |
+| `sound.js`, `main.js` | sound and voices; the first page, which nights you've read, and your finger |
 
 `notebook/` is the page before it: white ink for mom, black ink that only shows in the light. It's finished with unless the owner brings it up.
 
