@@ -82,42 +82,23 @@ m49	dot	He recycles.	blurting it out, desperate
 m50	dot	He has a girlfriend.	quick, possessive
 m51	dot	He's shy.	making it up, quiet
 m52	dot	I already said that.	hissing at herself, panicked
-u01	dot	Tues...	flat, tired, writing it slowly, gets interrupted
-u02	dot	Trevor. You're in the way.	deadpan, quiet, a bit fond
-u03	dot	Thank you.	dry, quiet
-u04	dot	...day.	flat, finishing a word, writing
 u05	dot	Dear Nobody.	quiet, soft, starting a letter
 u06	dot	That's you.	matter of fact, quiet, a bit shy
 u07	dot	Oh. Hi.	startled, very quiet, soft
 u08	dot	Stop poking yourself.	dry, amused, muttering
-u12	dot	He's not even from the French part.	muttering, annoyed
-u13	dot	That's not how you hide.	dry, muttering
-u14	dot	He's in tenth grade.	flat, disbelief
-u15	dot	Okay. Now he doesn't fit.	muttering, annoyed, a bit impressed
-u16	dot	Where's the wind coming from?	genuinely confused, quiet
-u17	dot	Who are they?	baffled, quiet
-u18	dot	He just falls off things.	dry, flat
-u19	dot	He only got the one arm.	deadpan, quiet
-u20	dot	I said he was nice!	indignant, hushed
-u21	dot	There's a bird on him.	flat, matter of fact
-u22	dot	To who?	sharp, suspicious
-u23	dot	It's been one day.	flat, tired, disbelief
 u31	dot	He doesn't have a license.	muttering, worried
 u32	dot	Okay. I like the bear.	grudging, quiet, fond
 u35	dot	I don't think you can own Canada.	dry, thinking about it
-u48	dot	It's Dot.	very quiet, hurt
 u50	dot	And then Lou came over.	quiet, surprised, soft
-u51	dot	With my half.	very quiet, touched
 u52	dot	And Courtney goes, who's that?	quiet, uneasy, telling it how it happened
 u53	dot	And I said...	stalling, very quiet, ashamed
 u54	dot	Nobody.	very quick, quiet, wants it to be over
-u65	dot	I called. Lou's mom said Lou was out.	flat, quiet, tired
+u65	dot	I called tonight. Lou's mom said Lou was out.	flat, quiet, tired
 u66	dot	Lou hates out.	very quiet, sad, dry
 u67	dot	There's a new kid tomorrow.	changing the subject, flat, tired
 u68	dot	He's from Canada.	flat, slowly realizing something terrible
 u69	dot	Oh no.	very quiet, dawning horror
 u71	dot	Good night, Nobody.	soft, sleepy, fond, like a secret
-u84	dot	Trevor. You're in the way.	quiet, tired, not joking this time
 u91	dot	I didn't draw that.	puzzled, quiet, flat
 u92	dot	Since when do you have a pen?	suspicious, hushed, a bit delighted
 u93	dot	That's an improvement.	dry, pleased, muttering
@@ -126,50 +107,59 @@ u95	dot	I like how you think.	sly, quiet, conspiring
 u96	dot	What did I do?	indignant, hushed
 u97	dot	Okay. I deserve that.	quiet, flat, accepting it
 u98	dot	Not Lou.	quick, quiet, protective
-u99	dot	Don't.	sharp, quiet, caught out
-u100	dot	I said it's nothing.	too quick, tense, quiet
-u101	dot	Today was fine.	too casual, not fine at all, quiet
-u102	dot	That's nothing.	too quick, defensive, quiet
 u103	dot	Anyway.	brisk, changing the subject, quiet
-u104	dot	I just like it.	quiet, smug, satisfied
-u105	dot	Nobody calls me that.	flat, mortified, dry
-u106	dot	Not you.	quick, dry, fond
-u107	dot	Back in one minute.	annoyed, writing it down, muttering
-u108	dot	Don't touch anything.	stern, hushed, like telling off a dog
-u109	dot	It was just Courtney.	a bit out of breath, bored, sitting back down
-u110	dot	What did you do?	slow, suspicious, quiet
-u111	dot	I said don't touch anything.	tired, dry, hushed
-u112	dot	Fine.	giving up, very quiet, a long breath first
-u113	dot	This is what happened.	very quiet, honest, no jokes left
 u115	dot	Not you.	very quiet, ashamed, almost nothing
 u116	dot	It was the bigger half.	very quiet, small, sad, trying to say it like a fact
 u117	dot	Thanks.	very quiet, surprised, touched
 u118	dot	Good night, Lou.	barely a whisper, sorry
-u120	dot	So. I fixed Thursday.	quiet, smug, very pleased with herself
-u121	dot	I told Courtney he can't come to her party.	writing it down, dry, proud of it
 u122	dot	And Courtney goes, so call him.	telling a friend how it happened, then a drop of dread at the end
-u123	dot	He doesn't have a number. He's a drawing.	hushed, panicking, deadpan
-u124	dot	So I made one up.	quick, quiet, pleased with herself, not quite honest
-u125	dot	And he picked up.	hushed, much too casual
-u126	dot	Yes you did.	quick, sharp, hushed
 u127	dot	Is it true you have a motorcycle?	mocking impression of a popular girl, very high pitched, breathless
 u128	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, mumbling
 u129	dot	Did you really fight a bear?	mocking impression of a popular girl, very high pitched, thrilled
 u130	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, bored
 u131	dot	Why can I hear him twice?	impression of a strange, very serious girl, flat, slow
 u132	dot	I said that's just Canada.	quick, panicked, hushed
-u133	dot	And your dad owns it?	mocking impression of a popular girl, very high pitched, gasping
 u134	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, smug
 u135	dot	So you're busy Thursday?	mocking impression of a popular girl, high pitched, disappointed, whiny
 u136	dot	Say yeah.	whispering, desperate, through her teeth
 u137	dot	Nope.	putting on a fake deep voice, cheerful, friendly
-u138	dot	He's free.	dead flat, doomed
-u139	dot	She wants to know what he eats.	tired, disbelief, deadpan
-u140	dot	I didn't make up the number.	very quiet, confessing
-u141	dot	It's the phone by our trash cans.	very quiet, honest, fond
-u142	dot	Lou just picked it up.	quiet, fond, amazed
-u143	dot	Didn't even ask why.	soft, touched
-u144	dot	Ten feet away. Courtney never even looked.	quiet, dry, a bit angry
-u145	dot	Lou didn't know about the party.	very quiet, guilty
-u146	dot	I was going to mention it.	small, defensive, not convincing herself
 u147	dot	I wish I'd thought of that.	muttering, dry, impressed
+u150	dot	Okay. So. This is Trevor.	quiet, dry, starting a story, introducing somebody
+u151	dot	I've been trying to kill him since Sunday.	deadpan, tired, matter of fact
+u152	dot	He's not real.	quiet, plain, admitting it
+u153	dot	And then she told everybody.	flat, horrified, tired
+u154	dot	So now he doesn't exist, and he's more popular than me.	dry, bitter, a bit impressed
+u155	dot	So. Lunch.	flat, bracing herself, starting a story
+u156	dot	That's me.	flat, bored, quick
+u157	dot	They're real. Unfortunately.	deadpan, tired
+u158	dot	That part's not real. I just like it.	quiet, smug, satisfied
+u159	dot	I can't bring Trevor. He's a drawing.	hushed, panicking, deadpan
+u160	dot	So I said he's busy Thursday.	quiet, very pleased with herself
+u161	dot	He doesn't have a phone. He doesn't even have pockets.	hushed, panicking, deadpan
+u162	dot	So I gave her the only number I could think of.	guilty, quick, quiet
+u163	dot	It's the pay phone by the trash cans.	very quiet, confessing, ashamed
+u164	dot	That's Lou. Lou's my best friend.	fond, quiet, warm
+u165	dot	Lou hates phones.	flat, worried, dry
+u166	dot	Pick up. Please. Pick up.	whispering, begging, desperate, through her teeth
+u167	dot	And Lou picked up.	quiet, amazed, relieved
+u168	dot	And Courtney goes, is this Trevor?	telling a friend how it happened, then holding her breath
+u169	dot	I love Lou.	quiet, fond, meaning it
+u170	dot	Then they had questions.	flat, dreading it
+u171	dot	Does your dad really own Canada?	mocking impression of a popular girl, very high pitched, gasping
+u172	dot	Lou says yeah to everything.	quiet, starting to worry
+u173	dot	So I'm going, no. Say no. Say no to something.	whispering, frantic, through her teeth
+u174	dot	And Lou gets it.	quiet, relieved, proud
+u175	dot	Not that one.	horrified whisper, quick
+u176	dot	So he's coming.	dead flat, doomed
+u177	dot	Lou always saves me half.	quiet, soft, touched
+u178	dot	And all I'm thinking is, don't talk.	hushed, tense, fast
+u179	dot	That's Trevor's voice.	hushed, scared, realizing it
+u180	dot	And Lou goes, yeah.	very quiet, sad, slow
+u181	dot	Courtney didn't even look up.	very quiet, flat, ashamed
+u182	dot	So I called the pay phone.	quiet, tired, a bit embarrassed
+u183	dot	Nobody picked up.	flat, sad, very quiet
+u184	dot	Hello?	small, surprised, quiet, on the phone
+u185	dot	Oh. Nobody picked up.	soft, slowly smiling, touched
+u186	dot	I said, nope.	putting on a fake deep voice, louder, annoyed, cheerful
+u187	dot	He's Canadian. That's a hockey stick.	quiet, dry, matter of fact, a bit defensive about her drawing
+u188	dot	It's ten feet away.	very quiet, flat, realizing it's a terrible idea
