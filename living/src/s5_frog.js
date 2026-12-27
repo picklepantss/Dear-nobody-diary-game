@@ -23,7 +23,7 @@ function goodFrog(c) { const S = 5200, P2 = (P, s, o) => pen(c, P, S + s, Object
   // and shading, which she has never once bothered with
   fine(-82, -58, 13, 8, 9, 5.6, 5, 300); fine(-44, -16, 15, 7, 7, 6, .2, 340); fine(-52, -118, 9, 5, 9, 9, 3.6, 380); fine(34, -88, 10, 9, 8, 6, 7.2, 420); fine(62, -46, 9, 8, 4, 5, 8, 460); fine(-98, -128, 5, 4, 4, 4, -3, 480); }
 
-class FirstFrog extends Stage { constructor() { super(195, 0, 1); this.k = new Sketch(c => goodFrog(c), { d: 8.4 }); this.notes = new Notes({ y: 96, size: 33, keep: 1 }); this.facts = []; this.dimless = 1; this.hopT = 0; }
+class FirstFrog extends Stage { constructor() { super(195, 0, 1); this.k = new Sketch(c => goodFrog(c), { d: 7 }); this.notes = new Notes({ y: 96, size: 33, keep: 1 }); this.facts = []; this.dimless = 1; this.hopT = 0; }
   fit() { this.z = Math.min(1.36, V.w / 286, V.h / 530); }
   enter() { this.fit(); L.on = true; L.free = true; L.R = 158; const v = [V.w / 2 - 20, V.h * .5]; L.tx = v[0]; L.ty = v[1]; Snd.set('frogs', .3, { r: 1.5, lp: 5200 }); Snd.set('street', .22); }
   update(dt) { this.cam.z = this.z; this.cam.x = 195; this.cam.y = 30; this.notes.tick(dt); this.popTick(dt); if (this.jump) this.hopT += dt; this.br = this.alive ? 1 + .013 * Math.pow(Math.max(0, Math.sin(G.t * 2.3)), 3) : 1; }

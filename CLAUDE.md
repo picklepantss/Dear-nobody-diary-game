@@ -1,128 +1,124 @@
 # Dear Nobody
 
-Read this first. It overrides every older plan, bible, handoff, agent file and rulebook in this repo. *The Gary Situation*, the toys, the gates, the lie counter and the chapter plan are retired. Don't take tasks or rules from them.
+Read this first. It replaces every older plan, bible, handoff, agent file and rulebook in this repo, and the earlier version of this file, which said the diary must never be playable. That rule is gone. The owner asked for the diary to be reimagined as something you're *in*.
+
+## Where things are
+
+You're on the branch `living-diary`. It's separate on purpose.
+
+- **`main`** is the live website and the original: six entries that play by themselves. Don't touch it from here. Don't merge or publish until the owner has played this and says so.
+- **`living/`** is the new thing. It builds this branch's `index.html`.
+- **`diary/`** is the original's source, unchanged. `old/diary-six-entries.html` is that page exactly as it was, and the new cover links to it ("mon. to fri."). Its own guide is `diary/GUIDE.md`. If the owner wants a change to those six pages, work from that guide.
 
 ## What this is
 
-An animated diary. You open it, turn the pages, and it plays. **It is not a game: no choices, puzzles, toys or gates.** If something touchable ever comes back, it changes nothing in the story.
+The secret diary of Bea Poole, 14, five foot ten, called "beanpole", new in a small canal town in upstate New York, some time before anybody had a phone in their pocket. You are Nobody, who she's writing to.
 
-It's the diary of Bea Poole, 14, tall, awkward, called "beanpole" at school.
+What it should feel like: you found a real girl's diary, got absorbed in it, and remember her later like an old friend. *As Told by Ginger*, *Daria*, *The Wonder Years*, *Wimpy Kid*, for how they make you feel, never for how they look.
 
-**The whole diary lives in `diary/`** and is built into `index.html`, which is the website. Six entries: moving, the plan, monday, tuesday, wednesday, thursday (with friday).
-
-**The best examples are wednesday and thursday.** The owner said "that's amazing exactly" and "I love this so much". Watch them before you write anything: open `index.html?page=wednesday` or `?page=thursday`. When this file and those pages seem to disagree, copy the pages.
+There's one entry so far, **saturday**, about 13 minutes. The script is `living/saturday.md`. **Play it before you write anything.** When this file and the game disagree, copy the game.
 
 ## The one idea
 
-**Bea writes one thing. Her drawing does another.**
+**She has the pen. You have the light.**
 
-There are two characters: Bea, whom we only see as a hand and handwriting, and the drawing of her. Bea says she's fine. The drawing shows what really happened. They fight over the page, and over the pen.
+It's 1:49 in the morning, she's under her blanket with wet hair, writing down what happened tonight. She needs a hand free, so she gives you the flashlight. She can only draw what you're lighting.
 
-- The drawing never talks and never writes words. She acts, and she draws.
-- The words never describe what the drawing is doing. If both say the same thing, cut the words.
-- They can swap sides. On Wednesday the drawing is the honest one until "and i said", and then she's the one trying to hide it.
-- They're the same girl, so they always end up a little closer.
+- It's happening now. The page sketches itself in while she mutters. She draws things badly, scribbles them out, does them again, runs out of room. **No hand and no pen on screen.** The owner asked for that.
+- You never decide who she is or what she writes. You decide what gets looked at, and she does what Bea would do about it.
+- She still writes one thing while her drawing does another. The drawing can't lie for long.
 
-## What makes a page work
+## What makes it worth playing
 
-1. **One small, true, embarrassing thing happened.** Wednesday: he said "he likes you" about his lizard, and she said "you too". No big plot, no lesson, no lost pet.
-2. **Bea denies it in the first line.** "nothing happened today."
-3. **The drawing takes over.** At some point she takes the pen and draws something herself. This is the heart of it, and what she draws is always different.
-4. **What she draws is the joke.** "it was a normal table" gets a table so long that Otis is a speck at the far end. Draw the feeling, exaggerated, as a thing.
-5. **Each action causes the next.** The long table means she has to haul him back in. The hole is there because she needs to hide.
-6. **Stop dead after the punchline.** Nobody moves. A blink. She looks at him, then at you. Don't fill it.
-7. **End warm and small.** No moral. Nobody explains what they learned.
+- **One thing to do, and it means something new in every place.** The light is a toy, then a way to listen, then something to sneak with. It freezes frogs. Then the best thing you can do is switch it off.
+- **Whatever you touch is somebody.** Gary chases the light like a cat. The drawing shoves it out of her face. Hold really still and the frogs come to you. If touching a thing only makes it move, cut it.
+- **What she denies is the only instruction.** *"i did not open that box."* No buttons, hints, meters, scores or collectibles.
+- **You can't be wrong and you can't get stuck.** If nobody touches anything it still plays to the end. Seven pretend people check that (`living/tools/players.js`).
+- **She remembers.** Creaks, puddles and frogs get written down at the end, and she's defensive about them. It changes what she admits, never what happened.
 
-Before building, write the page as a short script of written lines and *(what the drawing does)*. If the words alone are funny but the drawing adds nothing, start again.
+## How to think up another one
 
-## How to think up a page
+1. **Start with what she'd least want written down.** Then ask what she'd write to avoid it.
+2. **Ask what it felt like, and make that a real thing on paper.** Being tall helped for once, so she unfolds until her head is over the clouds.
+3. **Ask what you'd be holding.** Not a flashlight again. One thing, from her world, that only makes sense in this story.
+4. **Find the moment you'd want to do the opposite.** All night you hold the light. Then "turn it off. turn it off."
+5. **Let something true surprise you.** Wood frogs really do freeze solid and get up again.
+6. **Find the ending that was there all along.** There's a small green light on the first page. It isn't explained until the last one.
+7. **Throw out the first idea if you've seen it before.**
 
-This is how Wednesday was found. Use the thinking, not the results.
+Tell it in one breath. *He made her promise to tell nobody, so she tells Nobody.* If that isn't funny or a little painful, find another night.
 
-1. **Start with the moment she'd least want written down.** Not a theme, not a plot. "He said 'he likes you' and I said 'you too'."
-2. **Ask what she'd write to avoid it.** "nothing happened today."
-3. **Ask what it felt like, then make that a real thing on paper.** Lunch felt far apart, so the table is enormous. She wanted to disappear, so there's a hole.
-4. **Take each thing literally and see what it causes.** The drawing has the only black pen, so Bea is stuck with the red one, so she complains about it. The table is too long, so someone has to pull him back.
-5. **Look for the moment they'd swap sides.** The drawing had told the truth all page. What would make even her want to hide it? That gave the best beat: she scribbles out Bea's words.
-6. **Find an ending nobody asked for that was there all along.** "move over." was Bea talking to her drawing. She makes room, and Otis gets in too. His "ok." comes from Tuesday.
-7. **Throw out the first idea if you've seen it before.** The first plot for this story was a lost pet, a lie, a confession and a lesson. The owner called it generic and boring, and was right.
+**Don't make saturday again.** No second flashlight, no second walk in the dark. Change the shape as well: the next one could be four minutes long and happen in one room.
 
-Test: tell it in one breath. "She said 'you too' about a lizard, so her drawing dug a hole and got in." If that isn't funny or a little painful, find another moment.
-
-**Don't make Wednesday again.** No second giant table, no second hole, and she can't steal the pen the same way each time. Maybe Bea hides the pen. Maybe the drawing refuses to be drawn, or won't come out, or is kinder than Bea deserves. Change the shape of the page too: some are loud, some are nearly empty, some are short. What stays the same is the two of them, and that the drawing can't lie for long.
-
-## Bea's voice
+## Bea
 
 Lower case, short, dry, defensive. She corrects herself. She's funny because she's trying not to tell you.
 
-- Like her: "hey. that's my good pen." / "it was a normal table. a NORMAL table." / "i'm taller in real life. it doesn't help."
+- Like her: "it was a normal table. a NORMAL table." / "puddles: 2. accidents." / "he's short. i don't know if i mentioned that."
 - Not her: explaining a feeling, being wise, being quirky on purpose, summing up.
+- **Let her be fourteen.** She's sometimes unfair, vain, wrong about people, and doesn't notice. No lessons, no therapy words, nothing a grown-up writer would be proud of.
 
-About ten short lines a page. Otis is easy-going and says very little. His word is "ok."
-
-## The handwriting tells on her too
-
-The words can't lie for long either. Use one of these on a page at most, and only where it gives something away.
-
-- **Tall.** "i'm *taller* in real life" grows, then shrinks when she adds "it doesn't help." On thursday Otis says "she sounded *tall*", and the word grows and stays that way, while she stands up straighter. That's the longest joke in the diary. Don't use it again cheaply.
-- **Long.** "a NORMAL t a b l e".
-- **Tripping.** "my shoe disagreed" falls off its line.
-- **Tiny.** "new me doesn't talk much."
-- **Which pen.** Red is for crossing out, so "i'm not crossing that out" is written with the crossing-out pen.
-
-**How a page goes also matters.** The first three get screwed up and thrown away. From tuesday on she keeps them, and they turn.
-
-On tuesday, "you were there. you write it." is said to her *drawing*, who fills the blank with a wood frog: frozen solid all winter, awake in spring. Nobody explains it.
+Otis is easy-going and says "ok." Dean is short, blunt, and scared somebody will find out he's kind. Mom laughs one second after the tv does.
 
 ## The look
 
-Keep it exactly as it is: warm tan lined paper, black ink, her handwriting, scribbled-in hair and jeans, glasses too big for her face.
+It's how a teenager draws when nobody's going to see: fast, simple, a bit wrong. Not illustration.
 
-- One black pen. Red is only the pen she's left with, or crossing out.
-- No gradients, glows, particles, confetti, UI, buttons, instructions or captions.
-- Everything visible was drawn by a pen. New things appear stroke by stroke, with the pen touching the line.
-- She has weight: crouch before a jump, bend on landing, hair arriving late, eyes moving before the head.
-- Her hand really holds the pen, and really touches what she pulls or draws. Check this up close.
+- Warm tan lined paper, one black pen, red for crossing out. Hair and jeans scribbled in, glasses too big for her face. At night the dark is her own scribbling, and the light is where the paper shows through.
+- Twelve drawings a second at most, lines that never sit quite still, poses that snap. She has weight: crouch, land, hair arriving late, eyes before head.
+- No gradients, glows, particles, smooth sliding or interface. Everything visible was drawn by a pen, or stuck on with tape. (Subtitles are a tick box on the cover, *written down*, in her own correction pen.)
+- Her words are written at the speed she says them, and stop where she stops. Mouths follow the recordings.
 
-## How to work with the owner
+## The sound
 
-- **One page at a time.** Build it, show it, stop. Wait for the reaction before starting another.
-- **Never add to fix.** The project went bad when "make it better" was answered with more mechanics, more systems and more length. If a page is weak, cut it or replace the idea.
+As important as the picture. Rain through a blanket, a sitcom through a floor, one clarinet that never gets to the end of the song. **No constant music.** Every noise is made from nothing by the scripts in `living/tools`, so there's nothing to license. When somebody speaks the world leans back: each line sits about 10 dB clear of it.
+
+| voice | what it is |
+| --- | --- |
+| Bea | **Recorded.** Leda (Gemini TTS), American, close and muttered. The recipe is in `record.py`. Keep it exactly. |
+| Dean, mom, the driver | **Placeholders**, free voices in `living/voice/standins`. They need casting. |
+
+**Ask the owner before spending anything on voices.** All of Bea in saturday, with second and third takes, cost about 12 cents.
+
+## Working with the owner
+
+- **Show, don't describe.** They decide from something they can play. No long plans, pitch documents or lists of options.
+- **One thing at a time.** Build it, show it, stop, and wait.
+- **Never add to fix.** If something's weak, cut it or replace the idea.
 - **Examples show a feeling.** Don't build them literally. Say in one line what you think they want, then make it.
-- **Show, don't describe.** They decide from something they can watch. No long plans, pitch documents or option lists.
-- Don't launch teams of agents, write bibles or run review rounds unless asked.
-- Don't change a page they love, unless they ask.
-- `main` is the live website. Ask before pushing to it.
+- Don't change something they love unless they ask. Don't launch teams of agents or write bibles.
 
 ## How it's built
 
-One canvas, one timeline, no libraries. **Never edit `index.html`**, it's generated.
+One canvas, no libraries, one file. **Never edit `index.html`**, it's generated.
 
 ```
-python3 diary/tools/build.py                                                  # makes index.html
-node diary/tools/strip.js /tmp/a "WEDNESDAY.K.leap" "WEDNESDAY.K.land" 12 6 310   # 12 stills of a moment, in /tmp/a.png
-node diary/tools/live.js index.html                                           # plays it all in real time at phone size (about 9 minutes)
+python3 living/tools/build.py                       # makes index.html
+node living/tools/pace.js                           # seven pretend people play the whole story, in about 20 seconds
+node living/tools/sheet.js /tmp/a.png donuts 20 40 1 good   # a contact sheet of any moment
+node living/tools/film.js /tmp/a pond 40 good       # films the real page, with sound
+node living/tools/mix.js pond 60                    # can you hear them over the frogs?
 ```
 
-The `node` tools need Playwright with Chromium. **Don't run the old `tools/build.py`** in the root: it would put the old game back on the website. The old game itself is kept in `old/gary-situation.html`.
+The `node` tools need Playwright with Chromium. **On this branch don't run `diary/tools/build.py` or `tools/build.py`**: they would put an older page back in `index.html`.
 
-- `diary/src/diary.html`: the engine (paper, her hand, Bea's body, Otis, sound) and the first four entries.
-- `diary/src/wednesday.js`, `diary/src/thursday.js`: one file per day. Each is a sealed box that brings its own acting, props, music and noises.
-
-| in a day's file | what it does |
+| in `living/` | what it is |
 | --- | --- |
-| `buildWed()` | the script: what is written and drawn, in order (same name in every day). `TXT` writes a line, `W` waits, `K.name = TEND` marks a moment |
-| `poseW(t)` | her acting, as a function of time, hung on the `K` moments |
-| `HS()` | a stroke drawn with the pen in **her** hand. `toTip()` puts her arm and the pen on it |
-| `drawOtisW`, `drawTable`, `drawLizW` | the others and the props: behind her, behind her, in front of her |
-| `handW()` | Bea's real hand, when it does something special with the pen |
-| `heldPen`, `herPenDraw` | the pen while the drawing has it, and when she lets go |
-| `musW`, `sfxW` | which music plays when, and the noises |
+| `src/order.txt` | the order the parts are joined in |
+| `src/core.js`, `ink.js` | sums, springs, noise; then the pen, the scribbled dark, words, sketches that draw themselves |
+| `src/people.js`, `critters.js` | how Bea, Dean, mom, the frogs and Gary are drawn and move |
+| `src/engine.js`, `stage.js`, `hand.js` | the light, the camera, the script runner; the page a scene happens on; what shows when she writes |
+| `src/sound.js` | noises, voices, mouths, captions |
+| `src/s1_page.js` to `s11_last.js` | one file per place. `*script()` is the scene in order: `yield 1` waits a second, `yield* say('a03')` says a line, `yield until(...)` waits for you, always with a time limit |
+| `src/main.js` | the cover, saving, going back in halfway |
+| `voice/lines.tsv` | every spoken line: who, what, how to say it |
+| `tools/record.py`, `voice.py` | record Bea (costs money); then level the takes and measure the mouths |
+| `tools/kit.py`, `frogs.py`, `beds.py`, `fx.py`, `music.py`, `sound.py` | where every noise comes from |
 
-**To add a day:** copy `thursday.js` to a new file and rename its top line. Then add it to `DAYS` and the `?page=` list in `diary.html`, and to the list in `diary/tools/build.py`. Look at stills of every fast moment before showing anyone. They catch floating pens and hands that miss.
+**To change a line:** edit `saturday.md` and `voice/lines.tsv`, record it, run `voice.py`, build, then run `pace.js` and look at the moment with `sheet.js`.
 
-## Still missing
+## Still open
 
-- **Bea's voice on wednesday and thursday.** The first four entries have her recorded voice and these two only have babble, so it changes halfway through. This is the most important thing to fix next. Her voice is **Leda** (Gemini TTS, American). Read each line dry and close, like she's muttering while she writes. Ask the owner before spending anything on it.
-- When recordings go in, writing takes as long as speaking. The `K` moments move by themselves, but the small timings inside `poseW` need checking again.
-- **The sound hasn't been checked by ear.** Ask the owner how it sounds.
+- **Nobody has checked the sound by ear.** It's measured, not heard. Ask the owner.
+- Dean, mom and the driver need real casting.
+- It hasn't been on a real iPhone yet, only on a screen the size of one.

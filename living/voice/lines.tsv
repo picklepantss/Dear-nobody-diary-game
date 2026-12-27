@@ -1,12 +1,12 @@
-id	who	line	direction
-a01	bea	hang on.	Whispering in total darkness, fumbling with something. Hurried, private.
-a02	bea	ow.	Whisper. Tiny. She just bumped her own head and is annoyed about it.
-a03	bea	okay. hi.	Whisper. Settled now. The "hi" is small and a bit shy, like she remembered someone is there.
-a04	bea	can you hold this? i need the hand.	Whisper. Practical, handing something over without ceremony.
+id	who	line	direction	say
+a01	bea	hang on.	Whispering in total darkness, fumbling with something. Hurried, private.	[whispering] hang on.
+a02	bea	ow.	Whisper. Tiny. She just bumped her own head and is annoyed about it.	[whispering] ow.
+a03	bea	okay. hi.	Whisper. Settled now. The "hi" is small and a bit shy, like she remembered someone is there.	[whispering] okay. hi.
+a04	bea	can you hold this? i need the hand.	Whisper. Practical, handing something over without ceremony.	[whispering] can you hold this? i need the hand.
 a05	bea	his watch does that. every hour. in every class.	Low whisper. Flat, long-suffering.
-a06	bea	he likes you.	Whisper. Dry, half amused.
-a07	bea	down here.	Whisper. Calling someone over.
-a08	bea	sorry. that's my hair.	Whisper. Offhand, as if wet hair at two in the morning is normal.
+a06	bea	he likes you.	Whisper. Dry, half amused.	[whispering] he likes you.
+a07	bea	down here.	A real whisper, no voice in it. Calling someone over.	[whispering] down here.
+a08	bea	sorry. that's my hair.	Whisper. Offhand, as if wet hair at two in the morning is normal.	[whispering] sorry. that's my hair.
 a09	bea	i promised i'd tell nobody.	Hushed. Slow, saying it as she writes it. Serious.
 a10	bea	so.	Hushed. One word. She has just thought of the loophole and is pleased with herself.
 a11	bea	dear nobody.	Hushed. Warm, a smile she's trying to hide.
@@ -18,7 +18,7 @@ b04	bea	i'm getting to it.	Hushed. Defensive. About unpacking.
 b05	bea	that's nothing.	Hushed. Too quick.
 b06	bea	ducks.	Hushed. Closing the subject.
 b07	bea	ducks don't go out at ten o'clock at night.	Hushed. Slower. It is starting to bother her.
-b08	bea	it's warm. it's warm, and it's raining.	Whisper. Realizing something enormous. Building.
+b08	bea	it's warm. it's warm, and it's raining.	Whisper. Quick, realizing something enormous. Building, no long pauses.	[whispering] it's warm. it's warm, and it's raining.
 b09	bea	new me has heard of frogs.	Hushed. Firm, reciting a rule. She has not noticed that she left a word out.
 b10	bea	i did not open that box.	Hushed. Firm. Lying.
 b11	bea	i used a lot of tape.	Hushed. Admitting it.
@@ -26,48 +26,48 @@ b12	bea	it fit last spring.	Hushed. A bit wounded. About a raincoat.
 c01	bea	at the old house it was four and nine.	Hushed. Remembering.
 c02	bea	the stairs that creak. i could do them asleep.	Hushed. A small pride.
 c03	bea	i don't know these ones yet.	Hushed. Quieter.
-c04	bea	wait for the laugh.	Whisper. Quick tip, conspiratorial.
-c05	bea	not a sound.	Whisper. Triumphant.
-c06	bea	basically silent.	Whisper. Stretching the truth.
-c07	bea	it's an old house. old houses do that.	Whisper. Blaming the house.
+c04	bea	wait for the laugh.	Whisper. Quick tip, conspiratorial.	[whispering] wait for the laugh.
+c05	bea	not a sound.	Whisper. Triumphant.	[whispering] not a sound.
+c06	bea	basically silent.	Whisper. Stretching the truth.	[whispering] basically silent.
+c07	bea	it's an old house. old houses do that.	Whisper. Blaming the house.	[whispering] it's an old house. old houses do that.
 d01	bea	i was just going to look.	Hushed. Reasonable.
 d02	bea	it smelled like worms. in a good way.	Hushed. Happy, inhaling.
 d03	bea	i don't know who lives in any of these.	Hushed. Plain. A bit lonely.
 d04	bea	except him. we've met.	Hushed. Dry. About a dog.
 d05	bea	oh. i thought it was a kid.	Hushed. Genuinely surprised, softening.
 d06	bea	new me doesn't run.	Hushed. Reciting a rule, already failing at it.
-e01	bea	and then they all stopped.	Whisper. Suspense.
-e02	bea	they do that. you have to hold still.	Barely a whisper. Breath held.
+e01	bea	and then they all stopped.	Whisper. Suspense.	[whispering] and then they all stopped.
+e02	bea	they do that. you have to hold still.	Barely a whisper. Breath held.	[whispering] they do that. you have to hold still.
 e03	beam	hi.	Outdoors at night, breathless, soft. Meeting someone she has missed.
-e04	beam	you're a wood frog. you're a WOOD FROG. you've been frozen since NOVEMBER!	Whisper-shouting with pure joy, words falling over each other.
+e04	beam	you're a wood frog. you're a WOOD FROG. you've been frozen since NOVEMBER!	Whisper-shouting with pure joy, words falling over each other.	[whisper-shouting, thrilled] you're a wood frog. you're a WOOD FROG! [delighted laugh] you've been frozen since NOVEMBER!
 e05	bea	the woods are on one side. the pond's on the other. and in the middle somebody put a road.	Hushed. Explaining it simply. Disapproving at the end.
 e06	bea	you don't squeeze. you just sort of have them.	Hushed. Gentle, expert.
 e07	beam	that's okay. that's normal.	Soft, kind, to a frog that has just peed on her hand.
-e08	bea	there was somebody else.	Whisper. Careful.
+e08	bea	there was somebody else.	Whisper. Careful.	[whispering] there was somebody else.
 e09	beam	what?	Startled, low, into the dark.
 e10	beam	i know that.	Too quick, a bit offended. She did not know that.
-e11	bea	turn it off. turn it off.	Urgent whisper.
-e12	bea	you can see more with it off.	Whisper. Wonder.
-e13	beam	oh.	One soft breath of wonder.
+e11	bea	turn it off. turn it off.	Urgent whisper.	[whispering] turn it off. turn it off.
+e12	bea	you can see more with it off.	Whisper. Wonder.	[whispering] you can see more with it off.
+e13	beam	oh.	Barely voiced. The most beautiful thing she's ever seen. Long and soft.	[a slow, soft breath of wonder] ohh.
 e14	beam	nobody.	Low, into the dark. Playing it safe.
 e15	beam	their hearts stop.	Low, quick, can't help joining in.
-e16	beam	i KNOW.	Low, laughing a little, delighted someone else knows this.
+e16	beam	i KNOW.	Low, laughing a little, delighted someone else knows this.	[laughing under her breath] i KNOW.
 e17	bea	in the dark, nobody's tall.	Hushed. Very simple. She means it.
 e18	bea	and then it was eleven.	Hushed. Ominous.
 e19	bea	and then a car came.	Hushed. Slowing down.
-f01	bea	shh. light. light, light, light!	Panicked whisper. Get the flashlight off now.
-f02	bea	okay.	Whisper. Letting out a held breath.
+f01	bea	shh. light. light, light, light!	Panicked whisper. Get the flashlight off now.	[urgent whisper] shh! light. light, light, light!
+f02	bea	okay.	Whisper. Letting out a held breath.	[slow breath out, whispering] okay.
 f03	bea	it was number four.	Hushed. Flat dread.
 g01	bea	we got most of them.	Hushed. Quiet, steady.
 g02	bea	i'm not drawing that one.	Very quiet. Final.
 g03	bea	we didn't talk about it.	Hushed. Plain.
 g04	beam	i know.	Low, out of breath, standing very still because there is a frog on her head.
-g05	beam	i KNOW it does that.	Low, exasperated, almost laughing.
+g05	beam	i KNOW it does that.	Low, exasperated, almost laughing.	[exasperated, almost laughing] i KNOW it does that.
 h01	bea	he ran out and waved. it didn't slow down.	Hushed, faster, scared.
 h02	bea	he's short. i don't know if i mentioned that.	Hushed. Deeply satisfied, even now.
 h03	bea	so i stood up.	Hushed. Simple. A decision.
-h04	bea	all of it.	Whisper. Quiet and enormous.
-h05	bea	it helped.	Whisper. Amazed. She has waited her whole life to say this.
+h04	bea	all of it.	Whisper. Slow. Quiet and enormous. She is as tall as the sky.	[whispering, very slowly] all... of it.
+h05	bea	it helped.	Whisper. Amazed. She has waited her whole life to say this.	[whispering, amazed] it helped.
 i01	beam	about an hour.	Small, apologetic, soaked.
 i02	bea	it was the bread truck. it had tomorrow's bread in it.	Hushed. Delighted by the fact.
 i03	bea	we ate tomorrow's donuts.	Hushed. Blissful.
@@ -75,29 +75,29 @@ i04	beam	they go back to the pond they were born in.	Quiet, mouth a bit full, wa
 i05	beam	most. some of them end up in a different one.	Quiet. Just a fact.
 i06	beam	nobody knows.	Quiet. Shrugging.
 i07	beam	nothing. they just live there.	Quiet. Halfway through, she hears what she's saying.
-i08	bea	if you hold really still, they come to you.	Barely a whisper.
+i08	bea	if you hold really still, they come to you.	Barely a whisper.	[whispering] if you hold really still, they come to you.
 i09	beam	who's o?	Quiet, curious.
 i10	beam	i KNOW.	Quiet, automatic, tired of hearing it.
 i11	beam	about the frogs?	Quiet, honestly asking. There is a frog sitting on his head.
 i12	beam	okay.	Quiet.
-i13	beam	i'll tell nobody. i promise.	Quiet. A smile starting. She has just noticed something.
-j01	bea	ten.	Whisper. Counting, sure of herself.
-j02	bea	six and five.	Whisper. Concentrating.
-j03	bea	two.	Whisper. Nearly there.
+i13	beam	i'll tell nobody. i promise.	Quiet. A smile starting on 'nobody'. She has just noticed something.
+j01	bea	ten.	Whisper. Counting, sure of herself.	[whispering] ten.
+j02	bea	six and five.	Whisper. Concentrating.	[whispering] six and five.
+j03	bea	two.	Whisper. Nearly there.	[whispering] two.
 k01	bea	he says he did more. he did not do more.	Hushed. Competitive.
 k02	bea	he knows my name.	Hushed. Still surprised.
 k03	bea	so that's everything. you can't tell anybody either.	Hushed. Warm, conspiratorial.
-k04	bea	shh. light.	Whisper. Quick.
-k05	beam	nothing.	Muffled under a blanket, instantly guilty.
-k06	beam	okay.	Muffled, tiny.
-k07	bea	oh no.	Whisper. Looking at her own wrist.
+k04	bea	shh. light.	Whisper. Quick.	[whispering] shh. light.
+k05	beam	nothing.	Muffled under a blanket, instantly guilty.	[muffled] nothing.
+k06	beam	okay.	Muffled, tiny.	[muffled, tiny] okay.
+k07	bea	oh no.	Whisper. Looking at her own wrist.	[whispering] oh no.
 k08	bea	i still have his watch.	Hushed. Slowly working it out.
 k09	bea	i have to give it back.	Hushed. Worse.
 k10	bea	on monday.	Hushed. Worse still.
-k11	bea	in front of people.	Whisper. The worst.
+k11	bea	in front of people.	Whisper. The worst.	[whispering] in front of people.
 k12	bea	his name's dean. i knew that.	Hushed. Offhand, giving something up.
-k13	bea	okay. you can turn it off now.	Whisper. Sleepy.
-k14	bea	goodnight, nobody.	Whisper. Fond. Nearly asleep.
+k13	bea	okay. you can turn it off now.	Whisper. Sleepy.	[quiet yawn, whispering] okay. you can turn it off now.
+k14	bea	goodnight, nobody.	Whisper. Fond. Nearly asleep.	[whispering, sleepy] goodnight, nobody.
 m01	mom	mm.	Asleep, stirring.
 m02	mom	not the blue one.	Asleep, muttering.
 m03	mom	bea? did you eat?	Asleep, automatic, loving.
@@ -133,17 +133,17 @@ v02	driver	...what are those?	The same woman, all the anger gone.
 v03	driver	how long does it take?	Practical.
 v04	driver	well. i'm early.	Kind, dry, deciding something.
 c08	beam	yeah.	Barely breathing. Frozen mid-step in the hall, answering her sleeping mom. Very small.
-a13	bea	okay. no.	Whisper. Giving up on a lie she just drew.
-a14	bea	fine.	Whisper. Grudging.
+a13	bea	okay. no.	Whisper. Giving up on a lie she just drew.	[whispering] okay. no.
+a14	bea	fine.	Whisper. Grudging.	[whispering] fine.
 b13	bea	no. my legs go on a bit longer than that.	Hushed. Concentrating on a drawing. Matter of fact.
 b14	bea	unfortunately.	Hushed. Flat. Dry.
 b18	bea	never.	Hushed. Quick. Squeezing in the word she forgot.
-r01	bea	stop wiggling it.	Whisper. Bossy, not really annoyed.
-r02	bea	i'm writing this in the dark, you know.	Whisper. Dry. The light has wandered off.
-r03	bea	are you asleep?	Whisper. Checking.
+r01	bea	stop wiggling it.	Whisper. Bossy, not really annoyed.	[whispering] stop wiggling it.
+r02	bea	i'm writing this in the dark, you know.	Whisper. Dry. The light has wandered off.	[whispering] i'm writing this in the dark, you know.
+r03	bea	are you asleep?	Whisper. Checking.	[whispering] are you asleep?
 r04	bea	hm.	A tiny thoughtful hum while drawing.
-r05	bea	there.	Whisper. Pleased, finishing a drawing.
+r05	bea	there.	Whisper. Pleased, finishing a drawing.	[whispering] there.
 f04	bea	he wasn't making that face. i just always draw him like that.	Hushed. Correcting herself. Fair to him, against her will.
-f05	bea	great.	Whisper. Flat. The pen has skidded right across her drawing.
+f05	bea	great.	Whisper. Flat. The pen has skidded right across her drawing.	[whispering] great.
 i14	bea	i can't do hands.	Hushed. Annoyed with her own drawing. Practical.
-k15	bea	shh.	The smallest whisper there is. Fond. To a frog.
+k15	bea	shh.	The smallest whisper there is. Fond. To a frog.	[softest whisper] shh.

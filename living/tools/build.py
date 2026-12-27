@@ -31,6 +31,8 @@ def voices():
     rows = [l.split("\t") for l in (HERE / "voice" / "lines.tsv").read_text().strip().split("\n")[1:]]
     f = HERE / "voice" / "out" / "lengths.json"
     long = json.loads(f.read_text()) if f.exists() else {}
+    f = HERE / "voice" / "out" / "mouths.json"
+    mouths = json.loads(f.read_text()) if f.exists() else {}
     lines, vox = {}, {}
     for r in rows:
         i, who, s = r[0], r[1], r[2]
@@ -39,6 +41,7 @@ def voices():
         if p.exists():
             vox[i] = b64(p)
             lines[i]["d"] = long.get(i)
+            lines[i]["m"] = mouths.get(i)
     return lines, vox
 
 
