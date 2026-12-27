@@ -12,7 +12,7 @@ function thin(p, e = .16) { const n = p.length / 2, on = new Uint8Array(n), todo
 
 const Yours = { lines: [], clouds: [], n: 0, press: 0, begin() { this.lines = []; this.clouds = []; this.n = this.press = 0; Finger.mark = null; },
   // who's getting rained on
-  tick(dt) { const wet = this.clouds.filter(c => c.raining); this.press = approach(this.press, 0, 16, dt); Snd.set('rain', wet.length ? .3 : 0, { r: wet.length ? 3 : 1.6, pan: wet.length ? wet[0].mid / 100 - .5 : null });
+  tick(dt) { const wet = this.clouds.filter(c => c.raining); this.press = approach(this.press, 0, 16, dt); Snd.set('rain', wet.length && !Cover.on ? .3 : 0, { r: wet.length ? 3 : 1.6, pan: wet.length ? wet[0].mid / 100 - .5 : null });
     for (const p of Story.cast) { const c = wet.find(c => c.wets.has(p)); if (c) { p.rain = (p.rain || 0) + dt; p.wet = Math.min(1, (p.wet || 0) + dt * .9); if (p.rain > .3 && !c.told.has(p)) { c.told.add(p); Story.rained(p, c); } } else if (p.wet) { p.rain = 0; p.wet = Math.max(0, p.wet - dt * .07); } } } };
 
 // the line you're in the middle of

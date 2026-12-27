@@ -147,6 +147,50 @@ def _():
 def _():
     d = .17; ph = 2 * np.pi * np.cumsum(env(d, (0, 290), (.016, 560), (.05, 1120), (d, 1240))) / SR; return at(d, (0, (np.sin(ph) + .16 * np.sin(2 * ph)) * env(d, (0, 0), (.003, 1), (.034, .62), (.08, .07), (d, 0)), 1), (0, filt(white(.03, 72), both(hp(1800, 1), lp(7000, 1))) * hit(.03, .005), .5))
 
+# rain, if it was drawn: a lot of very small pen taps, on paper, with a bit of real rain behind them. it goes round
+@noise("rain", 4, 1)
+def _():
+    d = 3.4; r = R(80); o = np.zeros(n_(d)); tap = [filt(white(.03, 800 + i), bp(f, 1.2)) * hit(.03, g, .0004) for i, (f, g) in enumerate(((2300, .0032), (3100, .0026), (4300, .002), (1500, .005), (5600, .0016), (1900, .004)))]
+    for i in range(620):
+        x = tap[int(r.integers(6))] * (.12 + .88 * r.random() ** 3); a = int(r.random() * len(o)); k = min(len(x), len(o) - a); o[a:a + k] += x[:k]; o[:len(x) - k] += x[k:]
+    return o + filt(white(d, 81), both(bp(1700, .5), hp(420, 1), lp(6200, 1)), circ=True) * .035 * (.75 + .5 * wander(d, 1.6, 82))
+# everything after this is downstairs, so it comes up through the floor
+floor = lambda x, hz=820: filt(x, both(lp(hz, 1.4), hp(95, 1), peak(240, 1.2, 1.7), peak(520, 1.6, 1.4)))
+# a phone with a bell in it
+@noise("ring", 4)
+def _():
+    d = 1.75; o = np.zeros(n_(d)); r = R(83); bell = lambda f, s: modes(.5, (f, 1, .16), (f * 2.76, .5, .07), (f * 5.4, .25, .03), (f * .5, .3, .1), s=s) + filt(white(.5, s), bp(3000, 1)) * hit(.5, .0015) * .4
+    A, B = bell(1180, 1), bell(1490, 2)
+    for i in range(25): x = (A if i % 2 else B) * (.8 + .3 * r.random()); a = n_(.01 + i * .046); k = min(len(x), len(o) - a); o[a:a + k] += x[:k]
+    return floor(o, 1250) * env(d, (0, 1), (1.3, .9), (d, 0))
+# mom, but only the tune of it. do-ro-thy. phone.
+@noise("yell", 4)
+def _():
+    d = 1.6; f = env(d, (0, 300), (.05, 392), (.22, 400), (.27, 330), (.36, 322), (.4, 350), (.5, 300), (.66, 262), (.78, 330), (.86, 440), (1.06, 452), (1.3, 370), (d, 300)) * (1 + .012 * np.sin(2 * np.pi * 5.6 * T(d))) * (1 + .02 * (wander(d, 30, 84) - .5)); ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
+    g = env(d, (0, 0), (.03, 1), (.2, .95), (.255, .25), (.29, .7), (.36, .62), (.385, .25), (.42, .85), (.55, .75), (.7, 0), (.775, 0), (.81, .12), (.85, 1), (1.12, 1), (1.32, .45), (1.42, .3), (1.5, 0), (d, 0)); F1, F2 = env(d, (0, 620), (.12, 800), (.3, 700), (.44, 640), (.7, 600), (.8, 620), (.9, 880), (1.2, 760), (d, 500)), env(d, (0, 1200), (.12, 950), (.3, 1300), (.46, 2100), (.7, 2200), (.8, 1000), (.9, 980), (1.2, 850), (d, 1500))
+    at_ = lambda t: min(len(F1) - 1, max(0, int(t * SR))); x = moving(saw + white(d, 85) * .05, lambda q, t: .9 / np.sqrt(1 + ((q - F1[at_(t)]) / 90) ** 2) + .45 / np.sqrt(1 + ((q - F2[at_(t)]) / 130) ** 2) + .06); return floor(soft(filt(x, tilt(7)) * g * 1.4, 1.3), 1500)
+# her, on the stairs. going away, and then coming back
+def feet(d, hits, seed):
+    r = R(seed); Q = []
+    for i, (t, g) in enumerate(hits):
+        f = 82 * r.uniform(.88, 1.14); Q.append((t, tone(.3, f * 1.5, f * .8, .4) * hit(.3, .05, .003) * .5 + modes(.3, (f * 2.7, .6, .034), (f * 5.3, .8, .026), (f * 7.9, .6, .018), (f * 12.4, .3, .01), s=seed + i) * 1.1 + filt(white(.3, seed + 30 + i), both(lp(2200, 1.5), hp(380, 1))) * hit(.3, .016) * 2.6, g))
+        if i in (2, 5): k = .16; ph = 2 * np.pi * np.cumsum(env(k, (0, 420), (.07, 520), (k, 470)) * (1 + .03 * wander(k, 90, i))) / SR; Q.append((t + .03, filt(np.sign(np.sin(ph)) * (wander(k, 140, seed + i) > .45), bp(900, 1.4)) * env(k, (0, 0), (.03, .5), (.1, .35), (k, 0)), g * .16))
+    return at(d, *Q)
+@noise("stairsdn", 4)
+def _(): t = [0]; [t.append(t[-1] + w) for w in (.3, .24, .2, .19, .18, .185, .18, .2, .21)]; return feet(2.3, [(a, .95 * .76 ** i) for i, a in enumerate(t)], 86)
+@noise("stairsup", 4)
+def _(): t = [0]; [t.append(t[-1] + w) for w in (.19, .18, .185, .18, .19, .2, .22, .27)]; return feet(2.1, [(a, .16 * 1.24 ** i) for i, a in enumerate(t)], 87)
+# he can smell a sandwich
+@noise("sniff", 4)
+def _():
+    d = .78; s = lambda l, f, i: moving(white(l, i), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / (f * (1 + .7 * max(0, t) / l)))) ** 2 / .55)) * env(l, (0, 0), (l * .5, .8), (l * .86, 1), (l, 0)); return at(d, (0, s(.1, 1300, 88), .7), (.17, s(.1, 1450, 89), .8), (.36, s(.3, 1150, 90), 1))
+# a wet bear
+@noise("shake", 4)
+def _():
+    d = 1.0; r = R(91); t = T(d); w = np.abs(np.sin(2 * np.pi * (5.2 * t + 1.6 * t * t))) ** 2.2; flap = filt(white(d, 92), both(bp(620, .6), lp(2600, 1))) * w; o = flap * env(d, (0, 0), (.06, 1), (.6, .9), (.84, .3), (d, 0))
+    for i in range(70): a = r.random() ** .8 * .86; x = filt(white(.03, 900 + i), bp(r.uniform(1800, 5200), 1.3)) * hit(.03, .0022) * .5 * r.random() ** 2; k = n_(a); m = min(len(x), len(o) - k); o[k:k + m] += x[:m] * (1.1 - a)
+    return o
+
 def out(name):
     f, p, loop = N[name]; x = f(); x = x / np.abs(x).max() * .8; info = {"p": p, "d": round(len(x) / SR, 3)}
     if loop: info["o"] = round(len(x) / SR, 5); x = cat([x, x[:n_(.7)]]) # it carries on past the end a bit, so the join can be blended

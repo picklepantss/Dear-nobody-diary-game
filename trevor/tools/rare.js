@@ -2,37 +2,29 @@
 //   node trevor/tools/rare.js
 const { chromium } = require('playwright'), path = require('path'); let bad = 0;
 (async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const one = async (name, id, said, code) => { const p = await b.newPage({ viewport: { width: 393, height: 760 }, deviceScaleFactor: 1 }), err = []; p.on('pageerror', e => err.push(e.message)); await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '../index.html')));
-    const r = await p.evaluate(([code, said]) => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); Ink.settle = Ink.awake = () => {}; Keep.day = 2; if (said) Keep.said = said; Cover.tap(50, 60); while (!Story.T) Loop.step(1 / 60);
+  // ids: what she should say, in that order. code: what you do
+  const one = async (name, ids, code) => { const p = await b.newPage({ viewport: { width: 393, height: 760 }, deviceScaleFactor: 1 }), err = []; p.on('pageerror', e => err.push(e.message)); await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '../index.html')));
+    const r = await p.evaluate(code => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); Ink.settle = Ink.awake = Ink.more = () => {}; Keep.day = 2; Cover.tap(50, 60); while (!Story.T) Loop.step(1 / 60);
       const S = Story, step = n => { for (let i = 0; i < n * 60; i++) Loop.step(1 / 60); }, ev = (x, y) => ({ pointerId: 1, pointerType: 'touch', clientX: View.ox + x * View.s, clientY: View.oy + (y + View.sy) * View.s }), till = (f, n = 200) => { const t = Loop.t; while (!f() && Loop.t - t < n && !S.over) Loop.step(1 / 60); return f(); };
-      const drag = (a, z, secs = .5, hold = .25) => { Finger.down(ev(...a)); for (let i = 1; i <= secs * 60; i++) { const k = i / (secs * 60); Finger.move(ev(a[0] + (z[0] - a[0]) * k, a[1] + (z[1] - a[1]) * k)); Loop.step(1 / 60); } step(hold); Finger.up(ev(...z)); }, tap = (x, y) => { Finger.down(ev(x, y)); step(.05); Finger.up(ev(x, y)); };
-      const W = k => S.words.find(w => w.on && w.mode === 'lie' && w.what === k), up = g => [g[0], g[1] + 9], him = () => up(S.T.at(0, -17)), on = p => up([p.head[0], p.head[1] + 5]), ink = t => { let g = null; for (const s of t.S) if (s.kind !== HIDE) for (let i = 0; i < s.p.length; i += 2) { g = g || [s.p[i], s.p[i + 1]]; if (nearest(t.w.who, s.p[i] + 1, s.p[i + 1]) === t && nearest(t.w.who, s.p[i] - 1, s.p[i + 1] + 1) === t) return [s.p[i], s.p[i + 1]]; } return g; }, off = (t, z) => drag(ink(t), z, .4, .1), last = () => S.T.things[S.T.things.length - 1], lunch = () => till(() => S.T.wears('fun') && !Voice.now && !S.next && S.T.mode === 'stand'), first = () => till(() => S.asked);
-      const out = new Function('S,step,till,drag,tap,W,up,him,on,ink,off,last,lunch,first,ev', code)(S, step, till, drag, tap, W, up, him, on, ink, off, last, lunch, first, ev); step(7); return { out, said: Snd.log.filter(l => /^say/.test(l[1])).map(l => l[1].split(' ')[1]) }; }, [code, said]).catch(e => { err.push(e.message.split('\n')[0]); return { said: [] }; });
-    const yes = r.said.includes(id) && !err.length; if (!yes) bad++; console.log(yes ? 'ok  ' : 'NO  ', id, name, yes ? '' : JSON.stringify(r.out || '') + ' ' + r.said.slice(-6).join(' ') + ' ' + err.join(' ')); await p.close(); };
-  const strip = `till(() => S.mom && S.nahs && S.sweater.mode === 'lie' && !Voice.now); for (const k of ['crown', 'bear', 'bike']) { const t = S.T.things.find(t => t.k === k); off(t, [{ crown: 20, bear: 45, bike: 70 }[k], 158]); step(.8); }`;
+      const line = (path, secs = .5) => { Finger.down(ev(...path[0])); const n = path.length - 1, m = Math.round(secs * 60); for (let i = 1; i <= m; i++) { const k = Math.min(n - 1e-6, i / m * n), a = path[Math.floor(k)], b = path[Math.floor(k) + 1], u = k % 1; Finger.move(ev(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)); Loop.step(1 / 60); } Finger.up(ev(...path[n])); }, tap = (x, y) => { Finger.down(ev(x, y)); step(.05); Finger.up(ev(x, y)); };
+      const cloud = p => { const [x, y] = p.head; line([[x - 8, y - 17], [x - 4, y - 20], [x + 3, y - 21], [x + 8, y - 17], [x + 3, y - 15], [x - 8, y - 16.6]], .6); }, moustache = p => { const [x, y] = p.head, k = p.s; line([[x - 3.6 * k, y + 3 * k], [x - 1.6 * k, y + 1.6 * k], [x, y + 2.2 * k], [x + 1.6 * k, y + 1.6 * k], [x + 3.6 * k, y + 3 * k]], .35); }, calm = () => till(() => !Voice.now && !S.next), nowhere = () => { line([[70, 60], [80, 62], [88, 59]], .4); calm(); step(.3); calm(); };
+      const lunch = () => till(() => S.girls && S.girls.length === 3 && S.girls[2].f > 1e8 && S.said && !Voice.now && S.stare), pull = () => { till(() => S.wool && S.wool.loose && !S.wool.busy && !S.fixing); line([S.wool.e.slice(), [60, 90], [20, 80], [80, 100]], 1); step(1.5); calm(); };
+      const out = new Function('S,step,till,line,tap,cloud,moustache,calm,nowhere,lunch,pull', code)(S, step, till, line, tap, cloud, moustache, calm, nowhere, lunch, pull); step(7); return { out, said: Snd.log.filter(l => /^say/.test(l[1])).map(l => l[1].split(' ')[1]) }; }, code).catch(e => { err.push(e.message.split('\n')[0]); return { said: [] }; });
+    let i = -1; const yes = ids.every(id => (i = r.said.indexOf(id, i + 1)) >= 0) && !err.length; if (!yes) bad++; console.log(yes ? 'ok  ' : 'NO  ', ids.join(' ').padEnd(12), name, yes ? '' : JSON.stringify(r.out || '') + ' ' + r.said.slice(-6).join(' ') + ' ' + err.join(' ')); await p.close(); };
   await Promise.all([
-    one('poke your own name in the eye', 'u08', null, `till(() => S.N && S.N.awake === 2 && !Voice.now); tap(...S.N.head);`),
-    one('put a word on your own name', 'u75', null, `first(); drag(S.asked.head, up(S.N.head)); return S.N.things.length;`),
-    one('throw one off the page', 'u74', null, `first(); const w = S.asked; Finger.down(ev(...w.head)); for (let i = 0; i < 20; i++) { Finger.move(ev(w.x + 7, 112)); Loop.step(1 / 60); } for (let i = 0; i < 8; i++) { Finger.move(ev(56 + i * 9, 112)); Loop.step(1 / 60); } Finger.up(ev(119, 112)); step(4); return [w.mode, w.x, w.big];`),
-    one('take one off him', 'u76', null, `till(() => S.T.things.length === 1 && Loop.t - last().t0 > 2 && !Voice.now); off(last(), [20, 120]);`),
-    one('take everything off him', 'u72', null, `till(() => S.T.things.length > 4 && Loop.t - last().t0 > 2 && !S.T.trip && S.T.mode === 'stand'); S.helps = false; let n = 0; while (S.T.things.length && n++ < 20) { off(last(), [15 + n * 8, 160]); step(.8); } return [n, S.T.things.length];`),
-    one('one off and on again when he has seven', 'u73', null, `lunch(); till(() => S.said.u73 === false && !Voice.now, 20); const t = S.T.things.find(t => t.k === 'crown'); off(t, [20, 60]); step(1); drag(W('crown').head, him()); return S.T.things.map(t => t.k);`),
-    one('married, and to the bear', 'u79', ['girl', 'tall', 'nice'], `till(() => S.T.wears('bear') && S.T.wears('girl')); return S.T.things.map(t => t.k);`),
-    one('put one on courtney', 'u41', null, `lunch(); step(.8); off(last(), on(S.girls[0]));`),
-    one('put one on dot', 'u78', null, `lunch(); off(S.T.things.find(t => t.k === 'crown'), on(S.me)); return S.me.things.map(t => t.k);`),
-    one('put one on lou', 'u77', null, `till(() => S.lou && S.lou.f > 1e8 && S.whole && !Voice.now); drag(S.T.at(0, -14), [75, 70], .6, .8); till(() => !S.whole && !Voice.now && S.T.mode === 'stand', 20); off(S.T.things.find(t => t.k === 'crown'), on(S.lou)); return S.lou.things.map(t => t.k);`),
-    one('the sweater, straight away', 'u87', null, `till(() => S.sweater && S.sweater.f > 1e8 && S.T.mode === 'stand' && !S.T.trip); drag(S.sweater.head, him()); return [S.nahs, S.T.wears('sweater')];`),
-    one('take enough off him and he wants the sweater', 'u43', null, `${strip} drag(S.sweater.head, him()); return [S.T.cool, S.T.things.map(t => t.k)];`),
-    one('pick him up when he\'s huge', 'u83', null, `till(() => S.whole && S.T.mode === 'stand' && !Voice.now); drag(S.T.at(0, -14), [70, 80], .6, 1);`),
-    one('get him out of lou\'s way', 'u85', null, `till(() => S.whole && S.T.mode === 'stand'); drag(S.T.at(0, -14), [70, 80], .6, .3); return S.whole;`),
-    one('he\'s nice, so he moves', 'u49', null, `${strip} drag(S.sweater.head, him()); till(() => S.half, 60); till(() => S.spot, 30);`),
-    one('you move him before she asks', 'u85', null, `till(() => S.lou && S.lou.f > 1e8 && S.half && Voice.now && Voice.now.id === 'u40'); drag(S.T.at(0, -14), [70, 80], .5, .2);`),
-    one('put nice on lou', 'u90', null, `till(() => S.asked && S.asked.what === 'kind', 260); drag(S.asked.head, on(S.lou), .8); till(() => S.T.wears('kind'), 20); return S.T.wears('kind');`),
-    one('put nice on dot', 'u89', null, `till(() => S.asked && S.asked.what === 'kind', 260); drag(S.asked.head, on(S.me), .8); till(() => S.T.wears('kind'), 20); return S.T.wears('kind');`),
-    one('give him nice', 'u88', null, `till(() => S.asked && S.asked.what === 'kind', 260); tap(...S.asked.head);`),
-    one('put your name on dot, and leave it there', 'u59', null, `till(() => S.grab); step(1); drag(S.N.head, up([S.me.x, S.me.y - 20]), .8); const m = S.N.mode; till(() => S.who, 40); return [m, S.who, S.me.on, S.lou.on];`),
-    one('put your name on courtney', 'u41', null, `till(() => S.grab); step(4); drag(S.N.head, on(S.girls[0]), .8); till(() => S.who, 40); return S.who;`),
-    one('put your name on trevor', 'u60', null, `till(() => S.grab); till(() => S.T.mode === 'stand' && S.T.y > 170, 9); drag(S.N.head, him(), .8); return S.N.mode;`),
-    one('leave it on, and she says please', 'u57', null, `till(() => S.grab); step(12);`),
-    one('put him down next to it and he lifts it', 'u61', null, `till(() => S.grab); step(1.4); drag(S.T.at(0, -14), [S.lou.x - 22, 160], .4, .1); const a = Loop.t; till(() => S.who, 20); return Loop.t - a;`),
+    one('poke your own name in the eye', ['u08'], `till(() => S.N && S.N.awake === 2 && !Voice.now); tap(...S.N.head);`),
+    one('move him out of the title before she asks', ['u01', 'u04'], `till(() => S.T.f > 1e8); step(.4); line([S.T.at(0, -17), [80, 60]], .5); step(6); return Snd.log.some(l => l[1].startsWith('say u02'));`),
+    one('draw something', ['u91', 'u92'], `lunch(); nowhere(); step(2);`),
+    one('draw on courtney', ['u91', 'u92', 'u93'], `lunch(); nowhere(); step(2); calm(); moustache(S.girls[1]); return S.girls.map(g => (g.mine || []).length);`),
+    one('draw on dot', ['u94'], `lunch(); nowhere(); step(2); calm(); moustache(S.me); return (S.me.mine || []).length;`),
+    one('rain on courtney', ['u95'], `lunch(); cloud(S.girls[1]); step(3); return Yours.clouds.length;`),
+    one('rain on dot', ['u96'], `lunch(); cloud(S.me); step(3);`),
+    one('rain on her once she\'s told you', ['u113', 'u97'], `till(() => S.truth && !Voice.now); step(.2); cloud(S.me); step(3);`),
+    one('rain on her at the end', ['u66', 'u97'], `till(() => S.truth && !S.hush && S.said && Snd.log.some(l => l[1].startsWith('say u66')) && !Voice.now); cloud(S.me); step(3);`),
+    one('rain on lou', ['u51', 'u98'], `till(() => S.lou && S.lou.constructor.name === 'LouUp' && !S.lou.way && Voice.now && Voice.now.id === 'u51'); cloud(S.lou); step(3);`),
+    one('pull the loose end', ['u99'], `lunch(); pull();`),
+    one('and again. and again', ['u99', 'u100'], `lunch(); pull(); pull(); pull(); return S.wool.times;`),
+    one('draw while she\'s out of the room', ['u109', 'u110', 'u111'], `till(() => S.away); step(2); line([[20, 60], [70, 64], [30, 70]], .6); till(() => !S.away); step(6);`),
+    one('leave it all alone while she\'s out', ['u109', 'u111'], `till(() => S.away); till(() => !S.away); step(6); return 1;`),
+    one('draw her a roof', ['u66', 'u117'], `till(() => S.truth && !S.hush && Yours.clouds.some(c => c.hers && c.raining)); line([[48, 138], [61, 129], [74, 138]], .6); step(8);`),
   ]); await b.close(); console.log(bad ? bad + ' never came out' : 'she says every one of them'); process.exit(bad ? 1 : 0); })();
