@@ -32,7 +32,9 @@ class Word extends Person {
   out_() { if (this.hole) this.hole.has = this.hole = null; }
   pick() { this.out_(); this.mode = 'held'; front(this); this.hung = 0; this.not = this.to = null; this.vx = this.vy = 0; this.hop = 0; if (!this.loose) { this.loose = true; } Snd.fx('slip', { v: .16, rate: 1.7 }); Snd.fx('tap', { v: .2, rate: 1.8 }); }
   // if he's standing in front of one, it's him you meant
-  let() { const S = Story, h = !S.hush && !(S.T.on && hits(S.T, this.x, this.y)) && S.holes.find(h => !h.has && Math.abs(this.x - h.x) < Math.max(7, h.w * .5 + 2) && Math.abs(this.y + this.mid - h.y) < 5); if (h) { this.hole = h; h.has = this; this.mode = 'lie'; this.since = Loop.t; Snd.fx('tap', { v: .4, rate: 1.4, pan: this.x / 100 - .5 }); S.fill(this, h); return; } if (S.hush && this !== S.N && this !== S.sweater) this.bye = true; this.mode = 'fly'; this.vx = clamp(this.vx * .8, -130, 130); this.vy = clamp(this.vy * .7, -150, 60); this.fl = this.rest(); this.bump(); }
+  let() { const S = Story, h = !S.hush && !(S.T.on && hits(S.T, this.x, this.y)) && S.holes.find(h => !h.has && (h.was === this || !h.was.on || h.was.mode !== 'lie' || dist(h.was.x, h.was.y, h.x, h.y - h.was.mid) > 4) && Math.abs(this.x - h.x) < Math.max(7, h.w * .5 + 2) && Math.abs(this.y + this.mid - h.y) < 5); if (h) { this.hole = h; h.has = this; this.mode = 'lie'; this.since = Loop.t; Snd.fx('tap', { v: .4, rate: 1.4, pan: this.x / 100 - .5 }); S.fill(this, h); return; } if (S.hush && this !== S.N && this !== S.sweater) this.bye = true; this.mode = 'fly'; this.vx = clamp(this.vx * .8, -190, 190); this.vy = clamp(this.vy * .7, -190, 60);
+    // let go and it's on the next line. throw it and it goes somewhere
+    const y = this.y; this.y = Math.min(170, y + Math.max(0, Math.hypot(this.vx, this.vy) - 40) * .2); this.fl = Math.max(y, this.rest()); this.y = y; this.bump(); }
   drop(vx = 0, vy = 0) { this.out_(); this.loose = true; this.mode = 'fly'; this.vx = vx; this.vy = vy; this.fl = this.rest(); }
 }
 // is this on top of them?
