@@ -9,7 +9,7 @@ The owner called the last try (`notebook/`) "meh", and a first redraw of it "sca
 | page | what happens | |
 | --- | --- | --- |
 | **sunday** (`page1.md`) | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. | **Settled.** Don't change a thing |
-| **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | Built. **The owner hasn't played it yet** |
+| **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | **They love it too:** *"I'm loving this soo much you did a great job!!!"* Leave it alone |
 | tuesday | Every rumor about him shows up on him. He keeps getting cooler and less nice. So does she, and Lou notices. | Not started. Wait for the owner |
 | wednesday | A new kid, who really is Canadian. Everybody asks if he knows Trevor. He looks right at her: "Yeah. We played hockey together." After school he takes her skating and asks why she made him up. | |
 | thursday | She tells everybody a moose killed him. The school holds a memorial in the gym and mom brings a lasagna. Then somebody finds this notebook, with you in it, and you have to hide what you can. | |
@@ -23,6 +23,7 @@ They asked for "teenage drama school... those teen movies and shows with an angs
 - **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair.
 - The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. Keep everything between 0 and 100 across, or it's cut off on a big screen.
 - **You're a finger.** She notices what you do, and says so. If nobody touches anything it still gets to the end. Trevor's made up, so you can put him anywhere. She was really there, so you can't move her.
+- **Their question after monday:** *"will it mostly be a passive watch? Can play and watch work together ??"* Fair. If you don't touch anything, monday is 146 seconds and she only stops and waits for you for 13 of them, when the girls ask what he's like. That's also the best part. They've been told that and offered a tuesday where she gets stuck and needs you a lot more. Wait for their answer.
 - She never talks over herself, and everything you need to hear can also be seen.
 - Dot's voice is a free stand-in. Ask before paying for a proper one.
 
