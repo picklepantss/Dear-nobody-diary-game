@@ -109,13 +109,9 @@ u24	dot	All day, people kept coming up to me.	tired, dry, telling a story at nig
 u25	dot	To tell me about my own boyfriend.	deadpan, sarcastic
 u26	dot	I heard he has a motorcycle.	mocking impression of a gossipy boy, fake low voice, impressed
 u27	dot	My cousin saw him fight a bear.	mocking impression of an excited kid, breathless, nasal
-u28	dot	He wrote a song about you, right?	mocking impression of a dreamy girl, breathy, sighing
-u29	dot	Isn't he, like, nineteen?	mocking impression of a scandalized girl, gossipy
 u30	dot	His dad owns Canada.	mocking impression of a know-it-all boy, very sure of himself
 u31	dot	He doesn't have a license.	muttering, worried
 u32	dot	Okay. I like the bear.	grudging, quiet, fond
-u33	dot	Please don't let him play it.	hushed, dreading it
-u34	dot	He's sixteen!	indignant, hushed
 u35	dot	I don't think you can own Canada.	dry, thinking about it
 u36	dot	And Courtney told everybody I'm fun.	quiet, suspicious, a bit pleased
 u37	dot	It didn't stick.	quiet, flat, a bit disappointed
@@ -125,10 +121,6 @@ u40	dot	Lou's over there. It's not that far.	too casual, defensive, quiet
 u41	dot	Nothing sticks to her.	flat, resigned, dry
 u42	dot	And my mom knitted him a sweater.	helpless, quiet disbelief
 u43	dot	Oh no. He loves it.	quiet, fond, giving up
-u44	dot	Oh my God, we need a picture! For the posters!	mocking impression of a popular girl, very high pitched, squealing
-u45	dot	What posters?	flat, worried
-u46	dot	Oh.	very small, flat
-u47	dot	Hi, Trevor.	quiet, hopeful, friendly
 u48	dot	It's Dot.	very quiet, hurt
 u49	dot	At least you still know who I am.	quiet, relieved, tired
 u50	dot	And then Lou came over.	quiet, surprised, soft
@@ -139,7 +131,6 @@ u54	dot	Nobody.	very quick, quiet, wants it to be over
 u55	dot	It's fine. It'll slide off.	whispering, trying to sound calm, worried
 u56	dot	Lou?	very small, scared, almost a whisper
 u57	dot	Please.	barely a whisper, asking for help
-u58	dot	You can't just put it down. I said it.	quiet, ashamed, upset
 u59	dot	Okay. That's fair.	very quiet, small, accepting it
 u60	dot	Of course you would.	very quiet, fond, sad
 u61	dot	That's yours.	very quiet, sorry, giving something back
@@ -161,6 +152,9 @@ u76	dot	He liked that one.	quiet, a bit sorry for him
 u77	dot	That kind of suits Lou.	quiet, fond, amused
 u78	dot	I wish.	dry, wistful, quiet
 u79	dot	Oh. To the bear.	slow realization, deadpan
-u80	dot	That actually looks like him.	quiet, surprised, pleased
-u81	dot	That's not what they said. It's better.	dry, quiet, amused
 u82	dot	He's nice. That's the whole rumor.	very quiet, plain, a bit tired, fond
+u83	dot	He's heavy for a stick.	dry, straining a little, muttering
+u84	dot	Trevor. You're in the way.	quiet, tired, not joking this time
+u85	dot	Thank you.	very quiet, meaning it
+u86	dot	I didn't take it.	very quiet, ashamed, admitting it
+u87	dot	Since when do you say nah?	indignant, hushed, a bit hurt

@@ -3,7 +3,7 @@
 //   DAY=tuesday node trevor/tools/everybody.js joker 8    just that one, eight times
 // "quiet" is the longest she went without saying anything, and what she'd just said. over 20 seconds, somebody would think it was broken
 const { chromium } = require('playwright'), path = require('path'), DAY = Math.max(0, ['sunday', 'monday', 'tuesday'].indexOf(process.env.DAY)), [one, many = 3] = process.argv.slice(2);
-const WHO = one ? [one] : ['random', 'pest', ...(DAY === 2 ? ['dresser', 'joker', 'undresser', 'keeper'] : [])], JOBS = one ? [] : [['idle', 5]]; for (let s = 1; s <= many; s++) for (const w of WHO) JOBS.push([w, s * 7 + 1]);
+const WHO = one ? [one] : ['random', 'pest', ...(DAY === 2 ? ['dresser', 'joker', 'undresser', 'hoarder', 'tapper'] : [])], JOBS = one ? [] : [['idle', 5]]; for (let s = 1; s <= many; s++) for (const w of WHO) JOBS.push([w, s * 7 + 1]);
 const SIZE = { phone: [393, 760], small: [375, 548], side: [760, 393], desk: [1280, 800] }, HOW = Object.keys(SIZE), LINES = {}; let bad = 0;
 const play = async (b, [who, seed], n) => { const how = process.env.SIZE || HOW[n % 4], [width, height] = SIZE[how], p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 }), err = []; p.on('pageerror', e => err.push(e.message + ' ' + (e.stack || '').split('\n')[1])); await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '../index.html'))); await p.evaluate(require('./people.js'), [who, seed]);
   await p.evaluate(day => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); Keep.day = day; Cover.tap(50, 60); Loop.step(1 / 60); window.T0 = Loop.t; Ink.settle = Ink.awake = () => {}; window.Q = { q: 0, max: 0, at: 0, after: '', last: '', off: 0 }; }, DAY); let r;

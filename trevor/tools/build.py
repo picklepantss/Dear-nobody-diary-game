@@ -8,10 +8,11 @@ import base64, json, pathlib, sys
 H = pathlib.Path(__file__).resolve().parent.parent
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 js = "\n".join((H / "src" / f"{n}.js").read_text() for n in (H / "src" / "order.txt").read_text().split())
-S = {k: dict(o, b=b64(H / "sound" / f"{k}.mp3")) for k, o in json.loads((H / "sound" / "list.json").read_text()).items() if (H / "sound" / f"{k}.mp3").exists()}
-T = json.loads((H / "voice" / "out" / "timing.json").read_text()); story = "".join((H / "src" / f"{n}.js").read_text() for n in ("story", "monday", "tuesday")); L, V = {}, {}
+S = {k: dict(o, b=b64(H / "sound" / f"{k}.mp3")) for k, o in json.loads((H / "sound" / "list.json").read_text()).items() if f"'{k.rstrip('0123456789')}'" in js}  # only what somebody uses
+T = json.loads((H / "voice" / "out" / "timing.json").read_text()); story = "".join((H / "src" / f"{n}.js").read_text() for n in ("story", "monday", "tuesday", "things")); L, V = {}, {}
 for i, who, words, how in (l.split("\t") for l in (H / "voice" / "lines.tsv").read_text().strip().split("\n")[1:]):
-    L[i] = dict(T.get(i, {}), who=who, s=words, n=story.find(f"'{i}'"))
+    if (n := story.find(f"'{i}'")) < 0: print("nobody says", i, words); continue
+    L[i] = dict(T.get(i, {}), who=who, s=words, n=n)
     if (H / "voice" / "out" / f"{i}.mp3").exists(): V[i] = b64(H / "voice" / "out" / f"{i}.mp3")
 data = "window.SOUNDS=%s;window.LINES=%s;window.VOX=%s;" % tuple(json.dumps(o, separators=(",", ":")) for o in (S, L, V))
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else H / "index.html"

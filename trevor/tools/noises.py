@@ -139,6 +139,14 @@ def _():
 def _():
     d = .95; a = moving(white(d, 42), lambda f, t: np.exp(-(np.log2(np.maximum(f, 30) / (360 + 1500 * np.sin(np.pi * min(1, max(0, t) / d)) ** 2))) ** 2 / .5)); return a * env(d, (0, 0), (.16, .45), (.42, 1), (.66, .4), (d, 0)) * (.8 + .4 * wander(d, 9, 5))
 
+# gum. a name, really, coming off somebody
+@noise("stretch", 3)
+def _():
+    d = .3; ph = 2 * np.pi * np.cumsum(env(d, (0, 150), (d * .6, 215), (d, 262))) / SR; saw = sum(np.sin(k * ph) / k for k in range(1, 16)); return filt(saw * (.4 + .6 * wander(d, 40, 7) ** 2), bp(1150, .9)) * env(d, (0, 0), (.03, .7), (d * .7, 1), (d, 0)) + filt(white(d, 71), bp(2600, 1.2)) * env(d, (0, 0), (.05, .1), (d * .6, .22), (d, 0)) * .35
+@noise("pop", 3)
+def _():
+    d = .17; ph = 2 * np.pi * np.cumsum(env(d, (0, 290), (.016, 560), (.05, 1120), (d, 1240))) / SR; return at(d, (0, (np.sin(ph) + .16 * np.sin(2 * ph)) * env(d, (0, 0), (.003, 1), (.034, .62), (.08, .07), (d, 0)), 1), (0, filt(white(.03, 72), both(hp(1800, 1), lp(7000, 1))) * hit(.03, .005), .5))
+
 def out(name):
     f, p, loop = N[name]; x = f(); x = x / np.abs(x).max() * .8; info = {"p": p, "d": round(len(x) / SR, 3)}
     if loop: info["o"] = round(len(x) / SR, 5); x = cat([x, x[:n_(.7)]]) # it carries on past the end a bit, so the join can be blended
