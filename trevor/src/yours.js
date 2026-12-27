@@ -41,7 +41,7 @@ function ledge(x, y, last = 1e9) { let best = last; for (const m of Yours.lines)
 
 // ---------- on top of somebody: they've got it ----------
 // is that on anybody? hats count
-const there = p => p.on && p.f > 1e8 && !p.text && !(p.k < 1);
+const there = p => p.on && p.f > 1e8 && !(p.k < 1);
 function onto(q, b) { let who = null, best = .5; const n = q.length / 2; for (const p of Story.cast) { if (!there(p)) continue; const s = p.s, [hx, hy] = p.head, foot = p instanceof Face ? hy : p.y; let k = 0; for (let i = 0; i < n; i++) { const x = q[2 * i], y = q[2 * i + 1], u = foot > hy ? clamp((y - hy) / (foot - hy)) : 0; if (dist(x, y, hx, hy) < 8.4 * s || y > hy && y < foot + 1 && Math.abs(x - lerp(hx, p.x, u)) < 6 * s) k++; } k /= n; if (b[2] - b[0] < 24 * s && b[3] > hy - 5.6 * s && b[1] < hy && b[3] < hy + 7 * s && Math.abs((b[0] + b[2]) / 2 - hx) < 6 * s) k = Math.max(k, .8); if (k > best) { best = k; who = p; } } return who; }
 // where the page is, if you're them
 const theirs = p => { const o = p.at(0, 0), a = p.at(1, 0), b = p.at(0, 1), A = a[0] - o[0], B = b[0] - o[0], C = a[1] - o[1], D = b[1] - o[1], k = 1 / (A * D - B * C || 1); return (x, y) => [(D * (x - o[0]) - B * (y - o[1])) * k, (A * (y - o[1]) - C * (x - o[0])) * k]; };

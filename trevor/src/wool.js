@@ -14,7 +14,8 @@ class Tangle {
   // how big the ball of it is, at whoever's end
   get ball() { return Math.sqrt(Math.max(0, this.all - this.n - 60) / this.all) * 4.7; }
   *scribble(v = 600) { this.busy = true; this.by = null; while (this.n < this.all) { yield 0; this.n = Math.min(this.all, this.n + v * (.8 + .4 * Math.sin(this.n * .021)) * Loop.dt); const q = this.tip(); Pen.at(q[0], q[1], true); Pen.rush = true; } Pen.up(); this.busy = false; if (!this.loose) { this.loose = true; const q = this.tip(); this.e = [q[0], q[1]]; } this.ev = [90, -160]; Snd.fx('stretch', { v: .22, rate: 1.7, pan: -.4 }); }
-  pull(mm) { if (this.busy || !this.loose) return; const was = this.n; this.n = Math.max(0, this.n - mm); if (Math.floor(was / 34) !== Math.floor(this.n / 34)) Snd.fx('slip', { v: .11, rate: 1.3 + .9 * (1 - this.shown), vary: .2, pan: -.4 }); }
+  // while she's sitting there, the last bit of it hangs on
+  pull(mm) { if (this.busy || !this.loose) return; const was = this.n; this.n = Math.max(Story.away ? 0 : this.all * .04, this.n - mm); if (Math.floor(was / 34) !== Math.floor(this.n / 34)) Snd.fx('slip', { v: .11, rate: 1.3 + .9 * (1 - this.shown), vary: .2, pan: -.4 }); }
   has(x, y) { return this.on && this.loose && !this.busy && dist(x, y, ...this.e) < 8; }
   live(dt) { this.quick = this.busy || !!this.by || Math.hypot(...this.ev) > 3; if (!this.loose) return; const e = this.e, v = this.ev, F = Finger;
     if (this.by) { const you = this.by === 'you', x = e[0], y = e[1], h = you ? [F.x, F.y - (F.mouse ? 0 : 5)] : this.by.paw; e[0] = approach(x, h[0], 28, dt); e[1] = approach(y, h[1], 28, dt); if (you) this.pull(dist(x, y, ...e) * 6.4); v[0] = v[1] = 0; if (this.n < 12) this.off(); return; }
