@@ -10,7 +10,7 @@ The owner called the last try (`notebook/`) "meh", and a first redraw of it "sca
 | --- | --- | --- |
 | **sunday** (`page1.md`) | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. | **Settled.** Don't change a thing |
 | **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | **They love it too:** *"I'm loving this soo much you did a great job!!!"* Leave it alone |
-| **tuesday** (`page3.md`) | Whatever anybody says about him, he's got it. She says today was fine, but she's drawn Lou and scribbled it out, and there's a loose end. It comes undone while she's downstairs, so she has to tell you: Courtney asked who that was, and Dot said "Nobody." That's your name. | **Made a third time, as a story that never waits for you. They haven't played this one yet.** Thirty-nine of her lines aren't recorded, and show along the bottom until they are |
+| **tuesday** (`page3.md`) | She gets Trevor out of Courtney's party by saying he's busy. "So call him." She makes up a number, and somebody picks up. Everything she does to get out of it makes it worse, and by the end he's coming. Then she has to tell you who was on the phone, and what she said when Courtney asked who that was: "Nobody." That's your name. | **Made a fourth time, as one phone call that snowballs. They haven't played this one yet.** Sixty-seven of her lines aren't recorded, and show along the bottom until they are |
 | wednesday | A new kid, who really is Canadian. Everybody asks if he knows Trevor. He looks right at her: "Yeah. We played hockey together." After school he takes her skating and asks why she made him up. | |
 | thursday | She tells everybody a moose killed him. The school holds a memorial in the gym and mom brings a lasagna. Then somebody finds this notebook, with you in it, and you have to hide what you can. | |
 | friday | Mom always knew, and brought the lasagna anyway. A few people turn up for dinner, and there aren't enough chairs. | |
@@ -23,6 +23,7 @@ They asked for "teenage drama school... those teen movies and shows with an angs
 - **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair, her shouting up the stairs.
 - The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. What she draws stays between 0 and 100 across. From tuesday on people can go off the sides and keep going (`Ink.X` is how much paper there is out there); before that they're cut off.
 - **Watch it or play it? They decided:** *"just forget agency or play. Let's just go with the best story and add delightful opportunities that doesn't stop the story like drawing a cloud or whatever other ideas you got."* So **the story comes first, and it never waits.** A night's a show, two or three minutes long. Whatever you can do is extra: nobody asks you to, nobody explains it, it never changes how the night ends, and somebody on the page always notices.
+- **A night's one situation, and it snowballs.** They asked for the writing in teen movies from the 90s and 2000s: *"I like focused way of story where you are absorbed in what's happening bc the plot and the situation is soo good and funny and gets you on your toes."* So: she does something to get out of trouble, it works, and that's the next trouble. If you could put the bits in a different order it isn't doing that yet. You can see something that the people in it can't. And something small from the first minute turns out to matter. `page3.md` says how tuesday does all three.
 - **Your finger's a pen**, from tuesday on. It never works out what you've drawn a picture of, only where you put it. Over somebody's head it rains on them. On somebody, they've got it for the rest of the night. Anywhere else it's solid. Trevor's made up, so you can still pick him up and put him anywhere. She was really there, so you can't move her.
 - **What didn't work,** so nobody tries it again: fetching words for him ("a chore or a task"), tic-tac-toe with Lou ("gimmicky"), her undoing whatever you move, helping her lie, choices. Pitching one play idea after another ended with *"Should I just give up ?"* So don't pitch. Make it, and let them play it.
 - **No buttons, no menus, no score, nothing that looks like a game.** If you couldn't do it to a real notebook, you can't do it here.
@@ -40,7 +41,8 @@ node trevor/tools/play.js "30:52,100>60,92>68,100@.6"  # or draw a line through 
 node trevor/tools/touch.js phone                       # real fingers, with an iphone's rules about sound. also: mouse, frame
 node trevor/tools/film.js /tmp/a 90 30 idle            # films it with sound, and says if you can hear her
 DAY=tuesday node trevor/tools/play.js idle             # play, touch and film all do another night if you ask like this. also: monday
-DAY=tuesday node trevor/tools/everybody.js             # all sorts of people play it, 25 of them, and it says who got stuck or bored
+DAY=tuesday node trevor/tools/everybody.js             # all sorts of people play it, 25 of them, and it says who got stuck or bored, or cut her off
+DAY=tuesday node trevor/tools/everybody.js heckler 64  # somebody butts in on every line she's got. it takes a minute. do it whenever the story changes
 node trevor/tools/rare.js                              # tuesday: does everything she only says if you do something odd really come out
 node trevor/tools/dress.js /tmp/a.png                  # everything that can stick to him
 node trevor/tools/ways.js                              # monday: every answer she can give, got out of her on purpose
@@ -55,6 +57,7 @@ node trevor/tools/same.js /tmp/old.html                # sunday and monday have 
 | `things.js` | words that come off the page, and what they turn into when he's got them |
 | `yours.js` | the pen in your finger: lines, clouds, rain, drawing on people |
 | `wool.js` | the scribble over Lou. it's all one line, so it can come undone, and then it's a ball |
+| `call.js` | the phones, the curly line between them, and what people ask down it |
 | `story.js`, `monday.js`, `tuesday.js` | each page in order, and what he makes of things you hold him up to |
 | `sound.js`, `main.js` | sound and voices; the first page, which nights you've read, and your finger |
 
