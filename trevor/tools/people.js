@@ -1,0 +1,10 @@
+// Pretend people, for play.js and film.js. This runs inside the page and leaves PLAYER(dt) there, to be called once a frame.
+//   idle     nobody touches anything
+//   random   waves a finger about and prods things
+//   pest     picks him up whenever they can, carries him over the words, and drops him anywhere
+//   "30:him>70,26@3 40:62,29"   at 30 seconds pick him up, carry him there, hold on for 3 seconds. at 40, tap there
+module.exports = ([who, seed]) => { const r = rng(seed), ev = (x, y) => ({ pointerId: 1, pointerType: 'touch', clientX: View.ox + x * View.s, clientY: View.oy + (y + View.sy) * View.s }); let at = [50, 90], next = 0, to = null, held = 0, now = null, t0 = 0;
+  const acts = /:/.test(who) ? who.split(' ').map(a => { const [, t, from, , to, , secs] = a.match(/^([\d.]+):([^>@]+)(>([^@]+))?(@(.+))?$/); return { t: +t, from, to: (to || '').split('>').filter(Boolean).map(q => q.split(',').map(Number)), secs: +(secs || .1) }; }) : null;
+  window.PLAYER = dt => { if (who === 'idle' || Cover.on) return; const T = Story.T, near = (g, k) => { at = [approach(at[0], g[0], k, dt), approach(at[1], g[1], k, dt)]; Finger.move(ev(...at)); };
+    if (acts) { const t = Loop.t - window.T0; if (!now) { if (!acts.length || t < acts[0].t) return; now = acts.shift(); t0 = t; at = now.from === 'him' ? [T.x, T.y - 16] : now.from.split(',').map(Number); Finger.down(ev(...at)); return; } const k = (t - t0) / now.secs, n = now.to.length; if (n) near(now.to[Math.min(n - 1, Math.floor(k * n))], 7); if (k >= 1) { Finger.up(ev(...at)); now = null; } return; }
+    if (Finger.id != null) { near(to, 5); held -= dt; if (held <= 0) Finger.up(ev(...at)); return; } if (Loop.t < next) return; const pest = who === 'pest', him = T && r() < (pest ? .8 : .3); next = Loop.t + (pest ? .5 + r() * 2.5 : .3 + r() * 1.5); at = him ? [T.x, T.y - 14] : [r() * 100, 10 + r() * 165]; to = r() < .5 ? [8 + r() * 84, 16 + r() * 160] : at; held = him ? .3 + r() * (pest ? 4.5 : 1.5) : .05 + r() * .5; Finger.down(ev(...at)); }; };

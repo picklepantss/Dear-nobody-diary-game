@@ -1,32 +1,38 @@
 # Dear Nobody
 
-## Newest: start in `notebook/`
+## Newest: start in `trevor/`
 
-The owner played **saturday** and said it "feels like a normal 2d game slapped on top of a diary page." What they have in mind is **the notebook itself**: a teenage girl telling her story in it as she fills it in. Handwriting, bad little drawings, a dark page with cream gel pen, stickers slapped on, intimate, funny, some drama, one page after another. They asked for a fresh start, character included.
+The owner called the last try (`notebook/`) "meh", and a first redraw of it "scary and weird". What they asked for, in their words: **"natural scribbles of a teen closer to hand drawn stick figure"** and **"I don't want anything that looks like cgi"**.
 
-`notebook/` is one page of that, about four minutes. **The owner hasn't said what they think of it yet. Don't build a second page until they have.**
+`trevor/` is one page of that, about two minutes. **The owner hasn't said what they think of it yet. Don't build a second page until they have.**
 
-**In one breath:** her mom reads her diary, so she writes a nice one in white, and the real one in black pen on black paper, where nobody can read it. You're Nobody. Tip the page to the light and the black ink shines. The script and its rules are `notebook/page1.md`.
+**In one breath:** her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. The script is `trevor/page1.md`.
 
-- The page is the whole thing. No rooms, no camera, no walking about, no flashlight, no hand, no pen.
-- You only do what you could do to a real notebook: tip it to the light, peel a sticker, smudge wet ink, poke a drawing.
-- Dot's voice and mom's are free stand-ins. Ask before paying for a proper Dot.
+- **It's stick figures in thin cream gel pen on flat black paper.** Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
+- **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair.
+- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks.
+- **You're a finger.** Pick him up, show him words, sit him down, pull him out of the way. She notices, and says so. If nobody touches anything it still gets to the end.
+- She never talks over herself, and everything you need to hear can also be seen.
+- Dot's voice is a free stand-in. Ask before paying for a proper one.
 
 ```
-python3 notebook/tools/build.py                        # makes notebook/index.html. never edit that by hand
-node notebook/tools/play.js idle                       # plays it all without waiting. also: look, random
-node notebook/tools/play.js look /tmp/a.png 40,155 phone   # stills at those seconds. also: small, desk
-node notebook/tools/touch.js phone                     # real fingers. also: mouse, frame
-node notebook/tools/film.js /tmp/a 140 56 look         # films it with sound, and says if you can hear them
+python3 trevor/tools/build.py                          # makes trevor/index.html. never edit that by hand
+node trevor/tools/play.js idle                         # plays it all without waiting. also: random, pest
+node trevor/tools/play.js idle /tmp/a.png 40,98 phone  # stills at those seconds. also: small, side, desk
+node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him up and take him there for 6
+node trevor/tools/touch.js phone                       # real fingers, with an iphone's rules about sound. also: mouse, frame
+node trevor/tools/film.js /tmp/a 90 30 idle            # films it with sound, and says if you can hear her
 ```
 
-| in `notebook/src/` | what it is |
+| in `trevor/src/` | what it is |
 | --- | --- |
-| `hand.js` | her handwriting, as pen strokes |
-| `ink.js`, `light.js`, `page.js` | the ink, what light does to it, how the page sits on the screen |
-| `dot.js`, `stickers.js` | the drawings and the faces they pull; things that peel |
-| `story.js` | the page in order: `thursday`, `later`, `friday` |
-| `sound.js`, `main.js` | sound and voices; the cover and your finger |
+| `hand.js`, `pen.js` | her handwriting; then a pen that presses, skips and flicks |
+| `ink.js` | the flat paper, what's written on it, and how the page sits on the screen |
+| `people.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair |
+| `story.js` | the page in order, and what he makes of things you hold him up to |
+| `sound.js`, `main.js` | sound and voices; the first page and your finger |
+
+`notebook/` is the page before it: white ink for mom, black ink that only shows in the light. It's finished with unless the owner brings it up.
 
 Everything below is about **saturday**, which is still at the root and still works. Nothing on this branch has gone to `main`.
 
