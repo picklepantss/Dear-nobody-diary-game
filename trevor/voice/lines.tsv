@@ -90,9 +90,6 @@ u05	dot	Dear Nobody.	quiet, soft, starting a letter
 u06	dot	That's you.	matter of fact, quiet, a bit shy
 u07	dot	Oh. Hi.	startled, very quiet, soft
 u08	dot	Stop poking yourself.	dry, amused, muttering
-u09	dot	So. This is what they've got on him so far.	dry, sarcastic, like reading out a police report
-u10	dot	They come off?	hushed, amazed, alarmed
-u11	dot	Great. That can't possibly go wrong.	deadpan, very sarcastic
 u12	dot	He's not even from the French part.	muttering, annoyed
 u13	dot	That's not how you hide.	dry, muttering
 u14	dot	He's in tenth grade.	flat, disbelief
@@ -114,49 +111,43 @@ u31	dot	He doesn't have a license.	muttering, worried
 u32	dot	Okay. I like the bear.	grudging, quiet, fond
 u35	dot	I don't think you can own Canada.	dry, thinking about it
 u36	dot	And Courtney told everybody I'm fun.	quiet, suspicious, a bit pleased
-u37	dot	It didn't stick.	quiet, flat, a bit disappointed
-u38	dot	They don't stick if you're real.	quiet, matter of fact, explaining a rule
-u40	dot	Lou's over there. It's not that far.	too casual, defensive, quiet
-u41	dot	Nothing sticks to her.	flat, resigned, dry
-u42	dot	And my mom knitted him a sweater.	helpless, quiet disbelief
-u43	dot	Oh no. He loves it.	quiet, fond, giving up
 u48	dot	It's Dot.	very quiet, hurt
-u49	dot	At least you still know who I am.	quiet, relieved, tired
 u50	dot	And then Lou came over.	quiet, surprised, soft
 u51	dot	With my half.	very quiet, touched
 u52	dot	And Courtney goes, who's that?	quiet, uneasy, telling it how it happened
 u53	dot	And I said...	stalling, very quiet, ashamed
 u54	dot	Nobody.	very quick, quiet, wants it to be over
-u55	dot	It's fine. It'll slide off.	whispering, trying to sound calm, worried
-u56	dot	Lou?	very small, scared, almost a whisper
-u57	dot	Please.	barely a whisper, asking for help
-u59	dot	Okay. That's fair.	very quiet, small, accepting it
-u60	dot	Of course you would.	very quiet, fond, sad
-u61	dot	That's yours.	very quiet, sorry, giving something back
-u62	dot	I shouldn't have used it.	quiet, ashamed, honest
-u63	dot	That's not what happened.	very quiet, honest, sad
-u64	dot	Leave it like that, though.	very quiet, soft, asking
 u65	dot	I called. Lou's mom said Lou was out.	flat, quiet, tired
 u66	dot	Lou hates out.	very quiet, sad, dry
 u67	dot	There's a new kid tomorrow.	changing the subject, flat, tired
 u68	dot	He's from Canada.	flat, slowly realizing something terrible
 u69	dot	Oh no.	very quiet, dawning horror
-u70	dot	Good night, Trevor.	soft, tired, fond
 u71	dot	Good night, Nobody.	soft, sleepy, fond, like a secret
-u72	dot	There he is.	quiet, warm, relieved
-u73	dot	That's too many.	muttering, alarmed, trying not to laugh
-u74	dot	They always come back.	tired, resigned, quiet
-u75	dot	It stuck. I'm not going to think about that.	unsettled, quiet, quick
-u76	dot	He liked that one.	quiet, a bit sorry for him
-u77	dot	That kind of suits Lou.	quiet, fond, amused
-u78	dot	I wish.	dry, wistful, quiet
-u79	dot	Oh. To the bear.	slow realization, deadpan
-u82	dot	He's nice. That's the whole rumor.	very quiet, plain, a bit tired, fond
-u83	dot	He's heavy for a stick.	dry, straining a little, muttering
 u84	dot	Trevor. You're in the way.	quiet, tired, not joking this time
-u85	dot	Thank you.	very quiet, meaning it
-u86	dot	I didn't take it.	very quiet, ashamed, admitting it
-u87	dot	Since when do you say nah?	indignant, hushed, a bit hurt
-u88	dot	He can keep that one.	quiet, dry, giving in, a small smile she'd deny
-u89	dot	Not today.	very quiet, honest, a bit ashamed
-u90	dot	Lou is, though.	quiet, sure of it, missing Lou
+u91	dot	I didn't draw that.	puzzled, quiet, flat
+u92	dot	Since when do you have a pen?	suspicious, hushed, a bit delighted
+u93	dot	That's an improvement.	dry, pleased, muttering
+u94	dot	My face doesn't do that.	offended, hushed, dry
+u95	dot	I like how you think.	sly, quiet, conspiring
+u96	dot	What did I do?	indignant, hushed
+u97	dot	Okay. I deserve that.	quiet, flat, accepting it
+u98	dot	Not Lou.	quick, quiet, protective
+u99	dot	Don't.	sharp, quiet, caught out
+u100	dot	I said it's nothing.	too quick, tense, quiet
+u101	dot	Today was fine.	too casual, not fine at all, quiet
+u102	dot	That's nothing.	too quick, defensive, quiet
+u103	dot	Anyway.	brisk, changing the subject, quiet
+u104	dot	I just like it.	quiet, smug, satisfied
+u105	dot	Nobody calls me that.	flat, mortified, dry
+u106	dot	Not you.	quick, dry, fond
+u107	dot	Back in one minute.	annoyed, writing it down, muttering
+u108	dot	Don't touch anything.	stern, hushed, like telling off a dog
+u109	dot	It was just Courtney.	a bit out of breath, bored, sitting back down
+u110	dot	What did you do?	slow, suspicious, quiet
+u111	dot	I said don't touch anything.	tired, dry, hushed
+u112	dot	Fine.	giving up, very quiet, a long breath first
+u113	dot	This is what happened.	very quiet, honest, no jokes left
+u115	dot	Not you.	very quiet, ashamed, almost nothing
+u116	dot	It was the bigger half.	very quiet, small, sad, trying to say it like a fact
+u117	dot	Thanks.	very quiet, surprised, touched
+u118	dot	Good night, Lou.	barely a whisper, sorry

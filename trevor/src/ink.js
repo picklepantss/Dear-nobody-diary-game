@@ -48,6 +48,8 @@ const Ink = {
   // the people. thrown away and drawn again
   awake(n) { const gl = this.gl; this.clear(this.live); if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.lbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.live_, 0, n * 12); if (!this.solid) { this.strokes(this.live, this.vLive, this.lbo, 0, n); return; }
     const d = this.live_, H = i => d[i * 12 + 11] === HIDE; for (let a = 0, b; a < n; a = b) { b = a + 1; while (b < n && H(b) === H(a)) b++; this.strokes(this.live, this.vLive, this.lbo, a, b, H(a)); } }, // solid: in a crowd, whoever's in front hides whoever's behind
+  // a bit more of a line you're in the middle of. everybody else can wait
+  more(a, b) { if (b <= a) return; const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.lbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * 48, this.live_, a * 12, (b - a) * 12); this.strokes(this.live, this.vLive, this.lbo, a, b); },
   // something that's been stuck on the page and isn't going to move. it's got an inside, so what's behind it doesn't show
   prints: [], print(S, again) { if (!again) this.prints.push(S); this.settle(); const gl = this.gl, d = this.live_, H = i => d[i * 12 + 11] === HIDE; Live.n = 0; for (const st of S) Live.lay(st); const n = Live.n; gl.bindBuffer(gl.ARRAY_BUFFER, this.lbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d, 0, n * 12); for (let a = 0, b; a < n; a = b) { b = a + 1; while (b < n && H(b) === H(a)) b++; this.strokes(this.page, this.vLive, this.lbo, a, b, H(a)); } Live.t = 0; },
   // this page is done with. it becomes the one on top, about to be pulled off

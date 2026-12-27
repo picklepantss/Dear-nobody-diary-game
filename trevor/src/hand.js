@@ -67,6 +67,7 @@ function write(s, x, y, o = {}) {
   for (let i = 0; i < s.length; i++) { const ch = s[i]; at.push(x + pen * k); if (ch === ' ') { pen += H.space * (.85 + r() * .3); continue; }
     const G = GLYPH[ch] || GLYPH['.'], g = G[Math.floor(r() * G.length)], big = 1 + wander(pen * .05, sd + 7) * H.vary, sx = H.wide * big * (.93 + r() * .14), sy = H.tall * big * (.93 + r() * .15), a = (r() - .5) * .1, ca = Math.cos(a), sa = Math.sin(a), lift = wander(pen * .03, sd) * 1.3 + (r() - .5) * .9 + pen * tip;
     if (ch === 'l' && s[i - 1] === 'c') pen += 1.5; // or cleveland turns into develand
+    if (H.lo && ch === 'o' && s[i - 1] === 'l') pen += H.lo; // or lou turns into bu
     let right = 0; const mine = [];
     for (const st of g) { const P = st.map(p => { const ux = p[0] * sx + (r() - .5) * 2 * H.wob, uy = p[1] * sy + (r() - .5) * 2 * H.wob, vx = ux * ca - uy * sa, vy = ux * sa + uy * ca + lift; right = Math.max(right, p[0] * sx); return [vx + vy * H.slant, vy, p[2]]; }); mine.push(P); }
     const L = mine.map(P => hurry(curve(P, .7), H.rush).map(p => [x + (pen + p[0]) * k, y - p[1] * k]));
