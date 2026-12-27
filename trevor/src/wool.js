@@ -17,14 +17,15 @@ class Tangle {
   // while she's sitting there, the last bit of it hangs on
   pull(mm) { if (this.busy || !this.loose) return; const was = this.n; this.n = Math.max(Story.away ? 0 : this.all * .04, this.n - mm); if (Math.floor(was / 34) !== Math.floor(this.n / 34)) Snd.fx('slip', { v: .11, rate: 1.3 + .9 * (1 - this.shown), vary: .2, pan: -.4 }); }
   has(x, y) { return this.on && this.loose && !this.busy && dist(x, y, ...this.e) < 8; }
-  live(dt) { this.quick = this.busy || !!this.by || Math.hypot(...this.ev) > 3; if (!this.loose) return; const e = this.e, v = this.ev, F = Finger;
+  // rattle: there's something going off in there
+  live(dt) { this.rattle = approach(this.rattle || 0, 0, 5, dt); this.quick = this.busy || !!this.by || this.rattle > .05 || Math.hypot(...this.ev) > 3; if (!this.loose) return; const e = this.e, v = this.ev, F = Finger;
     if (this.by) { const you = this.by === 'you', x = e[0], y = e[1], h = you ? [F.x, F.y - (F.mouse ? 0 : 5)] : this.by.paw; e[0] = approach(x, h[0], 28, dt); e[1] = approach(y, h[1], 28, dt); if (you) this.pull(dist(x, y, ...e) * 6.4); v[0] = v[1] = 0; if (this.n < 12) this.off(); return; }
     // it's springy
     v[0] += (60 * (this.home[0] - e[0]) - 3.4 * v[0]) * dt; v[1] += (60 * (this.home[1] - e[1]) - 3.4 * v[1]) * dt; e[0] += v[0] * dt; e[1] += v[1] * dt; }
   pick() { const w = this; w.by = 'you'; Finger.far = 9; Snd.fx('slip', { v: .16, rate: 1.7 }); return { mode: 'held', let() { if (w.by === 'you') w.by = null; } }; }
   // that's all of it
   off() { const you = this.by === 'you', B = Story.ball = new Ball(this.e[0], this.e[1], this.ball); this.n = 0; this.on = false; this.by = null; Live.all.splice(Live.all.indexOf(this), 1); Snd.fx('pop', { v: .3, rate: .8 }); if (you && Finger.on) Finger.word = B.pick(); }
-  ink(k) { const { p, S } = this.st, put = Live.put, [tx, ty, a] = this.tip(); if (this.n > 1) { for (let i = 1; i <= a; i++) bit(this.st, i, put); put(CREAM, p[2 * a], p[2 * a + 1], tx, ty, .25, .25, S[a], this.n, .95, 11); } if (!this.loose) return;
+  ink(k) { const Z = this.rattle > .05 ? this.rattle : 0, dx = Z * (k % 2 ? 1 : -1), dy = Z * (hash(k) - .7), st = Z ? Object.assign({}, this.st, { p: this.st.p.map((v, i) => v + (i % 2 ? dy : dx)) }) : this.st, { p, S } = st, put = Live.put, [tx, ty, a] = this.tip(); if (this.n > 1) { for (let i = 1; i <= a; i++) bit(st, i, put); put(CREAM, p[2 * a], p[2 * a + 1], tx, ty, .25, .25, S[a], this.n, .95, 11); } if (!this.loose) return;
     // the bit that's come out. it's been a scribble, so it stays wavy
     const [x, y] = this.e, d = dist(tx, ty, x, y), out = 26 + (this.all - this.n), slack = Math.min(2.1, .5 + Math.sqrt(Math.max(0, out / Math.max(6, d) - 1)) * .75), N = Math.max(5, Math.min(26, Math.round(d / 2.7))), P = [], u = -(y - ty) / (d || 1), v = (x - tx) / (d || 1), sag = Math.min(7, 2 + d * .07), R = this.ball; for (let i = 0; i <= N; i++) { const q = i / N, s = Math.sin(q * Math.PI), w = (i % 2 ? 1 : -1) * slack * Math.min(1, s * 2.2); P.push(lerp(tx, x, q) + u * w, lerp(ty, y, q) + v * w + s * sag); } if (R < .8) P.push(x + 1.9, y - 1.7, x + 3.1, y + .1, x + 1.5, y + 1.3, x + .5, y - .1); Live.lay(draw(P, { r: .225, w: 0, t: .1, step: .7, flick: R < .8 ? 1 : 0, id: 1772, j: k % 3 + 1 })); if (R >= .8) yarn(x, y, R, (this.all - this.n) * .05, k); }
 }

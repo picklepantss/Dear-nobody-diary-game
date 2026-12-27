@@ -191,6 +191,23 @@ def _():
     for i in range(70): a = r.random() ** .8 * .86; x = filt(white(.03, 900 + i), bp(r.uniform(1800, 5200), 1.3)) * hit(.03, .0022) * .5 * r.random() ** 2; k = n_(a); m = min(len(x), len(o) - k); o[k:k + m] += x[:m] * (1.1 - a)
     return o
 
+# the seven buttons she pushes. each one's two notes at once, like a real phone
+for i, (a, b) in {0: (941, 1336), 1: (697, 1209), 2: (697, 1336), 4: (770, 1209), 5: (770, 1336)}.items():
+    def f(i=i, a=a, b=b):
+        d = .17; t = T(d); x = np.sin(2 * np.pi * a * t) + 1.2 * np.sin(2 * np.pi * b * t); click = filt(white(.02, 95 + i), bp(2400, .9)) * hit(.02, .002); return filt(np.tanh(x * .9) * env(d, (0, 0), (.006, 1), (.13, 1), (.15, 0), (d, 0)), both(hp(420, 2), lp(3300, 2))) * .8 + at(d, (0, click, .5))
+    noise(f"dial{i}", 3)(f)
+# somebody picks it up. or puts it down
+@noise("hook", 3)
+def _():
+    d = .5; clack = lambda s, g=.006: modes(.12, (820, 1, .014), (1730, .8, .01), (2950, .5, .007), (4300, .3, .004), s=s) + filt(white(.12, s + 60), bp(2100, .8)) * hit(.12, g) * .9; ding = modes(.4, (2140, 1, .13), (5200, .3, .05), s=7) * .16
+    return at(d, (0, clack(1), .8), (.055, clack(2, .004), .55), (.07, ding, 1), (.13, clack(3, .003), .22))
+# the line, when something's been drawn across it
+@noise("crackle", 4)
+def _():
+    d = .8; r = R(97); hiss = filt(white(d, 98), both(bp(1900, .6), hp(500, 2), lp(3300, 2))) * (wander(d, 34, 99) ** 3) * 1.4; o = hiss
+    for i in range(60): a = r.random() * .7; x = filt(white(.02, 1200 + i), bp(r.uniform(900, 3200), 1.2)) * hit(.02, .0016) * (.3 + r.random()); k = n_(a); m = min(len(x), len(o) - k); o[k:k + m] += x[:m]
+    return o * env(d, (0, 0), (.01, 1), (.5, .9), (.7, .25), (d, 0))
+
 def out(name):
     f, p, loop = N[name]; x = f(); x = x / np.abs(x).max() * .8; info = {"p": p, "d": round(len(x) / SR, 3)}
     if loop: info["o"] = round(len(x) / SR, 5); x = cat([x, x[:n_(.7)]]) # it carries on past the end a bit, so the join can be blended

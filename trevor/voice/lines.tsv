@@ -102,15 +102,9 @@ u20	dot	I said he was nice!	indignant, hushed
 u21	dot	There's a bird on him.	flat, matter of fact
 u22	dot	To who?	sharp, suspicious
 u23	dot	It's been one day.	flat, tired, disbelief
-u24	dot	All day, people kept coming up to me.	tired, dry, telling a story at night
-u25	dot	To tell me about my own boyfriend.	deadpan, sarcastic
-u26	dot	I heard he has a motorcycle.	mocking impression of a gossipy boy, fake low voice, impressed
-u27	dot	My cousin saw him fight a bear.	mocking impression of an excited kid, breathless, nasal
-u30	dot	His dad owns Canada.	mocking impression of a know-it-all boy, very sure of himself
 u31	dot	He doesn't have a license.	muttering, worried
 u32	dot	Okay. I like the bear.	grudging, quiet, fond
 u35	dot	I don't think you can own Canada.	dry, thinking about it
-u36	dot	And Courtney told everybody I'm fun.	quiet, suspicious, a bit pleased
 u48	dot	It's Dot.	very quiet, hurt
 u50	dot	And then Lou came over.	quiet, surprised, soft
 u51	dot	With my half.	very quiet, touched
@@ -151,3 +145,31 @@ u115	dot	Not you.	very quiet, ashamed, almost nothing
 u116	dot	It was the bigger half.	very quiet, small, sad, trying to say it like a fact
 u117	dot	Thanks.	very quiet, surprised, touched
 u118	dot	Good night, Lou.	barely a whisper, sorry
+u120	dot	So. I fixed Thursday.	quiet, smug, very pleased with herself
+u121	dot	I told Courtney he can't come to her party.	writing it down, dry, proud of it
+u122	dot	And Courtney goes, so call him.	telling a friend how it happened, then a drop of dread at the end
+u123	dot	He doesn't have a number. He's a drawing.	hushed, panicking, deadpan
+u124	dot	So I made one up.	quick, quiet, pleased with herself, not quite honest
+u125	dot	And he picked up.	hushed, much too casual
+u126	dot	Yes you did.	quick, sharp, hushed
+u127	dot	Is it true you have a motorcycle?	mocking impression of a popular girl, very high pitched, breathless
+u128	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, mumbling
+u129	dot	Did you really fight a bear?	mocking impression of a popular girl, very high pitched, thrilled
+u130	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, bored
+u131	dot	Why can I hear him twice?	impression of a strange, very serious girl, flat, slow
+u132	dot	I said that's just Canada.	quick, panicked, hushed
+u133	dot	And your dad owns it?	mocking impression of a popular girl, very high pitched, gasping
+u134	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, smug
+u135	dot	So you're busy Thursday?	mocking impression of a popular girl, high pitched, disappointed, whiny
+u136	dot	Say yeah.	whispering, desperate, through her teeth
+u137	dot	Nope.	putting on a fake deep voice, cheerful, friendly
+u138	dot	He's free.	dead flat, doomed
+u139	dot	She wants to know what he eats.	tired, disbelief, deadpan
+u140	dot	I didn't make up the number.	very quiet, confessing
+u141	dot	It's the phone by our trash cans.	very quiet, honest, fond
+u142	dot	Lou just picked it up.	quiet, fond, amazed
+u143	dot	Didn't even ask why.	soft, touched
+u144	dot	Ten feet away. Courtney never even looked.	quiet, dry, a bit angry
+u145	dot	Lou didn't know about the party.	very quiet, guilty
+u146	dot	I was going to mention it.	small, defensive, not convincing herself
+u147	dot	I wish I'd thought of that.	muttering, dry, impressed

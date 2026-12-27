@@ -22,6 +22,7 @@ const { chromium } = require('playwright'), path = require('path'); let bad = 0;
     one('rain on her once she\'s told you', ['u113', 'u97'], `till(() => S.truth && !Voice.now); step(.2); cloud(S.me); step(3);`),
     one('rain on her at the end', ['u66', 'u97'], `till(() => S.truth && !S.hush && S.said && Snd.log.some(l => l[1].startsWith('say u66')) && !Voice.now); cloud(S.me); step(3);`),
     one('rain on lou', ['u51', 'u98'], `till(() => S.lou && S.lou.constructor.name === 'LouUp' && !S.lou.way && Voice.now && Voice.now.id === 'u51'); cloud(S.lou); step(3);`),
+    one('draw a line through the phone call', ['u147'], `till(() => S.calling && !Voice.now); const q = S.wire.at(.35); line([[q[0] + 3, q[1] - 5], [q[0] - 3, q[1] + 6]], .4); step(4); return [S.wire.far, S.wire.on];`),
     one('pull the loose end', ['u99'], `lunch(); pull();`),
     one('and again. and again', ['u99', 'u100'], `lunch(); pull(); pull(); pull(); return S.wool.times;`),
     one('draw while she\'s out of the room', ['u109', 'u110', 'u111'], `till(() => S.away); step(2); line([[20, 60], [70, 64], [30, 70]], .6); till(() => !S.away); step(6);`),
