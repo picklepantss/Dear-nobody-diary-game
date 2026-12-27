@@ -23,6 +23,7 @@ def one(who, words, how, out):
         except urllib.error.HTTPError as e:
             if e.code == 400:
                 print("no:", out.name, e.read()[:200]); return False
+            if e.code == 429 and b"per-day" in e.read(): sys.exit(f"{out.name}: that's all it does for free in a day. it starts again at midnight, UTC")
             time.sleep(21 if e.code == 429 else 4 + 3 * k)
         except Exception as e:
             print("..", out.name, e); time.sleep(4 + 3 * k)

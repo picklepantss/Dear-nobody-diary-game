@@ -27,7 +27,7 @@ void main(){ vec2 p=vP; vec4 L=ink(tLive,p), P=ink(tPage,p); P*=1.-smoothstep(.3
   o=vec4(c,1.); }`],
 };
 const Ink = {
-  K: 10, W: 100, H: 190, n: 0, done: 0, SIZE: 12, MAX: 40000, LIVE: 12000, pull: [0, 0, 0, 0], dark: 0, solid: false,
+  K: 10, W: 100, H: 190, n: 0, done: 0, SIZE: 12, MAX: 40000, LIVE: 32000, pull: [0, 0, 0, 0], dark: 0, solid: false,
   start(canvas) { const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: !!window.TEST, powerPreference: 'high-performance' }); if (!gl) return false; this.data = new Float32Array(this.MAX * this.SIZE); this.live_ = new Float32Array(this.LIVE * this.SIZE); this.build(); return true; },
   build() { const gl = this.gl; this.prog = {}; const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, typeof d === 'number' ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return b; }; this.quad = buf(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1])); this.vbo = buf(this.data.byteLength); this.lbo = buf(this.live_.byteLength);
     const arr = b => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (b) { gl.bindBuffer(gl.ARRAY_BUFFER, b); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(1 + i, 1); } } gl.bindVertexArray(null); return v; }; this.vQuad = arr(null); this.vPage = arr(this.vbo); this.vLive = arr(this.lbo);
@@ -45,8 +45,10 @@ const Ink = {
   // the people. thrown away and drawn again
   awake(n) { const gl = this.gl; this.clear(this.live); if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.lbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.live_, 0, n * 12); if (!this.solid) { this.strokes(this.live, this.vLive, this.lbo, 0, n); return; }
     const d = this.live_, H = i => d[i * 12 + 11] === HIDE; for (let a = 0, b; a < n; a = b) { b = a + 1; while (b < n && H(b) === H(a)) b++; this.strokes(this.live, this.vLive, this.lbo, a, b, H(a)); } }, // solid: in a crowd, whoever's in front hides whoever's behind
+  // something that's been stuck on the page and isn't going to move. it's got an inside, so what's behind it doesn't show
+  prints: [], print(S, again) { if (!again) this.prints.push(S); this.settle(); const gl = this.gl, d = this.live_, H = i => d[i * 12 + 11] === HIDE; Live.n = 0; for (const st of S) Live.lay(st); const n = Live.n; gl.bindBuffer(gl.ARRAY_BUFFER, this.lbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d, 0, n * 12); for (let a = 0, b; a < n; a = b) { b = a + 1; while (b < n && H(b) === H(a)) b++; this.strokes(this.page, this.vLive, this.lbo, a, b, H(a)); } Live.t = 0; },
   // this page is done with. it becomes the one on top, about to be pulled off
-  turn() { this.settle(); [this.page, this.old] = [this.old, this.page]; this.clear(this.page); this.n = this.done = 0; },
+  turn() { this.settle(); [this.page, this.old] = [this.old, this.page]; this.clear(this.page); this.n = this.done = 0; this.prints = []; },
   show() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.canvas.width, gl.canvas.height); this.use('page', { uSee: View.matrix(), uSize: [this.W, this.H], uDark: this.dark, uPull: this.pull }, { tPage: this.page, tLive: this.live, tOld: this.old, tPaper: this.paper }); gl.bindVertexArray(this.vQuad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); },
 };
 // black paper isn't black. it's fibres. b: how dark, a: the odd pale hair

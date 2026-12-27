@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The noises monday needs that sunday didn't have. Worked out from numbers, so there's nothing to license.
+"""The noises monday and tuesday need that sunday didn't have. Worked out from numbers, so there's nothing to license.
 
   python3 trevor/tools/noises.py           # all of them
   python3 trevor/tools/noises.py crunch    # just that one
@@ -59,6 +59,85 @@ def _():
     for t, m, l in tune:
         n = l * beat * .92; tt = T(n); f = mtof(m) * (1 + .004 * np.sin(2 * np.pi * 5.5 * tt)); ph = 2 * np.pi * np.cumsum(f) / SR; add(t * beat, (np.sign(np.sin(ph)) * .5 + np.sin(ph * 2) * .3) * env(n, (0, 0), (.01, 1), (n * .5, .6), (n, 0)), .30)
     return filt(o, both(hp(2100, 3), lp(9000, 1), peak(3400, 1.4, 1.7)), circ=True)
+
+# ---------- tuesday
+# a word coming undone and winding itself up into something else. a lot of quick little strokes, getting quicker
+@noise("knit", 2)
+def _():
+    d = .42; r = R(21); Q = []; t = 0; g = .062
+    while t < .3:
+        w = g * .92; k = t / .3; f0 = 1500 + 2600 * k; Q.append((t, moving(white(w + .02, int(r.integers(1e6))), lambda f, u, f0=f0, w=w: np.exp(-(np.log2(np.maximum(f, 30) / (f0 * (1 + .5 * max(0, u) / w)))) ** 2 / .7)) * env(w + .02, (0, 0), (w * .25, .8), (w * .8, 1), (w + .02, 0)), .55 + .45 * r.random())); t += g; g *= .86
+    return at(d, *Q, (.3, filt(white(.03, 5), bp(2100, .9)) * hit(.03, .004), .7))
+# ink going back the way it came. the same scribbling, backwards, running out
+@noise("gone", 3)
+def _():
+    d = 1.5; r = R(22); Q = []; t = 0; g = .058
+    while t < 1.2:
+        w = g * .9; k = t / 1.2; f0 = 3300 * (.36 ** k); Q.append((t, moving(white(w, int(r.integers(1e6))), lambda f, u, f0=f0, w=w: np.exp(-(np.log2(np.maximum(f, 30) / (f0 * (1.35 - .4 * max(0, u) / w)))) ** 2 / .55)) * env(w, (0, 0), (w * .82, 1), (w, 0), p=1.6), (1 - .72 * k) * (.7 + .3 * r.random()))); t += g; g *= 1.055
+    return at(d, *Q)
+# a very small motorcycle
+@noise("rev", 4)
+def _():
+    d = 1.5; f = env(d, (0, 30), (.14, 34), (.34, 88), (.5, 104), (.72, 52), (.86, 78), (1.0, 112), (1.24, 58), (d, 34)); ph = np.cumsum(f) / SR; r = R(23); o = np.zeros(n_(d)); last = -1
+    for i, p in enumerate(np.floor(ph).astype(int)):
+        if p != last:
+            last = p; k = min(1.25, .55 + f[i] / 160); x = filt(white(.028, int(r.integers(1e6))), both(bp(430 + 2.6 * f[i], .8), lp(2600, 1))) * hit(.028, .0052) * 2.2 + modes(.028, (172, 1, .009), (246, .5, .006), s=p); m = min(len(x), len(o) - i); o[i:i + m] += x[:m] * k * (.75 + .5 * r.random()) * (1 if p % 2 else .72)
+    return filt(soft(o, 1.6), both(hp(115, 2), peak(640, 1.5, 1.8), lp(4200, 1))) * env(d, (0, 0), (.03, 1), (1.2, 1), (d, 0))
+# the bear. he's nice
+@noise("growl", 4)
+def _():
+    d = .95; f = env(d, (0, 62), (.18, 84), (.5, 74), (d, 52)) * (1 + .05 * (wander(d, 24, 3) - .5)); ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1; rough = 1 - .5 * (np.sin(2 * np.pi * ph / 2) > .2)
+    x = filt(saw * rough, both(plus(bp(310, 3.4), lambda q: .6 * bp(640, 4)(q), lambda q: .22 * bp(1250, 4)(q)), hp(90, 2))) + filt(white(d, 24), both(bp(520, 1), lp(1600, 1))) * .05
+    return x * env(d, (0, 0), (.07, .7), (.2, 1), (.55, .7), (.8, .2), (d, 0))
+# somebody who has only just got a guitar. nothing held down, then an e minor, more or less, then he misses one
+buzz = lambda x, on: x + filt(np.clip(x * 6, -.5, .5), both(hp(1500, 1), lp(5200, 1))) * .5 if on else x
+for i, (N_, z) in enumerate((((82.4, 110, 146.8, 196, 246.9, 329.6), -1), ((82.4, 123.5, 164.8, 196, 246.9, 329.6), 1), ((98, 123.5, 146.8, 196, 261.6, 370), 4)), 1):
+    def f(i=i, N_=N_, z=z):
+        d = 1.5; r = R(30 + i); down = i != 3; O = list(enumerate(N_)); O = O if down else O[::-1]; Q = [(j * (.021 + .008 * r.random()), buzz(pluck(hz * 2 ** (r.uniform(-14, 14) / 1200), d - .2, .42, .2, .996, 100 * i + q), q == z), .8 + .25 * r.random() - .07 * q) for j, (q, hz) in enumerate(O)]
+        x = at(d, *Q); x = x + filt(x, bp(105, 3)) * .6 + filt(x, bp(208, 4)) * .5; return filt(x, both(hp(85, 2), peak(2600, 1.2, 1.3), lp(5200, 1))) * env(d, (0, 1), (.7, .7), (d, 0))
+    noise(f"strum{i}", 4)(f)
+# the thing you get in a party bag. it goes out, and it comes back
+@noise("fweee", 4)
+def _():
+    d = .92; f = env(d, (0, 300), (.05, 455), (.3, 520), (.52, 505), (.62, 380), (.74, 250), (d, 200)) * (1 + .035 * np.sin(2 * np.pi * 31 * T(d)) + .02 * (wander(d, 60, 4) - .5)); ph = 2 * np.pi * np.cumsum(f) / SR; x = np.tanh(2.6 * (np.sin(ph) + .34 * np.sin(2 * ph + .5) + .2 * np.sin(3 * ph)))
+    x = filt(x, both(peak(1150, 1.6, 2.4), peak(2300, 2, 1.8), hp(330, 2), lp(4300, 1))) * env(d, (0, 0), (.025, 1), (.5, .92), (.66, .35), (.76, 0), (d, 0)); p = moving(white(d, 26), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / 3700)) ** 2 / .8)) * (wander(d, 70, 6) ** 3) * env(d, (0, 0), (.04, 1), (.3, .5), (.55, .4), (.62, 1), (.84, .3), (d, 0))
+    return x * .5 + p * .5
+# one sheet out of the copier
+@noise("copier", 4)
+def _():
+    d = .5; whir = filt(np.sign(tone(d, 118, 124)) * .3 + white(d, 27) * .22, both(bp(720, .8), hp(200, 2))) * env(d, (0, 0), (.05, .7), (.2, 1), (.32, .3), (d, 0)); slide = moving(white(.24, 28), lambda f, t: np.exp(-(np.log2(np.maximum(f, 30) / (1900 + 7000 * max(0, t)))) ** 2 / .8)) * env(.24, (0, 0), (.06, .5), (.17, 1), (.24, 0))
+    clunk = modes(.08, (190, 1, .018), (415, .6, .01), (980, .35, .006), s=2) + filt(white(.08, 29), bp(1300, .7)) * hit(.08, .007) * .8; return at(d, (0, whir, .55), (0, clunk, .7), (.1, slide, .22), (.33, clunk, .5), (.335, filt(white(.05, 31), bp(2900, .8)) * hit(.05, .009), .3))
+# a ball and chain, but not a very heavy one
+@noise("clank", 4)
+def _():
+    d = .85; r = R(32); link = lambda s: modes(.2, (1870 * (1 + .12 * r.random()), 1, .03), (3120 * (1 + .1 * r.random()), .7, .022), (4710 * (1 + .1 * r.random()), .5, .014), (7300, .25, .008), s=s) + filt(white(.2, s), bp(4200, 1)) * hit(.2, .0025) * .6
+    Q = [(t, link(40 + i), g) for i, (t, g) in enumerate(((0, .5), (.06, .34), (.1, .45), (.17, .3), (.21, .4), (.3, .22), (.47, .16), (.53, .1)))]; return at(d, *Q, (.27, modes(.3, (96, 1, .05), (152, .5, .03), s=3) + filt(white(.3, 33), lp(700, 2)) * hit(.3, .012) * .7, 1.0))
+# one of those cameras you throw away afterwards. click, then you have to wind it on
+@noise("shutter", 4)
+def _():
+    d = 1.05; r = R(34); tick = lambda s, f, g=.0022: filt(white(.03, s), bp(f, 1.1)) * hit(.03, g) + modes(.03, (f * .62, .5, .004), (f * 1.4, .3, .002), s=s) * .5; Q = [(0, tick(1, 2500, .0035), 1), (.034, tick(2, 3300), .7)]; t = .4
+    for i in range(17): Q.append((t, tick(10 + i, 2850 + 90 * (i % 3)), .15 + .05 * r.random())); t += .024 + .004 * r.random() + (.05 if i == 8 else 0)
+    return at(d, *Q, (.012, tone(.5, 7400, 8600) * env(.5, (0, 0), (.05, .02), (.5, 0)), 1), (.37, filt(white(.52, 36), bp(1900, 1)) * env(.52, (0, 0), (.05, .5), (.24, .5), (.27, .1), (.31, .5), (.5, .4), (.52, 0)), .035))
+# she lives up there now
+@noise("tweet", 4)
+def _():
+    def chirp(d, a, b, c): f = env(d, (0, a), (d * .35, b), (d, c)); ph = 2 * np.pi * np.cumsum(f) / SR; return (np.sin(ph) + .12 * np.sin(2 * ph)) * env(d, (0, 0), (d * .2, 1), (d * .6, .7), (d, 0))
+    return at(.62, (0, chirp(.07, 3100, 4700, 3900), .8), (.11, chirp(.06, 3300, 5100, 4300), .7), (.24, chirp(.05, 4200, 4700, 3600), .6), (.31, chirp(.05, 4200, 4800, 3600), .65), (.38, chirp(.09, 4100, 5000, 2900), .7)) + filt(white(.62, 37), bp(4200, .8)) * .004
+# it's only a word. it's heavier than it looks
+@noise("thud", 3)
+def _():
+    d = .8; body = tone(d, 128, 47, .35) * hit(d, .11, .002) * .55 + tone(d, 74, 41, .5) * hit(d, .16, .004) * .3 + modes(d, (236, 1, .05), (347, .7, .034), (508, .4, .02), s=5) * .5; smack = filt(white(.12, 38), both(lp(1500, 2), hp(160, 1))) * hit(.12, .018) * 1.2 + filt(white(.12, 39), bp(2100, .7)) * hit(.12, .006) * .35; rattle = filt(white(d, 41), bp(1500, .8)) * (wander(d, 46, 9) ** 4) * env(d, (0, 0), (.05, 0), (.09, .3), (.3, .08), (.5, 0), (d, 0))
+    return at(d, (0, body, 1), (0, smack, .8), (0, rattle, .5))
+# they've only got the one song
+@noise("beat", 4)
+def _():
+    b = 60 / 106; d = b * 2 + .3; kick = tone(.22, 150, 48, .3) * hit(.22, .06, .001) + filt(white(.22, 1), bp(1900, 1)) * hit(.22, .003) * .25; sn = filt(white(.2, 2), both(bp(2300, .6), hp(300, 1))) * hit(.2, .05) + modes(.2, (190, .6, .03), (330, .4, .02), s=1); hh = lambda s: filt(white(.06, s), hp(7000, 2)) * hit(.06, .014)
+    stab = lambda F, l: sum(np.tanh(1.8 * np.sin(2 * np.pi * f * T(l) + 2.2 * np.sin(2 * np.pi * f * 2 * T(l)) * np.exp(-T(l) / .05))) for f in F) * env(l, (0, 0), (.004, 1), (l * .6, .5), (l, 0)) * .16
+    Q = [(0, kick, 1), (b * .75, kick, .7), (b * 1.5, kick, .85), (b, sn, .5), (b * 2, sn, .42)] + [(b * k / 4 + (.02 if k % 2 else 0), hh(50 + k), .2 if k % 4 == 2 else .12) for k in range(8)]; return filt(at(d, *Q, (0, stab((349.2, 440, 523.3), .17), 1), (b * .75, stab((349.2, 440, 523.3), .12), .9), (b * 1.25, stab((392, 493.9, 587.3), .3), 1)), both(hp(95, 1), lp(8500, 1)))
+# where's the wind coming from
+@noise("whoosh", 4)
+def _():
+    d = .95; a = moving(white(d, 42), lambda f, t: np.exp(-(np.log2(np.maximum(f, 30) / (360 + 1500 * np.sin(np.pi * min(1, max(0, t) / d)) ** 2))) ** 2 / .5)); return a * env(d, (0, 0), (.16, .45), (.42, 1), (.66, .4), (d, 0)) * (.8 + .4 * wander(d, 9, 5))
 
 def out(name):
     f, p, loop = N[name]; x = f(); x = x / np.abs(x).max() * .8; info = {"p": p, "d": round(len(x) / SR, 3)}
