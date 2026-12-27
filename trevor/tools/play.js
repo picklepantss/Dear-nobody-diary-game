@@ -13,7 +13,7 @@ const SIZE = { phone: { viewport: { width: 393, height: 760 }, deviceScaleFactor
   await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '../index.html')));
   await p.evaluate(require('./people.js'), [who, +process.env.SEED || 5]);
   // LOOK: it only gets drawn when there's somebody looking, so a whole night takes a few seconds
-  await p.evaluate(() => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); const A = Ink.awake, B = Ink.settle, C = Ink.more; window.LOOK = on => { if (on) { Ink.awake = A; Ink.settle = B; Ink.more = C; Ink.awake(Live.n); } else Ink.awake = Ink.settle = Ink.more = () => {}; }; }); const shots = []; const snap = async t => { await p.evaluate(() => { LOOK(true); Loop.show(); Ink.gl.finish(); LOOK(false); }); const f = `${out}.${shots.length}.png`; await p.screenshot({ path: f }); shots.push([f, t]); };
+  await p.evaluate(() => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); const A = Ink.awake, B = Ink.settle; window.LOOK = on => { if (on) { Ink.awake = A; Ink.settle = B; Ink.awake(Live.n); } else Ink.awake = Ink.settle = () => {}; }; }); const shots = []; const snap = async t => { await p.evaluate(() => { LOOK(true); Loop.show(); Ink.gl.finish(); LOOK(false); }); const f = `${out}.${shots.length}.png`; await p.screenshot({ path: f }); shots.push([f, t]); };
   while (T.length && T[0] < 0) { await snap('cover'); T.shift(); }
   await p.evaluate(day => { Keep.day = day; Cover.tap(50, 60); Loop.step(1 / 60); Loop.show(); window.T0 = Loop.t; LOOK(false); }, DAY);
   let t = 0, over = 0, wall = Date.now();

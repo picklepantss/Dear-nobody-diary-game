@@ -28,7 +28,6 @@ It still snowballs. Each thing gets her out of the last one and into the next, a
 | "So now he doesn't exist, and he's more popular than me." | | *does his hair* |
 | "So. Lunch." / "That's me." | *a table and a stool, and her.* me | |
 | "That's Courtney. That's Courtney B. That's Jen." / "They're real. Unfortunately." | *them.* courtney, courtney b., jen | |
-| "That part's not real. I just like it." | *a rain cloud over the three of them. "my HAIR". then it's gone, and they're dry* | |
 | "You have to bring him to my party! It's Thursday!" | "bring TREVOR to my PARTY!!" "THURSDAY!!" | *finds out* |
 | "I can't bring Trevor. He's a drawing." | | *waves* |
 | "So I said he's busy Thursday." | thursday: trevor is busy. | "i am?" |
@@ -60,32 +59,30 @@ It still snowballs. Each thing gets her out of the last one and into the next, a
 
 It's three minutes if nobody touches anything.
 
-## you've got a pen
+## what you can touch
 
-It never waits for you, and it never asks. **Nothing works out what it's a picture of. It only matters where you put it.**
+It never waits for you, and it never asks. **Everything you can do is to something that's already there because of the story.** The paper's only paper.
 
-| what you do | what happens | what she says, once |
-|---|---|---|
-| draw anywhere | it stays there, and it's solid. put him down on it and he'll stand there. rain stops at it. once he's got the motorcycle, draw anything on his line and off he goes again, over it, over her mom, over the bear. "wheee" | "I didn't draw that." / "Since when do you have a pen?" |
-| draw over somebody's head | that's a cloud. it rains on them, and it goes where they go | Courtney: "I like how you think." her: "What did I do?" her, once she's told you: "Okay. I deserve that." Lou: "Not Lou." |
-| draw on somebody | they've got it for the rest of the night, and it goes where their face goes | Courtney: "That's an improvement." her: "My face doesn't do that." |
-| draw across the phone line | it crackles, and all three of them jump | "I wish I'd thought of that." |
-| get in the way of the "nope" | nobody hears it. so Lou says it again, louder | "I said, nope." |
-| **pick up the phone at the end** | she's called it, and Lou's not there, so it's you | "Hello?" / "Oh. Nobody picked up." / "Thanks." |
-| draw once the light's off | it glows | |
-| pick him up | he's made up, so you can put him anywhere, motorcycle and all | |
-| poke your own eye | | "Stop poking yourself." |
+| what you do | what happens |
+|---|---|
+| pick him up | he's made up, so you can put him anywhere, motorcycle and all |
+| poke somebody | they do something about it. the bear waves |
+| poke your own eye | "Stop poking yourself." once |
+| twang the phone line, or poke either phone | it wobbles, and whoever's on it jumps |
+| get in the way of the "nope" | nobody hears it, so Lou says it again, louder. "I said, nope." |
+| **pick up the phone at the end** | she's called it, and Lou's not there, so it's you. "Hello?" / "Oh. Nobody picked up." / "Thanks." |
 
 After tuesday the first page has another line on it: *nobody can read this.* The o's have got eyes.
 
-## this is the fifth go
+## how it got here
 
 1. **A toy box** with a story lost at the bottom (commit `3ad8d38`).
-2. **He asked for words and you fetched them for him.** They said it felt "more like a chore or a task" (commit `ac873c7`). What they liked about it was how it looks, and how pressing and moving things feels. So after that your finger was a pen, and nothing waited for you.
+2. **He asked for words and you fetched them for him.** They said it felt "more like a chore or a task" (commit `ac873c7`). What they liked about it was how it looks, and how pressing and moving things feels. So after that nothing waited for you, and your finger was a pen (that went too, in the end).
 3. **Three people told her rumors about him, and he got them** (commit `e0e3888`). Things only happened *to* her. You could have put the rumors in any order.
 4. **The phone call, with a secret in it** (commit `47c568f`). They'd asked for the snowballing you get in teen movies, and this had it. But she scribbled Lou out in the first half a minute and didn't tell you why for two more, she went downstairs in the middle, and he was always up to something while she talked about something else. *"I don't know what's going on."*
-5. **This one.** The same phone call, with nothing hidden. She just tells you.
+5. **The same phone call, with nothing hidden** (commit `1430888`). She just tells you. *"You did a good job."* And they'd worked out what had lost them before: *"I see why I didn't get it the first time bc there is no voice."*
+6. **This one.** The same again, without the bits that were only there for fun: *"let's removing the irrelevant gimmicks like the clouds raining and anything like that it felt weird and out of no where and didn't mean anything."* So there's no rain, your finger isn't a pen any more, and he doesn't wander off when you tap the paper. It goes straight from "They're real. Unfortunately." to the party.
 
-A fresh Claude that had never heard of it (not a person, yet) looked at one picture for every line with her words underneath, and told the whole story back right. What it tripped on got fixed: nobody had said he was Canadian, so the Canada jokes came out of nowhere. The rumors turned up without anybody having said them. The word "party" wasn't on the page. "Not you" sounded like she meant Lou. Courtney was looking straight ahead while Dot said she didn't look up. Nothing said it was night by the time she calls. And nobody knew why a new kid from Canada was bad news.
+A fresh Claude that had never heard of it (not a person, yet) looked at the fifth one: it had one picture for every line, with her words underneath, and told the whole story back right. What it tripped on got fixed: nobody had said he was Canadian, so the Canada jokes came out of nowhere. The rumors turned up without anybody having said them. The word "party" wasn't on the page. "Not you" sounded like she meant Lou. Courtney was looking straight ahead while Dot said she didn't look up. Nothing said it was night by the time she calls. And nobody knew why a new kid from Canada was bad news.
 
 The scribble over Lou is still in `src/wool.js`. It's all one line, so it can come undone, and they said "ok nice idea" to that. It isn't in the game at the moment. It's for thursday, when there's things to hide.

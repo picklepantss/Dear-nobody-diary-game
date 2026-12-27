@@ -21,14 +21,14 @@ class Person {
       if (E.brow && !dark) { const b = E.brow; this.L([hx + d * .9 + lx, hy - 3.1 + ly - b * .8, hx + d * 2.2 + lx, hy - 3.4 + ly, hx + d * 3.4 + lx, hy - 3 + ly + b * .6], { r: .2, flick: .7, w: .06 }); }
       if (E.blush && !dark) for (const e of [-.55, .3]) this.L([hx + d * 3.5 + lx * .6 + e, hy + 1.9 + ly * .5, hx + d * 3.5 + lx * .6 + e + .5, hy + .8 + ly * .5], { kind: Story.day && !(Story.z && Story.z.k === 'mom') ? CREAM : PINK, r: .2, flick: .5, w: .04 }); }
     if (dark) return; const x = hx + lx * .8, y = hy + 2.6 + ly * .7, m = E.m; if (E.wavy) this.L([x - 2, y + .4, x - 1, y - .3, x, y + .5, x + 1.1, y - .2, x + 2, y + .3], { flick: .4, w: .06 }); else if (E.mo) this.O(x, y + .2, .95 + E.mo * .35, .9 + E.mo * .7, { r: .2, more: .3 }); else if (E.grin) this.L([x - 2.9, y - .7, x, y + 2.2, x + 3, y - .9, x - 2.7, y - .8], { flick: 0, w: .08 }); else this.L([x - 3, y - .85 * m, x - 1.2, y + .85 * m, x + 1, y + .95 * m, x + 3.2, y - 1.1 * m], { flick: 1, w: .08 }); }
-  strokes(j) { this.j = j; this.id = this.seed * 1000; this.out = []; this.g = ''; if (this.things && this.things.length) { dress(this, true); this.make(); dress(this, false); } else this.make(); if (this.wet > .05) limp(this); if (this.mine) worn(this); return this.out; }
+  strokes(j) { this.j = j; this.id = this.seed * 1000; this.out = []; this.g = ''; if (this.things && this.things.length) { dress(this, true); this.make(); dress(this, false); } else this.make(); return this.out; }
   // roughly where everything is, for putting things on them
   joints() { const h = this.hd; return { head: h, neck: [h[0] * .5, h[1] + 8.6], hip: [0, h[1] + 17.3], l: [h[0] - 5.4, h[1] + 14], r: [h[0] + 6, h[1] + 13] }; }
   ink(k) { if (this.f > 1e8) for (const st of this.strokes(k % 3 + 1)) Live.lay(st); else { const S = this.strokes(0); Live.upto(S, clock(S, 78), this.f); } }
   // she draws them. g: only as far as the end of this bit
   *sketch(g, v = 1) { if (!this.on) { this.on = true; this.f = 0; } const S = this.strokes(0), C = clock(S, 78); let k = S.length - 1; if (g) S.forEach((st, i) => { if (st.g === g) k = i; }); const last = k >= S.length - 1, end = last ? C.d : C.T[k + 1][0] - .001; while (this.f < end) { yield 0; this.f = Math.min(end, this.f + Loop.dt * v); const q = nib(S, C, this.f); if (q) Pen.at(...q); } Pen.up(); if (last) this.f = 1e9; }
   blink(dt) { this.wink -= dt; if (this.shut) this.wink = -.05; if (this.wink < 0) { this.lid = 1; if (this.wink < -.13) { this.lid = 0; this.wink = 1.6 + 3.4 * hash(Math.floor(this.t * 60) + this.seed); } } this.lx = approach(this.lx, this.tx || 0, 20, dt); this.ly = approach(this.ly, this.ty || 0, 20, dt); }
-  live(dt) { if (!this.on || this.f < 1e8) return; this.t += dt; this.blink(dt); const G = Object.assign({}, REST, this.pose); this.act(dt, G); if (this.rain > 0 || this.wet > .02) soaked(this, G, dt); for (const k in G) this.P[k] = approach(this.P[k], G[k], this.rate || 15, dt); }
+  live(dt) { if (!this.on || this.f < 1e8) return; this.t += dt; this.blink(dt); const G = Object.assign({}, REST, this.pose); this.act(dt, G); for (const k in G) this.P[k] = approach(this.P[k], G[k], this.rate || 15, dt); }
   act() {}
   has(x, y) { return this.on && this.f > 1e8 && Math.abs(x - this.x) < 7 * this.s && y > this.y - 36 * this.s && y < this.y + 2; }
 }

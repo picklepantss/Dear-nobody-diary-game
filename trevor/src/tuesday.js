@@ -1,7 +1,7 @@
 // ---------- tuesday, in order ----------
 // One lunch and one phone call. She says who everybody is, and then she tells it in the order it happened.
 // Whatever she's saying, that's what's being drawn while she says it. He only does something when it's about him.
-// It never waits for you. You can draw on it the whole time.
+// It never waits for you. You can pick him up whenever you like, and anybody you poke does something about it.
 
 const NOISES = { bike: ['rev', .26, 1], crown: ['tink', .25, .9] };
 FACES.smug = { m: .4, brow: -.55 };
@@ -16,8 +16,8 @@ function* telling(id, ...G) { yield* both((function* () { yield* aloud(id); yiel
 const upto = (id, u = 0) => () => { const v = Voice.now; return Story.heard.has(id) && !(v && v.id === id && Loop.t - v.t0 < v.d * u); };
 // the first of these she's been recorded saying
 const spoken = (...a) => a.find(id => VOX[id]) || a[0];
-// something she says because of something you did. only if it's still about that by the time she gets to it. then: what comes after it. S.hold: not now
-function quip(id, then) { const S = Story; if (!id || S.said[id] || S.hush || S.mute) return false; S.said[id] = true; if (then) S.then[id] = then; if (!Voice.now && !S.hold) Voice.start(id); else { if (S.next) S.said[S.next[0]] = false; S.next = [id, Loop.t]; } return true; }
+// something she says because of something you did, once. only if it's still about that by the time she gets to it. S.hold: not now
+function quip(id) { const S = Story; if (S.said[id] || S.hush) return; S.said[id] = true; if (!Voice.now && !S.hold) Voice.start(id); else S.next = [id, Loop.t]; }
 // she writes a word that isn't going to stay put
 function word(k, x, y, o) { const w = o && o.w || THINGS[k].w; return new Word(w, x, y, Object.assign({ what: k, seed: 61 + w.length * 7 }, o)); }
 function* jot(w, o = {}) { const S = w.strokes(0), C = clock(S, o.v); w.on = true; w.f = 0; while (w.f < C.d) { yield 0; w.f = Math.min(C.d, w.f + Loop.dt * (o.rate || 1.8)); Pen.at(...nib(S, C, w.f)); } Pen.up(); w.f = 1e9; }
@@ -26,6 +26,8 @@ function* label(s, x, y, to, o) { yield* put(s, x, y, Object.assign({ size: 3.4,
 // something she draws that doesn't last
 function* brief(S, rate, life) { const C = clock(S, 84), g = { on: true, f: 0, t: 0, live(dt) { if (this.f >= C.d && (this.t += dt) > life) { this.on = false; Live.all.splice(Live.all.indexOf(g), 1); } }, ink() { Live.upto(S, C, this.f); } }; Live.all.push(g); while (g.f < C.d) { yield 0; g.f = Math.min(C.d, g.f + Loop.dt * rate); Pen.at(...nib(S, C, g.f)); } Pen.up(); g.f = 1e9; }
 
+// how big it is
+const box = q => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < q.length; i += 2) { a = Math.min(a, q[i]); c = Math.max(c, q[i]); b = Math.min(b, q[i + 1]); d = Math.max(d, q[i + 1]); } return [a, b, c, d]; };
 // you. she had to call you something
 class Nobody extends Word {
   constructor(x, y) { super('nobody', x, y, { z: 5.4, seed: 9, what: 'nobody', mode: 'ink', pen: { r: .25 } }); this.awake = 0; this.wink = 1; this.eye = [1, 3].map(c => { const b = box(this.W.filter(s => s.c === c).flatMap(s => Array.from(s.p))); return [(b[0] + b[2]) / 2 - this.w / 2, (b[1] + b[3]) / 2 + this.mid, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2]; }); }
@@ -59,24 +61,23 @@ LouUp.prototype.walk = Trevor.prototype.walk;
 LouUp.prototype.strokes = function (j) { return bare(Lou.prototype.strokes.call(this, j), .5); }; // in front of the trash cans
 
 // ---------- the bear. he's nice ----------
-const PAWS = { hang: { lhx: -3.4, lhy: 8.6, rhx: 3.6, rhy: 8.4, le: 1, re: -1 }, wave: { lhx: -3.4, lhy: 8.6, rhx: 7.4, rhy: -8.4, le: 1, re: -1 }, clap: { lhx: 7.2, lhy: 2, rhx: -1, rhy: 2, le: 1, re: -1 }, eyes: { lhx: 4.2, lhy: -9.4, rhx: -3.6, rhy: -9.4, le: -1, re: 1 }, lap: { lhx: 1.6, lhy: 9.4, rhx: -1, rhy: 9.4, le: 1, re: -1 } };
+const PAWS = { hang: { lhx: -3.4, lhy: 8.6, rhx: 3.6, rhy: 8.4, le: 1, re: -1 }, wave: { lhx: -3.4, lhy: 8.6, rhx: 7.4, rhy: -8.4, le: 1, re: -1 }, clap: { lhx: 7.2, lhy: 2, rhx: -1, rhy: 2, le: 1, re: -1 } };
 class Bear extends Person {
   constructor(x, y, o) { super(x, y, Object.assign({ s: .86, seed: 70, k: 1, arms: 'hang', gaze: null, sit: 0, face: 'ok' }, o)); this.P = Object.assign({}, REST, PAWS.hang, { sit: 0 }); }
   // only his eyes show in the dark
   D(x, y, r, eye) { const g = this.glow; this.glow = g && eye; super.D(x, y, r); this.glow = g; }
   strokes(j) { const S = super.strokes(j); return this.k < 1 ? knit(this.from, S, this.k) : S; }
-  make() { const P = this.P, d = P.sit * 6, b = Math.sin(this.t * 1.7) * .3, L = P.lean, hx = L * 1.3 + P.hdx, hy = -29.4 + d + b + P.hdy, lx = this.lx * 1.4, ly = this.ly * 1.1, M = this.mask, dark = this.glow; this.hd = [hx, hy];
+  make() { const P = this.P, d = P.sit * 6, b = Math.sin(this.t * 1.7) * .3, L = P.lean, hx = L * 1.3 + P.hdx, hy = -29.4 + d + b + P.hdy, lx = this.lx * 1.4, ly = this.ly * 1.1, dark = this.glow; this.hd = [hx, hy];
     this.g = 'body'; this.hide(L * .8, -18.4 + d, 0, -7.6, 6.9, 8); if (P.sit > .4) { this.L([L - 4.8, -24 + d + b, -8.2, -17 + d, -9.8, -7, -8.4, -1, -3.6, .1]); this.L([L + 4.8, -24 + d, 8.2, -16.6 + d, 9.7, -7, 8.4, -1, 3.8, .1]); for (const e of [-1, 1]) { this.hide(e * 6.2, -2.4, e * 6.2 + .02, -2.4, 2.8, 2.5); this.O(e * 6.2, -2.4, 3.1, 2.7); this.D(e * 6.2, -2, .5); } this.L([-3, -.4, 0, -.9, 3, -.3]); }
     else this.L([L - 4.8, -24 + b, -8.2, -18.6, -9.4, -9, -8.4, -1.4, -5, .1, -1.7, -.7, -.4, -3.8, 1.4, -.7, 5, .1, 8.2, -1.5, 9.3, -9, 8.1, -18.4, L + 5, -24 + b]);
     for (const [u, v] of [[-5.4, -15], [2.6, -13.6], [-1.6, -9.4], [5.4, -9.8], [-6, -7.4], [2, -17.6]]) this.L([u, v + d * .5, u + .4, v + d * .5 + 1.8], { r: .18, flick: 1 });
     // he's got a very round head
     this.g = 'head'; this.hide(hx, hy, hx + .02, hy, 6.3, 6.2); this.O(hx, hy, 6.7, 6.1); for (const e of [-1, 1]) { this.hide(hx + e * 5, hy - 5.4, hx + e * 5 + .02, hy - 5.4, 1.8, 1.8); this.O(hx + e * 5, hy - 5.4, 2.1, 2.1); }
-    const k = this.ink_; if (dark) this.ink_ = GLOW; for (const e of [-1, 1]) { const x = hx + e * 2.5 + lx, y = hy - 1.2 + ly; if (this.lid > .5) this.L([x - .8, y, x + .8, y + .1], { flick: .3, w: .04 }); else if (M === 'bliss' && !dark) this.L([x - 1.1, y + .5, x, y - .6, x + 1.2, y + .4], { flick: .5, w: .06 }); else this.D(x, y, .42, true); } this.ink_ = k;
+    const k = this.ink_; if (dark) this.ink_ = GLOW; for (const e of [-1, 1]) { const x = hx + e * 2.5 + lx, y = hy - 1.2 + ly; if (this.lid > .5) this.L([x - .8, y, x + .8, y + .1], { flick: .3, w: .04 }); else this.D(x, y, .42, true); } this.ink_ = k;
     this.O(hx + .2 + lx * 1.3, hy + 2 + ly, 2.7, 1.9); this.L(zig(hx + .2 + lx * 1.5, hy + 1.2 + ly, .8, .4, 4), { r: .26, flick: 0 }); this.L([hx - 1 + lx, hy + 2.6 + ly, hx + .2 + lx, hy + 3.1 + ly, hx + 1.4 + lx, hy + 2.5 + ly], { r: .19 });
     this.g = 'arms'; for (const [e, x, y, bend] of [[-1, P.lhx, P.lhy, P.le], [1, P.rhx, P.rhy, P.re]]) { const sx = L + e * 6.2, sy = -20.4 + d, r = ik(sx, sy, sx + x, sy + y, 5.9, 5.9, bend); this.L([sx, sy, r[0], r[1], r[2], r[3]], { r: .24 }); this.hide(r[2], r[3], r[2] + .02, r[3], 1.3, 1.3); this.O(r[2], r[3], 1.6, 1.5, { r: .2, more: .2 }); for (const c of [-.8, .1, 1]) this.L([r[2] + c, r[3] + 1.1, r[2] + c * 1.3, r[3] + 2.3], { r: .16, flick: .5 }); } }
-  act(dt, G) { if (this.k < 1) this.k = Math.min(1, this.k + dt * 2.6); if (this.hi > 0) this.hi -= dt; Object.assign(G, PAWS[this.hi > 0 ? 'wave' : this.arms], { sit: this.sit }); if (this.gaze) this.look(...this.gaze); else if (Finger.near()) this.look(Finger.x, Finger.y); else this.look(...Story.T.head); G.hdx += this.lx * .8; G.hdy += this.ly * .7; this.rot = approach(this.rot, 0, 14, dt); this.hop = approach(this.hop, 0, 10, dt); this.quick = this.k < 1 || this.hop > .15; this.rate = 17;
-    if (this.shake > 0) { if (this.shake === 1) Snd.fx('shake', { v: .3 }); this.shake -= dt; const u = Math.sin(this.t * 46); G.hdx += u * 2.4; this.rot = u * .1; this.quick = true; this.wet = Math.min(this.wet || 0, .3); } }
-  has(x, y) { return there(this) && Math.abs(x - this.x) < 10 * this.s && y > this.y - 38 * this.s && y < this.y + 1; }
+  act(dt, G) { if (this.k < 1) this.k = Math.min(1, this.k + dt * 2.6); if (this.hi > 0) this.hi -= dt; Object.assign(G, PAWS[this.hi > 0 ? 'wave' : this.arms], { sit: this.sit }); if (this.gaze) this.look(...this.gaze); else if (Finger.near()) this.look(Finger.x, Finger.y); else this.look(...Story.T.head); G.hdx += this.lx * .8; G.hdy += this.ly * .7; this.rot = approach(this.rot, 0, 14, dt); this.hop = approach(this.hop, 0, 10, dt); this.quick = this.k < 1 || this.hop > .15; this.rate = 17; }
+  has(x, y) { return this.on && this.k >= 1 && Math.abs(x - this.x) < 10 * this.s && y > this.y - 38 * this.s && y < this.y + 1; }
 }
 
 // ---------- trevor, on tuesday ----------
@@ -102,39 +103,30 @@ class Star extends Him {
 const T_busy = () => { const T = Story.T; return T.mode !== 'held' && T.job && !T.job.done; };
 // one thing at a time
 function speak(T, s, kind, side) { const h = T.head, k = T.s / .9, d = side || (h[0] > 62 ? -1 : 1); let z = Math.min(4.4, 3.4 * k); const x = h[0] + d * 6.2 * k, w = words(s, 0, 0, { size: z, seed: 14, lo: 1.8 }).w + z, room = (d > 0 ? 94 - x : x - 6) + Ink.X; if (w > room) z *= room / w; if (T.say_ && T.say_.on) T.say_.end(); Snd.fx('tap', { v: kind ? .2 : .3, rate: 2 / k }); const q = new Say(s, x, h[1] + 5.6 * k, { d, size: z, seed: 14, life: 2, kind, lo: 1.8 }); q.from = h.slice(); return T.say_ = q; }
-// off the end of the line and on again at the start of it. if there's somebody in the way he goes over them, and if you've drawn something he goes over that
+// off the end of the line and on again at the start of it. if there's somebody in the way he goes over them
 function* along(T, to, v) { const y0 = T.y, d = Math.sign(to - T.x) || 1; let J = null; T.pose = POSES.stand; T.way = d; T.mode = 'walk';
   while (J || (to - T.x) * d > 0) { yield 0; const m = J ? v * Loop.dt : Math.min(v * Loop.dt, Math.abs(to - T.x) + .01); T.x += d * m; T.far += m / T.s;
-    if (!J) { if ((to - T.x) * d < 1) continue; const nose = T.x + d * 13 * T.s, l = [...Yours.lines.filter(l => l.b[2] - l.b[0] < 46), ...Story.ramps].find(l => l.b[3] > y0 - 15 && l.b[1] < y0 + 1 && (l.b[d > 0 ? 0 : 2] - nose) * d < v * .17 && (l.b[d > 0 ? 2 : 0] - T.x) * d > 0 && (to - l.b[d > 0 ? 0 : 2]) * d > 0); if (l) { const b = (d > 0 ? l.b[2] : l.b[0]) + d * 17 * T.s; J = { a: T.x, b: (to - b) * d < 0 ? to : b, H: Math.min(40, (Math.max(3, y0 - l.b[1]) + 3) / .62), who: l.who }; if (J.who) { J.who.eyeUp = true; if (J.who === Story.mom) J.who.face = 'shock'; } T.mask = 'whee'; Snd.fx('rev', { v: .2, rate: 1.5, pan: T.x / 100 - .5 }); if (T.x > -4 && T.x < 104) speak(T, 'wheee'); } }
-    else { const u = clamp((T.x - J.a) / (J.b - J.a)), p = J.who; T.y = y0 - J.H * 4 * u * (1 - u); if (p) p.look(...T.head); if (u >= 1) { T.y = y0; J = T.mask = null; if (p) { p.eyeUp = false; if (p === Story.mom) { p.face = 'bliss'; p.giggle = 1.2; } } Snd.fx('thud', { v: .4, rate: 1.1, pan: T.x / 100 - .5 }); for (const p of Story.folk) p.hop = .8; } } }
+    if (!J) { if ((to - T.x) * d < 1) continue; const nose = T.x + d * 13 * T.s, l = Story.ramps.find(l => l.b[3] > y0 - 15 && l.b[1] < y0 + 1 && (l.b[d > 0 ? 0 : 2] - nose) * d < v * .17 && (l.b[d > 0 ? 2 : 0] - T.x) * d > 0 && (to - l.b[d > 0 ? 0 : 2]) * d > 0); if (l) { const b = (d > 0 ? l.b[2] : l.b[0]) + d * 17 * T.s; J = { a: T.x, b: (to - b) * d < 0 ? to : b, H: Math.min(40, (Math.max(3, y0 - l.b[1]) + 3) / .62), who: l.who }; l.who.eyeUp = true; if (l.who === Story.mom) l.who.face = 'shock'; T.mask = 'whee'; Snd.fx('rev', { v: .2, rate: 1.5, pan: T.x / 100 - .5 }); if (T.x > -4 && T.x < 104) speak(T, 'wheee'); } }
+    else { const u = clamp((T.x - J.a) / (J.b - J.a)), p = J.who; T.y = y0 - J.H * 4 * u * (1 - u); p.look(...T.head); if (u >= 1) { T.y = y0; J = T.mask = null; p.eyeUp = false; if (p === Story.mom) { p.face = 'bliss'; p.giggle = 1.2; } Snd.fx('thud', { v: .4, rate: 1.1, pan: T.x / 100 - .5 }); for (const p of Story.folk) p.hop = .8; } } }
   T.y = y0; T.mask = null; T.mode = 'stand'; T.way = 0; }
 function* ride(T, x) { const X = Ink.X, v = 104 * (1 + X / 110); T.gaze = null; T.pose = POSES.stand; for (let i = 0; i < 3; i++) { T.hop = .5; yield .07; T.hop = 0; yield .07; } yield* along(T, 122 + X, v * .85); T.x = -22 - X; Snd.fx('rev', { v: .2, rate: 1.1, pan: -.5 }); yield* along(T, x, v); }
 
 // everything your finger can do that isn't picking him up
 function hands(T) { const S = Story; S.saw.pulled = S.saw.vice = true;
-  // you've got in the way of what lou's saying
-  const butt = () => { const R = S.wire; Snd.fx('crackle', { v: .4 }); R.fuzz = .8; for (const g of S.girls) { g.hop = 1.2; g.ow = .5; } if (S.crawling) S.again = true; };
   S.meet = (w, p) => { if (p !== T) return; const t = wear(T, w), [n, v, r] = NOISES[t.k]; T.fame++; Snd.fx(n, { v, rate: r, pan: T.x / 100 - .5, at: .1 }); speak(T, THINGS[t.k].says); };
   S.poke = (x, y) => { const N = S.N, B = S.bear, D = S.me, R = S.wire, K = S.booth, near = (q, r) => q && q.on && dist(x, y, ...q.at(0, -5)) < r;
-    if (S.yours && near(K, 15)) { S.answered = true; return true; } if (near(K, 6)) { K.hop = 1; Snd.fx('hook', { v: .3 }); return true; }
-    // it's still somebody's phone call
-    if (R && R.on && R.far >= 1 && (R.has(x, y) || near(S.cell, 6))) { R.pluck(); S.cell.hop = 1; if (S.crawling) butt(); for (const g of S.girls) g.hop = 1; if (S.lou && S.lou.phone) S.lou.hop = 1; return true; }
-    if (N && N.awake && N.has(x, y)) { N.lid = 1; N.wink = 0; N.hop = 1; quip('u08'); return true; } if (B && B.has(x, y)) { B.hi = .9; B.hop = 1; Snd.fx('growl', { v: .14, rate: 1.4 }); return true; } if (D && D.has(x, y)) { D.hop = 1; Snd.fx('tap', { v: .15, rate: 1.5 }); return true; } return prod(x, y); };
-  // put him down on something you've drawn and he'll stand on it
-  S.land = y => Math.min(S.floor, line(Math.ceil((y + 1 - RULE0) / RULE)) - .4, ledge(T.x, y + 1));
-  // she noticed
-  S.drew = (what, p) => { const R = S.wire, m = Yours.lines[Yours.lines.length - 1]; if (what === 'line' && R && R.on && m && R.cut(m.q)) { butt(); if (S.calling && quip('u147')) return; }
-    // that's a hill, and he's got a motorcycle
-    else if (what === 'line' && m && T.mode === 'stand' && T.wears('bike') && !T_busy() && m.b[3] > T.y - 15 && m.b[1] < T.y + 1 && m.b[2] - m.b[0] < 46) T.do(ride(T, T.x)); if (what === 'on' && p === T) speak(T, 'thank you'); if (quip('u91', 'u92') || what !== 'on') return; if (p instanceof Court) quip('u93'); else if (p === S.me) quip('u94'); };
-  S.rained = (p, c) => { if (c.hers) return; if (p === T) speak(T, T.fame > 2 ? 'my HAIR' : 'refreshing'); else if (p instanceof Court) quip('u95'); else if (p === S.me) quip(S.truth ? 'u97' : 'u96'); else if (p === S.lou) quip('u98'); };
-  S.each = dt => { Yours.tick(dt); S.tops = S.desks; if (S.next && !Voice.now && !S.hold) { const [id, t] = S.next; S.next = null; if (Loop.t - t < 3.4) Voice.start(id); else S.said[id] = false; } if (Voice.now) S.last = Voice.now.id; else if (S.last) { const id = S.then[S.last]; S.last = null; if (id && !S.hush) S.next = [id, Loop.t]; }
+    if (S.yours && near(K, 15)) S.answered = true; else if (near(K, 6)) { K.hop = 1; Snd.fx('hook', { v: .3 }); }
+    // it's still somebody's phone call. get in the way of what lou's saying and nobody hears it
+    else if (R && R.on && R.far >= 1 && (R.has(x, y) || near(S.cell, 6))) { R.pluck(); S.cell.hop = 1; for (const g of S.girls) g.hop = 1; if (S.lou && S.lou.phone) S.lou.hop = 1; if (S.crawling) { S.again = true; R.fuzz = .8; Snd.fx('crackle', { v: .4 }); for (const g of S.girls) g.ow = .5; } }
+    else if (N && N.awake && N.has(x, y)) { N.lid = 1; N.wink = 0; N.hop = 1; quip('u08'); } else if (B && B.has(x, y)) { B.hi = .9; B.hop = 1; Snd.fx('growl', { v: .14, rate: 1.4 }); } else if (D && D.has(x, y)) { D.hop = 1; Snd.fx('tap', { v: .15, rate: 1.5 }); } else prod(x, y); };
+  S.each = () => { if (S.next && !Voice.now && !S.hold) { const [id, t] = S.next; S.next = null; if (Loop.t - t < 3.4) Voice.start(id); else S.said[id] = false; }
     { const q = T.say_; if (q && q.on && !q.kind && dist(...T.head, ...q.from) > 9 * T.s) q.end(); }
     // what they said goes when the word does
     for (const o of S.open.slice()) if (o.w.mode !== 'lie') { if (!o.t) { o.t = Loop.t; o.f.hop = 1; } else if (Loop.t - o.t > .3) { o.q.end(); S.open.splice(S.open.indexOf(o), 1); } }
     if (S.carry && S.carry.hand) { const h = S.carry.hand; S.half.k = 26; S.half.to = [h[0] + .6, h[1] + 1.2]; } }; }
 
 // ---------- what happens ----------
-function* tuesday() { const S = Story, F = 167.8, T = new Star(30, 82.6), up = () => T.on && T.mode === 'stand'; Object.assign(S, { T, told: true, free: true, draws: true, floor: F, desks: [], tops: [], then: {}, last: null, N: null, me: null, mom: null, lou: null, half: null, carry: null, bear: null, wire: null, cord: null, cell: null, booth: null, bell: null, plan: null, calling: false, crawling: false, again: false, yours: false, answered: false, hold: false, girls: [], ramps: [], open: [], mute: false, heard: new Set() }); S.cast = [T]; Yours.begin(); T.scar = Keep.scar; T.idle = [0, .1]; hands(T);
+function* tuesday() { const S = Story, F = 167.8, T = new Star(30, 82.6), up = () => T.on && T.mode === 'stand'; Object.assign(S, { T, told: true, floor: F, N: null, me: null, mom: null, lou: null, half: null, carry: null, bear: null, wire: null, cord: null, cell: null, booth: null, bell: null, plan: null, calling: false, crawling: false, again: false, yours: false, answered: false, hold: false, girls: [], ramps: [], open: [], heard: new Set() }); S.cast = [T]; T.scar = Keep.scar; T.idle = [0, .1]; hands(T);
   Snd.set('house', .5, { r: .8 }); Snd.set('tv', .22, { lp: 700, pan: .35, r: .5 }); yield .5; const N = yield* hello();
   for (const f of [him, table, number, please, questions, nope, over, who, bedtime]) yield* f(T, F, N, up); }
 
@@ -155,16 +147,14 @@ function* him(T, F, N, up) { const S = Story, still = () => T.mode !== 'held'; O
   const M = S.mom = new Mom(85.4, 82.6, { s: .8, seed: 3, book: true, arms: { lhx: -6.6, lhy: 3.6, rhx: -6.4, rhy: 5.4, le: 1, re: 1 } }); front(T); S.folk.push(M); S.cast.push(M); S.ramps.push({ who: M, b: [43, 55.6, 94.4, 82.6] }); yield* telling('t13', (function* () { yield upto('t13', .16); yield* M.sketch(null, 3); yield* label('my mom', 77, 89, null, { size: 3 }); })()); M.leaf = 0; Snd.fx('flip', { v: .12, rate: 1.8, cut: .3 }); T.face = 'happy';
   yield* telling('t15', (function* () { M.giggle = 1.5; T.gaze = M.head; for (const [x, y, k] of [[74.6, 65, 1.7], [71, 59.4, 1.3], [75.6, 55.4, 1.05]]) yield* scrawl([heart(x, y, k, { r: .22 })], 2.2); T.gaze = null; if (up()) T.do((function* () { T.pose = POSES.bow; yield .7; T.pose = POSES.stand; })()); })()); yield .15;
   // and that's how it got out
-  yield* telling('u153', (function* () { yield upto('u153', .4); const r = RUMORS[Keep.said[Keep.said.length - 1]] || 'hes a SPY??'; for (const [i, [s, x, y, d, z]] of [['TREVOR!!', 97.6, 50.4, -1, 3.4], [r, -.6, 50.4, 1, 3], ['a BEAR??', -.6, 71, 1, 3], ['a MOTORCYCLE??', 100, 108, -1, 3.2]].entries()) { new Say(s, x + d * -Ink.X * .5, y, { d, size: z, seed: 40 + i, life: 4.4 - i * .3 }); Snd.fx('psst', { v: .3, rate: 1 + i * .12, pan: d * -.6 }); if (still()) T.gaze = [x, y - 6]; yield .24; } })()); T.gaze = null; yield .1;
+  yield* telling('u153', (function* () { yield upto('u153', .4); const r = RUMORS[Keep.said[Keep.said.length - 1]] || 'hes a SPY??'; for (const [i, [s, x, y, d, z]] of [['TREVOR!!', 97.6, 50.4, -1, 3.4], [r, -.6, 50.4, 1, 3], ['a BEAR??', -.6, 71, 1, 3], ['a MOTORCYCLE??', 100, 108, -1, 3.2]].entries()) { new Say(s, x + d * -Ink.X * .5, y, { d, size: z, seed: 40 + i, life: 4.4 - i * .3, up: 1.4 }); Snd.fx('psst', { v: .3, rate: 1 + i * .12, pan: d * -.6 }); if (still()) T.gaze = [x, y - 6]; yield .24; } })()); T.gaze = null; yield .1;
   yield* telling('u154', (function* () { yield upto('u154', .5); if (still()) T.face = 'smug'; if (up()) T.do((function* () { T.pose = POSES.comb; yield .5; T.pose = POSES.cool; T.face = 'beam'; yield 1.4; T.pose = POSES.stand; })()); })()); yield .25; T.face = 'happy'; }
 
 // who everybody else is
-function* table(T, F, N, up) { const S = Story, W = { w: .22, flick: 1.2 }, y = F - 10.6, G = S.girls, still = () => T.mode !== 'held'; yield* telling('u155', scrawl([draw([55, y + .1, 77, y - .3, 100.4, y + .2], W), draw([55.4, y + .8, 78, y + .5, 100, y + .9], W), draw([57.6, y + 1, 57.2, F], W), draw([97.8, y + 1.2, 98.2, F], W), draw([42.8, F - 7.4, 53.4, F - 7.6], W), draw([44.2, F - 7.4, 43.8, F], W), draw([52, F - 7.4, 52.4, F], W)], 4.4)); S.desks = [[55, 100, y]];
+function* table(T, F, N, up) { const S = Story, W = { w: .22, flick: 1.2 }, y = F - 10.6, G = S.girls, still = () => T.mode !== 'held'; yield* telling('u155', scrawl([draw([55, y + .1, 77, y - .3, 100.4, y + .2], W), draw([55.4, y + .8, 78, y + .5, 100, y + .9], W), draw([57.6, y + 1, 57.2, F], W), draw([97.8, y + 1.2, 98.2, F], W), draw([42.8, F - 7.4, 53.4, F - 7.6], W), draw([44.2, F - 7.4, 43.8, F], W), draw([52, F - 7.4, 52.4, F], W)], 4.4));
   const D = S.me = new Her(48, F, { s: .95, face: 'ok' }); front(T); yield* telling('u156', (function* () { yield* D.sketch(null, 4); yield* label('me', 42.4, 174.8, null, { size: 3.6 }); })()); S.folk.push(D); S.cast.push(D);
   yield* telling('m19', (function* () { for (const [i, [s, x, b, z]] of [['courtney', 58.8, 163.6, 2.8], ['courtney b.', 66.6, 170, 2.7], ['jen', 88, 163.8, 2.8]].entries()) { const g = new Girl(68 + i * 12.4, F - 11, { seed: 34 + i, s: .8, odd: i === 2, face: i === 2 ? 'ok' : 'beam', talks: [['m29', 'u122', 'u168', 'u127', 'u171', 'u135', 'u52'], ['u129'], ['u131']][i] }); front(T); yield* g.sketch(null, 4.2); G.push(g); S.folk.push(g); S.cast.push(g); yield* label(s, x, b, null, { size: z, rate: 5.4 }); } })());
   D.eyes = [72, F - 24]; D.face = 'flat'; yield* aloud('u157'); yield () => upto('u157', .5)(); G[0].toss(); yield quiet; yield .1;
-  // she's allowed to draw what she wants
-  D.eyes = [79, 124]; const rain = yield* overhead(puffy(79.4, 123.4, 36, 13), { life: 9, rate: 4.4 }); yield .7; for (const g of G) g.squeal = 1; new Say('my HAIR', G[2].head[0] + 3, G[2].head[1] - 3, { d: -1, size: 3.6, seed: 27, life: 1.7 }); D.face = 'smug'; yield .5; yield* telling('u158', (function* () { yield upto('u158', .9); Live.all.splice(Live.all.indexOf(rain), 1); Yours.clouds.splice(Yours.clouds.indexOf(rain), 1); rain.on = false; Snd.fx('pop', { v: .4 }); for (const g of G) { g.wet = g.rain = 0; g.hop = 1; } })()); yield .15;
   // here's the trouble
   D.eyes = G[0].head; D.face = 'ok'; { const q = new Asks(G[0], 'bring TREVOR to', 'my PARTY', { mark: '!!', seed: 21, Z: 4.6 }); yield* telling('m29', (function* () { yield upto('m29', .25); T.gaze = [80, 128]; T.face = 'shock'; yield upto('m29', .62); G[1].hop = 1; new Loud('THURSDAY!!', 78, F - 55, 4.4, 1.6); })()); yield .15; q.end(); }
   T.gaze = D.head; D.eyes = T.head; D.face = 'dread'; yield* telling('u159', (function* () { yield upto('u159', .55); if (up()) T.do(T.wave(2)); T.face = 'happy'; })()); yield .2; T.gaze = null;
@@ -180,7 +170,7 @@ const hush = () => { const S = Story; S.later.start(null); if (S.bell) try { S.b
 function* number(T, F, N, up) { const S = Story, W = { w: .22, flick: 1.2 }, thin = { r: .18 }, D = S.me, C = S.cell, G = S.girls; D.eyes = T.head; yield* telling('u161', (function* () { yield upto('u161', .1); T.face = 'shock'; if (up()) T.do((function* () { for (let i = 0; i < 7; i++) { T.pose = i % 2 ? POSES.pat2 : POSES.pat; Snd.fx('tap', { v: .18, rate: .9 + (i % 2) * .2 }); yield .26; } T.pose = POSES.shrug; T.face = 'flat'; yield 1.2; T.pose = POSES.stand; })()); })()); yield .1;
   yield* telling('u162', (function* () { yield upto('u162', .22); D.eyes = C.head; yield* dials(D, C, '5550142'); })()); T.face = 'happy';
   // it goes all the way over there
-  const K = S.booth = new Booth(20.4, F - 16.6); K.hung = true; yield* telling('u163', (function* () { yield* scrawl([[20.4, 0], [27.8, .4]].flatMap(([x, d]) => [draw([x - 2.9, F - 10.4 + d, x - 2.3, F, x + 2.2, F + .1, x + 2.8, F - 10.5 + d], W), draw([x - .9, F - 8.6, x - .8, F - 1.8], thin), draw([x + 1, F - 8.6, x + .8, F - 1.8], thin), loop(x, F - 11.1 + d, 3.3, 1.1, { r: .2 }), draw([x - .9, F - 12.2 + d, x + .1, F - 13.2 + d, x + 1, F - 12.2 + d], thin)]), 5); front(T); yield* K.sketch(null, 2.6); })()); S.desks = [...S.desks, [17, 31.2, F - 11.6]];
+  const K = S.booth = new Booth(20.4, F - 16.6); K.hung = true; yield* telling('u163', (function* () { yield* scrawl([[20.4, 0], [27.8, .4]].flatMap(([x, d]) => [draw([x - 2.9, F - 10.4 + d, x - 2.3, F, x + 2.2, F + .1, x + 2.8, F - 10.5 + d], W), draw([x - .9, F - 8.6, x - .8, F - 1.8], thin), draw([x + 1, F - 8.6, x + .8, F - 1.8], thin), loop(x, F - 11.1 + d, 3.3, 1.1, { r: .2 }), draw([x - .9, F - 12.2 + d, x + .1, F - 13.2 + d, x + 1, F - 12.2 + d], thin)]), 5); front(T); yield* K.sketch(null, 2.6); })());
   const R = S.wire = new Wire(() => C.tip, () => K.at(3.2, -5), [[59.6, 139], [57.2, 131.6], [51, 127.4], [43.6, 126.8], [37, 129], [32.2, 134], [28.8, 140.4]]); D.dir = -1; D.eyes = K.head; D.face = 'shy'; N.eyes = K.head; yield* R.sketch(.8); S.later.start(rings()); yield .5; D.face = 'flat'; yield* aloud('u188'); yield upto('u188', .55); D.dir = 1; D.eyes = G[0].head; yield quiet; yield .15; D.dir = -1; D.eyes = K.head; }
 // she dials it, and you can read it
 function* dials(D, C, n) { const q = new Over(D, '', { size: 4.4, life: 1e9, w: words(n, 0, 0, { size: 4.4, seed: 31 }).w }); for (let i = 0; i < n.length; i++) { q.says(n.slice(0, i + 1)); Snd.fx('dial' + n[i], { v: .19, vary: 0, pan: .2 }); C.hop = .5; yield .19; } yield .7; q.end(); }
@@ -232,7 +222,7 @@ function* nope(T, F, N, up) { const S = Story, D = S.me, G = S.girls, C = S.cell
 
 // nobody told lou it had gone wrong
 function* over(T, F, N, up) { const S = Story, D = S.me, G = S.girls, L = S.lou, K = S.booth, H = S.half, still = () => T.mode !== 'held', CARRY = { rhx: 8.6, rhy: 2.4, re: -1 }; for (const g of G) g.eyes = S.cell.head; L.thumb = L.phone = false; L.arms = REACH; L.eyes = K.head; S.cord.reel(1, 0).next(); K.hung = true; K.hop = 1; Snd.fx('hook', { v: .42, pan: -.35 }); S.side.start(S.wire.reel(1, .7)); yield .25;
-  const U = S.lou = new LouUp(L.x, F, { s: .95, face: 'happy', seed: 8, on: true, mine: L.mine, wet: L.wet, eyes: [30, F - 13] }); S.cast[S.cast.indexOf(L)] = U; S.folk[S.folk.indexOf(L)] = U; L.on = false; Live.all.splice(Live.all.indexOf(L), 1); front(H); front(T); U.hop = 1; Snd.fx('tap', { v: .2 }); Snd.set('tinny', .12, { r: 2 });
+  const U = S.lou = new LouUp(L.x, F, { s: .95, face: 'happy', seed: 8, on: true, eyes: [30, F - 13] }); S.cast[S.cast.indexOf(L)] = U; S.folk[S.folk.indexOf(L)] = U; L.on = false; Live.all.splice(Live.all.indexOf(L), 1); front(H); front(T); U.hop = 1; Snd.fx('tap', { v: .2 }); Snd.set('tinny', .12, { r: 2 });
   yield* telling('u50', (function* () { yield .2; yield* U.walk(19.6, 22); U.arms = Object.assign({ lhx: -2.6, lhy: 9, le: 1 }, { rhx: 6.4, rhy: 5.4, re: -1 }); yield .12; S.carry = U; Snd.fx('tap', { v: .2, rate: 1.4 }); U.arms = Object.assign({ lhx: -2.6, lhy: 9, le: 1 }, CARRY); U.eyes = D.head; D.dir = -1; D.eyes = U.head; D.face = 'shy'; yield* U.walk(D.x - 17.2, 20); })()); U.eyes = D.head; yield .05;
   D.eyes = H.at(3, -2); yield* telling('u177', (function* () { yield .2; U.arms = { lhx: -2.6, lhy: 9, rhx: 9.4, rhy: .6, le: 1, re: -1 }; U.hop = .7; })()); yield .2;
   // it's the same voice
@@ -240,7 +230,7 @@ function* over(T, F, N, up) { const S = Story, D = S.me, G = S.girls, L = S.lou,
 
 // what she said
 function* who(T, F, N, up) { const S = Story, D = S.me, G = S.girls, U = S.lou, H = S.half, B = S.bear, still = () => T.mode !== 'held', eyes = (x, y) => { if (still()) T.gaze = [x, y]; B.gaze = N.eyes = D.eyes = [x, y]; };
-  S.hush = true; S.free = false; S.next = null; S.truth = true; const q = {}; yield* telling('u52', (function* () { yield upto('u52', .3); for (const g of G) { g.eyes = U.head; g.face = 'flat'; } G[0].toss(); yield upto('u52', .55); q.q = new Asks(G[0], "who's", 'THAT', { seed: 25, Z: 5.4 }); D.shh = false; D.dir = 1; D.eyes = N.eyes = G[0].head; })()); Snd.set('tv', 0, { r: 1.4 }); Snd.set('house', .1, { r: 1.2 }); Snd.set('tinny', .06, { r: 1 }); yield .35; D.dir = -1; D.eyes = U.head; U.face = 'happy'; yield .55; D.dir = 1; D.eyes = G[0].head; D.face = 'dread';
+  S.hush = true; S.next = null; const q = {}; yield* telling('u52', (function* () { yield upto('u52', .3); for (const g of G) { g.eyes = U.head; g.face = 'flat'; } G[0].toss(); yield upto('u52', .55); q.q = new Asks(G[0], "who's", 'THAT', { seed: 25, Z: 5.4 }); D.shh = false; D.dir = 1; D.eyes = N.eyes = G[0].head; })()); Snd.set('tv', 0, { r: 1.4 }); Snd.set('house', .1, { r: 1.2 }); Snd.set('tinny', .06, { r: 1 }); yield .35; D.dir = -1; D.eyes = U.head; U.face = 'happy'; yield .55; D.dir = 1; D.eyes = G[0].head; D.face = 'dread';
   yield* aloud(spoken('u53', 'm22')); q.q.end(); const n = new Blank(D); yield quiet; yield .7;
   D.face = 'flat'; yield* telling('u54', n.fill('nobody')); U.face = 'flat'; for (const g of G) { g.eyes = S.cell.head; g.down = 1.9; } yield .15; if (still()) T.gaze = N.head; B.gaze = N.head; yield* N.perk(); const me = new Say('me?', N.x + N.w / 2 - 6, 22.6, { size: 4.2, seed: 48, life: 9 }); yield .75; D.eyes = N.head; yield* aloud('u115'); yield upto('u115', .5); me.end(); N.wide = false; N.eyes = U.head; yield quiet; yield .4; D.dir = -1; D.eyes = U.head; D.face = 'dread'; if (up()) { T.pose = POSES.stand; T.face = 'sad'; } if (still()) T.gaze = U.head; B.gaze = null; yield .3; n.end();
   // one more
@@ -250,7 +240,7 @@ function* who(T, F, N, up) { const S = Story, D = S.me, G = S.girls, U = S.lou, 
 
 // and after that
 function* bedtime(T, F, N, up) { const S = Story, D = S.me, B = S.bear, K = S.booth, still = () => T.mode !== 'held'; Snd.set('house', .34, { r: .5 }); N.wide = false; N.eyes = B.gaze = T.gaze = null; D.dir = 1; D.eyes = [60, 200]; D.face = 'sad';
-  yield* telling('u65', put('i called tonight. lou was out.', 7, 182.4, { size: 2.8, seed: 87, lo: 1.4, rate: 2.8 })); yield .15; yield* telling('u66', put('(lou hates out.)', 68.5, 182.2, { size: 2.4, r: .18, seed: 88, lo: 1.4, rate: 2.6 })); yield .3; S.hush = false; S.free = true;
+  yield* telling('u65', put('i called tonight. lou was out.', 7, 182.4, { size: 2.8, seed: 87, lo: 1.4, rate: 2.8 })); yield .15; yield* telling('u66', put('(lou hates out.)', 68.5, 182.2, { size: 2.4, r: .18, seed: 88, lo: 1.4, rate: 2.6 })); yield .3; S.hush = false;
   // it's for you
   S.yours = true; yield* aloud('u182'); yield upto('u182', .55); const eyes = p => { N.eyes = B.gaze = p; if (still()) T.gaze = p; }; eyes(K.head); let t = 0; S.later.start(rings()); yield quiet; yield () => S.answered || (t += Loop.dt) > 1.5; if (!S.answered) { eyes([50, 120]); if (still()) speak(T, 'its for you'); N.wink = 0; } t = 0; yield () => S.answered || (t += Loop.dt) > 2.4; hush(); S.yours = false;
   if (S.answered) { K.hop = 1; K.up = true; K.hung = false; Snd.fx('hook', { v: .42, pan: -.3 }); eyes(K.head); yield .5; yield* aloud('u184', { lp: 2400, pan: -.2 }); yield quiet; yield .8; yield* aloud('u185', { lp: 2400, pan: -.2 }); yield upto('u185', .3); N.wide = false; eyes([50, 120]); yield* N.perk(); if (still()) T.face = 'beam'; yield quiet; yield .4; yield* aloud('u117', { lp: 2400, pan: -.2 }); yield quiet; yield .4; K.up = false; K.hung = true; K.hop = .8; Snd.fx('hook', { v: .3, pan: -.3 }); D.face = 'shy'; } else { yield .3; yield* aloud('u183'); N.eyes = [0, 60]; yield quiet; } yield .5; N.wide = false; eyes(null);
@@ -259,6 +249,6 @@ function* bedtime(T, F, N, up) { const S = Story, D = S.me, B = S.bear, K = S.bo
   const G = S.girls, q = new Asks(G[0], 'does he know', 'TREVOR', { mark: '??', seed: 28 }); for (const g of G) { g.down = 0; g.eyes = null; g.face = 'beam'; g.squeal = .9; } Snd.fx('psst', { v: .3, pan: .3 }); yield .8;
   // he's never met one either
   if (still()) { T.face = 'shock'; speak(T, 'eh?'); T.gaze = [66, 188]; } yield .5; D.face = 'dread'; yield* aloud('u69'); yield quiet; yield .4; q.end(); T.gaze = null; T.face = 'happy'; D.face = 'sad'; T.idle = [0, .2]; yield .3;
-  S.bed = true; S.free = false; yield* aloud('m34'); yield quiet; yield .3; Snd.fx('lamp', { v: .8 }); Snd.set('house', .45, { r: 1 }); Ink.dark = 1; T.glow = N.glow = B.glow = true; T.wink = 1.4; N.wink = 2.1; B.wink = 1.8; N.eyes = B.gaze = [50, 120]; yield .9; speak(T, 'night dot', GLOW); yield 1.5; T.gaze = N.head; T.wink = 9; yield .2; yield* aloud('u71'); yield quiet; yield .3; N.lid = 1; N.wink = 0; yield .5; N.wink = 0; N.lid = 1; yield .9;
+  S.bed = true; yield* aloud('m34'); yield quiet; yield .3; Snd.fx('lamp', { v: .8 }); Snd.set('house', .45, { r: 1 }); Ink.dark = 1; T.glow = N.glow = B.glow = true; T.wink = 1.4; N.wink = 2.1; B.wink = 1.8; N.eyes = B.gaze = [50, 120]; yield .9; speak(T, 'night dot', GLOW); yield 1.5; T.gaze = N.head; T.wink = 9; yield .2; yield* aloud('u71'); yield quiet; yield .3; N.lid = 1; N.wink = 0; yield .5; N.wink = 0; N.lid = 1; yield .9;
   // and one more
   B.shut = true; T.gaze = N.eyes = [0, 150]; yield* aloud('u118'); yield quiet; yield 1.2; T.shut = true; yield .6; N.shut = true; S.over = true; yield 4.5; yield () => T.mode !== 'held'; Cover.close(); }

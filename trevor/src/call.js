@@ -46,8 +46,6 @@ class Wire {
   *sketch(secs) { while (this.far < 1) { yield 0; this.far = Math.min(1, this.far + Loop.dt / secs); const p = this.at(this.far); Pen.at(p[0], p[1], true); Pen.rush = true; } Pen.up(); }
   // somebody at the other end said something, and you can read it all the way
   *send(secs, s, z) { let n = 0; this.say = .86; const w = new Rides(this, s, z); for (let u = .86; u > 0; u -= Loop.dt / secs) { this.say = u; const k = Math.floor((1 - u) * (secs > 1 ? 7 : 2)); if (k >= n) { n++; Snd.fx('slip', { v: secs > 1 ? .13 : .09, rate: 1.4 + (1 - u) * .9, pan: lerp(.35, -.4, u) }); } yield 0; } this.say = null; w.end(); }
-  // you've drawn something across it
-  cut(q) { const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0, Q = this.Q.filter((_, i, a) => i % 2 === 0 || i === a.length - 1); if (this.far < 1) return false; for (let i = 2; i < q.length; i += 2) { const a = [q[i - 2], q[i - 1]], b = [q[i], q[i + 1]]; for (let j = 1; j < Q.length; j++) if (side(a, b, Q[j - 1]) !== side(a, b, Q[j]) && side(Q[j - 1], Q[j], a) !== side(Q[j - 1], Q[j], b)) return true; } return false; }
   // you've got hold of it
   pluck() { this.twang = 2.6; Snd.fx('stretch', { v: .3, rate: .8 }); }
   // the end nearest her goes first

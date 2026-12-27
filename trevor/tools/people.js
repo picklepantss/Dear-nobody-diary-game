@@ -2,24 +2,16 @@
 //   idle     nobody touches anything
 //   random   waves a finger about and prods things
 //   pest     picks him up whenever they can, carries him over the words, and drops him anywhere
-//   doodler    tuesday: scribbles all over it, wherever they like, and never stops
-//   rainmaker  tuesday: a cloud over everybody
-//   barber     tuesday: moustaches, on anybody with a face
-//   builder    tuesday: draws things for him to ride over and stand on, and roofs
-//   caller     tuesday: won't leave the phones alone, and gets in the way of whatever's coming down the line
-//   tapper     tuesday: never draws anything, only taps
-//   heckler    tuesday: does nothing at all until she starts her nth line, and butts in. n is the seed
+//   caller   tuesday: won't leave the phones alone, and gets in the way of whatever's coming down the line
+//   tapper   tuesday: pokes everybody, and the paper
+//   heckler  tuesday: does nothing at all until she starts her nth line. then pokes you in the eye, twangs the phone line and picks him up. n is the seed
 //   "30:him>70,26@3 40:62,29"   at 30 seconds pick him up, carry him there, hold on for 3 seconds. at 40, tap there
 module.exports = ([who, seed]) => { const r = rng(seed), ev = (x, y) => ({ pointerId: 1, pointerType: 'touch', clientX: View.ox + x * View.s, clientY: View.oy + (y + View.sy) * View.s }); let at = [50, 90], next = 0, to = null, held = 0, now = null, t0 = 0;
   const acts = /:/.test(who) ? who.split(' ').map(a => { const [, t, from, , to, , secs] = a.match(/^([\d.]+):([^>@]+)(>([^@]+))?(@(.+))?$/); return { t: +t, from, to: (to || '').split('>').filter(Boolean).map(q => q.split(',').map(Number)), secs: +(secs || .1) }; }) : null;
-  // the ones who've noticed it's a pen. where their finger goes, and how long it takes
-  let path = [], secs = .7; const S = () => Story, pick = l => l[Math.floor(r() * l.length)], who_ = () => (S().cast || []).filter(p => p.on && p.f > 1e8 && !p.text), many = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1))), blob = (x, y, w, h) => many(16, u => [x + Math.cos(u * 6.6) * w * (.8 + r() * .3), y + Math.sin(u * 6.6) * h * (.7 + r() * .5)]), T = () => S().T;
-  let was = null, nth = 0; const PLAN = { heckler: () => { const v = Voice.now, Q = S(), g = Q.girls && Q.girls[1], R = Q.wire; if (v && v !== was) { was = v; nth++; } if (!v || nth !== seed) return null; nth = 1e9; window.BUTT = Loop.t; if (R && R.on && R.far >= 1 && seed % 2) { const q = R.at(.35); return [[[q[0] + 3, q[1] - 5], [q[0] - 3, q[1] + 6]], .3]; } return g && g.on ? [[[g.head[0] - 2.4, g.head[1] + 2], [g.head[0], g.head[1] + 1.4], [g.head[0] + 2.4, g.head[1] + 2]], .3] : [[[58, 42], [70, 45], [84, 41]], .3]; },
-    doodler: () => { let x = 8 + r() * 84, y = 12 + r() * 165, a = r() * 6.3; return r() < .3 ? [blob(x, y, 5 + r() * 14, 3 + r() * 7), .8] : [many(8 + Math.floor(r() * 30), () => { a += (r() - .5) * 2.4; x += Math.cos(a) * 6; y += Math.sin(a) * 5; return [Math.min(98, Math.max(2, x)), Math.min(186, Math.max(6, y))]; }), .5 + r() * 1.4]; },
-    rainmaker: () => { const p = pick(who_().filter(p => !(p.rain > 0))); if (!p) return null; const h = p.head; return [blob(h[0], h[1] - 17 * Math.max(.8, p.s), 9 + r() * 3, 3.4), .7]; },
-    barber: () => { const p = pick(who_()); if (!p) return null; const h = p.head, k = p.s; return r() < .5 ? [[[h[0] - 3.6 * k, h[1] + 3 * k], [h[0] - 2 * k, h[1] + 1.4 * k], [h[0], h[1] + 2 * k], [h[0] + 2 * k, h[1] + 1.4 * k], [h[0] + 3.6 * k, h[1] + 3 * k]], .4] : [many(9, u => [h[0] - 4 * k + 8 * k * u, h[1] - 6 * k - (Math.round(u * 8) % 2) * 3 * k]), .5]; },
-    builder: () => { const y = r() < .6 && T() ? T().y : 102.4 + Math.floor(r() * 5) * 6.6, x = 10 + r() * 60, w = 8 + r() * 18; return r() < .5 ? [[[x, y], [x + w * .6, y - 3 - r() * 9], [x + w, y]], .5] : [[[x, y - 4], [x + w * 1.4, y - 4 - r() * 5]], .4]; },
-    caller: () => { const Q = S(), R = Q.wire, K = Q.booth, C = Q.cell, q = R && R.on && R.far >= 1 && R.at(r()); return q && r() < .8 ? r() < .5 ? [[[q[0] + 3, q[1] - 5], [q[0] - 3, q[1] + 6]], .3] : [[[q[0], q[1]]], .05] : K && K.on ? [[pick([K, C]).at(0, -5)], .05] : null; },
+  // the ones who've got something in mind. where their finger goes, and how long it takes
+  let path = [], secs = .7; const S = () => Story, pick = l => l[Math.floor(r() * l.length)], who_ = () => (S().cast || []).filter(p => p.on && p.f > 1e8 && !p.text);
+  let was = null, nth = 0, todo = []; const PLAN = { heckler: () => { const v = Voice.now, { T, N, wire: R } = S(); if (v && v !== was) { was = v; nth++; } if (v && nth === seed) { nth = 1e9; window.BUTT = Loop.t; if (N && N.awake) todo.push([[N.head], .05]); if (R && R.on && R.far >= 1) todo.push([[R.at(.35).slice(0, 2)], .05]); if (T && T.f > 1e8) todo.push([[[T.x, T.y - 14], [15 + r() * 70, 40 + r() * 110]], .5]); } return todo.shift() || null; },
+    caller: () => { const Q = S(), R = Q.wire, K = Q.booth, C = Q.cell, q = R && R.on && R.far >= 1 && R.at(r()); return q && r() < .8 ? [[[q[0], q[1]]], .05] : K && K.on ? [[pick([K, C]).at(0, -5)], .05] : null; },
     tapper: () => { const Q = S(), h = pick([...who_().map(p => p.head), Q.N && Q.N.awake ? Q.N.head : [50, 90], [r() * 100, r() * 180], Q.booth ? Q.booth.at(0, -5) : [20, 20]]); return [[h.slice()], .05]; } };
   window.PLAYER = dt => { if (who === 'idle' || Cover.on) return; const T = Story.T, near = (g, k) => { at = [approach(at[0], g[0], k, dt), approach(at[1], g[1], k, dt)]; Finger.move(ev(...at)); };
     if (acts) { const t = Loop.t - window.T0; if (!now) { if (!acts.length || t < acts[0].t) return; now = acts.shift(); t0 = t; at = now.from === 'him' ? [T.x, T.y - 16] : now.from.split(',').map(Number); Finger.down(ev(...at)); return; } const k = (t - t0) / now.secs, n = now.to.length; if (n) near(now.to[Math.min(n - 1, Math.floor(k * n))], 7); if (k >= 1) { Finger.up(ev(...at)); now = null; } return; }

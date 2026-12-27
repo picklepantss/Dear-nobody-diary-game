@@ -147,13 +147,6 @@ def _():
 def _():
     d = .17; ph = 2 * np.pi * np.cumsum(env(d, (0, 290), (.016, 560), (.05, 1120), (d, 1240))) / SR; return at(d, (0, (np.sin(ph) + .16 * np.sin(2 * ph)) * env(d, (0, 0), (.003, 1), (.034, .62), (.08, .07), (d, 0)), 1), (0, filt(white(.03, 72), both(hp(1800, 1), lp(7000, 1))) * hit(.03, .005), .5))
 
-# rain, if it was drawn: a lot of very small pen taps, on paper, with a bit of real rain behind them. it goes round
-@noise("rain", 4, 1)
-def _():
-    d = 3.4; r = R(80); o = np.zeros(n_(d)); tap = [filt(white(.03, 800 + i), bp(f, 1.2)) * hit(.03, g, .0004) for i, (f, g) in enumerate(((2300, .0032), (3100, .0026), (4300, .002), (1500, .005), (5600, .0016), (1900, .004)))]
-    for i in range(620):
-        x = tap[int(r.integers(6))] * (.12 + .88 * r.random() ** 3); a = int(r.random() * len(o)); k = min(len(x), len(o) - a); o[a:a + k] += x[:k]; o[:len(x) - k] += x[k:]
-    return o + filt(white(d, 81), both(bp(1700, .5), hp(420, 1), lp(6200, 1)), circ=True) * .035 * (.75 + .5 * wander(d, 1.6, 82))
 # everything after this is downstairs, so it comes up through the floor
 floor = lambda x, hz=820: filt(x, both(lp(hz, 1.4), hp(95, 1), peak(240, 1.2, 1.7), peak(520, 1.6, 1.4)))
 # a phone with a bell in it
@@ -184,13 +177,6 @@ def _(): t = [0]; [t.append(t[-1] + w) for w in (.19, .18, .185, .18, .19, .2, .
 @noise("sniff", 4)
 def _():
     d = .78; s = lambda l, f, i: moving(white(l, i), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / (f * (1 + .7 * max(0, t) / l)))) ** 2 / .55)) * env(l, (0, 0), (l * .5, .8), (l * .86, 1), (l, 0)); return at(d, (0, s(.1, 1300, 88), .7), (.17, s(.1, 1450, 89), .8), (.36, s(.3, 1150, 90), 1))
-# a wet bear
-@noise("shake", 4)
-def _():
-    d = 1.0; r = R(91); t = T(d); w = np.abs(np.sin(2 * np.pi * (5.2 * t + 1.6 * t * t))) ** 2.2; flap = filt(white(d, 92), both(bp(620, .6), lp(2600, 1))) * w; o = flap * env(d, (0, 0), (.06, 1), (.6, .9), (.84, .3), (d, 0))
-    for i in range(70): a = r.random() ** .8 * .86; x = filt(white(.03, 900 + i), bp(r.uniform(1800, 5200), 1.3)) * hit(.03, .0022) * .5 * r.random() ** 2; k = n_(a); m = min(len(x), len(o) - k); o[k:k + m] += x[:m] * (1.1 - a)
-    return o
-
 # the seven buttons she pushes. each one's two notes at once, like a real phone
 for i, (a, b) in {0: (941, 1336), 1: (697, 1209), 2: (697, 1336), 4: (770, 1209), 5: (770, 1336)}.items():
     def f(i=i, a=a, b=b):
@@ -201,7 +187,7 @@ for i, (a, b) in {0: (941, 1336), 1: (697, 1209), 2: (697, 1336), 4: (770, 1209)
 def _():
     d = .5; clack = lambda s, g=.006: modes(.12, (820, 1, .014), (1730, .8, .01), (2950, .5, .007), (4300, .3, .004), s=s) + filt(white(.12, s + 60), bp(2100, .8)) * hit(.12, g) * .9; ding = modes(.4, (2140, 1, .13), (5200, .3, .05), s=7) * .16
     return at(d, (0, clack(1), .8), (.055, clack(2, .004), .55), (.07, ding, 1), (.13, clack(3, .003), .22))
-# the line, when something's been drawn across it
+# the line, when you've got hold of it
 @noise("crackle", 4)
 def _():
     d = .8; r = R(97); hiss = filt(white(d, 98), both(bp(1900, .6), hp(500, 2), lp(3300, 2))) * (wander(d, 34, 99) ** 3) * 1.4; o = hiss

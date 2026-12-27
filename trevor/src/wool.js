@@ -1,5 +1,6 @@
 // ---------- wool ----------
 // She's scribbled somebody out, and it was all one line. So if you find the end of it, it comes undone.
+// It isn't in the game at the moment (it's not in order.txt). It's for thursday. Whoever uses it starts the night with Story.ball = null and Story.away = false.
 
 class Tangle {
   // home: where the loose end sticks out. head: whose head it goes round and round
@@ -41,10 +42,10 @@ class Ball {
   live(dt) { const x0 = this.x, y0 = this.y, R = this.R, X = Ink.X; this.yours -= dt; this.wait -= dt;
     if (this.stuck) { const h = this.stuck.head; this.x = h[0] + 1; this.y = h[1] - 8.6 * this.stuck.s - R * .6; this.quick = false; return; }
     if (this.mode === 'held') { const F = Finger; this.x = approach(x0, F.x, 26, dt); this.y = Math.min(approach(y0, F.y - (F.mouse ? 0 : 6), 26, dt), Story.floor - R); this.vx = approach(this.vx, (this.x - x0) / Math.max(dt, .002), 16, dt); this.vy = approach(this.vy, (this.y - y0) / Math.max(dt, .002), 16, dt); this.a += (this.x - x0) / R; this.quick = true; return; }
-    this.vy += 430 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.a += (this.x - x0) / R; const fl = ledge(this.x, y0 + R - .8, Story.floor) - R; if (this.y >= fl) { this.y = fl; if (this.vy > 34) { Snd.fx('tap', { v: Math.min(.4, this.vy / 420), pan: this.x / 100 - .5 }); this.vy *= -.42; } else this.vy = 0; this.vx *= Math.exp(-dt * 2.4); if (Math.abs(this.vx) < 4) this.vx = 0; }
+    this.vy += 430 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.a += (this.x - x0) / R; const fl = Story.floor - R; if (this.y >= fl) { this.y = fl; if (this.vy > 34) { Snd.fx('tap', { v: Math.min(.4, this.vy / 420), pan: this.x / 100 - .5 }); this.vy *= -.42; } else this.vy = 0; this.vx *= Math.exp(-dt * 2.4); if (Math.abs(this.vx) < 4) this.vx = 0; }
     if (this.x < R - X || this.x > 100 + X - R) { this.x = clamp(this.x, R - X, 100 + X - R); this.vx *= -.6; Snd.fx('tap', { v: .2 }); } this.quick = Math.hypot(this.vx, this.vy) > 4;
     // you threw it at somebody
-    if (this.yours > 0 && this.wait <= 0 && Math.hypot(this.vx, this.vy) > 55) for (const p of Story.cast) if (there(p) && hits(p, this.x, this.y, R)) { bonk(p); this.vx *= -.45; this.vy = -Math.abs(this.vy) * .4 - 30; this.wait = .5; break; } }
+    if (this.yours > 0 && this.wait <= 0 && Math.hypot(this.vx, this.vy) > 55) for (const p of Story.cast) if (p.on && p.f > 1e8 && hits(p, this.x, this.y, R)) { bonk(p); this.vx *= -.45; this.vy = -Math.abs(this.vy) * .4 - 30; this.wait = .5; break; } }
   ink(k) { yarn(this.x, this.y, this.R, this.a, k); if (this.stuck) return; const d = Math.sign(this.vx) || -1, x = this.x - d * this.R * .7, y = this.y + this.R * .8; Live.lay(draw([x, y, x - d * 2.4, y + .1, x - d * 4, y - 1.2, x - d * 5.6, y, x - d * 7, y - .5], { r: .21, w: .05, t: .1, flick: 1, id: 1786, j: k % 3 + 1 })); }
 }
 function bonk(p) { const h = p.head, d = h[0] > 50 ? -1 : 1; p.hop = 1.6; p.ow = .8; if (p.toss) p.toss(); const q = new Say('ow', h[0] + d * 5 * p.s, h[1] - 6.4 * p.s, { d, size: 2.7, seed: 8, life: .9 }), end = q.end; p.mask = 'shock'; q.end = () => { p.mask = null; end.call(q); }; Snd.fx('pop', { v: .4, rate: .62, pan: p.x / 100 - .5 }); Snd.fx('tap', { v: .5, rate: .8 }); }
