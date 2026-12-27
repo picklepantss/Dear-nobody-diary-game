@@ -4,7 +4,7 @@
 
 The owner called the last try (`notebook/`) "meh", and a first redraw of it "scary and weird". What they asked for, in their words: **"natural scribbles of a teen closer to hand drawn stick figure"** and **"I don't want anything that looks like cgi"**.
 
-`trevor/` is one page of that, about two minutes. **The owner hasn't said what they think of it yet. Don't build a second page until they have.**
+`trevor/` is one page of that, about two minutes. **They love it:** *"That's amazing!!! I love it exactly! That's the direction I wanted"* (27 December 2026). So how it looks, moves, sounds and plays is settled. Don't redo it, polish it or make it fancier unless they ask. Anything new is made the same way, one page at a time, and shown to them before the next.
 
 **In one breath:** her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. The script is `trevor/page1.md`.
 
