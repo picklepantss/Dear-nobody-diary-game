@@ -165,4 +165,5 @@ def joke(*L):
     m = Mix(9, 1); t = .02
     for n, gap in L: x = take(n); a, b = bits(x, .06, .3)[0][0], bits(x, .06, .3)[-1][1]; x = rms(x[a:b], .13); m.add(x, t); t += len(x) / SR + gap
     x = m.b[0][:n_(t)]; m = Mix(t + .02, 1); m.add(soft(x, 2.4) * .5); m.room(.35, .5, 3600, 12); return filt(m.b[0], both(hp(300, 2), lp(4300, 2), peak(1500, .9, 1.5)))
-for i, L in enumerate(((("tv1a", .42), ("tv1b", 0)), (("tv2a", .2), ("tv2b", .5), ("tv2c", 0)), (("tv3a", .3), ("tv3b", .5), ("tv3c", 0)), (("tv4a", .25), ("tv4b", 0)), (("tv5a", .2), ("tv5b", 0)))): F[f"joke{i + 1}"] = ((lambda L: lambda: joke(*L))(L), 3)
+for i, L in enumerate(((("tv1a", .42), ("tv1b", 0)), (("tv2a", .2), ("tv2b", .5), ("tv2c", 0)), (("tv3a", .3), ("tv3b", .5), ("tv3c", 0)), (("tv4a", .25), ("tv4b", 0)), (("tv5a", .2), ("tv5b", 0)),
+    (("tv6a", .3), ("tv6b", 0)), (("tv7a", .28), ("tv7b", 0)), (("tv8a", .4), ("tv8b", 0)), (("tv9a", .2), ("tv9b", .55), ("tv9c", 0)), (("tv10a", .3), ("tv10b", 0)), (("tv11a", .42), ("tv11b", 0)), (("tv12a", .35), ("tv12b", 0)))): F[f"joke{i + 1}"] = ((lambda L: lambda: joke(*L))(L), 3)
