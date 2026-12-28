@@ -17,10 +17,11 @@ ear = both(hp(38, 2), lambda f: 1 + .585 * f * f / (f * f + 1500. ** 2))
 # how her voice should sit: a curve, and how loud it sounds. she's close to the paper
 CLOSE = both(hp(85, 2), peak(190, .9, 1.12), peak(3000, .8, 1.1), lp(12000, 1))
 KIND = {"t": (CLOSE, -20), "m": (CLOSE, -20), "u": (CLOSE, -20)}
-MORE = {k: 1.5 for k in ("m04", "m17", "m21", "m24", "m25", "m26", "m29", "u28", "u29", "u44", "u127", "u129", "u135", "u171")} | {"m19": -2, "m28": -3, "u56": -1, "u57": -2, "u71": -1}  # louder than the rest, in dB. when she does courtney, she does it properly.
+MORE = {k: 1.5 for k in ("m04", "m17", "m21", "m24", "m25", "m26", "m29", "u28", "u29", "u44", "u127", "u129", "u135", "u171")} | {"m19": -2, "m28": -3, "u56": -1, "u57": -2, "u71": -1} | {k: -1.5 for k in ("u136", "u166", "u173", "u175", "u118")}  # louder than the rest, in dB. when she does courtney, she does it properly. a whisper as loud as talking sounds wrong
+LOW = {k: .9 for k in ("u128", "u130", "u134", "u137", "u186")}  # lou being trevor. a bit lower and a bit slower than she can really go
 
 
-def load(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ar", str(SR), "-ac", "1", "-f", "s16le", "-"], capture_output=True).stdout, "<i2").astype(float) / 32768
+def load(f, k=1): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), *([] if k == 1 else ["-af", f"aresample={SR},asetrate={int(SR * k)}"]), "-ar", str(SR), "-ac", "1", "-f", "s16le", "-"], capture_output=True).stdout, "<i2").astype(float) / 32768
 def loud(x):
     y = filt(x, ear); w = min(n_(.3), len(y)); h = max(1, w // 4); q = np.array([np.mean(y[i:i + w] ** 2) for i in range(0, max(1, len(y) - w + 1), h)]); q = q[q > .1 * q.max()]; return -.691 + 10 * np.log10(q.mean() + 1e-12)
 def trim(x, a=.03, b=.1):
@@ -43,7 +44,7 @@ def look(f): x = trim(load(f)); return f.stem, round(len(x) / SR, 2), round(loud
 def do(r):
     i = r[0]; f = V / "takes" / f"{i}_{picks.get(i, 1)}.mp3"
     if not f.exists(): return None
-    H, lv = KIND[i[0]]; x = filt(trim(load(f)), H); x = deess(x); x = x * 10 ** ((lv + MORE.get(i, 0) - loud(x)) / 20); x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .35 * np.tanh((np.abs(x) - .6) / .35)), x); x[:200] *= np.linspace(0, 1, 200); x[-1500:] *= np.linspace(1, 0, 1500)
+    H, lv = KIND[i[0]]; x = filt(trim(load(f, LOW.get(i, 1))), H); x = deess(x); x = x * 10 ** ((lv + MORE.get(i, 0) - loud(x)) / 20); x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .35 * np.tanh((np.abs(x) - .6) / .35)), x); x[:200] *= np.linspace(0, 1, 200); x[-1500:] *= np.linspace(1, 0, 1500)
     (V / "out").mkdir(exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "80k", str(V / "out" / f"{i}.mp3")], input=(np.clip(x, -1, 1) * 32700).astype("<i2").tobytes(), check=True); return i, {"d": round(len(x) / SR, 3), "m": mouths(x)}
 if __name__ == "__main__":
     with Pool(4) as p:
