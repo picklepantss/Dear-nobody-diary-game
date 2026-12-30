@@ -4,7 +4,7 @@
 //   DAY=tuesday node trevor/tools/everybody.js heckler 72  somebody butts in on her first line, then somebody else on her second, and so on to the end
 //   ALL=1 DAY=tuesday node trevor/tools/everybody.js      and which bits of the story each of them missed
 // "ink" is the most there ever was to draw at once, out of 32000. "quiet" is the longest she went without saying anything, and what she'd just said. over 20 seconds, somebody would think it was broken.
-const { chromium } = require('playwright'), path = require('path'), DAY = Math.max(0, ['sunday', 'monday', 'tuesday'].indexOf(process.env.DAY)), [one, many = DAY === 2 ? 6 : 3] = process.argv.slice(2);
+const { chromium } = require('playwright'), path = require('path'), DAY = Math.max(0, ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'].indexOf(process.env.DAY)), [one, many = DAY === 2 ? 6 : 3] = process.argv.slice(2);
 const WHO = one ? [one] : ['random', 'pest', ...(DAY === 2 ? ['caller', 'tapper'] : [])], JOBS = one ? [] : [['idle', 5]]; for (let s = 1; s <= many; s++) for (const w of WHO) JOBS.push([w, w === 'heckler' ? s : s * 7 + 1]);
 const SIZE = { phone: [393, 760], small: [375, 548], side: [760, 393], desk: [1280, 800] }, HOW = Object.keys(SIZE), LINES = {}, ALL = []; let bad = 0;
 const play = async (b, [who, seed], n) => { const how = process.env.SIZE || HOW[n % 4], [width, height] = SIZE[how], p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 }), err = []; p.on('pageerror', e => err.push(e.message + ' ' + (e.stack || '').split('\n')[1])); await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '../index.html'))); await p.evaluate(require('./people.js'), [who, seed]);

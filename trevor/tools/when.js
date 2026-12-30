@@ -1,6 +1,6 @@
 // What gets drawn while she's saying each line, and how long she's quiet before it. Whatever she's saying has to be what's being drawn.
 //   DAY=tuesday node trevor/tools/when.js     # "+0.33" is the quiet. then every drawing, from when to when, in seconds after she starts the line
-const { chromium } = require('playwright'), path = require('path'), DAY = ['sunday', 'monday', 'tuesday'].indexOf(process.env.DAY || 'sunday');
+const { chromium } = require('playwright'), path = require('path'), DAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'].indexOf(process.env.DAY || 'sunday');
 (async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 393, height: 760 } }); p.on('pageerror', e => { console.log('ERROR', e.message); process.exitCode = 1; }); await p.addInitScript(() => { window.TEST = 1; }); await p.goto('file://' + path.join(__dirname, '../index.html'));
   const r = await p.evaluate(day => { for (let i = 0; i < 90; i++) Loop.step(1 / 60); Ink.settle = Ink.awake = () => {}; Keep.day = day; const out = []; let cur = null, last = 0;
     const say = Voice.start; Voice.start = function (id, o) { const r = say.call(this, id, o); cur = { id, t: Loop.t, d: Voice.now ? Voice.now.d : 0, ev: [], gap: Loop.t - last }; last = Loop.t + cur.d; out.push(cur); return r; };

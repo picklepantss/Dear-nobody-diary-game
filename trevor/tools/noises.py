@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The noises monday and tuesday need that sunday didn't have. Worked out from numbers, so there's nothing to license.
+"""Every noise that sunday didn't have. Worked out from numbers, so there's nothing to license.
 
   python3 trevor/tools/noises.py           # all of them
   python3 trevor/tools/noises.py crunch    # just that one
@@ -194,6 +194,172 @@ def _():
     for i in range(60): a = r.random() * .7; x = filt(white(.02, 1200 + i), bp(r.uniform(900, 3200), 1.2)) * hit(.02, .0016) * (.3 + r.random()); k = n_(a); m = min(len(x), len(o) - k); o[k:k + m] += x[:m]
     return o * env(d, (0, 0), (.01, 1), (.5, .9), (.7, .25), (d, 0))
 
+# ---------- the rest of the week ----------
+def room(x, t=1.2, g=.35, top=3000, s=300, circ=False):  # how big the place is
+    d = t * 1.4; r = np.random.default_rng(s).standard_normal(n_(d)) * np.exp(-T(d) / (t / 4.6)); r = filt(r, both(lp(top, 1), hp(160, 1))); r /= np.sqrt(np.sum(r * r)); x = x if circ else np.pad(x, (0, n_(t * .8))); return x + (cconv if circ else conv)(x, r)[:len(x)] * g * (2.4 if circ else 1.1)
+AH = {"a": (760, 1180), "o": (520, 900), "e": (530, 1800), "i": (320, 2250), "u": (340, 880), "uh": (610, 1250)}
+def gab(d, s, f0, busy=.8):  # somebody talking, too far off to hear what. goes round
+    r = R(s); src = np.zeros(n_(d)); g = np.zeros(n_(d)); F1 = np.full(n_(d), 500.); F2 = np.full(n_(d), 1300.); t = r.uniform(0, .4); ph = 0.
+    while t < d - .3:
+        for _ in range(int(r.integers(3, 11))):
+            l = r.uniform(.09, .24)
+            if t + l > d - .12: break
+            a, b = n_(t), n_(t + l); m = b - a; u = np.linspace(0, 1, m); f = f0 * (1.12 - .2 * u + .3 * r.random() * np.sin(3 * u)) * r.uniform(.9, 1.16); p = ph + np.cumsum(f) / SR; ph = p[-1]; src[a:b] = 2 * (p % 1) - 1; g[a:b] = np.sin(np.pi * u ** .7) * r.uniform(.4, 1); v = list(AH.values())[int(r.integers(6))]; F1[a:b], F2[a:b] = v; t += l * r.uniform(.95, 1.25)
+        t += r.uniform(.15, 1.1) / busy
+    at_ = lambda t: min(len(F1) - 1, max(0, int(t * SR))); src = src + white(d, s + 1) * .05
+    return moving(src * g, lambda q, t: (1 / (1 + ((q - F1[at_(t)]) / 95) ** 2) + .5 / (1 + ((q - F2[at_(t)]) / 140) ** 2) + .04) / (1 + (q / 3200) ** 2))
+def crowd(d, n, s, low=105, high=290, busy=.8):
+    r = R(s); o = np.zeros(n_(d))
+    for i in range(n): x = gab(d, s * 100 + i, low * (high / low) ** r.random(), busy); o += np.roll(x, int(r.integers(len(o)))) * r.uniform(.35, 1)
+    return o
+# everybody, at school
+@noise("hall", 3, 1)
+def _():
+    d = 11.; r = R(5); o = crowd(d, 16, 21); o = filt(room(o, 1.1, .5, 2600, circ=True), both(lp(2600, 1), hp(150, 1)), True) ; o /= np.abs(o).max()
+    for i in range(7): t = r.uniform(.2, d - 1); x = modes(.4, (r.uniform(1900, 3600), 1, .03), (r.uniform(4000, 6000), .5, .015), s=i) * r.uniform(.05, .14); k = n_(t); o[k:k + len(x)] += x
+    return o
+# three hundred people being quiet
+@noise("gym", 4, 1)
+def _():
+    d = 13.; r = R(6); o = crowd(d, 11, 31, busy=.35) * .8; o = filt(room(o, 2.6, .9, 1500, circ=True), both(lp(1300, 1), hp(110, 1)), True); o /= np.abs(o).max(); air = filt(white(d, 61), both(lp(420, 1), hp(60, 1)), True); o += air / np.abs(air).max() * .22; Q = np.zeros(n_(d))
+    for t in (2.1, 6.4, 9.9): f = r.uniform(180, 260); x = filt(white(.16, int(t * 10)), both(bp(f * 3, .8), hp(250, 1))) * env(.16, (0, 0), (.012, 1), (.06, .4), (.16, 0)); k = n_(t); Q[k:k + len(x)] += x * 1.5; k = n_(t + .24); Q[k:k + len(x)] += x
+    for t in (4.4, 8.1, 11.2): x = filt(np.sign(tone(.3, r.uniform(110, 150), r.uniform(150, 210))) * (wander(.3, 120, int(t)) > .5), bp(700, 1.2)) * env(.3, (0, 0), (.1, .5), (.3, 0)); k = n_(t); Q[k:k + len(x)] += x * .2
+    return o + room(Q, 2.4, .8, 1800, circ=True) * .22
+# all of them, in one kitchen
+@noise("kitchen", 4, 1)
+def _():
+    d = 12.; r = R(8); o = crowd(d, 9, 41, 120, 330, 1.3); o = filt(room(o, .5, .5, 3600, circ=True), both(lp(3400, 1), hp(170, 1)), True); o /= np.abs(o).max()
+    for i in range(15): t = r.uniform(.1, d - .7); f = r.uniform(2100, 4200); x = modes(.5, (f, 1, .05), (f * 1.52, .6, .03), (f * 2.3, .3, .015), s=i) * r.uniform(.1, .3); k = n_(t); o[k:k + len(x)] += x
+    for t, n, f in ((2.7, 5, 310), (7.9, 6, 210)):  # somebody thinks something's funny
+        for i in range(n): l = .12; x = gabha(l, f * (1.1 - .05 * i), i) * .55 * .86 ** i; k = n_(t + i * .185); o[k:k + len(x)] += x
+    return o
+def gabha(l, f, s):
+    p = np.cumsum(np.linspace(f * 1.1, f * .9, n_(l))) / SR; x = 2 * (p % 1) - 1 + white(l, s + 700) * .4; return filt(x, both(plus(bp(760, 1.5), bp(1250, 1.6)), lp(3000, 1))) * env(l, (0, 0), (.02, 1), (.07, .6), (l, 0))
+# the pipes, at night. it ticks when it's warming up
+@noise("radiator", 3, 1)
+def _():
+    d = 14.; r = R(9); hiss = filt(white(d, 91), both(bp(3800, .7), hp(1500, 1)), True) * wander(d, .5, 92, .3, 1) * .10; hum = filt(white(d, 93), both(bp(118, 3), lp(300, 2)), True); o = hiss + hum / np.abs(hum).max() * .10; t = .6
+    while t < d - .6:
+        n = int(r.integers(1, 5))
+        for i in range(n):
+            if t > d - .5: break
+            f = r.uniform(1250, 1700); x = modes(.22, (f, 1, .02), (f * 2.41, .5, .012), (f * .53, .6, .03), s=int(t * 100)) * r.uniform(.25, .9); k = n_(t); o[k:k + len(x)] += x; t += r.uniform(.09, .34)
+        t += r.uniform(.7, 2.6)
+    for t in (5.2, 11.1): x = sum(np.pad(bubble(r.uniform(150, 260), .03), (n_(i * .07), n_(.6 - i * .07)))[:n_(.6)] for i in range(6)) * .3; k = n_(t); o[k:k + len(x)] += x
+    return o
+# there's a fan in the bathroom, and it's as old as she is
+@noise("fan", 3, 1)
+def _():
+    d = 6.; w = np.round(np.array([29, 58, 87, 116, 174, 232, 348]) * d) / d; o = sum(np.sin(2 * np.pi * f * T(d) + i) * a for i, (f, a) in enumerate(zip(w, (.2, .8, .3, .6, .3, .2, .1)))); air = filt(white(d, 71), both(lp(1500, 1), hp(140, 1)), True); o = o / np.abs(o).max() * .5 + air / np.abs(air).max() * .8; rat = np.zeros(n_(d)); k = 0
+    for i in range(int(d * 7)): x = modes(.05, (2300, 1, .006), (3900, .5, .004), s=i % 3) * (.05 + .1 * (i % 7 == 0)); k = n_(i / 7); rat[k:k + len(x)] += x[:len(rat) - k]
+    return o + rat
+# snow doesn't make a noise. this is that
+@noise("snow", 4, 1)
+def _():
+    d = 12.; a = filt(white(d, 81), both(lp(520, 1), hp(70, 1)), True) * wander(d, .4, 82, .55, 1); b = filt(white(d, 83), both(bp(5200, .8), hp(3000, 1)), True) * wander(d, 3, 84, .1, 1) ** 2; return a / np.abs(a).max() + b / np.abs(b).max() * .10
+# off the pond
+for i in (1, 2, 3):
+    def f(i=i):  # a boot, in snow. it squeaks
+        d = .4; r = R(i * 17); Q = [];
+        for k in range(46): t = .01 + .2 * r.random() ** .8; Q.append((t, filt(white(.03, i * 100 + k), bp(r.uniform(900, 3600), 1.2)) * hit(.03, .0035), r.uniform(.2, 1)))
+        body = filt(white(.3, i + 640), both(lp(700, 1), hp(120, 1))) * env(.3, (0, 0), (.02, 1), (.12, .5), (.3, 0)) * 2.4; return filt(at(d, (0, body, 1), *Q), lp(5200, 1))
+    noise(f"step{i}", 4)(f)
+for i in (1, 2, 3):
+    def f(i=i):
+        d = .5; x = moving(white(d, i + 650), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / (2700 + 500 * i + 2600 * max(0, t)))) ** 2 / .42) + .25 * np.exp(-(np.log2(np.maximum(q, 30) / 900)) ** 2 / .5)); return x * (.7 + .3 * wander(d, 60, i)) * env(d, (0, 0), (.05, .7), (.16, 1), (.34, .4), (d, 0))
+    noise(f"skate{i}", 4)(f)
+# the ice, singing. the high part gets there first
+@noise("ice", 4)
+def _():
+    d = 5.; o = np.zeros(n_(d))
+    for t0, g, k in ((0, 1, 1.), (.42, .5, .86), (.95, .3, .74), (1.9, .55, .62), (2.5, .22, .55)):
+        l = 1.7; t = T(l); f = 150 * k + 3400 * k * np.exp(-t / .052) + 420 * k * np.exp(-t / .3); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .42) * np.minimum(1, t / .002); i = n_(t0); m = min(len(x), len(o) - i); o[i:i + m] += x[:m] * g
+    moan = tone(3.6, 96, 71) * env(3.6, (0, 0), (.6, .5), (1.6, .4), (3.6, 0)) + tone(3.6, 143, 109) * env(3.6, (0, 0), (.4, .25), (3.6, 0)); o[n_(.1):n_(.1) + len(moan)] += moan * .5; return room(o, 3.2, .8, 2600)[:n_(6.5)] * env(6.5, (0, 1), (5, 1), (6.5, 0))
+@noise("foil", 4)
+def _():
+    d = 1.0; r = R(12); Q = []
+    for k in range(150): t = min(.9, abs(r.choice([.12, .38, .62], p=[.4, .35, .25]) + r.normal(0, .06))); f = r.uniform(3200, 9000); Q.append((t, modes(.012, (f, 1, .0011), (f * 1.4, .5, .0008), s=k) + filt(white(.012, k + 900), bp(f, 1)) * hit(.012, .001), r.uniform(.1, 1) ** 2))
+    return at(d, *Q)
+@noise("yap", 4)
+def _():
+    def one(s, k):
+        l = .13; f = env(l, (0, 480 * k), (.03, 980 * k), (.07, 900 * k), (l, 420 * k)); p = np.cumsum(f) / SR; x = 2 * (p % 1) - 1 + white(l, s) * .5; return filt(x, plus(bp(1150, 1.3), bp(2300, 1.5))) * env(l, (0, 0), (.008, 1), (.07, .8), (l, 0))
+    return at(.5, (0, one(1, 1.), 1), (.21, one(2, 1.08), .8))
+# three hundred people, all at once
+def sung(d, s, f, v, breath=.06):  # f: hz at each moment
+    p = np.cumsum(f * (1 + .006 * np.sin(2 * np.pi * (5 + s % 3 * .4) * T(d) + s) + .006 * (wander(d, 9, s) - .5))) / SR + (s * .37) % 1; x = 2 * (p % 1) - 1 + white(d, s) * breath; F1, F2 = AH[v]; return filt(x, both(plus(bp(F1, 2.2), lambda q: .5 * bp(F2, 2.6)(q), lambda q: .12 * bp(2700, 2)(q)), lp(3600, 1)))
+@noise("awww", 4)
+def _():
+    d = 1.7; r = R(14); o = np.zeros(n_(d + .3))
+    for i in range(22): b = r.choice([1, 1, 2, .55]) * r.uniform(190, 250); f = env(d, (0, b * .96), (.25, b * 1.14), (1.1, b * .86), (d, b * .72)); x = sung(d, 40 + i, f, "o", .12) * env(d, (0, 0), (.16, .8), (.5, 1), (1.1, .6), (d, 0)); k = n_(r.uniform(0, .22)); o[k:k + len(x)] += x * r.uniform(.4, 1)
+    return room(o, 1.3, .4, 3000)
+@noise("gasp", 4)
+def _():
+    d = .62; r = R(15); o = np.zeros(n_(d + .3))
+    for i in range(26): f1 = r.uniform(650, 1100); x = moving(white(d, 800 + i), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / (f1 * (1 + 1.1 * max(0, t) / d)))) ** 2 / .3) + .5 * np.exp(-(np.log2(np.maximum(q, 30) / (f1 * 2.6))) ** 2 / .22)) * env(d, (0, 0), (.09, .5), (.36, 1), (.44, .2), (d, 0)); k = n_(r.uniform(0, .16)); o[k:k + len(x)] += x * r.uniform(.4, 1)
+    for i in range(7): f = r.uniform(280, 420); x = sung(.4, 900 + i, env(.4, (0, f), (.3, f * 1.5), (.4, f * 1.6)), "uh", .5) * env(.4, (0, 0), (.1, .4), (.28, .7), (.4, 0)); k = n_(r.uniform(.02, .2)); o[k:k + len(x)] += x * .25
+    return room(o, 1.8, .4, 3200)
+@noise("choir", 4)
+def _():  # it's four people
+    d = 4.2; o = np.zeros(n_(d)); N4 = [[(0, 60), (1.4, 62), (2.6, 60)], [(0, 64), (1.4, 65), (2.6, 64)], [(0, 67), (1.4, 67), (2.6, 67)], [(0, 72), (1.4, 71), (2.6, 72)]]
+    for i, L in enumerate(N4):
+        for off, g in ((0, 1), (.013, .7)):
+            f = np.zeros(n_(d)) + 440.; 
+            for t, m in L: f[n_(t):] = 440 * 2 ** ((m - 69 + (.0, .12, -.1, .26)[i] + off * 6) / 12)
+            f = filt(f - f[0], lp(9, 1)) + f[0]; o += sung(d, 60 + i * 2 + int(off * 100), f, "u" if i % 2 else "o", .05) * env(d, (0, 0), (.25, .9), (1.3, 1), (1.42, .75), (1.7, 1), (2.6, .8), (2.9, 1), (3.5, .8), (d, 0)) * g
+    return room(o, 2.2, .5, 2800)
+@noise("nose", 4)
+def _():
+    r = R(16); o = np.zeros(n_(2.4))
+    for i, (t, g, f) in enumerate(((0, 1, 210), (.5, .5, 330), (.72, .4, 160), (1.15, .35, 260), (1.3, .5, 380))):
+        l = .42; p = np.cumsum(env(l, (0, f), (.1, f * 1.5), (l, f * .9)) * (1 + .25 * wander(l, 70, i))) / SR; x = (np.sign(np.sin(2 * np.pi * p)) * .5 + white(l, 760 + i) * .9) * (wander(l, 60, i + 3) > .25); x = filt(x, plus(bp(800, 1), bp(1900, 1.2))) * env(l, (0, 0), (.03, .8), (.2, 1), (.33, .5), (l, 0)); k = n_(t); o[k:k + len(x)] += x * g
+    return room(o, 1.5, .3, 2600)
+@noise("mic", 4)
+def _():
+    d = 1.8; thump = lambda s: filt(white(.2, s), lp(300, 2)) * hit(.2, .03) * 6 + modes(.2, (92, 1, .05), (140, .6, .03), s=s) * .9; t = T(d); sq = np.sin(2 * np.pi * np.cumsum(2380 + 60 * np.minimum(1, t / .9)) / SR) * env(d, (0, 0), (.62, 0), (.95, .12), (1.18, .34), (1.26, .05), (1.4, 0), (d, 0)); return room(at(d, (0, thump(1), .8), (.21, thump(2), 1)) + sq, 1.6, .3, 3800)
+# the pen
+@noise("roll", 4)
+def _():
+    d = 1.9; r = R(18); tick = lambda s: modes(.05, (3100 * r.uniform(.95, 1.05), 1, .005), (5400, .5, .003), (1500, .5, .006), s=s); Q = [(0, tick(1), 1), (.09, tick(2), .6), (.15, tick(3), .4)]; t = .22; w = .034; g = .42
+    while t < 1.75: Q.append((t, tick(int(t * 100)), g * r.uniform(.7, 1))); t += w; w *= 1.052; g *= .97
+    return at(d, *Q)
+@noise("away", 4)
+def _():
+    r = R(19); o = np.zeros(n_(3.4)); t = 0; g = 1.
+    for i in range(10): x = modes(.16, (118, 1, .03), (240, .5, .02), s=i) + filt(white(.16, 820 + i), both(bp(1500, .8), hp(300, 1))) * hit(.16, .008) * 1.4; k = n_(t); m = min(len(x), len(o) - k); o[k:k + m] += filt(x, lp(5200 * g + 500, 1))[:m] * g; t += .27 * r.uniform(.94, 1.08); g *= .83
+    return room(o, 2.2, .45, 2600)[:n_(4)]
+for i in (1, 2, 3):
+    def f(i=i): d = .2; return modes(d, (150 * (1 + .1 * i), 1, .02), (320, .5, .014), (900, .3, .006), s=i) + filt(white(d, 830 + i), both(bp(1300 + 200 * i, .9), hp(300, 1))) * hit(d, .009) * 1.2
+    noise(f"shoe{i}", 4)(f)
+for i in (1, 2):
+    def f(i=i): d = .34; return filt(white(d, 840 + i), both(bp(1000 + 250 * i, .7), lp(2600, 1))) * env(d, (0, 0), (.05, .5), (.16, 1), (.2, .3), (d, 0)) * (.6 + .4 * wander(d, 40, i)) + at(d, (.19, modes(.14, (105, 1, .025), s=i), .55))
+    noise(f"slipper{i}", 4)(f)
+@noise("shut", 4)
+def _(): d = .6; return at(d, (0, moving(white(.1, 850), lambda q, t: np.exp(-(np.log2(np.maximum(q, 30) / (900 + 9000 * max(0, t)))) ** 2 / .8)) * env(.1, (0, 0), (.08, 1), (.1, .2)), .5), (.085, modes(.4, (74, 1, .06), (131, .7, .04), (210, .4, .025), s=4) * 1.2 + filt(white(.4, 851), both(lp(1800, 1), hp(90, 1))) * hit(.4, .022) * 2.2, 1))
+@noise("doorbell", 4)
+def _(): d = 2.6; q = lambda f: modes(1.9, (f, 1, .6), (f * 2.01, .3, .3), (f * 2.99, .12, .14), (f * 4.2, .05, .06), s=3); return at(d, (0, q(659.3), 1), (.62, q(523.3), 1)) * env(d, (0, 1), (2.1, 1), (d, 0))
+def rap(Q, body, s): return at(1.1, *[(t, modes(.16, (body, 1, .022), (body * 2.3, .6, .013), (body * 4.1, .3, .007), s=s + i) + filt(white(.16, 860 + s + i), bp(1500, .8)) * hit(.16, .005) * .9, g) for i, (t, g) in enumerate(Q)])
+@noise("knock", 3)
+def _(): return rap(((0, 1), (.17, .85), (.34, .95)), 210, 1)
+# it's a small one
+@noise("tapdoor", 4)
+def _(): return filt(rap(((0, .55), (.3, .5)), 290, 5), lp(2600, 1))
+@noise("scrape", 4)
+def _():
+    d = .62; r = R(20); f = env(d, (0, 74), (.2, 96), (.45, 88), (d, 60)) * (1 + .1 * (wander(d, 26, 1) - .5)); p = np.cumsum(f) / SR; x = (2 * (p % 1) - 1) ** 3 + white(d, 870) * .25; return filt(x, both(plus(bp(420, 1.6), bp(1050, 2.2), lambda q: .5 * bp(2300, 2)(q)), hp(120, 1))) * env(d, (0, 0), (.04, .8), (.4, 1), (.52, .5), (d, 0))
+@noise("bell", 4)
+def _():
+    d = 1.7; o = np.zeros(n_(d)); t = 0
+    while t < 1.15: x = modes(.4, (1870, 1, .09), (2960, .7, .06), (4420, .5, .035), (6100, .25, .02), s=int(t * 1000) % 5) * hit(.4, .5, .0004); k = n_(t); m = min(len(x), len(o) - k); o[k:k + m] += x[:m] * (.8 + .2 * (int(t * 1000) % 3 == 0)); t += .043
+    return room(o, 1.4, .4, 4200)
+# the ones saturday had already
+import shutil
+LEND = {"creak1": 3, "creak2": 3, "creak3": 3, "drip1": 3, "drip2": 3, "drip3": 3, "door": 4, "wind": 4}
+def lend():
+    M = json.loads((H.parent / "living/sound/list.json").read_text()); L = {}
+    for k, p in LEND.items(): shutil.copy(H.parent / "living/sound" / f"{k}.mp3", H / "sound" / f"{k}.mp3"); L[k] = {"p": p, **{q: v for q, v in M[k].items() if q in ("d", "o")}}
+    return L
+
 def out(name):
     f, p, loop = N[name]; x = f(); x = x / np.abs(x).max() * .8; info = {"p": p, "d": round(len(x) / SR, 3)}
     if loop: info["o"] = round(len(x) / SR, 5); x = cat([x, x[:n_(.7)]]) # it carries on past the end a bit, so the join can be blended
@@ -201,5 +367,8 @@ def out(name):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "64k", str(H / "sound" / f"{name}.mp3")], input=(np.clip(x, -1, 1) * 32700).astype("<i2").tobytes(), check=True); return name, info
 if __name__ == "__main__":
     J = H / "sound" / "list.json"; L = json.loads(J.read_text())
-    for name in sys.argv[1:] or N: k, info = out(name); L[k] = info; print(k, info["d"], "s")
+    from multiprocessing import get_context
+    with get_context("fork").Pool(3) as pool:
+        for k, info in pool.imap(out, [a for a in sys.argv[1:] if a in N] or list(N)): L[k] = info; print(k, info["d"], "s")
+    if not sys.argv[1:] or "lend" in sys.argv: L.update(lend())
     J.write_text(json.dumps(L, indent=0))

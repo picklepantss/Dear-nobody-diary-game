@@ -1,73 +1,89 @@
 # Dear Nobody
 
-## Newest: start in `trevor/`
+## Newest: `trevor/`, and all six nights of it
 
-The owner called the last try (`notebook/`) "meh", and a first redraw of it "scary and weird". What they asked for, in their words: **"natural scribbles of a teen closer to hand drawn stick figure"** and **"I don't want anything that looks like cgi"**.
+**Her mom reads her diary, so Dot put a boyfriend in it. Now she can't get rid of him.** It runs from sunday to friday, about 24 minutes. The whole script is `trevor/week.md`. **Play it before you change anything.** When the script and the game disagree, copy the game.
 
-`trevor/` is that. **They love it:** *"That's amazing!!! I love it exactly! That's the direction I wanted"* (27 December 2026). So how it looks, moves, sounds and plays is settled. Don't redo it, polish it or make it fancier unless they ask. New pages are made the same way, **one at a time, and shown to them before the next.**
+On 30 December 2026 the owner asked for the whole thing: *"let's just do the prior one the boyfriend and mom one and the school drama it's good but make the writing feel atmospheric and focused. Finish the entire game and use open router Gemini 3.8 to make the voices."* And then: *"I feel like you are a better writer and game director!! Please be free to do whatever you feel is right."* So it isn't one night at a time any more, and no night's off limits. But they love how it looks (*"I love the simple messy scribbles of a teen vibe"*) and they love the story, so don't start it over.
 
-| page | what happens | |
+| night | where she's hiding | what happens |
 | --- | --- | --- |
-| **sunday** (`page1.md`) | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. | **Settled.** Don't change a thing |
-| **monday** (`page2.md`) | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. | **They love it too:** *"I'm loving this soo much you did a great job!!!"* Leave it alone |
-| **tuesday** (`page3.md`) | Courtney wants Trevor at her party. He's a drawing, so Dot says he's busy. "So call him." She gives them the number of the pay phone by the trash cans, and Lou picks up and says yeah to everything they ask, until the one time it has to be yeah. So he's coming. Then Lou comes over with half a sandwich, Courtney asks who that is, and Dot says "Nobody." That's your name. | **Made a fifth time, because they couldn't tell what was going on in the fourth.** Then *"You did a good job"*, and *"let's removing the irrelevant gimmicks like the clouds raining and anything like that"*, so those are out. She's said every line of it out loud since 28 December, and they haven't heard that yet |
-| wednesday | A new kid, who really is Canadian. Everybody asks if he knows Trevor. He looks right at her: "Yeah. We played hockey together." After school he takes her skating and asks why she made him up. | |
-| thursday | She tells everybody a moose killed him. The school holds a memorial in the gym and mom brings a lasagna. Then somebody finds this notebook, with you in it, and you have to hide what you can. | |
-| friday | Mom always knew, and brought the lasagna anyway. A few people turn up for dinner, and there aren't enough chairs. | |
+| **sunday** | under the covers | Her mom reads her diary, so she made up a nice boyfriend for her mom to read about. Now mom wants him over for dinner, so he has to die. He's a stick figure, and he can read. |
+| **monday** | an empty bathtub | Her mom told one person. By lunch it's the whole school, and suddenly everybody wants to sit with her. |
+| **tuesday** | the closet | Courtney wants Trevor at her party. Dot gives her the number of a pay phone, and Lou picks up and says yeah, until the one time it has to be yeah. Then Courtney asks who that is, and Dot says "Nobody." That's your name. |
+| **wednesday** | by the radiator, in the snow | Doug's new, and he really is Canadian. "Yeah. We played hockey together." He takes her skating, and Lou sees. |
+| **thursday** | under the bleachers | She says a moose did it. The school holds a memorial. She tells them something true about him by accident, and it's about Lou. Then Courtney finds the notebook and reads you out loud. |
+| **friday** | the top of the stairs | She writes to her mom in the pink one. Her mom writes back. Everybody comes to dinner. She lets him go home. Then somebody knocks. |
 
-They asked for "teenage drama school... those teen movies and shows with an angsty or sarcastic character narrating her life", and said yes to that week. The risk is that it turns into a normal teen movie, so **we never leave the notebook. School is only ever what she scribbles that night.**
+### What holds it together
 
-- **She's Dot.** The owner picked it. It's short for Dorothy, which she'd never admit. Courtney calls her Spot. Trevor gets it right, except for once.
-- **Lou is never a he or a she.** Write around it.
-- **It's stick figures in thin cream gel pen on flat black paper.** *"I love the simple messy scribbles of a teen vibe."* Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
+- **One problem and one cost.** The problem's Trevor. The cost is Lou. If something isn't about one of those, it goes.
+- **It's one sandwich.** "He always saves me half." It was never Trevor who did that. You know before she does.
+- **She whispers for six nights, and she's loud once.** It's on the last page. Don't let her be loud before that.
+- **You're Nobody.** You've got two eyes in the o's. Everybody in the story ends up needing somebody, and she needs you first.
+- **We never leave the notebook.** School's only ever what she scribbles that night. That's what stops it being a normal teen movie.
+- **It has to be clear.** They once said *"I don't know what's going on"* and *"She is just talking and his character moves."* So she tells it in order, says who everybody is, and writes it next to them. What she's saying is what's being drawn. He stands still unless the story does something to him, or you do. Never keep a secret from whoever's playing.
+- **It has to be quiet sometimes.** She waits at least 0.4 seconds between lines, and only "yeah" comes straight back. The best bits are when she's stopped talking.
+
+### What you do
+
+*"Just forget agency or play. Let's just go with the best story and add delightful opportunities that doesn't stop the story."* So the story never waits for you, nobody asks you to do anything, and it always gets to the end by itself. There's one thing you can do, which is pick him up, and it means something else every night:
+
+sunday you're saving him. monday, whatever you do to him is what she tells them. tuesday you can get him in the way of the wrong answer, and pick up a phone when it rings. wednesday you skate him, and he leaves lines on the ice. thursday you can hold him in front of what the page says. **friday you have to let go.**
+
+Everybody does something if you poke them, too. Dot was really there, so you can't move her.
+
+**What didn't work,** so nobody tries it again: fetching words for him ("a chore or a task"), tic-tac-toe with Lou ("gimmicky"), her undoing whatever you move, helping her lie, choices, a pen in your finger, clouds that rain on people ("weird and out of no where and didn't mean anything"). Pitching one play idea after another ended with *"Should I just give up ?"* So don't pitch. Make it, and let them play it.
+
+### The look
+
+- **Stick figures in thin cream gel pen on flat black paper.** *"natural scribbles of a teen closer to hand drawn stick figure"*, and *"I don't want anything that looks like cgi."* Quick, wobbly, a bit wrong, mistakes crossed out. No light, shine, shadow, stickers or gradients. If a drawing looks professional, do it again worse.
 - **Pink is only ever mom's:** her diary, her hearts, her laugh, the bow on the chair, her shouting up the stairs.
-- The page is the whole thing. No rooms, no camera, no hand, no pen, no instructions. It gets sketched while she talks. What she draws stays between 0 and 100 across. From tuesday on people can go off the sides and keep going (`Ink.X` is how much paper there is out there); before that they're cut off.
-- **Watch it or play it? They decided:** *"just forget agency or play. Let's just go with the best story and add delightful opportunities that doesn't stop the story like drawing a cloud or whatever other ideas you got."* So **the story comes first, and it never waits.** A night's a show, two or three minutes long. Whatever you can do is extra: nobody asks you to, nobody explains it, it never changes how the night ends, and somebody on the page always notices. **And it has to belong to the story.** We tried the cloud. *"It felt weird and out of no where and didn't mean anything."*
-- **It has to be clear.** They played the fourth tuesday and said *"I don't know what's going on"* and *"She is just talking and his character moves."* So she says who everybody is and writes it next to them. She tells it in the order it happened. Whatever she's saying is what's being drawn while she says it. He stands still unless the story does something to him, or you do. You know everything she knows, and you don't need the other nights. `page3.md` has the whole list. Before you show them a night, let somebody who's never heard of it look at the pictures and tell you the story back.
-- **A night's one situation, and it snowballs.** They asked for the writing in teen movies from the 90s and 2000s: *"I like focused way of story where you are absorbed in what's happening bc the plot and the situation is soo good and funny and gets you on your toes."* So: she does something to get out of trouble, it works, and that's the next trouble. If you could put the bits in a different order it isn't doing that yet. You can see something that the people in it can't. And something small from the first minute turns out to matter. But never keep a secret from whoever's playing: that's what got them lost.
-- **What you can touch is what's already on the page because of the story.** Trevor's made up, so you can pick him up and put him anywhere. She was really there, so you can't move her. Everybody does something if you poke them. When a phone rings you can pick it up. The paper's only paper, and nothing's there just because it's fun to touch.
-- **What didn't work,** so nobody tries it again: fetching words for him ("a chore or a task"), tic-tac-toe with Lou ("gimmicky"), her undoing whatever you move, helping her lie, choices, a pen in your finger, clouds that rain on people. Pitching one play idea after another ended with *"Should I just give up ?"* So don't pitch. Make it, and let them play it.
-- **No buttons, no menus, no score, nothing that looks like a game.** If you couldn't do it to a real notebook, you can't do it here.
-- **Keep it simple.** *"Sometimes complexity etc makes ppl bored, so try to find the perfect balance and think of great play for the story."* One person and one thing on the page at a time. If a night needs explaining, cut it.
-- **You're partners.** *"my word isn't the final say, if you have good ideas how to make the game good and make play amazing I'm open we are partners so be free to explore."* So bring ideas and build them. It's still one night at a time, and sunday and monday still stay as they are.
-- She never talks over herself, and everything you need to hear can also be seen. But **a night isn't clear until you can hear her.** They worked out why tuesday had lost them: *"I see why I didn't get it the first time bc there is no voice."* So get her recorded before you show them a night, if there's any way to.
-- Dot's voice is a free stand-in. Ask before paying for a proper one. The free one does 1000 takes a day and starts again at midnight UTC. `record.py` gets three takes of every line in `voice/lines.tsv` that hasn't got any, you choose in `voice/picks.json`, and `voice.py` levels them. **A line with no recording is written along the bottom instead,** so you can try a night out before she's finished it.
-- **Let her breathe.** On sunday and monday she's quiet for half the night or more, and that's when things get to be funny. When tuesday's voice first went on, the lines came one straight after another. Now she waits about 0.4 seconds or more, and only "yeah" comes straight back (`BREATH` in `tuesday.js`).
-- It all ends up in one script, so two nights can't call something by the same name. The build stops if they do.
+- The page is the whole thing. No hand, no pen, no buttons, no menus, no score, no instructions. If you couldn't do it to a real notebook, you can't do it here.
+- What she draws stays between 0 and 100 across. People can go off the sides and keep going (`Ink.X` is how much paper there is out there).
+- **She's Dot.** It's short for Dorothy, which she'd never admit. Courtney calls her Spot, until she doesn't.
+- **Lou is never a he or a she.** Write around it.
+
+### The voices
+
+- **They're meant to be Gemini 3.8, through OpenRouter,** and the owner's said yes to paying for that for this game. It's about a tenth of a cent a line. Dot is **Leda**. `record.py` has the whole recipe, and who everybody else is.
+- **Until those are in, there's a free stand-in for everybody,** made on this computer by `standin.py`. `voice.py` uses a proper take whenever there's one that says what the script says now, so you can swap them over a few at a time.
+- Ask before paying for anything else.
+- A line with no voice at all gets written along the bottom, so you can try a night out before it's recorded.
+- Every drawing's hung on a word: `talk('u10', { sandwich: () => ... })`. `voice.py` finds out when each word gets said, so if you record a line again the drawings move with it. If you change a line, `cues.py` tells you which drawings are waiting for a word that isn't in it any more.
 
 ```
 python3 trevor/tools/build.py                          # makes trevor/index.html. never edit that by hand
 node trevor/tools/play.js idle                         # plays it all without waiting. also: random, pest
 node trevor/tools/play.js idle /tmp/a.png 40,98 phone  # stills at those seconds. also: small, side, desk
 node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him up and take him there for 6
-node trevor/tools/touch.js phone                       # real fingers, with an iphone's rules about sound. also: mouse, frame
-node trevor/tools/film.js /tmp/a 90 30 idle            # films it with sound, and says if you can hear her
-DAY=tuesday node trevor/tools/play.js idle             # play, touch and film all do another night if you ask like this. also: monday
-DAY=tuesday node trevor/tools/everybody.js             # all sorts of people play it, 25 of them, and it says who got stuck or bored, or cut her off
-DAY=tuesday node trevor/tools/everybody.js heckler 72  # somebody butts in on every line she's got. it takes a minute. do it whenever the story changes
-DAY=tuesday node trevor/tools/when.js                  # what's being drawn while she says each line, and how long she's quiet before it
-python3 trevor/tools/words.py                          # tuesday: when she says each word, so a drawing can land on it. needs pip install pocketsphinx
-node trevor/tools/rare.js                              # tuesday: does everything she only says if you do something odd really come out
-node trevor/tools/ways.js                              # monday: every answer she can give, got out of her on purpose
-node trevor/tools/same.js /tmp/old.html                # sunday and monday have to come out the same as they were, pixel for pixel. do this every time
+DAY=friday node trevor/tools/play.js idle              # every one of these does another night if you ask like this
+DAY=friday node trevor/tools/everybody.js              # all sorts of people play it, and it says who got stuck or bored
+DAY=tuesday node trevor/tools/everybody.js heckler 72  # somebody butts in on every line she's got
+DAY=friday node trevor/tools/touch.js phone            # real fingers, with an iphone's rules about sound. also: mouse, frame
+DAY=friday node trevor/tools/film.js /tmp/a 90 30 idle # films it with sound, and says if you can hear her
+DAY=friday node trevor/tools/when.js                   # what's being drawn while she says each line, and how long she's quiet before it
+python3 trevor/tools/cues.py                           # is every word a drawing's waiting for still in the line
+python3 trevor/tools/record.py                         # records whatever's missing. then voice.py, then build.py
+python3 trevor/tools/standin.py                        # or gives it a free voice
 ```
 
 | in `trevor/src/` | what it is |
 | --- | --- |
 | `hand.js`, `pen.js` | her handwriting; then a pen that presses, skips and flicks |
 | `ink.js` | the flat paper, what's written on it, and how the page sits on the screen |
-| `people.js`, `school.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing, hanging by the hair; then everybody at school |
-| `things.js` | words that come off the page, and what they turn into when he's got them |
-| `wool.js` | not in the game at the moment. a scribble that's all one line, so it can come undone. they liked it, and it's for thursday |
-| `call.js` | the phones, the curly line between them, what gets said down it, and the big speech bubbles |
-| `story.js`, `monday.js`, `tuesday.js` | each page in order, and what he makes of things you hold him up to |
+| `people.js`, `school.js` | Trevor, mom and Dot: joints, faces, poses, walking, climbing; then everybody at school |
+| `things.js`, `call.js` | words that come off the page; then the phones, the line between them, and speech bubbles |
+| `home.js` | things all the later nights use: the dog, snow, skates, standing about |
+| `story.js` | how a night gets told: `talk`, `tell`, `put`, `scrawl`, `label` |
+| `sunday.js` to `friday.js` | one night each, in order |
 | `sound.js`, `main.js` | sound and voices; the first page, which nights you've read, and your finger |
 
-`tools/noises.py` makes every noise from nothing, so there's nothing to license.
+It all ends up in one script, so two nights can't call something by the same name. The build stops if they do. `tools/noises.py` makes every noise from nothing, so there's nothing to license.
 
 `notebook/` is the page before it: white ink for mom, black ink that only shows in the light. It's finished with unless the owner brings it up.
 
-Everything below is about **saturday**, which is still at the root and still works. Nothing on this branch has gone to `main`.
+Everything below is about **saturday**, a different girl and a different game, which is still at the root and still works. Nothing on this branch has gone to `main`, and nothing does until they've played it and said so.
 
 ---
 
