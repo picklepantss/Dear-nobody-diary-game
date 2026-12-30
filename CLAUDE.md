@@ -54,7 +54,7 @@ Everybody does something if you poke them, too. Dot was really there, so you can
 - Every drawing's hung on a word: `talk('u10', { sandwich: () => ... })`. `voice.py` finds out when each word gets said, so if you record a line again the drawings move with it. If you change a line, `cues.py` tells you which drawings are waiting for a word that isn't in it any more.
 
 ```
-python3 trevor/tools/build.py                          # makes trevor/index.html. never edit that by hand
+python3 trevor/tools/build.py                          # makes trevor/index.html and the front page. never edit those by hand
 node trevor/tools/play.js idle                         # plays it all without waiting. also: random, pest
 node trevor/tools/play.js idle /tmp/a.png 40,98 phone  # stills at those seconds. also: small, side, desk
 node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him up and take him there for 6
@@ -85,7 +85,15 @@ It all ends up in one script, so two nights can't call something by the same nam
 
 `notebook/` is the page before it: white ink for mom, black ink that only shows in the light. It's finished with unless the owner brings it up.
 
-Everything below is about **saturday**, a different girl and a different game, which is still at the root and still works. Nothing on this branch has gone to `main`, and nothing does until they've played it and said so.
+### The website
+
+**This is the website now.** On 30 December 2026 the owner said *"Push it to the website"*, so the front page is Trevor. The site's made from `main`, and `trevor/tools/build.py` writes the root `index.html` it serves as well as `trevor/index.html`. Work on `living-diary`, and ask before every push to `main`: a yes is for that one time.
+
+What used to be there is kept: `old/diary-six-entries.html` is the six pages that play by themselves, exactly as they were, and `old/saturday.html` is saturday. Nothing on the front page links to them.
+
+It's about 6.5 MB to download, so there's a handwritten "hang on..." in `page.html` that shows until the notebook's drawn over it.
+
+Everything below is about **saturday**, a different girl and a different game, which still works.
 
 ---
 
@@ -95,10 +103,8 @@ This replaces every older plan, bible, handoff, agent file and rulebook in this 
 
 ## Where things are
 
-You're on the branch `living-diary`. It's separate on purpose.
-
-- **`main`** is the live website and the original: six entries that play by themselves. Don't touch it from here. Don't merge or publish until the owner has played this and says so.
-- **`living/`** is the new thing. It builds this branch's `index.html`.
+- **`main`** is the live website, and it's Trevor. Don't push to it without asking.
+- **`living/`** is saturday. It builds `old/saturday.html`.
 - **`diary/`** is the original's source, unchanged. `old/diary-six-entries.html` is that page exactly as it was, and the new cover links to it ("mon. to fri."). Its own guide is `diary/GUIDE.md`. If the owner wants a change to those six pages, work from that guide.
 
 ## What this is
@@ -181,17 +187,17 @@ As important as the picture. Rain through a blanket, a sitcom through a floor, o
 
 ## How it's built
 
-One canvas, no libraries, one file. **Never edit `index.html`**, it's generated.
+One canvas, no libraries, one file. **Never edit `old/saturday.html`**, it's generated.
 
 ```
-python3 living/tools/build.py                       # makes index.html
+python3 living/tools/build.py                       # makes old/saturday.html
 node living/tools/pace.js                           # seven pretend people play the whole story, in about 20 seconds
 node living/tools/sheet.js /tmp/a.png donuts 20 40 1 good   # a contact sheet of any moment
 node living/tools/film.js /tmp/a pond 40 good       # films the real page, with sound
 node living/tools/mix.js pond 60                    # can you hear them over the frogs?
 ```
 
-The `node` tools need Playwright with Chromium. **On this branch don't run `diary/tools/build.py` or `tools/build.py`**: they would put an older page back in `index.html`.
+The `node` tools need Playwright with Chromium. **Don't run `diary/tools/build.py` or `tools/build.py`**: they would put an older page back on the front of the website.
 
 | in `living/` | what it is |
 | --- | --- |

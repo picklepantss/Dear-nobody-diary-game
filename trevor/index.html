@@ -4,17 +4,25 @@
 <meta charset="utf-8">
 <title>Dear Nobody: Trevor</title>
 <meta name="claude:search" content="Six nights in a girl's black notebook, scribbled while you watch. Her mom reads her diary, so she put a boyfriend in it, and now she can't get rid of him. A small playable story with sound, about twenty minutes, sunday to friday.">
+<meta name="description" content="Six nights in a girl's black notebook, scribbled while you watch. Her mom reads her diary, so she put a boyfriend in it, and now she can't get rid of him. A small playable story with sound, about twenty minutes, sunday to friday.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#272729">
 <style>
 html,body{margin:0;height:100%;background:#272729;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #page{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#wait{position:fixed;inset:0;width:100%;height:100%;fill:none;stroke:#e9ddc0;stroke-width:.56;stroke-linecap:round;stroke-linejoin:round}
+#wait circle{fill:#e9ddc0;stroke:none;animation:w 1.8s steps(1) infinite}
+#wait .d1{animation-name:w1}#wait .d2{animation-name:w2}
+@keyframes w{0%{opacity:0}20%{opacity:1}}@keyframes w1{0%{opacity:0}40%{opacity:1}}@keyframes w2{0%{opacity:0}60%{opacity:1}}
 #cap{position:fixed;left:50%;bottom:env(safe-area-inset-bottom);transform:translateX(-50%);pointer-events:none;opacity:0}
 #no{display:none;position:fixed;inset:0;align-items:center;justify-content:center;color:#e9ddc0;font:17px/1.5 Georgia,serif;text-align:center;padding:30px}
 .no #no{display:flex}
+.no #wait{display:none}
 </style>
 </head>
 <body>
+<!-- it's a big page. this is what's there while it comes. the canvas covers it up -->
+<svg id="wait" viewBox="0 0 100 190" aria-hidden="true"><path d="M13.8 49.6 13.7 50.5 13.5 51.4 13.4 52.4 13.2 53.3 13.1 54.2 13.0 55.0 12.9 55.9 12.8 56.7 12.7 57.6 12.6 58.5 12.5 59.2 12.5 59.6 12.5 59.2 12.6 58.5 12.7 57.7 12.9 56.9 13.3 56.2 13.9 55.5 14.5 55.1 15.1 55.2 15.6 55.8 15.9 56.5 16.0 57.3 16.0 58.1 16.0 58.9 15.9 59.8 15.9 59.8M21.0 55.9 20.2 55.8 19.4 55.8 18.6 56.0 17.8 56.3 17.3 56.8 16.9 57.5 16.8 58.3 16.8 59.2 17.1 59.8 17.8 60.1 18.6 60.0 19.4 59.8 20.1 59.2 20.6 58.6 21.0 57.9 21.3 57.1 21.5 56.4 21.5 56.0 21.4 56.4 21.2 57.2 21.0 58.0 20.9 58.8 20.9 59.5 21.0 60.2 21.4 60.5 22.1 60.5 22.6 59.8 23.1 57.7 23.5 54.8 23.6 53.5 23.6 54.4 23.6 55.2 23.6 56.0 23.7 56.9 23.7 57.7 23.7 58.6 23.7 59.2 23.7 59.2 23.8 58.5 23.9 57.6 24.0 56.7 24.3 56.0 24.7 55.2 25.4 54.6 26.1 54.0 26.8 53.8 27.3 54.1 27.6 54.8 27.8 55.6 27.7 56.4 27.6 57.2 27.4 58.1 27.2 59.0 27.1 59.9 27.1 59.9M34.1 54.4 33.3 54.0 32.5 53.7 31.7 53.5 31.0 53.6 30.4 54.0 29.8 54.6 29.4 55.3 29.2 56.2 29.1 57.1 29.1 58.0 29.4 58.6 29.9 58.8 30.6 58.8 31.2 58.5 31.9 58.0 32.5 57.4 33.0 56.7 33.4 56.0 33.6 55.2 33.8 54.4 33.9 54.0 33.8 54.4 33.7 55.2 33.6 56.1 33.4 57.0 33.3 57.8 33.1 58.7 33.0 59.5 32.9 60.4 32.8 61.2 32.6 62.0 32.4 62.8 32.0 63.5 31.4 64.2 30.7 64.8 30.1 65.2 29.4 65.3 28.9 64.9 28.3 64.2 27.8 63.4 27.8 63.4M41.2 54.1 40.4 54.5 39.7 54.9 39.0 55.3 38.6 55.9 38.3 56.7 38.2 57.6 38.3 58.5 38.5 59.3 38.9 59.8 39.5 60.1 40.2 60.1 41.1 59.9 41.9 59.5 42.6 59.0 43.3 58.3 43.7 57.6 43.8 56.8 43.6 56.1 43.1 55.3 42.6 54.6 42.0 54.2 41.3 53.9 40.5 53.9 40.5 53.9M45.2 54.2 45.1 55.0 45.1 55.9 45.0 56.7 45.0 57.6 45.0 58.4 44.9 59.2 45.0 59.6 45.1 59.2 45.2 58.4 45.4 57.6 45.7 56.8 46.0 56.1 46.6 55.3 47.2 54.7 47.8 54.5 48.4 54.8 48.9 55.5 49.2 56.4 49.3 57.2 49.2 58.0 49.0 58.8 48.8 59.6 48.7 60.0"/><circle class="d0" cx="51.4" cy="59.4" r=".48"/><circle class="d1" cx="54.1" cy="59.8" r=".48"/><circle class="d2" cx="56.8" cy="59.4" r=".48"/></svg>
 <canvas id="page" role="img" aria-label="A page of a girl's black notebook. Tap to turn it. Pick up the people she draws." tabindex="0"></canvas>
 <canvas id="cap" aria-hidden="true"></canvas>
 <div id="no">This notebook needs a newer browser.</div>

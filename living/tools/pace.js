@@ -5,9 +5,9 @@
 //   LOG=1 node living/tools/pace.js page good     # everything that happens, when, and the long silences
 //   WOBBLE=1 node living/tools/pace.js            # turns the phone round every couple of seconds
 //
-// It plays index.html, or PAGE=/some/other.html. Everybody has to reach THE END.
+// It plays old/saturday.html, or PAGE=/some/other.html. Everybody has to reach THE END.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), ALL = require('./players.js');
-const [from = 'page', ...who] = process.argv.slice(2), page = path.resolve(process.env.PAGE || path.join(__dirname, '../../index.html')), long = JSON.parse(fs.readFileSync(path.join(__dirname, '../voice/out/lengths.json')));
+const [from = 'page', ...who] = process.argv.slice(2), page = path.resolve(process.env.PAGE || path.join(__dirname, '../../old/saturday.html')), long = JSON.parse(fs.readFileSync(path.join(__dirname, '../voice/out/lengths.json')));
 const run = async (b, who) => {
   const p = await b.newPage({ viewport: { width: 390, height: 780 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + page + '?test'); await p.evaluate(() => document.fonts.load('40px "Nanum Pen Script"')); await p.addScriptTag({ path: path.join(__dirname, 'players.js') });
   const r = await p.evaluate(([from, who, wobble]) => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts the page together: one HTML file with everything inside it.
 
-  python3 trevor/tools/build.py              # writes trevor/index.html
+  python3 trevor/tools/build.py              # writes trevor/index.html, and the index.html next to it that the website serves
   python3 trevor/tools/build.py /tmp/x.html  # writes it somewhere else
 """
 import base64, json, pathlib, re, sys
@@ -24,4 +24,5 @@ for i, who, words, how in (l.split("\t") for l in (H / "voice" / "lines.tsv").re
 data = "window.SOUNDS=%s;window.LINES=%s;window.VOX=%s;" % tuple(json.dumps(o, separators=(",", ":")) for o in (S, L, V))
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else H / "index.html"
 page = (H / "src" / "page.html").read_text().replace("//__DATA__", data.replace("</", "<\\/")).replace("//__JS__", js.replace("</script", "<\\/script")); out.write_text(page)
+if len(sys.argv) < 2: (H.parent / "index.html").write_text(page)
 print(out, round(len(page) / 1e6, 2), "MB,", len(V), "lines,", len(S), "sounds")

@@ -48,7 +48,7 @@ const Book = { shut: 1, f: 1, at: null, paused: false, btn: [], t: 0,
   from(id) { fresh(); if (id === 'last') Keep.d.m1 ? unpack(Keep.d.m1) : Object.assign(Memory, { creaks: 2, puddles: 9, frogs: 63, his: 20, frog: 1 }); this.paused = false; G.scene = null; this.open(PLACES[id][0]()); }, restart() { fresh(); this.paused = false; G.scene = null; Keep.save({ at: null }); this.open(new PageScene()); },
   close() { Awake.off(); this.shut = 1; this.t = 0; this.f = .12; this.turning = 1; const T = [.12, .34, .62, .9, 1]; let i = 0; const f = () => { this.f = T[++i]; if (i < T.length - 1) setTimeout(f, 80); else { this.turning = 0; this.t = 0; Snd.fx('bookshut', { v: .3 }); } }; setTimeout(f, 500); },
   pause() { if (this.shut || !G.scene) return; Awake.off(); this.shut = 1; this.paused = true; this.f = 1; this.t = 9; P.down = false; Snd.hold(true); } };
-let FONTOK = 0; const EARLIER = /^http/.test(location.protocol) && !window.NOEARLIER ? 'old/diary-six-entries.html' : null;
+let FONTOK = 0; const EARLIER = /^http/.test(location.protocol) && !window.NOEARLIER ? 'diary-six-entries.html' : null;
 document.fonts && document.fonts.load(`40px ${FONT}`).then(() => { FONTOK = 1; FW = {}; });
 Object.assign(Snd, { held: false, hold(on) { this.held = on; if (this.a) on ? this.a.suspend() : this.a.resume(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Book.pause(); }); addEventListener('keydown', e => { if (e.key === 'Escape') Book.shut ? 0 : Book.pause(); });

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the page from living/src: one HTML file with everything inside it.
 
-  python3 living/tools/build.py              # writes index.html, the page the website serves
+  python3 living/tools/build.py              # writes old/saturday.html
   python3 living/tools/build.py /tmp/x.html  # writes it somewhere else
 
 The parts are joined in the order given by living/src/order.txt. The handwriting font, the
@@ -46,7 +46,7 @@ def voices():
 
 
 def main():
-    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "index.html"
+    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "old" / "saturday.html"
     js = "\n".join((HERE / "src" / f"{n}.js").read_text() for n in (HERE / "src" / "order.txt").read_text().split())
     font = b64(ROOT / "diary" / "assets" / "nanum-pen-script.woff2")
     lines, vox = voices()
