@@ -2,7 +2,7 @@
 
 ## Newest: `trevor/`, and all six nights of it
 
-**Her mom reads her diary, so Dot put a boyfriend in it. Now she can't get rid of him.** It runs from sunday to friday, about 24 minutes. The whole script is `trevor/week.md`. **Play it before you change anything.** When the script and the game disagree, copy the game.
+**Her mom reads her diary, so Dot put a boyfriend in it. Now she can't get rid of him.** It runs from sunday to friday, about 22 minutes. The whole script is `trevor/week.md`. **Play it before you change anything.** When the script and the game disagree, copy the game.
 
 On 30 December 2026 the owner asked for the whole thing: *"let's just do the prior one the boyfriend and mom one and the school drama it's good but make the writing feel atmospheric and focused. Finish the entire game and use open router Gemini 3.8 to make the voices."* And then: *"I feel like you are a better writer and game director!! Please be free to do whatever you feel is right."* So it isn't one night at a time any more, and no night's off limits. But they love how it looks (*"I love the simple messy scribbles of a teen vibe"*) and they love the story, so don't start it over.
 
@@ -23,6 +23,7 @@ On 30 December 2026 the owner asked for the whole thing: *"let's just do the pri
 - **You're Nobody.** You've got two eyes in the o's. Everybody in the story ends up needing somebody, and she needs you first.
 - **We never leave the notebook.** School's only ever what she scribbles that night. That's what stops it being a normal teen movie.
 - **It has to be clear.** They once said *"I don't know what's going on"* and *"She is just talking and his character moves."* So she tells it in order, says who everybody is, and writes it next to them. What she's saying is what's being drawn. He stands still unless the story does something to him, or you do. Never keep a secret from whoever's playing.
+- **One picture at a time.** When she moves on to somewhere new, turn the page. Somebody who'd never seen it got lost wherever one scene was still lying there under the next one, or two bits of writing sat on top of each other.
 - **It has to be quiet sometimes.** She waits at least 0.4 seconds between lines, and only "yeah" comes straight back. The best bits are when she's stopped talking.
 
 ### What you do
@@ -46,7 +47,7 @@ Everybody does something if you poke them, too. Dot was really there, so you can
 
 ### The voices
 
-- **They're meant to be Gemini 3.8, through OpenRouter,** and the owner's said yes to paying for that for this game. It's about a tenth of a cent a line. Dot is **Leda**. `record.py` has the whole recipe, and who everybody else is.
+- **They're meant to be Gemini 3.8, through OpenRouter,** and the owner's said yes to paying for that for this game. It's about a tenth of a cent a line. **But first they're playing it, and then they'll decide:** *"Or wait until the game finishes then decide to add voice then ?"* The saved key has run out, so it'll need a new one from them, with no expiration on it, in the environment's settings. Don't ask again until they've played it. Dot is **Leda**. `record.py` has the whole recipe, and who everybody else is.
 - **Until those are in, there's a free stand-in for everybody,** made on this computer by `standin.py`. `voice.py` uses a proper take whenever there's one that says what the script says now, so you can swap them over a few at a time.
 - Ask before paying for anything else.
 - A line with no voice at all gets written along the bottom, so you can try a night out before it's recorded.
@@ -59,7 +60,8 @@ node trevor/tools/play.js idle /tmp/a.png 40,98 phone  # stills at those seconds
 node trevor/tools/play.js "101:him>40,75@6"            # at 101 seconds pick him up and take him there for 6
 DAY=friday node trevor/tools/play.js idle              # every one of these does another night if you ask like this
 DAY=friday node trevor/tools/everybody.js              # all sorts of people play it, and it says who got stuck or bored
-DAY=tuesday node trevor/tools/everybody.js heckler 72  # somebody butts in on every line she's got
+DAY=tuesday node trevor/tools/everybody.js heckler 36  # somebody butts in on each of the first 36 lines. then: heckler 72 37
+node trevor/tools/ways.js                              # gets all eleven answers to "what's he like?" out of her on monday
 DAY=friday node trevor/tools/touch.js phone            # real fingers, with an iphone's rules about sound. also: mouse, frame
 DAY=friday node trevor/tools/film.js /tmp/a 90 30 idle # films it with sound, and says if you can hear her
 DAY=friday node trevor/tools/when.js                   # what's being drawn while she says each line, and how long she's quiet before it

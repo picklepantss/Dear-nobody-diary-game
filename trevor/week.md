@@ -60,7 +60,7 @@ You hear the radiator, and somebody on the other side of the wall turning pages.
 | "He can't come on Friday. He isn't anywhere." / "So something has to happen to him. It's nothing personal." | | "im right here" |
 | "Okay. Bye, Trevor." / "I can't." *or* "Oh no. You like him too." | *scribbling, over his head. it stops* | *arms over his head* |
 | "Later." / "Good night, Trevor." | trevor has to die. later. | *lights out.* "night" |
-| *her mom, through the wall, on the phone:* "Carol? It's me. No, no, nothing's wrong. It's Dot." / "There's somebody." | *black* | *his eyes go to the wall, and then to you* |
+| *her mom, through the wall, on the phone:* "Carol? It's me. No, no, nothing's wrong. It's about Dot." / "There's somebody." | *black* | *his eyes go to the wall, and then to you* |
 
 ## monday. in the bathtub
 
@@ -87,7 +87,7 @@ A tap drips. It's a small room, so her voice has got a bit of an edge on it.
 | "You have to bring him to my party! It's Thursday!" / "So now he has to die by Thursday." | m t w t f. *a gravestone round the t* | |
 | "Lou was fine with it." / "Trevor. Don't." / "That's my half." | lou was ~~fine.~~ | *walks past all of them, and sits with lou* |
 | *mom, through the door:* "Honey? Is he allergic to anything?" / "I don't know! Moose!" / *going away, writing it down:* "Moose. Okay." | | |
-| "Good night, Trevor." / "I can draw you more." | *lights out* | *crunch.* "night dot" |
+| "Good night, Trevor." / "I'll draw you your own." | *lights out* | *crunch.* "night dot" |
 
 ## tuesday. in the closet
 
@@ -144,7 +144,7 @@ Snow. Wet socks. At the pond you can hear the ice.
 | "So I said, my mom reads my diary. And he said, so? And I said, so there wasn't anything in it." | | |
 | "I can hear her, through the wall. She turns the pages really slow. And it just said today was fine. It said that for, like, a year. And she kept turning the pages." / "I just wanted her to get to something." | *a very small mom, turning pages* | |
 | "And he didn't say anything for a while. And then he goes, you could just say he moved." / "He moved." / "That's it. People move. Doug moved on Saturday." / "It's the best idea anybody ever had. I had it on Sunday. I crossed it out." | he moved. | "i live?" |
-| "So I went to get my shoes. And there was something on the bench." / "It was half a sandwich." / "It was the bigger half." | *a bench. foil* | |
+| *she turns the page.* "So I went to get my shoes. And there was something on the bench." / "It was half a sandwich." / "It was the bigger half." | *a bench. foil* | |
 | "And there were footprints. They came down through the trees, and right up to the bench, and they stopped." / "And then they went back." | *one at a time* | *follows them, and stops where they stop* |
 | "It was the first day it froze. Me and Lou always go, the first day. We don't even plan it. We just go." / "I forgot." | | |
 | "So tomorrow he moves. And then there's no more Trevor, and I'm going to go sit by the trash cans, and it's going to be how it was." / "He moved. He moved. He moved." | he moved. he moved. he mov | |
@@ -159,7 +159,7 @@ She's writing it while it happens. A gym, three hundred people, a microphone.
 | out loud | on the page | him |
 | --- | --- | --- |
 | "Okay. I don't have very long." / "I'm under the bleachers, in the gym. That's everybody." | *shoes* | |
-| "It's a memorial." / "It's for Trevor." / "I know. I know." | | "for me?" |
+| "It was going to be Courtney's party. Now it's a memorial." / "It's for Trevor." / "I know. I know." | ~~a party~~ a memorial. for trevor. | "for me?" |
 | "I had it the whole way here. He moved, he moved, he moved. And I walk right up to Courtney, and I go, he moved." / "And she goes, where? And I go, Canada. And she goes, he's from Canada. And I go... more Canada." | he moved. / where? / canada. / hes FROM canada. / more canada. | |
 | "So she goes, we'll write to him. And I go, there's no mail. So she goes, then we'll go see him. My mom can drive." / "And she's got her hand on my arm, and she's being so nice about it, and I just want it to stop, and I go..." / "There was a moose." | *a moose. it's a potato with antlers* | "a WHAT" |
 | "By second period there was a card. By lunch there was a choir." / "Nobody had a picture of him, so they made one. Carol did the hair." | *a card. mouths. a portrait* | "nice" |
@@ -211,7 +211,7 @@ Then she's gone, and **nothing gets drawn, because there's nobody to draw it.** 
 | "Dear Nobody." / "Hi! Hi. I missed you." / "I'm at the top of the stairs. I've got, like, two minutes. Listen to that." / "My mom wrote back. She can't draw either." | dear nobody, *the stairs* | |
 | "So, you were there. Everybody thought I killed him. And then they found out there wasn't anybody to kill, and I think that made them madder." | | "sorry" |
 | "And then tonight the doorbell rings, and it's Courtney. And she's holding you. And she goes, hi, Dot." / "Three letters." | *courtney, holding a small black notebook* | |
-| "And she goes, am I really like that? And I go..." / "Unfortunately." / "And she laughed. She's got a terrible laugh. It's like a goose. I don't think they know about it at school." | they're real. ~~unfortunately.~~ *somebody else's pen* | |
+| "And she goes, am I really like that? And I go..." / "Unfortunately." / "And she laughed. She's got a terrible laugh. It's like a goose. I don't think they know about it at school." / "And then she goes, is there still lasagna?" | they're real. ~~unfortunately.~~ *somebody else's pen* | |
 | "So now she's in my kitchen. And Doug's here. And Courtney B. And Jen. Nobody knows how Jen got in. And that's the vice principal, on a trash can." / "We used to have two chairs." | *all of them, round a table* | *tries the chair* |
 | "There's one left, and nobody's allowed to sit in it. Every time somebody tries, my mom goes..." / *mom, downstairs:* "That one's taken!" | *the chair. the bow* | *gets up again* |
 | "So, at lunch, I went back to the trash cans. And Lou was there, with the headphones on." / "And I'd made a sandwich. I never made one before. And I cut it, and I looked at both halves." / "And I gave Lou the bigger one." / "And then the bell rang." / "So I don't know." | *she slides it over. she waits. it's monday, the other way round* | |
@@ -222,7 +222,7 @@ Then she's gone, and **nothing gets drawn, because there's nobody to draw it.** 
 | "Bye, Trevor." | *a long thin line* | "bye dot" |
 | *a knock. a small one. the kitchen goes quiet.* *courtney:* "Hey, Dot? Who's that?" / "She knows who that is. She read it." | | |
 | "That's Lou!" / "That's Lou! Lou's my best friend!" | *nothing. she isn't writing* | |
-| *mom:* "Come in, honey. This one's yours." / *a chair* / *lou, for the first time all week:* "Dot?" / "I saved you half." | | |
+| *mom:* "Come in, honey. This one's yours." / *a chair* / *lou, for the first time all week:* "Dot?" / "I saved you half." | *she runs back up, and draws lou in the chair* | |
 | "I have to go." / "Here. That's yours. It's the smaller half." / "I'll tell you tomorrow." | *a sandwich, cut in two. she gives you the big one* | |
 | *she runs down the stairs. she leaves the light on* | *your eyes, and the sandwich. crunch* | |
 

@@ -33,7 +33,7 @@ t27	dot	I can't.	very quiet, giving up
 t26	dot	Oh no. You like him too.	whispering, dismayed, almost laughing
 t28	dot	Later.	muttering to herself as she writes it, deciding
 t24	dot	Good night, Trevor.	soft, tired, fond
-p01	mom	Carol? It's me. No, no, nothing's wrong. It's Dot.	on the phone late at night, keeping her voice down so she won't wake anybody, trying to sound casual, bursting with news
+p01	mom	Carol? It's me. No, no, nothing's wrong. It's about Dot.	on the phone late at night, keeping her voice down so she won't wake anybody, trying to sound casual, bursting with news
 p02	mom	There's somebody.	on the phone, hushed, a small secret, tender, delighted and a little bit choked up
 t23	dot	Put him down.	hushed, trying not to laugh
 t29	dot	That was almost you.	quiet, dry, a little bit mean
@@ -77,7 +77,6 @@ m43	dot	He's tall.	making it up on the spot, trying to sound sure
 m44	dot	He has really strong hair.	making it up on the spot, regretting it halfway through
 m45	dot	He dances.	making it up on the spot, surprised at herself
 m46	dot	He falls off things.	making it up on the spot, regretting it
-m47	dot	He knows my name.	small, honest by accident
 m48	dot	He's nice.	small, honest by accident
 m49	dot	He recycles.	making it up on the spot, desperate
 m50	dot	He has a girlfriend.	making it up on the spot, realising that's supposed to be her
@@ -97,7 +96,7 @@ p04	mom	Honey? Is he allergic to anything?	calling through a closed bathroom doo
 m76	dot	I don't know! Moose!	calling back through the door, flustered, saying the first word in her head
 p05	mom	Moose. Okay.	walking away down a hall, writing it down, perfectly serious
 m34	dot	Good night, Trevor.	soft, tired, fond
-m35	dot	I can draw you more.	very quiet, in the dark, making it up to him
+m35	dot	I'll draw you your own.	very quiet, in the dark, making it up to him
 m37	dot	That's the vice principal.	dry aside, warning
 u05	dot	Dear Nobody.	quiet, trying out a new name for somebody, writing it
 u06	dot	That's you.	quiet, direct, a tiny smile
@@ -214,7 +213,7 @@ w42	dot	Good night, Trevor.	soft, nearly asleep
 w43	dot	What did you call me?	in the dark, suddenly awake, very quiet
 h01	dot	Okay. I don't have very long.	fast whisper, out of breath, scribbling
 h02	dot	I'm under the bleachers, in the gym. That's everybody.	fast whisper, looking up
-h03	dot	It's a memorial.	whispering, dreading the next question
+h03	dot	It was going to be Courtney's party. Now it's a memorial.	whispering, dreading the next question
 h04	dot	It's for Trevor.	tiny whisper, mortified
 h05	dot	I know. I know.	whispering, to the diary, ashamed
 h06	dot	I had it the whole way here. He moved, he moved, he moved. And I walk right up to Courtney, and I go, he moved.	fast whisper, telling it in a rush
@@ -281,6 +280,7 @@ f16	dotstairs	Three letters.	quiet, amazed, pleased
 f17	dotstairs	And she goes, am I really like that? And I go...	telling it, wincing
 f18	dotstairs	Unfortunately.	deadpan, wincing
 f19	dotstairs	And she laughed. She's got a terrible laugh. It's like a goose. I don't think they know about it at school.	warm, surprised, fond, confiding
+f45	dotstairs	And then she goes, is there still lasagna?	amused, amazed, doing her a little, small and hopeful on the question
 f20	dotstairs	So now she's in my kitchen. And Doug's here. And Courtney B. And Jen. Nobody knows how Jen got in. And that's the vice principal, on a trash can.	quick, dry, counting them off, amazed
 f21	dotstairs	We used to have two chairs.	quiet, simple, happy and a little overwhelmed
 f22	dotstairs	There's one left, and nobody's allowed to sit in it. Every time somebody tries, my mom goes...	quiet, amused, puzzled
