@@ -1,6 +1,6 @@
 id	who	words	direction
-t01	dot	Trevor... has to... move.	muttering to herself, slowly, writing as she says it
-t02	dot	No.	flat, thinking, changes her mind
+t01	dot	Trevor... has to... move.	muttering to herself, slowly, writing each word as she says it
+t02	dot	No.	flat, thinking, changing her mind
 t03	dot	Die.	quiet, very decided
 t04	dot	No. That's a potato.	muttering, annoyed with her own drawing
 t05	dot	Okay. Good hair.	muttering, concentrating, pleased with it
@@ -11,145 +11,305 @@ t09	dot	Oh no. He can read.	whispering, alarmed
 t10	dot	Hey! Give that back.	hushed, indignant
 t11	dot	Nobody knows I made him up.	quiet, low, confessing
 t12	dot	Sorry.	very small, quiet, means it
-t13	dot	So. My mom reads my diary.	low, confiding, telling a secret at night
+t13	dot	So. My mom reads my diary.	low, confiding, settling in to tell a secret at night
 t14	dot	Not this one. The pink one.	quick quiet aside
-t15	dot	So I put a boyfriend in it.	low, matter of fact
+t33	dot	She thinks I don't know. She waits till I'm asleep, and I'm never asleep, I'm just lying here, listening to her try not to make any noise.	low and close, dry, telling it slowly, half amused, listening to the house while she says it. the end runs on quietly and trails off
+t34	dot	And she always puts it back facing the wrong way. And then in the morning there's pancakes.	dry, flat, a little fond. the pancakes are the punchline and she doesn't push it
+t35	dot	And it used to just say, today was fine. Today was fine. Today was fine.	bored, reading out her own dull diary, each one flatter than the last
+t15	dot	So I put a boyfriend in it.	low, matter of fact, as if anybody would have
+t36	dot	He's sixteen. He lives in Canada. He says sorry when you bump into him. And he always saves me half his sandwich.	making a list, unhurried, getting quieter and warmer on the last one without noticing
+t37	dot	I don't know where I got that.	quiet, puzzled, more to herself
 t16	dot	And she likes him.	casual, quiet
 t17	dot	No. She loves him.	grudging, flat, quiet
 t18	dot	She's reading it right now.	whispering, listening to something in the next room
-t19	dot	She wants to have him over. Friday.	quiet, flat, full of dread
+t38	dot	So tonight she puts her fork down, and she goes, let's have him over. Friday. I'll make a lasagna.	low, dry, telling it with dread, doing her mom's bright voice only a tiny bit
 t20	dot	She bought him a chair.	quiet, disbelief, slowly
-t21	dot	We only had two.	very quiet, sad
+t21	dot	We only had two.	very quiet, a little sad, not making anything of it
 t22	dot	Don't get comfortable.	quiet flat warning, a bit fond
-t23	dot	Put him down.	hushed, trying not to laugh
-t24	dot	Good night, Trevor.	soft, tired, fond
+t39	dot	He can't come on Friday. He isn't anywhere.	quiet, thinking it through, stuck
+t40	dot	So something has to happen to him. It's nothing personal.	quiet, reasonable, feeling bad about it
 t25	dot	Okay. Bye, Trevor.	quiet, sad, making herself do it
-t26	dot	Oh no. You like him too.	whispering, dismayed, almost laughing
 t27	dot	I can't.	very quiet, giving up
+t26	dot	Oh no. You like him too.	whispering, dismayed, almost laughing
 t28	dot	Later.	muttering to herself as she writes it, deciding
+t24	dot	Good night, Trevor.	soft, tired, fond
+p01	mom	Carol? It's me. No, no, nothing's wrong. It's Dot.	on the phone late at night, keeping her voice down so she won't wake anybody, trying to sound casual, bursting with news
+p02	mom	There's somebody.	on the phone, hushed, a small secret, tender, delighted and a little bit choked up
+t23	dot	Put him down.	hushed, trying not to laugh
 t29	dot	That was almost you.	quiet, dry, a little bit mean
-t30	dot	Not near my mom!	hushed panic
-t31	dot	Ew. No.	flat, instant, disgusted
-t32	dot	Don't let it go to your head.	muttering, dry
-m01	dot	Monday.	flat, disgusted, like it's a swear word
-m02	dot	I've been at this school for two years.	dry, sarcastic, quiet, tired
-m03	dot	Today somebody learned my name.	quiet, dry, pretending not to care
-m04	dot	Hi, Spot!	mocking impression of a popular girl, very high pitched, fake sweet
-m05	dot	It's three letters. She added one.	deadpan, flat, sarcastic
-m06	dot	No. You live on Sunday.	hushed, startled, annoyed
-m07	dot	Hi.	very quiet, caught off guard, soft
-m08	dot	So. My mom told one person.	dry, tired, telling a story at night
-m09	dot	She got her hair done. For Trevor.	flat disbelief, quiet
-m10	dot	And she brought the diary.	quiet horror
-m11	dot	This is Carol. Carol does hair. Mostly she does talking.	deadpan, sarcastic, like a nature documentary
-m12	dot	And that's her daughter.	grim, quiet
-m13	dot	By lunch, it was everybody.	quiet, overwhelmed, flat
-m14	dot	I ran out of room.	muttering, annoyed
-m15	dot	Me and Lou eat by the trash cans.	matter of fact, quiet
-m16	dot	Lou brings a sandwich. I eat half. It's a system.	fond, matter of fact, quiet
-m17	dot	Oh my God, Spot! Come sit with us!	mocking impression of a popular girl, very high pitched, gushing, valley girl
-m18	dot	I thought about it for a really long time.	deadpan, sarcastic, obviously lying
-m19	dot	That's Courtney. That's Courtney B. That's Jen.	dry, bored, like a tour guide
-m20	dot	Nobody knows how Jen got in.	quiet, confiding, dry
-m21	dot	So what's he like?	mocking impression of a popular girl, high pitched, breathless, gossipy
-m22	dot	And I said...	stalling, nervous
-m23	dot	Um.	small panic
-m24	dot	Ooooh.	mocking impression of girls going ooooh, high pitched, impressed
-m25	dot	What else?	mocking impression of a popular girl, high pitched, eager
-m26	dot	Oh my God, what else?	mocking impression of a popular girl, very high pitched, squealing
-m27	dot	I didn't say one true thing for forty minutes.	quiet, amazed, a bit proud
-m28	dot	Best lunch of my life.	quiet, happy, can't help smiling
-m29	dot	You have to bring him to my party! It's Thursday!	mocking impression of a popular girl, very high pitched, gushing
-m30	dot	So now he has to die by Thursday.	flat, businesslike, tired
-m31	dot	Lou was fine with it.	too quick, a bit defensive, quiet
-m32	dot	Trevor. Don't.	hushed warning
-m33	dot	That's my half.	very quiet, small, stung
-m34	dot	Good night, Trevor.	very quiet, tired, not happy
-m35	dot	I can draw you more.	dry, quiet, a little kind
-m36	dot	That's not what happened.	quiet, firm, uncomfortable
-m37	dot	That's the vice principal.	deadpan, flat
-m38	dot	Show-off.	muttering, amused
-m40	dot	He's Canadian.	blurting it out, nervous
-m41	dot	He's quiet.	making it up, nervous
-m42	dot	He can read.	blurting it out, instantly regrets it
-m43	dot	He's tall.	making it up, getting confident
-m44	dot	He has really strong hair.	making it up on the spot, unsure
-m45	dot	He dances.	blurting it out, surprised at herself
-m46	dot	He falls off things.	blurting it out, instantly regrets it
-m47	dot	He knows my name.	quiet, surprised, means it
-m48	dot	He's nice.	quiet, guilty, thinking about something else
-m49	dot	He recycles.	blurting it out, desperate
-m50	dot	He has a girlfriend.	quick, possessive
-m51	dot	He's shy.	making it up, quiet
-m52	dot	I already said that.	hissing at herself, panicked
-u05	dot	Dear Nobody.	quiet, soft, starting a letter
-u06	dot	That's you.	matter of fact, quiet, a bit shy
-u07	dot	Oh. Hi.	startled, very quiet, soft
-u08	dot	Stop poking yourself.	dry, amused, muttering
+t30	dot	Not near my mom!	urgent whisper
+t31	dot	Ew. No.	quick, whispered, embarrassed
+t32	dot	Don't let it go to your head.	dry, quiet
+m60	dot	I'm in the bathtub. There's no water in it. It's just the only door in this house that locks.	dry, deadpan, settling in, explaining it before you can ask
+p03	mom	Honey? Does Trevor like garlic bread?	calling brightly through a closed bathroom door, sweet, far too interested
+m61	dot	Everybody likes garlic bread, Mom!	calling back through the door, patient and mortified
+m09	dot	She got her hair done. For Trevor.	low, flat, deadpan disbelief
+m62	dot	So. Monday.	flat, dry, about to begin a long story
+m02	dot	I've been at this school for two years.	dry, tired, deadpan
+m63	dot	In the yearbook it says, not pictured. I'm in the picture.	deadpan, not sorry for herself, just reporting it
+m64	dot	And today I get off the bus, and a girl I've never talked to in my life leans out of a window and goes...	telling it, building it up, dry disbelief, hanging on the last word
+m04	dot	Hi, Spot!	doing a big bright shrieky impression of a popular girl, then dropping it
+m65	dot	It's Dot. It's three letters. She added one.	flat, dry, deadpan
+m06	dot	No. You live on Sunday.	low, firm, to a drawing that's turned up where it shouldn't
+m07	dot	Hi.	small, giving in, fond
+m66	dot	So what happened is, my mom told one person.	low, confiding, starting a disaster story
+m11	dot	This is Carol. Carol does hair. Mostly she does talking.	dry, matter of fact
+m67	dot	And Carol has a daughter.	slow, ominous, dry
+m68	dot	By first period it was four people. By lunch it was everybody.	low, telling it, the second sentence flat and doomed
+m14	dot	I ran out of room.	muttering, still drawing
+m69	dot	Okay, so me and Lou eat by the trash cans. It's not sad. It's warm, and there's a vent.	matter of fact, slightly defensive, fond of the place
+m70	dot	And Lou always brings a sandwich, and cuts it in half, and one half's mine. We've never even talked about it. It's just a system.	easy, warm without noticing it, unhurried, shrugging it off at the end
+m17	dot	Oh my God, Spot! Come sit with us!	doing an excited popular girl, loud and bright
+m71	dot	And I want you to know I thought about it for a really long time.	quiet, guilty, very dry. she didn't think about it at all
+m19	dot	That's Courtney. That's Courtney B. That's Jen.	listing them, flat, evenly
+m20	dot	Nobody knows how Jen got in.	low, dry, a little mystified
+m72	dot	They smell like the inside of a magazine. And they all lean in, like I'm a campfire.	low, amazed, a bit dreamy in spite of herself
+m21	dot	So what's he like?	doing an excited nosy popular girl
+m22	dot	And I said...	telling it, stalling
+m23	dot	Um.	small, stuck, nothing there
+m24	dot	Ooooh.	doing a whole table of girls being impressed
+m25	dot	What else?	doing an excited girl who wants more
+m52	dot	I already said that.	quick, muttered, embarrassed
+m40	dot	He's Canadian.	saying the first thing in her head, trying to sound sure
+m41	dot	He's quiet.	making it up on the spot, trying to sound sure
+m42	dot	He can read.	making it up on the spot, hearing how stupid it is as she says it
+m43	dot	He's tall.	making it up on the spot, trying to sound sure
+m44	dot	He has really strong hair.	making it up on the spot, regretting it halfway through
+m45	dot	He dances.	making it up on the spot, surprised at herself
+m46	dot	He falls off things.	making it up on the spot, regretting it
+m47	dot	He knows my name.	small, honest by accident
+m48	dot	He's nice.	small, honest by accident
+m49	dot	He recycles.	making it up on the spot, desperate
+m50	dot	He has a girlfriend.	making it up on the spot, realising that's supposed to be her
+m51	dot	He's shy.	making it up on the spot, trying to sound sure
+m38	dot	Show-off.	dry, amused, under her breath
+m73	dot	And then she goes, what's the nicest thing he ever did?	telling it, slower, doing the girl a little softer this time
+m74	dot	And I didn't even have to think. I said, he always saves me half his sandwich.	quiet, simple, surprised at how easy it was
+m75	dot	Awwwwww.	doing a whole table of girls melting
+m27	dot	I didn't say one true thing for forty minutes.	quiet, amazed at herself
+m28	dot	Best lunch of my life.	low, happy, guilty about it
+m29	dot	You have to bring him to my party! It's Thursday!	doing a thrilled popular girl, loud and bright
+m30	dot	So now he has to die by Thursday.	flat, doomed, dry
+m31	dot	Lou was fine with it.	quick, light, a little too casual. it isn't true
+m32	dot	Trevor. Don't.	low, warning, uneasy
+m33	dot	That's my half.	very quiet, caught out
+p04	mom	Honey? Is he allergic to anything?	calling through a closed bathroom door, bright, holding a pencil
+m76	dot	I don't know! Moose!	calling back through the door, flustered, saying the first word in her head
+p05	mom	Moose. Okay.	walking away down a hall, writing it down, perfectly serious
+m34	dot	Good night, Trevor.	soft, tired, fond
+m35	dot	I can draw you more.	very quiet, in the dark, making it up to him
+m36	dot	That's not what happened.	quick, quiet, defensive
+m37	dot	That's the vice principal.	dry aside, warning
+u05	dot	Dear Nobody.	quiet, trying out a new name for somebody, writing it
+u06	dot	That's you.	quiet, direct, a tiny smile
+u07	dot	Oh. Hi.	soft, surprised, pleased
+u190	dot	I figured I should call you something. It's been three nights.	quiet, shy about it, shrugging
+u191	dot	I'm in the closet, under the coats, because that's as far as the phone cord goes. I have to call Lou.	muffled and close, dry, matter of fact, then a bit heavier on the last sentence
+u192	dot	And I'm going to. I'm just going to tell you what I did first.	quiet, putting it off, not looking at the phone
+u155	dot	So. Lunch.	flat, starting the story
+u193	dot	That's me. That's Courtney, and Courtney B., and Jen.	introducing everybody, dry
+u157	dot	They're real. Unfortunately.	deadpan
+u194	dot	And Courtney wants Trevor at her party. And I can't bring Trevor. He's a drawing.	laying out the problem, dry, reasonable
+u160	dot	So I said he's busy Thursday.	quick, pleased with herself
+u195	dot	And I was so proud of that. For about four seconds.	dry, the second part flat
+u122	dot	And Courtney goes, so call him.	telling it, doing courtney, simple and deadly
+u161	dot	He doesn't have a phone. He doesn't even have pockets.	quick, quiet, panicking
+u196	dot	And she's holding it out, and they're all looking at me, so I gave her the only number I could think of.	fast, breathless, hushed, it all runs together
+u163	dot	It's the pay phone by the trash cans.	low, confessing
+u188	dot	It's ten feet away.	very flat, very dry
+u164	dot	That's Lou. Lou's my best friend.	quiet, warm, simple
+u197	dot	Lou hates phones. If one rings, Lou waits for it to stop, and then says sorry to it.	fond, dry, quiet
+u166	dot	Pick up. Please. Pick up.	desperate whisper
+u198	dot	And Lou looks at the phone. And Lou looks at me.	hushed, slow, holding her breath
+u167	dot	And Lou picked up.	quiet, amazed, grateful
+u168	dot	And Courtney goes, is this Trevor?	telling it, tense, doing courtney
+u136	dot	Say yeah.	urgent whisper
+u128	dot	Yeah.	doing lou pretending to be a cool boy, low, shy, unsure
+u199	dot	I love Lou. I want that written down.	quiet, wholehearted, a bit of a laugh in it
+u170	dot	Then they had questions.	flat, bracing for it
+u127	dot	Is it true you have a motorcycle?	doing an excited popular girl
+u130	dot	Yeah.	doing lou being trevor, low, a bit braver
 u31	dot	He doesn't have a license.	muttering, worried
-u32	dot	Okay. I like the bear.	grudging, quiet, fond
-u35	dot	I don't think you can own Canada.	dry, thinking about it
-u50	dot	And then Lou came over.	quiet, surprised, soft
-u52	dot	And Courtney goes, who's that?	quiet, uneasy, telling it how it happened
-u53	dot	And I said...	stalling, very quiet, ashamed
-u54	dot	Nobody.	very quick, quiet, wants it to be over
-u65	dot	I called tonight. Lou's mom said Lou was out.	flat, quiet, tired
-u66	dot	Lou hates out.	very quiet, sad, dry
-u67	dot	There's a new kid tomorrow.	changing the subject, flat, tired
-u68	dot	He's from Canada.	flat, slowly realizing something terrible
-u69	dot	Oh no.	very quiet, dawning horror
-u71	dot	Good night, Nobody.	soft, sleepy, fond, like a secret
-u103	dot	Anyway.	brisk, changing the subject, quiet
-u115	dot	Not you.	very quiet, ashamed, almost nothing
-u116	dot	It was the bigger half.	very quiet, small, sad, trying to say it like a fact
-u117	dot	Thanks.	very quiet, surprised, touched
-u118	dot	Good night, Lou.	barely a whisper, sorry
-u122	dot	And Courtney goes, so call him.	telling a friend how it happened, then a drop of dread at the end
-u127	dot	Is it true you have a motorcycle?	mocking impression of a popular girl, very high pitched, breathless
-u128	dot	Yeah.	putting on a very deep fake voice, pretending to be a cool boy, slow, bored
-u129	dot	Did you really fight a bear?	mocking impression of a popular girl, very high pitched, thrilled
-u130	dot	Yeah.	putting on a fake deep voice, pretending to be a cool boy, bored
-u131	dot	Why can I hear him twice?	impression of a strange, very serious girl, flat, slow
-u132	dot	I said that's just Canada.	fast, panicking, covering up a lie, hushed
-u134	dot	Yeah.	putting on a very deep fake voice, pretending to be a cool boy, slow, smug
-u135	dot	So you're busy Thursday?	mocking impression of a popular girl, high pitched, disappointed, whiny
-u136	dot	Say yeah.	whispering, desperate, through her teeth
-u137	dot	Nope.	putting on a very deep fake voice, pretending to be a cool boy, cheerful, friendly
-u150	dot	Okay. So. This is Trevor.	quiet, dry, starting a story, introducing somebody
-u151	dot	I've been trying to kill him since Sunday.	deadpan, tired, matter of fact
-u152	dot	He's not real.	quiet, plain, admitting it
-u153	dot	And then she told everybody.	slow, horrified, quiet, like announcing a disaster
-u154	dot	So now he doesn't exist, and he's more popular than me.	dry, bitter, a bit impressed
-u155	dot	So. Lunch.	flat, bracing herself, starting a story
-u156	dot	That's me.	flat, bored, quick
-u157	dot	They're real. Unfortunately.	deadpan, tired
-u159	dot	I can't bring Trevor. He's a drawing.	hushed, panicking, deadpan
-u160	dot	So I said he's busy Thursday.	quiet, very pleased with herself
-u161	dot	He doesn't have a phone. He doesn't even have pockets.	hushed, panicking, deadpan
-u162	dot	So I gave her the only number I could think of.	guilty, quick, quiet
-u163	dot	It's the pay phone by the trash cans.	very quiet, confessing, ashamed
-u164	dot	That's Lou. Lou's my best friend.	fond, quiet, warm
-u165	dot	Lou hates phones.	flat, worried, dry
-u166	dot	Pick up. Please. Pick up.	whispering, begging, desperate, through her teeth
-u167	dot	And Lou picked up.	quiet, amazed, relieved
-u168	dot	And Courtney goes, is this Trevor?	telling a friend how it happened, then holding her breath
-u169	dot	I love Lou.	quiet, fond, meaning it
-u170	dot	Then they had questions.	slow, full of dread, quiet
-u171	dot	Does your dad really own Canada?	mocking impression of a popular girl, very high pitched, gasping
-u172	dot	Lou says yeah to everything.	quiet, starting to worry
-u173	dot	So I'm going, no. Say no. Say no to something.	whispering, frantic, through her teeth
-u174	dot	And Lou gets it.	quiet, relieved, proud
-u175	dot	Not that one.	horrified whisper, quick
-u176	dot	So he's coming.	slow, hollow, doomed, like announcing a death
-u177	dot	Lou always saves me half.	quiet, soft, touched
-u178	dot	And all I'm thinking is, don't talk.	hushed, tense, fast
-u179	dot	That's Trevor's voice.	hushed, scared, realizing it
-u180	dot	And Lou goes, yeah.	very quiet, sad, slow
-u181	dot	Courtney didn't even look up.	slow, hurt, ashamed, very quiet
-u182	dot	So I called the pay phone.	quiet, tired, a bit embarrassed
-u183	dot	Nobody picked up.	flat, sad, very quiet
-u184	dot	Hello?	small, surprised, quiet, on the phone
-u185	dot	Oh. Nobody picked up.	soft, slowly smiling, touched
-u186	dot	I said, nope.	putting on a very deep fake voice, pretending to be a cool boy, louder, cheerful
-u187	dot	He's Canadian. That's a hockey stick.	quiet, dry, matter of fact, a bit defensive about her drawing
-u188	dot	It's ten feet away.	very quiet, flat, realizing it's a terrible idea
+u129	dot	Did you really fight a bear?	doing a second, dreamier girl
+u134	dot	Yeah.	doing lou being trevor, low, starting to enjoy it
+u131	dot	Why can I hear him twice?	doing jen, flat, monotone, suspicious
+u132	dot	I said that's just Canada.	quick, desperate, dry
+u171	dot	Does your dad really own Canada?	doing an awed popular girl
+u172	dot	Lou says yeah to everything.	dry, starting to worry
+u173	dot	So I'm going, no. Say no. Say no to something.	frantic whisper, mouthing it across a room
+u174	dot	And Lou gets it.	relieved, quiet
+u135	dot	So you're busy Thursday?	doing a disappointed popular girl
+u175	dot	Not that one.	tiny, horrified whisper
+u137	dot	Nope.	doing lou being trevor, low, cheerful, very pleased to be helping
+u186	dot	I said, nope.	doing lou being trevor, louder, clearer, helpful
+u176	dot	So he's coming.	flat, doomed
+u200	dot	And I can't even be mad. Because Lou hangs up, and gets the sandwich, and walks all the way over.	quiet, fond, the picture of it making her smile and hurt at once
+u201	dot	Lou never walks over.	very quiet, simple
+u202	dot	And there's half of it in front of me, and Lou's just standing there, kind of smiling. Like, we did it.	quiet, warm, slowing down, seeing it again
+u203	dot	And all I'm thinking is, don't talk. Don't talk. That's Trevor's voice.	hushed, fast, ashamed
+u52	dot	And Courtney goes, who's that?	quiet, telling it plainly now, dread under it
+u204	dot	And I had it all ready. That's Lou. Lou's my best friend. It's not even a hard sentence.	quiet, slow, no jokes, going back over it
+u53	dot	And I said...	very quiet, she doesn't want to say the next bit
+u54	dot	Nobody.	barely there, ashamed
+u115	dot	Not you.	quick, small, to the diary
+u180	dot	And Lou goes, yeah.	very quiet, plain
+u181	dot	Courtney didn't even look up.	very quiet, flat, bitter at herself
+u116	dot	It was the bigger half.	barely a whisper
+u205	dot	Okay. I'm calling.	making herself brave, a breath first
+u206	dot	Lou's mom says Lou's out.	flat, after a phone call
+u66	dot	Lou hates out.	very quiet, dry and sad
+u207	dot	So I tried the pay phone.	quiet, a little hopeful, a little silly
+u183	dot	Nobody picked up.	quiet, flat, sad
+u184	dot	Hello?	on the phone, small, hopeful, careful
+u185	dot	Oh. Nobody picked up.	on the phone, soft, realising who it is, touched
+u117	dot	Thanks.	on the phone, very quiet, means it
+u67	dot	There's a new kid tomorrow.	tired, flat, moving on
+u68	dot	He's from Canada.	slow, it's dawning on her
+u69	dot	Oh no.	tiny, horrified
+u208	dot	Good night, Trevor.	tired, muffled, soft
+u71	dot	Good night, Nobody.	very soft
+u118	dot	Good night, Lou.	barely audible, to somebody who isn't there
+u08	dot	Stop poking yourself.	dry, amused, quiet
+w01	dot	It's snowing. You can tell with your eyes shut. It's like somebody put a pillow on the street.	hushed, slow, calm, listening to it
+w02	dot	My socks are on the radiator. They smell like a dog, and we don't have a dog.	dry, cosy, quiet
+w03	dot	I'm going to tell you how they got wet.	quiet, settling in, a good story coming
+w04	dot	So the new kid's from Canada. Like, actual Canada.	dry, ominous
+w05	dot	And I'm telling myself it's fine, because Canada's huge. There's thirty million people in it. There's no way he knows him.	reasoning with herself, a bit too fast, sounding surer than she is
+w06	dot	And then I remembered there's nobody to know.	slow, flat, hearing how stupid that was
+w07	dot	That's him. That's Doug.	quiet, introducing him
+w08	dot	And they got him before his coat was even off.	dry, sorry for him
+w09	dot	And he's standing there holding his tray, and I'm behind Jen, going, okay. So this is how it ends. On a Wednesday. With soup.	hushed, resigned, very dry, slowing right down at the end
+w10	dot	And he looks right at me.	very quiet, everything stops
+w11	dot	And he goes, yeah.	quiet, amazed
+w12	dot	We played hockey together.	doing a slow, friendly, plain-spoken boy
+w13	dot	I don't know if a stranger's ever lied for you. It's so nice. I thought I was going to throw up.	wondering, warm, then deadpan
+w14	dot	And then he wouldn't stop. He goes, he's really fast. He goes, he's got a dog called Gravy. He goes, he can't wait for the party.	speeding up, more and more horrified, dry
+w15	dot	Thank you, Doug.	flat, through her teeth
+w16	dot	So I got him by the hood, by the lockers, and I said, why did you say that? And he said, why did you?	quick and low, then stopped short by the last question
+w17	dot	And I didn't know what to say. So I said, do you want to see a pond?	quiet, a bit surprised at herself
+w18	dot	It's behind the school. You go through the trees, and it just opens up. Nobody goes there. It's kind of me and Lou's.	hushed, slow, in love with the place, a tiny catch on the last sentence
+w19	dot	And it was getting dark, and it was so quiet you could hear the ice. It goes...	very hushed, slow, wide-eyed
+w20	dot	Lou says it's thinking.	soft, fond, missing somebody
+w21	dot	So, it turns out he's from Canada, and he can't skate.	dry, delighted
+w22	dot	He said, don't tell anybody. I said, who would I tell?	low, amused, straight to the diary at the end
+w23	dot	Show-off.	dry, amused, warm
+w24	dot	And then we were lying on our backs in the middle, with it coming down on our faces, and he goes, so why'd you make him up?	slow, hushed, peaceful, then a very simple question
+w25	dot	And nobody ever asked me that before.	quiet, honest
+w26	dot	So I said, my mom reads my diary. And he said, so? And I said, so there wasn't anything in it.	quiet, plain, the last sentence costs her something
+w27	dot	I can hear her, through the wall. She turns the pages really slow. And it just said today was fine. It said that for, like, a year. And she kept turning the pages.	very quiet, slow, not looking at anybody, no jokes
+w28	dot	I just wanted her to get to something.	barely above a whisper, honest
+w29	dot	And he didn't say anything for a while. And then he goes, you could just say he moved.	quiet, slow, then lightly, as if it was nothing
+w30	dot	He moved.	testing the words, amazed
+w31	dot	That's it. People move. Doug moved on Saturday.	quickening, delighted, hushed
+w32	dot	It's the best idea anybody ever had. I had it on Sunday. I crossed it out.	thrilled, then drier and drier
+w33	dot	So I went to get my shoes. And there was something on the bench.	still happy, then slowing
+w34	dot	It was half a sandwich.	quiet, it stops her
+w35	dot	It was the bigger half.	barely a whisper
+w36	dot	And there were footprints. They came down through the trees, and right up to the bench, and they stopped.	very quiet, slow, working it out as she says it
+w37	dot	And then they went back.	very quiet, plain
+w38	dot	It was the first day it froze. Me and Lou always go, the first day. We don't even plan it. We just go.	quiet, plain, no excuses
+w39	dot	I forgot.	tiny
+w40	dot	So tomorrow he moves. And then there's no more Trevor, and I'm going to go sit by the trash cans, and it's going to be how it was.	low, making a plan, needing it to be true
+w41	dot	He moved. He moved. He moved.	practising, sleepier each time
+w42	dot	Good night, Trevor.	soft, nearly asleep
+w43	dot	What did you call me?	in the dark, suddenly awake, very quiet
+h01	dot	Okay. I don't have very long.	fast whisper, out of breath, scribbling
+h02	dot	I'm under the bleachers, in the gym. That's everybody.	fast whisper, looking up
+h03	dot	It's a memorial.	whispering, dreading the next question
+h04	dot	It's for Trevor.	tiny whisper, mortified
+h05	dot	I know. I know.	whispering, to the diary, ashamed
+h06	dot	I had it the whole way here. He moved, he moved, he moved. And I walk right up to Courtney, and I go, he moved.	fast whisper, telling it in a rush
+h07	dot	And she goes, where? And I go, Canada. And she goes, he's from Canada. And I go... more Canada.	fast whisper, quick back and forth, then a helpless pause before the last two words
+h08	dot	So she goes, we'll write to him. And I go, there's no mail. So she goes, then we'll go see him. My mom can drive.	fast whisper, cornered, getting worse
+h09	dot	And she's got her hand on my arm, and she's being so nice about it, and I just want it to stop, and I go...	whispering, all in one breath, desperate
+h10	dot	There was a moose.	whispering, flat, appalled at herself
+h11	dot	By second period there was a card. By lunch there was a choir.	whispering, dry, doomed
+h12	dot	Nobody had a picture of him, so they made one. Carol did the hair.	whispering, dry
+d01	doug	He was like a brother to me.	speaking into a microphone in a school gym, very sincere, slow, enjoying himself a little
+h13	dot	Doug got here yesterday.	whispering, flat
+h14	dot	And my mom came. Those are her good shoes.	whispering, sinking
+h15	dot	She brought the lasagna. It was for tomorrow.	whispering, very quiet, awful
+p06	mom	He was very allergic.	confiding to the person next to her at a memorial, sad, dabbing her eyes, completely sincere
+h16	dot	And that's Lou. All the way at the end, by the door.	whispering, slower, quieter
+h17	dot	Lou knows there's nobody to be sad about. And Lou came anyway.	whispering, very quiet, plain
+v01	vice	Thank you, Douglas. And now, the person who knew him best. Dorothy?	speaking into a microphone in a school gym, solemn, official
+h18	dot	Oh no.	tiny whisper, frozen
+h19	dot	It's short for Dorothy. I don't want to talk about it.	fast whisper, mortified
+h20	dot	What am I supposed to say?	whispering, really asking, frightened
+h21	dot	Okay. Stay here. Don't move. If anybody finds you, you're math.	fast whisper, giving orders to a drawing, already getting up
+h22	dotmic	Hi.	small, scared, too close to the microphone
+h23	dotmic	Um. Trevor was tall.	nervous, lost, making it up
+h24	dotmic	He had good hair.	nervous, running out of things
+h25	dotmic	And he always saved me half his sandwich.	nervous, quick, reaching for the one that works
+h26	dotmic	No, but he did. Every day. He'd cut it, and he'd look at both halves, and he'd give me the bigger one. And then he'd act like it was the smaller one.	quietly, she's stopped performing. it's true and she's seeing it for the first time as she says it. slow, with real pauses
+h27	dotmic	And I never said anything. I thought that was just lunch.	very quiet, close to tears, plain
+c01	court	Nobody ever saved me half of anything.	almost a whisper, sniffling, to herself, small and ordinary, not a performance at all
+h28	dotmic	And then somebody asked me about him. And it wasn't even a hard question. And I said the wrong thing.	quiet, ashamed, honest, voice not quite steady
+h29	dotmic	I just want him to come back.	very quiet, crying a little, simple
+c02	court	Math?	murmuring, puzzled, reading something she has found on the floor
+c03	court	Trevor... has to... move.	murmuring, reading somebody's handwriting out slowly, puzzled
+c04	court	No.	murmuring, reading it off the page
+c05	court	Die.	murmuring, reading it off the page, going cold
+c06	court	They're real. Unfortunately.	reading it off the page, very quiet, hurt
+h30	dotmic	Where did you get that?	frightened, away from the microphone, small
+c07	court	Trevor has to die.	reading aloud into a microphone in front of a whole school, flat, shaky, furious and hurt
+c08	court	She wrote it on Sunday.	into a microphone, quiet, cold, voice shaking
+j01	jen	She trained the moose.	loud flat monotone, calling it out across a silent gym, completely certain
+v02	vice	All right! Nobody panic!	shouting into a microphone over an uproar, panicking
+h31	dot	Lou?	breathless whisper, close, then listening
+f01	dot	Dear Mom.	quiet, careful, writing it, nervous
+f02	dot	I know you read this. It's okay. You put it back facing the wrong way.	quiet, gentle, dry at the end
+f03	dot	I'm using this one because Courtney's got the other one. There's another one. Sorry. It's where I put the real stuff.	quiet, getting it all out in little pieces, wincing at the sorry
+f04	dot	There isn't a Trevor.	very quiet, plain
+f05	dot	I made him up. I'm sorry about the lasagna. And the chair.	very quiet, sorry, small on the last three words
+f06	dot	It used to just say fine. And I could hear you turning the pages.	quiet, slow, honest
+f07	dot	I wanted you to get to something.	barely above a whisper
+f08	dot	So. That's something.	quiet, a small dry shrug, near tears
+f09	dot	I'm putting it back facing the right way. So you know I know.	quiet, gentle, decided
+p07	mom	Oh, honey.	alone in the middle of the night, reading something, barely breathing it, heart breaking a little
+p08	mom	Honey. He lives in Canada... and he saves you half his sandwich... every day?	muttering to herself while she writes it down slowly, dry, gentle, exactly like her daughter does
+p09	mom	So I figured... somebody does.	muttering while she writes, slow, tender, simple
+p10	mom	That's all I told Carol.	muttering while she writes, a bit sheepish
+p11	mom	That's who the chair's for. That's... a chair.	muttering while she writes and then draws, doubtful about her own drawing
+p12	mom	Dinner's at six.	quiet, soft, practical, smiling
+f10	dotstairs	Dear Nobody.	breathless, happy, low
+f11	dotstairs	Hi! Hi. I missed you.	breathless, delighted, then softer
+f12	dotstairs	I'm at the top of the stairs. I've got, like, two minutes. Listen to that.	hushed and quick, excited, the last sentence amazed
+f13	dotstairs	My mom wrote back. She can't draw either.	quiet, glowing, dry
+f14	dotstairs	So, you were there. Everybody thought I killed him. And then they found out there wasn't anybody to kill, and I think that made them madder.	quick, dry, telling a friend
+f15	dotstairs	And then tonight the doorbell rings, and it's Courtney. And she's holding you. And she goes, hi, Dot.	telling it, slowing down, a bit stunned, the last two words simple
+f16	dotstairs	Three letters.	quiet, amazed, pleased
+f17	dotstairs	And she goes, am I really like that? And I go...	telling it, wincing
+f18	dotstairs	Unfortunately.	deadpan, wincing
+f19	dotstairs	And she laughed. She's got a terrible laugh. It's like a goose. I don't think they know about it at school.	warm, surprised, fond, confiding
+f20	dotstairs	So now she's in my kitchen. And Doug's here. And Courtney B. And Jen. Nobody knows how Jen got in. And that's the vice principal, on a trash can.	quick, dry, counting them off, amazed
+f21	dotstairs	We used to have two chairs.	quiet, simple, happy and a little overwhelmed
+f22	dotstairs	There's one left, and nobody's allowed to sit in it. Every time somebody tries, my mom goes...	quiet, amused, puzzled
+p13	mom	That one's taken!	calling across a loud crowded kitchen, cheerful, firm
+f23	dotstairs	So, at lunch, I went back to the trash cans. And Lou was there, with the headphones on.	slower, quieter, the smile's gone out of it
+f24	dotstairs	And I'd made a sandwich. I never made one before. And I cut it, and I looked at both halves.	quiet, careful, plain
+f25	dotstairs	And I gave Lou the bigger one.	very quiet
+f26	dotstairs	And then the bell rang.	flat, quiet
+f27	dotstairs	So I don't know.	small, worried
+f28	dotstairs	That's not Lou. Lou hates doorbells.	quick, listening, then trying to sound like it's fine
+f29	dotstairs	It's ten after six.	very quiet, worried
+f30	dotstairs	Okay. There's one thing I didn't finish.	a breath, deciding
+f31	dotstairs	Trevor... has to...	muttering to herself, slowly, writing as she says it, exactly like the first night
+f32	dotstairs	Move.	quiet, sure, gentle
+f33	dotstairs	Home. Your dad owns it.	quiet, warm, dry
+f34	dotstairs	Hey! Give that...	starting to be indignant, then stopping
+f35	dotstairs	No. Keep it.	very soft, letting him have it
+f36	dotstairs	Bye, Trevor.	soft, fond, a real goodbye
+f37	dotstairs	You have to let go.	very gentle, to somebody holding on
+f38	dotstairs	I know. I like him too.	very gentle, a small laugh, nearly crying
+c09	court	Hey, Dot? Who's that?	calling up a staircase, casual on purpose, kind, she knows exactly what she's doing
+f39	dotstairs	She knows who that is. She read it.	very quiet, slowly realising what somebody's just done for her
+f40	dotloud	That's Lou!	for the first time not whispering: calling out, voice cracking
+f41	dotloud	That's Lou! Lou's my best friend!	shouting it down the stairs, joyful, as loud as she can, not caring who hears
+p14	mom	Come in, honey. This one's yours.	warm, close, at a front door, pulling out a chair
+l01	lou	Dot?	shy, soft, calling up the stairs
+l02	lou	I saved you half.	shy, soft, plain, a small smile in it
+f42	dotstairs	I have to go.	breathless, laughing, crying a bit
+f43	dotstairs	Here. That's yours. It's the smaller half.	warm, sly, very gentle. it isn't the smaller half and she's acting like it is
+f44	dotstairs	I'll tell you tomorrow.	warm, already running
+c10	court	Ha! Ha ha ha!	one sudden terrible honking laugh, like a goose, completely unguarded

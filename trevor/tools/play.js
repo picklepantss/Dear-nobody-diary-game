@@ -4,7 +4,7 @@
 //   node trevor/tools/play.js pest /tmp/a.png 40,60 desk    somebody who can't leave him alone. also: random. also: small, desk, side
 //   node trevor/tools/play.js "30:him>70,26@3 40:62,29"     at 30 seconds pick him up, carry him there, hold on for 3 seconds. at 40 tap there
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
-const DAY = Math.max(0, ["sunday", "monday", "tuesday"].indexOf(process.env.DAY));
+const DAY = Math.max(0, ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday"].indexOf(process.env.DAY));
 const [who = 'idle', out, times, how = 'phone'] = process.argv.slice(2), T = (times || '').split(',').filter(Boolean).map(Number).sort((a, b) => a - b);
 const SIZE = { phone: { viewport: { width: 393, height: 760 }, deviceScaleFactor: +process.env.X || 2 }, small: { viewport: { width: 375, height: 548 }, deviceScaleFactor: 2 }, side: { viewport: { width: 760, height: 393 }, deviceScaleFactor: 1 }, desk: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } }[how];
 (async () => {
