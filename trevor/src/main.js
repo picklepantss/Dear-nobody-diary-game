@@ -1,5 +1,5 @@
 // ---------- which nights you've read ----------
-const NIGHTS = [['sun', () => sunday()], ['mon', () => monday()], ['tue', () => tuesday()], ['wed', () => wednesday()], ['thu', () => thursday()], ['fri', () => friday()]];
+const NIGHTS = [['sun', () => sunday()], ['mon', () => monday()], ['tue', () => tuesday()], ['wed', () => wednesday()], ['thu', () => thursday()], ['fri', () => friday(), () => already()]];
 // day: which one's next. got: how far they've read
 const Keep = { day: 0, got: 0, scar: false, said: [], load() { try { const o = JSON.parse(localStorage.getItem('dear-nobody-week')); if (o) Object.assign(this, { day: clamp(o.day | 0, 0, 5), got: clamp(o.got | 0, 0, 6), scar: !!o.scar, said: o.said || [] }); } catch (_) {} }, save() { try { localStorage.setItem('dear-nobody-week', JSON.stringify({ day: this.day, got: this.got, scar: this.scar, said: this.said })); } catch (_) {} },
   over() { const d = Story.day; this.got = Math.max(this.got, d + 1); if (!d) this.scar = !!(Story.T && Story.T.scar); if (d === 1) this.said = Story.used || []; this.day = Math.min(5, d + 1); this.save(); } };

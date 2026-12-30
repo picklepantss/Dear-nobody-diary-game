@@ -125,12 +125,13 @@ function* closet(T) { const S = Story; yield* put('tuesday.', 7, 15.4, { size: 4
   S.folk.push(D); yield .8; follows(T, 71, G, { then: function* () { T.gaze = D.head; T.face = 'ok'; yield .1; } });
   yield* talk('u192', { going: () => { D.face = 'huff'; }, just: () => { D.eyes = N.head; D.face = 'shy'; } }); yield .2; N.eyes = D.head; if (upright(T)) speak(T, 'uh oh', null, 1); yield 1.1; return N; }
 
-// who everybody is
+// who everybody is. and what she wrote under them, which somebody's going to read
+const REAL = ["they're real. unfortunately.", 31, 183, { size: 3, r: .2, seed: 57, by: 'unfortunately' }];
 function* table(T, F, N, up) { const S = Story, y = F - 10.6, G = S.girls, still = () => !heldby(T), D = S.me = new Her(48, F, { s: .95, face: 'ok' }); Snd.set('hall', .1, { r: 1 }); Snd.set('house', .16, { r: 1 });
   yield* talk('u155', { lunch: () => scrawl(lines([[55, y + .1, 77, y - .3, 100.4, y + .2], [55.4, y + .8, 78, y + .5, 100, y + .9], [57.6, y + 1, 57.2, F], [97.8, y + 1.2, 98.2, F], [42.8, F - 7.4, 53.4, F - 7.6], [44.2, F - 7.4, 43.8, F], [52, F - 7.4, 52.4, F]]), 4.4) }); yield .1;
   const girl = function* (i) { const [s, x, b, z] = [['courtney', 58.8, 163.6, 2.8], ['courtney b.', 66.6, 170, 2.7], ['jen', 88, 163.8, 2.8]][i], g = new Girl(68 + i * 12.4, F - 11, { seed: 34 + i, s: .8, odd: i === 2, face: i === 2 ? 'ok' : 'beam', talks: [['u127', 'u171', 'u135', 'u52'], ['u129'], ['u131']][i] }); front(T); yield* g.sketch(null, 4.6); G.push(g); S.folk.push(g); S.cast.push(g); yield* label(s, x, b, null, { size: z, rate: 5.4 }); };
   yield* talk('u193', { me: function* () { front(T); yield* D.sketch(null, 4.4); S.folk.push(D); S.cast.push(D); yield* label('me', 42.4, 174.8, null, { size: 3.6 }); }, courtney: () => girl(0), 'courtney*2': () => girl(1), jen: () => girl(2) }); D.eyes = [72, F - 24]; D.face = 'flat'; yield .3;
-  yield* talk('u157', { unfortunately: () => { G[0].toss(); } }); yield .4;
+  yield* talk('u157', { unfortunately: () => { G[0].toss(); }, 0: () => put(...REAL) }, { wrote: 1 }); yield .4;
   // here's the trouble
   const q = {}; yield* talk('u194', { wants: () => { D.eyes = G[0].head; D.face = 'ok'; q.q = new Asks(G[0], 'bring TREVOR to', 'my PARTY', { mark: '!!', seed: 21, Z: 4.6 }); G[1].hop = 1; if (still()) { T.gaze = [80, 128]; T.face = 'shock'; } }, "can't": () => { q.q.end(); D.eyes = T.head; D.face = 'dread'; T.gaze = D.head; }, "he's": () => { T.gaze = null; T.face = 'happy'; if (up()) T.do(T.wave(2)); } }); yield .7;
   // so she gets out of it
